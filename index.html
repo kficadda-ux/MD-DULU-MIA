@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>DuluConnect</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#eef3f4;--sf:#fff;--ink:#12303a;--mute:#5d7780;--ac:#0b7a86;--ac2:#f2a900;--ln:#d6e2e5;--me:#d8f1f3}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Hind Siliguri",system-ui,sans-serif;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+header{padding:12px 16px;font-size:22px;font-weight:700;color:var(--ac);background:var(--sf);border-bottom:1px solid var(--ln)}
+main{flex:1;overflow-y:auto;padding:12px}
+nav{display:flex;background:var(--sf);border-top:1px solid var(--ln)}
+nav button{flex:1;padding:12px;border:0;background:none;color:var(--mute);font:inherit;cursor:pointer}
+nav button.on{color:var(--ac);box-shadow:inset 0 3px var(--ac2)}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:12px}
+textarea,input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:8px 16px;font:inherit;cursor:pointer}
+.btn.g{background:none;color:var(--mute);padding:6px 10px}
+.btn.g.on{color:var(--ac2);font-weight:700}
+.who{font-weight:700}.t{color:var(--mute);font-size:14px}
+.cm{background:var(--bg);border-radius:10px;padding:6px 10px;margin:6px 0;font-size:15px}
+.bub{max-width:80%;padding:8px 12px;border-radius:14px;margin:6px 0;background:var(--sf);border:1px solid var(--ln)}
+.bub.me{margin-left:auto;background:var(--me)}
+.err{color:#b3261e}
+.row{display:flex;gap:8px;align-items:center}
+</style>
+</head>
+<body>
+<header id="hd">DuluConnect</header>
+<main id="mn"></main>
+<nav id="nv" hidden>
+<button data-t="feed">ফিড</button><button data-t="chat">চ্যাট</button><button data-t="me">প্রোফাইল</button>
+</nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+var SUPABASE_URL = "https://jjvhqdydhrfqzpgifpzs.supabase.co";
+var SUPABASE_KEY = "sb_publishable_cq8BomJ3NmSR4ZUMIYQ8tw_RMFeb4d0";
+
+var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+var mn = document.getElementById("mn"), hd = document.getElementById("hd"), nv = document.getElementById("nv");
+var me = null, tab = "feed", peer = null, chan = null;
+
+function e(s){var d=document.createElement("div");d.textContent=s==null?"":s;return d.innerHTML}
+function $(id){return document.getElementById(id)}
+
+function authView(msg){
+  nv.hidden = true; hd.textContent = "DuluConnect";
+  mn.innerHTML = '<div class="card"><input id="un" placeholder="ইউজারনেম (শুধু সাইন-আপে)"><input id="em" type="email" placeholder="ইমেইল"><input id="pw" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">'
+   + '<div class="row"><button class="btn" id="li">লগইন</button><button class="btn g" id="su">নতুন অ্যাকাউন্ট খুলুন</button></div><p class="err" id="er">'+e(msg||"")+'</p></div>';
+  $("li").onclick = async function(){
+    var r = await sb.auth.signInWithPassword({email:$("em").value.trim(), password:$("pw").value});
+    if(r.error) $("er").textContent = r.error.message;
+  };
+  $("su").onclick = async function(){
+    var u = $("un").value.trim();
+    if(!u){ $("er").textContent = "ইউজারনেম লিখুন"; return; }
+    var r = await sb.auth.signUp({email:$("em").value.trim(), password:$("pw").value, options:{data:{username:u}}});
+    if(r.error) $("er").textContent = r.error.message;
+    else if(!r.data.session) $("er").textContent = "ইমেইলে পাঠানো লিংকে ক্লিক করে অ্যাকাউন্ট চালু করুন।";
+  };
+}
+
+sb.auth.onAuthStateChange(async function(ev, session){
+  if(!session){ me = null; authView(); return; }
+  var r = await sb.from("profiles").select("*").eq("id", session.user.id).single();
+  me = r.data; nv.hidden = false; subscribe(); render();
+});
+
+async function feed(){
+  var r = await sb.from("posts").select("id,body,created_at,profiles(username),likes(user_id),comments(id,body,profiles(username))").order("created_at",{ascending:false}).limit(50);
+  var h = '<div class="card"><textarea id="np" rows="2" placeholder="মনে কী চলছে?"></textarea><div style="text-align:right"><button class="btn" id="pb">পোস্ট করুন</button></div></div>';
+  (r.data||[]).forEach(function(p){
+    var liked = p.likes.some(function(l){return l.user_id===me.id});
+    h += '<div class="card"><div class="who">'+e(p.profiles.username)+'</div><p>'+e(p.body)+'</p>'
+      + '<button class="btn g'+(liked?' on':'')+'" data-l="'+p.id+'" data-k="'+(liked?1:0)+'">পছন্দ · '+p.likes.length+'</button>';
+    p.comments.forEach(function(c){h+='<div class="cm"><b>'+e(c.profiles.username)+':</b> '+e(c.body)+'</div>'});
+    h += '<div class="row"><input id="c'+p.id+'" placeholder="মন্তব্য লিখুন" style="margin:0"><button class="btn" data-c="'+p.id+'">পাঠান</button></div></div>';
+  });
+  mn.innerHTML = h;
+  $("pb").onclick = async function(){var v=$("np").value.trim(); if(!v)return; await sb.from("posts").insert({body:v}); render()};
+  mn.querySelectorAll("[data-l]").forEach(function(b){b.onclick=async function(){
+    var q = sb.from("likes");
+    if(b.dataset.k==="1") await q.delete().eq("post_id",b.dataset.l).eq("user_id",me.id);
+    else await q.insert({post_id:b.dataset.l});
+    render()}});
+  mn.querySelectorAll("[data-c]").forEach(function(b){b.onclick=async function(){
+    var v=$("c"+b.dataset.c).value.trim(); if(!v)return;
+    await sb.from("comments").insert({post_id:b.dataset.c, body:v}); render()}});
+}
+
+async function chat(){
+  if(!peer){
+    var r = await sb.from("profiles").select("id,username").neq("id",me.id).order("username");
+    var h = (r.data||[]).map(function(u){return '<div class="card" data-u="'+u.id+'" data-n="'+e(u.username)+'" style="cursor:pointer"><span class="who">'+e(u.username)+'</span></div>'}).join("");
+    mn.innerHTML = h || '<p class="t">এখনো আর কেউ যোগ দেয়নি।</p>';
+    mn.querySelectorAll("[data-u]").forEach(function(b){b.onclick=function(){peer={id:b.dataset.u,name:b.dataset.n};render()}});
+    return;
+  }
+  var m = await sb.from("messages").select("*").or("and(sender.eq."+me.id+",receiver.eq."+peer.id+"),and(sender.eq."+peer.id+",receiver.eq."+me.id+")").order("created_at");
+  var h = '<div class="row"><button class="btn g" id="bk">ফিরে যান</button><span class="who">'+e(peer.name)+'</span></div>';
+  (m.data||[]).forEach(function(x){h+='<div class="bub'+(x.sender===me.id?' me':'')+'">'+e(x.body)+'</div>'});
+  h += '<div class="row"><input id="mi" placeholder="বার্তা লিখুন" style="margin:0"><button class="btn" id="sd">পাঠান</button></div>';
+  mn.innerHTML = h; mn.scrollTop = mn.scrollHeight;
+  $("bk").onclick = function(){peer=null;render()};
+  async function send(){var v=$("mi").value.trim(); if(!v)return; await sb.from("messages").insert({receiver:peer.id, body:v}); render()}
+  $("sd").onclick = send;
+  $("mi").onkeydown = function(ev){if(ev.key==="Enter")send()};
+}
+function subscribe(){
+  if(chan) sb.removeChannel(chan);
+  chan = sb.channel("msgs").on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"receiver=eq."+me.id},function(){
+    if(tab==="chat" && peer) render();
+  }).subscribe();
+}
+
+function prof(){
+  mn.innerHTML = '<div class="card"><div class="who">'+e(me.username)+'</div><p class="t">'+e(me.bio)+'</p>'
+   + '<input id="bi" value="'+e(me.bio)+'" aria-label="পরিচিতি"><div class="row"><button class="btn" id="sv">সংরক্ষণ করুন</button><button class="btn g" id="lo">লগআউট</button></div></div>';
+  $("sv").onclick = async function(){
+    var b=$("bi").value.trim(); await sb.from("profiles").update({bio:b}).eq("id",me.id); me.bio=b; render()};
+  $("lo").onclick = function(){sb.auth.signOut()};
+}
+
+function render(){
+  if(!me) return;
+  nv.querySelectorAll("button").forEach(function(b){b.className=b.dataset.t===tab?"on":""});
+  hd.textContent = tab==="feed"?"DuluConnect":tab==="chat"?"চ্যাট":"প্রোফাইল";
+  if(tab==="feed") feed(); else if(tab==="chat") chat(); else prof();
+}
+nv.querySelectorAll("button").forEach(function(b){b.onclick=function(){tab=b.dataset.t;peer=null;render()}});
+</script>
+</body>
+</html>
