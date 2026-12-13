@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>DuluConnect</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#eef4f5;
+  --sf:#ffffff;
+  --ink:#102e38;
+  --mute:#5b7780;
+  --ac:#0a7884;
+  --ac-dk:#075b64;
+  --ac2:#f2a900;
+  --ln:#d5e2e6;
+  --me:#d7f1f4;
+  --err:#b3261e;
+  --ok:#166534
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font:16px/1.55 "Hind Siliguri",system-ui,-apple-system,sans-serif;
+  display:flex;
+  flex-direction:column;
+  max-width:560px;
+  margin:0 auto;
+  box-shadow:0 0 24px rgba(16,46,56,.06)
+}
+header{
+  padding:13px 16px;
+  font-size:22px;
+  font-weight:700;
+  color:var(--ac);
+  background:var(--sf);
+  border-bottom:1px solid var(--ln);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  position:sticky;
+  top:0;
+  z-index:10
+}
+.badge{
+  font-size:12px;
+  font-weight:600;
+  color:var(--ac-dk);
+  background:var(--me);
+  padding:3px 9px;
+  border-radius:999px
+}
+main{
+  flex:1;
+  overflow-y:auto;
+  padding:12px
+}
+nav{
+  display:flex;
+  background:var(--sf);
+  border-top:1px solid var(--ln);
+  position:sticky;
+  bottom:0;
+  z-index:10
+}
+nav button{
+  flex:1;
+  padding:12px 8px;
+  border:0;
+  background:none;
+  color:var(--mute);
+  font:600 15px/1.2 "Hind Siliguri",sans-serif;
+  cursor:pointer;
+  transition:color .15s,background .15s
+}
+nav[hidden]{display:none}
+nav button.on{
+  color:var(--ac);
+  background:rgba(10,120,132,.05);
+  box-shadow:inset 0 3px var(--ac2)
+}
+.card{
+  background:var(--sf);
+  border:1px solid var(--ln);
+  border-radius:14px;
+  padding:13px;
+  margin-bottom:12px
+}
+textarea,input{
+  width:100%;
+  font:inherit;
+  color:var(--ink);
+  background:var(--bg);
+  border:1px solid var(--ln);
+  border-radius:10px;
+  padding:9px 12px;
+  margin-bottom:8px;
+  outline:none
+}
+textarea:focus,input:focus{
+  border-color:var(--ac);
+  background:#fff
+}
+.btn{
+  background:var(--ac);
+  color:#fff;
+  border:0;
+  border-radius:10px;
+  padding:8px 16px;
+  font:600 15px/1.3 "Hind Siliguri",sans-serif;
+  cursor:pointer;
+  transition:background .15s,opacity .15s
+}
+.btn:hover{background:var(--ac-dk)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn.g{
+  background:none;
+  color:var(--mute);
+  padding:6px 10px
+}
+.btn.g:hover{background:rgba(16,46,56,.05)}
+.btn.g.on{
+  color:#b47b00;
+  font-weight:700
+}
+.btn.del{
+  background:none;
+  color:var(--err);
+  padding:4px 8px;
+  font-size:13px
+}
+.who{font-weight:700;color:var(--ink)}
+.t{color:var(--mute);font-size:13px}
+.post-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px
+}
+.post-body{
+  margin:8px 0 10px;
+  white-space:pre-line;
+  word-break:break-word
+}
+.post-actions{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  border-top:1px solid var(--bg);
+  padding-top:6px;
+  margin-bottom:6px
+}
+.cm{
+  background:var(--bg);
+  border-radius:10px;
+  padding:7px 10px;
+  margin:6px 0;
+  font-size:14.5px;
+  word-break:break-word
+}
+.bub{
+  max-width:82%;
+  padding:9px 13px;
+  border-radius:15px;
+  margin:6px 0;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  word-break:break-word
+}
+.bub.me{
+  margin-left:auto;
+  background:var(--me);
+  border-color:#b8e2e7
+}
+.chat-top{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  border-radius:12px;
+  padding:8px 10px;
+  margin-bottom:10px
+}
+.chat-box{
+  min-height:220px;
+  max-height:58vh;
+  overflow-y:auto;
+  padding:4px 2px 10px
+}
+.err{color:var(--err);font-size:14px;margin:6px 0 0}
+.ok{color:var(--ok);font-size:14px;margin:6px 0 0}
+.row{display:flex;gap:8px;align-items:center}
+.empty{text-align:center;color:var(--mute);padding:24px 12px}
+</style>
+</head>
+<body>
+<header id="hd">
+  <span id="hd-title">DuluConnect</span>
+  <span class="badge" id="hd-user" hidden></span>
+</header>
+<main id="mn"></main>
+<nav id="nv" hidden>
+  <button data-t="feed">ফিড</button>
+  <button data-t="chat">চ্যাট</button>
+  <button data-t="me">প্রোফাইল</button>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script>
+var SUPABASE_URL = "https://ewhjgdtaweqpsrrsqofc.supabase.co";
+var SUPABASE_KEY = "sb_publishable_cq8BomJ3NmSR4ZUMIYQ8tw_RMFeb4d0";
+
+window.onerror = function(m){
+  var x = document.getElementById("mn");
+  if(x) x.innerHTML += '<div class="card"><p class="err">ত্রুটি: ' + e(m) + '</p></div>';
+};
+
+if(!window.supabase){
+  document.getElementById("mn").innerHTML = '<div class="card"><p class="err">Supabase লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পেজ রিফ্রেশ দিন।</p></div>';
+  throw new Error("no supabase");
+}
+
+var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+var mn = document.getElementById("mn");
+var hdTitle = document.getElementById("hd-title");
+var hdUser = document.getElementById("hd-user");
+var nv = document.getElementById("nv");
+var me = null, tab = "feed", peer = null, chan = null;
+
+function e(s){
+  var d = document.createElement("div");
+  d.textContent = s == null ? "" : String(s);
+  return d.innerHTML;
+}
+function $(id){ return document.getElementById(id); }
+function fmtTime(iso){
+  if(!iso) return "";
+  try{
+    return new Date(iso).toLocaleString("bn-BD",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  }catch(_){
+    return "";
+  }
+}
+
+function authView(msg, isOk){
+  nv.hidden = true;
+  hdUser.hidden = true;
+  hdTitle.textContent = "DuluConnect";
+  mn.innerHTML =
+    '<div class="card">'
+    + '<h3 style="margin:0 0 10px">স্বাগতম DuluConnect-এ</h3>'
+    + '<input id="un" placeholder="ইউজারনেম (শুধু নতুন অ্যাকাউন্ট খোলার সময়)">'
+    + '<input id="em" type="email" placeholder="ইমেইল ঠিকানা">'
+    + '<input id="pw" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">'
+    + '<div class="row">'
+    +   '<button class="btn" id="li">লগইন</button>'
+    +   '<button class="btn g" id="su">নতুন অ্যাকাউন্ট খুলুন</button>'
+    + '</div>'
+    + '<p class="' + (isOk ? "ok" : "err") + '" id="er">' + e(msg || "") + '</p>'
+    + '</div>';
+
+  $("li").onclick = async function(){
+    $("er").className = "err";
+    $("er").textContent = "";
+    var em = $("em").value.trim();
+    var pw = $("pw").value;
+    if(!em || !pw){ $("er").textContent = "ইমেইল ও পাসওয়ার্ড লিখুন।"; return; }
+    var r = await sb.auth.signInWithPassword({email:em, password:pw});
+    if(r.error) $("er").textContent = r.error.message;
+  };
+
+  $("su").onclick = async function(){
+    $("er").className = "err";
+    $("er").textContent = "";
+    var u = $("un").value.trim();
+    var em = $("em").value.trim();
+    var pw = $("pw").value;
+    if(!u){ $("er").textContent = "ইউজারনেম লিখুন।"; return; }
+    if(!em || !pw){ $("er").textContent = "ইমেইল ও পাসওয়ার্ড লিখুন।"; return; }
+    var r = await sb.auth.signUp({
+      email:em,
+      password:pw,
+      options:{data:{username:u}}
+    });
+    if(r.error){
+      $("er").textContent = r.error.message;
+    }else if(!r.data.session){
+      $("er").className = "ok";
+      $("er").textContent = "অ্যাকাউন্ট তৈরি হয়েছে। ইমেইলে পাঠানো লিংকে ক্লিক করে লগইন করুন।";
+    }
+  };
+}
+
+authView();
+
+sb.auth.onAuthStateChange(async function(ev, session){
+  if(!session){
+    me = null;
+    peer = null;
+    if(chan){ sb.removeChannel(chan); chan = null; }
+    authView();
+    return;
+  }
+  var r = await sb.from("profiles").select("*").eq("id", session.user.id).single();
+  if(r.error || !r.data){
+    me = {
+      id: session.user.id,
+      username: (session.user.user_metadata && session.user.user_metadata.username) || session.user.email.split("@")[0] || "ব্যবহারকারী",
+      bio: ""
+    };
+  }else{
+    me = r.data;
+  }
+  hdUser.textContent = "@" + me.username;
+  hdUser.hidden = false;
+  nv.hidden = false;
+  subscribe();
+  render();
+});
+
+async function feed(){
+  var r = await sb
+    .from("posts")
+    .select("id,user_id,body,created_at,profiles(username),likes(user_id),comments(id,body,created_at,profiles(username))")
+    .order("created_at",{ascending:false})
+    .limit(50);
+
+  if(r.error){
+    mn.innerHTML = '<div class="card"><p class="err">ফিড লোড করতে সমস্যা হয়েছে: ' + e(r.error.message) + '</p></div>';
+    return;
+  }
+
+  var h =
+    '<div class="card">'
+    + '<textarea id="np" rows="2" placeholder="মনে কী চলছে? লিখুন..."></textarea>'
+    + '<div style="text-align:right"><button class="btn" id="pb">পোস্ট করুন</button></div>'
+    + '</div>';
+
+  var posts = r.data || [];
+  if(!posts.length){
+    h += '<div class="card empty">এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি আপনিই করুন!</div>';
+  }
+
+  posts.forEach(function(p){
+    var likes = p.likes || [];
+    var comments = p.comments || [];
+    var liked = likes.some(function(l){ return l.user_id === me.id; });
+    var author = (p.profiles && p.profiles.username) || "ব্যবহারকারী";
+    var isMine = p.user_id === me.id;
+
+    h += '<div class="card">'
+      + '<div class="post-head">'
+      +   '<div><span class="who">' + e(author) + '</span> <span class="t">· ' + e(fmtTime(p.created_at)) + '</span></div>'
+      +   (isMine ? '<button class="btn del" data-d="' + e(p.id) + '">মুছুন</button>' : '')
+      + '</div>'
+      + '<div class="post-body">' + e(p.body) + '</div>'
+      + '<div class="post-actions">'
+      +   '<button class="btn g' + (liked ? " on" : "") + '" data-l="' + e(p.id) + '" data-k="' + (liked ? "1" : "0") + '">'
+      +     (liked ? "পছন্দ করেছেন" : "পছন্দ") + ' · ' + likes.length
+      +   '</button>'
+      +   '<span class="t">মন্তব্য · ' + comments.length + '</span>'
+      + '</div>';
+
+    comments.forEach(function(c){
+      var cUser = (c.profiles && c.profiles.username) || "ব্যবহারকারী";
+      h += '<div class="cm"><b>' + e(cUser) + ':</b> ' + e(c.body) + '</div>';
+    });
+
+    h += '<div class="row">'
+      + '<input id="c' + e(p.id) + '" placeholder="মন্তব্য লিখুন..." style="margin:0">'
+      + '<button class="btn" data-c="' + e(p.id) + '">পাঠান</button>'
+      + '</div></div>';
+  });
+
+  mn.innerHTML = h;
+
+  $("pb").onclick = async function(){
+    var v = $("np").value.trim();
+    if(!v) return;
+    $("pb").disabled = true;
+    var ins = await sb.from("posts").insert({body:v, user_id:me.id});
+    $("pb").disabled = false;
+    if(!ins.error) feed();
+  };
+
+  mn.querySelectorAll("[data-d]").forEach(function(b){
+    b.onclick = async function(){
+      await sb.from("posts").delete().eq("id", b.dataset.d).eq("user_id", me.id);
+      feed();
+    };
+  });
+
+  mn.querySelectorAll("[data-l]").forEach(function(b){
+    b.onclick = async function(){
+      var q = sb.from("likes");
+      if(b.dataset.k === "1"){
+        await q.delete().eq("post_id", b.dataset.l).eq("user_id", me.id);
+      }else{
+        await q.insert({post_id: b.dataset.l, user_id: me.id});
+      }
+      feed();
+    };
+  });
+
+  mn.querySelectorAll("[data-c]").forEach(function(b){
+    b.onclick = async function(){
+      var inp = $("c" + b.dataset.c);
+      var v = inp ? inp.value.trim() : "";
+      if(!v) return;
+      await sb.from("comments").insert({post_id: b.dataset.c, user_id: me.id, body: v});
+      feed();
+    };
+  });
+}
+
+async function chat(){
+  if(!peer){
+    var r = await sb.from("profiles").select("id,username,bio").neq("id", me.id).order("username");
+    if(r.error){
+      mn.innerHTML = '<div class="card"><p class="err">ব্যবহারকারীর তালিকা আনতে সমস্যা হয়েছে: ' + e(r.error.message) + '</p></div>';
+      return;
+    }
+    var users = r.data || [];
+    var h = users.map(function(u){
+      return '<div class="card" data-u="' + e(u.id) + '" data-n="' + e(u.username) + '" style="cursor:pointer">'
+        + '<div class="who">' + e(u.username) + '</div>'
+        + (u.bio ? '<div class="t">' + e(u.bio) + '</div>' : '<div class="t">চ্যাট করতে চাপ দিন</div>')
+        + '</div>';
+    }).join("");
+    mn.innerHTML = h || '<div class="card empty">এখনো আর কেউ যোগ দেয়নি।</div>';
+    mn.querySelectorAll("[data-u]").forEach(function(b){
+      b.onclick = function(){
+        peer = {id: b.dataset.u, name: b.dataset.n};
+        chat();
+      };
+    });
+    return;
+  }
+
+  var m = await sb
+    .from("messages")
+    .select("*")
+    .or("and(sender.eq." + me.id + ",receiver.eq." + peer.id + "),and(sender.eq." + peer.id + ",receiver.eq." + me.id + ")")
+    .order("created_at");
+
+  var h =
+    '<div class="chat-top">'
+    + '<button class="btn g" id="bk">← ফিরে যান</button>'
+    + '<span class="who">' + e(peer.name) + '</span>'
+    + '</div>'
+    + '<div class="chat-box" id="cbox">';
+
+  var msgs = m.data || [];
+  if(!msgs.length){
+    h += '<div class="empty">কোনো বার্তা নেই। প্রথম বার্তা পাঠান।</div>';
+  }
+  msgs.forEach(function(x){
+    var mine = x.sender === me.id;
+    h += '<div class="bub' + (mine ? " me" : "") + '">'
+      + '<div>' + e(x.body) + '</div>'
+      + '<div class="t" style="text-align:' + (mine ? "right" : "left") + '">' + e(fmtTime(x.created_at)) + '</div>'
+      + '</div>';
+  });
+
+  h += '</div>'
+    + '<div class="row">'
+    + '<input id="mi" placeholder="বার্তা লিখুন..." style="margin:0">'
+    + '<button class="btn" id="sd">পাঠান</button>'
+    + '</div>';
+
+  mn.innerHTML = h;
+  var cbox = $("cbox");
+  if(cbox) cbox.scrollTop = cbox.scrollHeight;
+
+  $("bk").onclick = function(){
+    peer = null;
+    chat();
+  };
+
+  async function send(){
+    var inp = $("mi");
+    var v = inp ? inp.value.trim() : "";
+    if(!v) return;
+    inp.value = "";
+    await sb.from("messages").insert({sender: me.id, receiver: peer.id, body: v});
+    chat();
+  }
+
+  $("sd").onclick = send;
+  $("mi").onkeydown = function(ev){
+    if(ev.key === "Enter") send();
+  };
+}
+
+function subscribe(){
+  if(chan){ sb.removeChannel(chan); chan = null; }
+  if(!me) return;
+  chan = sb.channel("msgs-" + me.id)
+    .on("postgres_changes",{
+      event:"INSERT",
+      schema:"public",
+      table:"messages",
+      filter:"receiver=eq." + me.id
+    },function(){
+      if(tab === "chat" && peer) chat();
+    })
+    .subscribe();
+}
+
+function prof(){
+  mn.innerHTML =
+    '<div class="card">'
+    + '<div class="who" style="font-size:18px">' + e(me.username) + '</div>'
+    + '<p class="t">' + e(me.bio || "এখনো কোনো পরিচিতি যোগ করা হয়নি।") + '</p>'
+    + '<input id="bi" value="' + e(me.bio || "") + '" placeholder="নিজের সম্পর্কে কিছু লিখুন..." aria-label="পরিচিতি">'
+    + '<div class="row">'
+    +   '<button class="btn" id="sv">সংরক্ষণ করুন</button>'
+    +   '<button class="btn g" id="lo">লগআউট</button>'
+    + '</div>'
+    + '<p id="pmsg"></p>'
+    + '</div>';
+
+  $("sv").onclick = async function(){
+    var b = $("bi").value.trim();
+    var up = await sb.from("profiles").update({bio:b}).eq("id", me.id);
+    if(up.error){
+      $("pmsg").className = "err";
+      $("pmsg").textContent = "সংরক্ষণ করা যায়নি: " + up.error.message;
+    }else{
+      me.bio = b;
+      $("pmsg").className = "ok";
+      $("pmsg").textContent = "পরিচিতি সংরক্ষিত হয়েছে।";
+    }
+  };
+
+  $("lo").onclick = async function(){
+    await sb.auth.signOut();
+  };
+}
+
+function render(){
+  if(!me) return;
+  nv.querySelectorAll("button").forEach(function(b){
+    b.className = b.dataset.t === tab ? "on" : "";
+  });
+  hdTitle.textContent = tab === "feed" ? "DuluConnect" : (tab === "chat" ? "চ্যাট" : "প্রোফাইল");
+  if(tab === "feed") feed();
+  else if(tab === "chat") chat();
+  else prof();
+}
+
+nv.querySelectorAll("button").forEach(function(b){
+  b.onclick = function(){
+    tab = b.dataset.t;
+    peer = null;
+    render();
+  };
+});
+</script>
+</body>
+</html>
