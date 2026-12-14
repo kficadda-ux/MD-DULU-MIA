@@ -304,6 +304,56 @@
       margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
       font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 5px;
     }
+    .profile-subtabs {
+      display: flex; gap: 16px; border-bottom: 1px solid var(--border);
+      margin-top: 10px; padding: 0 14px; overflow-x: auto;
+    }
+    .profile-subtab-btn {
+      background: transparent; border: none; border-bottom: 3px solid transparent;
+      padding: 10px 2px; font-size: 13px; font-weight: 700; color: var(--muted);
+      cursor: pointer; white-space: nowrap;
+    }
+    .profile-subtab-btn.active { color: var(--fb-blue); border-bottom-color: var(--fb-blue); }
+    .profile-section-card {
+      background: #fff; padding: 14px; margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+    @media (min-width: 620px) { .profile-section-card { border-radius: 10px; } }
+    .profile-section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .profile-section-title { font-size: 16px; font-weight: 800; color: var(--text); margin: 0; }
+    .profile-see-all-btn {
+      background: transparent; border: none; color: var(--fb-blue);
+      font-size: 13px; font-weight: 700; cursor: pointer; padding: 4px 6px;
+    }
+    .glance-list { display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--text); }
+    .glance-item { display: flex; align-items: flex-start; gap: 8px; line-height: 1.35; }
+    .glance-link { color: var(--fb-blue); word-break: break-all; text-decoration: none; font-weight: 600; }
+    .friends-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .friend-grid-tile {
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      cursor: pointer;
+    }
+    .friend-grid-avatar {
+      width: 60px; height: 60px; border-radius: 50%; object-fit: cover;
+      background: var(--fb-blue); color: #fff; font-weight: 800; font-size: 18px;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 4px;
+    }
+    .friend-grid-name { font-size: 12px; font-weight: 700; color: var(--text); line-height: 1.2; word-break: break-word; }
+    .highlights-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .highlight-tile {
+      width: 84px; height: 124px; border-radius: 10px; overflow: hidden;
+      flex-shrink: 0; background: var(--soft); border: 1px solid #e4e6eb;
+      cursor: pointer; position: relative;
+    }
+    .highlight-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photos-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .photo-grid-item {
+      width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px;
+      background: var(--soft); cursor: pointer; display: block;
+    }
 
     /* Facebook-style Post Card */
     .post-card {
@@ -531,7 +581,8 @@
             <div id="profile-display-bio" class="profile-bio"></div>
 
             <div class="profile-actions">
-              <button class="btn-blue" type="button" onclick="focusPostBox()">+ পোস্ট তৈরি করুন</button>
+              <button class="btn-blue" type="button" onclick="toggleProfileGlanceSection()">Dashboard</button>
+              <button class="btn-gray" type="button" onclick="focusPostBox()">+ Create</button>
               <button class="btn-gray" type="button" onclick="toggleEditProfileForm()">প্রোফাইল এডিট</button>
             </div>
 
@@ -541,9 +592,16 @@
               <div>প্ল্যাটফর্ম: DuluConnect Web &amp; PWA</div>
             </div>
           </div>
+
+          <div class="profile-subtabs">
+            <button id="psub-all" class="profile-subtab-btn active" type="button" onclick="switchProfileSubtab('all')">All</button>
+            <button id="psub-about" class="profile-subtab-btn" type="button" onclick="switchProfileSubtab('about')">At a glance</button>
+            <button id="psub-photos" class="profile-subtab-btn" type="button" onclick="switchProfileSubtab('photos')">Photos</button>
+            <button id="psub-friends" class="profile-subtab-btn" type="button" onclick="switchProfileSubtab('friends')">Friends</button>
+          </div>
         </div>
 
-        <div id="profile-edit-card" class="card">
+        <div id="profile-edit-card" class="card hidden">
           <form onsubmit="saveProfile(event)">
             <label for="profile-username">নাম</label>
             <input id="profile-username" type="text" required />
@@ -551,11 +609,59 @@
             <label for="profile-phone">মোবাইল নাম্বার</label>
             <input id="profile-phone" type="tel" placeholder="01XXXXXXXXX" />
 
+            <label for="profile-birthday">জন্ম তারিখ</label>
+            <input id="profile-birthday" type="text" placeholder="December 10, 1998" />
+
+            <label for="profile-relationship">সম্পর্ক (Relationship)</label>
+            <input id="profile-relationship" type="text" placeholder="Single" />
+
+            <label for="profile-gender">লিঙ্গ (Gender)</label>
+            <input id="profile-gender" type="text" placeholder="Male" />
+
+            <label for="profile-social-link">সোশ্যাল লিংক</label>
+            <input id="profile-social-link" type="text" placeholder="https://tiktok.com/@marufranadulu" />
+
+            <label for="profile-work">কর্মস্থল (Work)</label>
+            <input id="profile-work" type="text" placeholder="Grameenphone" />
+
+            <label for="profile-education">শিক্ষা (Studied at)</label>
+            <input id="profile-education" type="text" placeholder="Lalmonirhat Government College" />
+
             <label for="profile-bio">বায়ো</label>
             <textarea id="profile-bio" rows="3" placeholder="নিজের সম্পর্কে কিছু লিখুন..."></textarea>
 
             <button class="primary-btn" type="submit">প্রোফাইল সেভ করুন</button>
           </form>
+        </div>
+
+        <div id="profile-glance-card" class="profile-section-card">
+          <div class="profile-section-header">
+            <h3 class="profile-section-title">At a glance</h3>
+            <button class="profile-see-all-btn" type="button" onclick="toggleEditProfileForm()">See all / Edit</button>
+          </div>
+          <div id="profile-glance-list" class="glance-list"></div>
+        </div>
+
+        <div id="profile-friends-preview-card" class="profile-section-card">
+          <div class="profile-section-header">
+            <h3 class="profile-section-title">Friends</h3>
+            <button class="profile-see-all-btn" type="button" onclick="switchAppTab('friends'); setFriendsFilter('all');">See all</button>
+          </div>
+          <div id="profile-friends-grid" class="friends-grid-4"></div>
+        </div>
+
+        <div id="profile-highlights-card" class="profile-section-card">
+          <div class="profile-section-header">
+            <h3 class="profile-section-title">Highlights</h3>
+          </div>
+          <div id="profile-highlights-strip" class="highlights-row"></div>
+        </div>
+
+        <div id="profile-photos-card" class="profile-section-card hidden">
+          <div class="profile-section-header">
+            <h3 class="profile-section-title">Photos</h3>
+          </div>
+          <div id="profile-photos-grid" class="photos-grid-3"></div>
         </div>
 
         <div id="my-posts-list"></div>
@@ -1465,17 +1571,34 @@
         .eq("id", currentUser.id)
         .maybeSingle();
 
-      const username = (data && data.username) || currentUser.user_metadata?.username || "DuluConnect";
-      const phone = (data && data.phone) || currentUser.user_metadata?.phone || "";
+      const meta = (currentUser && currentUser.user_metadata) || {};
+      const username = (data && data.username) || meta.username || "DuluConnect";
+      const phone = (data && data.phone) || meta.phone || "";
       const bio = (data && data.bio) || "";
+      const birthday = (data && data.birthday) || meta.birthday || "December 10, 1998";
+      const relationship = (data && data.relationship) || meta.relationship || "Single";
+      const gender = (data && data.gender) || meta.gender || "Male";
+      const socialLink = (data && data.social_link) || meta.social_link || "";
+      const work = (data && data.work) || meta.work || "";
+      const education = (data && data.education) || meta.education || "";
+
       currentAvatarUrl = (data && data.avatar_url) || "";
       currentCoverUrl = (data && data.cover_url) || "";
 
       document.getElementById("profile-username").value = username;
       const phoneInput = document.getElementById("profile-phone");
       if (phoneInput) phoneInput.value = phone;
+      if (document.getElementById("profile-birthday")) document.getElementById("profile-birthday").value = birthday;
+      if (document.getElementById("profile-relationship")) document.getElementById("profile-relationship").value = relationship;
+      if (document.getElementById("profile-gender")) document.getElementById("profile-gender").value = gender;
+      if (document.getElementById("profile-social-link")) document.getElementById("profile-social-link").value = socialLink;
+      if (document.getElementById("profile-work")) document.getElementById("profile-work").value = work;
+      if (document.getElementById("profile-education")) document.getElementById("profile-education").value = education;
       document.getElementById("profile-bio").value = bio;
+
       renderProfileVisuals(username, bio, currentAvatarUrl, currentCoverUrl, phone);
+      renderProfileAtAGlance({ birthday, relationship, gender, socialLink, work, education });
+      await renderProfileFriendsAndHighlights();
 
       const myPostsBox = document.getElementById("my-posts-list");
       const { data: myPosts } = await sb
@@ -1484,12 +1607,150 @@
         .eq("user_id", currentUser.id)
         .order("created_at", { ascending: false });
 
+      renderProfilePhotosGrid(myPosts || []);
+
       if (!myPosts || myPosts.length === 0) {
         myPostsBox.innerHTML = "<div class='card'><p style='color:#65676b;margin:0;'>আপনার কোনো পোস্ট এখনো নেই।</p></div>";
         return;
       }
       const { likesByPost, likedByMe, commentsByPost } = await fetchFeedContext(myPosts);
       myPostsBox.innerHTML = buildPostsHtml(myPosts, likesByPost, likedByMe, commentsByPost);
+    }
+
+    function toggleProfileGlanceSection() {
+      const card = document.getElementById("profile-glance-card");
+      if (card) {
+        card.classList.remove("hidden");
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function switchProfileSubtab(subtab) {
+      ["all", "about", "photos", "friends"].forEach((k) => {
+        const b = document.getElementById("psub-" + k);
+        if (b) b.classList.toggle("active", k === subtab);
+      });
+      const glance = document.getElementById("profile-glance-card");
+      const friendsCard = document.getElementById("profile-friends-preview-card");
+      const highlightsCard = document.getElementById("profile-highlights-card");
+      const photosCard = document.getElementById("profile-photos-card");
+      const postsList = document.getElementById("my-posts-list");
+
+      if (subtab === "all") {
+        glance.classList.remove("hidden");
+        friendsCard.classList.remove("hidden");
+        highlightsCard.classList.remove("hidden");
+        photosCard.classList.add("hidden");
+        postsList.classList.remove("hidden");
+      } else if (subtab === "about") {
+        glance.classList.remove("hidden");
+        friendsCard.classList.add("hidden");
+        highlightsCard.classList.add("hidden");
+        photosCard.classList.add("hidden");
+        postsList.classList.add("hidden");
+      } else if (subtab === "photos") {
+        glance.classList.add("hidden");
+        friendsCard.classList.add("hidden");
+        highlightsCard.classList.add("hidden");
+        photosCard.classList.remove("hidden");
+        postsList.classList.add("hidden");
+      } else if (subtab === "friends") {
+        glance.classList.add("hidden");
+        friendsCard.classList.remove("hidden");
+        highlightsCard.classList.add("hidden");
+        photosCard.classList.add("hidden");
+        postsList.classList.add("hidden");
+      }
+    }
+
+    function renderProfileAtAGlance(info) {
+      const el = document.getElementById("profile-glance-list");
+      if (!el) return;
+      const rows = [];
+      if (info.birthday) rows.push(`<div class="glance-item"><span>🎂</span><span>Born <strong>${escapeHtml(info.birthday)}</strong></span></div>`);
+      if (info.relationship) rows.push(`<div class="glance-item"><span>🤍</span><span>${escapeHtml(info.relationship)}</span></div>`);
+      if (info.gender) rows.push(`<div class="glance-item"><span>⚤</span><span>${escapeHtml(info.gender)}</span></div>`);
+      if (info.socialLink) {
+        const safeHref = info.socialLink.startsWith("http") ? info.socialLink : "https://" + info.socialLink;
+        rows.push(`<div class="glance-item"><span>🔗</span><a class="glance-link" href="${escapeHtml(safeHref)}" target="_blank" rel="noopener">${escapeHtml(info.socialLink)}</a></div>`);
+      }
+      if (info.work) rows.push(`<div class="glance-item"><span>💼</span><span>Works at <strong>${escapeHtml(info.work)}</strong></span></div>`);
+      if (info.education) rows.push(`<div class="glance-item"><span>🎓</span><span>Studied at <strong>${escapeHtml(info.education)}</strong></span></div>`);
+      if (rows.length === 0) {
+        rows.push(`<div class="glance-item" style="color:var(--muted);">জন্ম তারিখ, সম্পর্ক, কর্মস্থল বা শিক্ষার তথ্য যুক্ত করতে প্রোফাইল এডিট চাপুন।</div>`);
+      }
+      el.innerHTML = rows.join("");
+    }
+
+    async function renderProfileFriendsAndHighlights() {
+      const grid = document.getElementById("profile-friends-grid");
+      const hStrip = document.getElementById("profile-highlights-strip");
+      if (!grid || !hStrip) return;
+
+      const { allProfiles, friendships } = await fetchFriendshipsData();
+      const acceptedIds = (friendships || [])
+        .filter((f) => f.status === "accepted")
+        .map((f) => (f.requester_id === currentUser.id ? f.addressee_id : f.requester_id));
+      const friendPool = acceptedIds.length > 0
+        ? allProfiles.filter((u) => acceptedIds.includes(u.id))
+        : allProfiles;
+
+      const topFour = friendPool.slice(0, 4);
+      if (topFour.length === 0) {
+        grid.innerHTML = "<div style='grid-column:1/-1;font-size:13px;color:var(--muted);'>এখনো কোনো বন্ধু যুক্ত হয়নি।</div>";
+      } else {
+        grid.innerHTML = topFour.map((u) => {
+          const name = u.username || "User";
+          const init = name.trim().charAt(0).toUpperCase() || "U";
+          const av = avatarsMap[u.id];
+          const avatarHtml = av
+            ? `<img class="friend-grid-avatar" src="${escapeHtml(av)}" alt="${escapeHtml(name)}" loading="lazy" />`
+            : `<div class="friend-grid-avatar">${escapeHtml(init)}</div>`;
+          return `
+            <div class="friend-grid-tile" onclick="openChatWithUser('${u.id}')">
+              ${avatarHtml}
+              <div class="friend-grid-name">${escapeHtml(name)}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const highlightImgs = [];
+      if (currentAvatarUrl) highlightImgs.push(currentAvatarUrl);
+      if (currentCoverUrl) highlightImgs.push(currentCoverUrl);
+      (storiesData || []).forEach((s) => {
+        if (s.imageUrl && !highlightImgs.includes(s.imageUrl)) highlightImgs.push(s.imageUrl);
+      });
+
+      if (highlightImgs.length === 0) {
+        hStrip.innerHTML = "<div style='font-size:13px;color:var(--muted);'>ছবি বা স্টোরি যুক্ত করলে Highlights এখানে দেখা যাবে।</div>";
+      } else {
+        hStrip.innerHTML = highlightImgs.slice(0, 6).map((imgUrl) => `
+          <div class="highlight-tile" onclick="openDirectPhotoModal('${escapeHtml(imgUrl)}')">
+            <img src="${escapeHtml(imgUrl)}" alt="Highlight" loading="lazy" />
+          </div>
+        `).join("");
+      }
+    }
+
+    function renderProfilePhotosGrid(posts) {
+      const pGrid = document.getElementById("profile-photos-grid");
+      if (!pGrid) return;
+      const imgs = (posts || []).map((p) => p.image_url).filter(Boolean);
+      if (imgs.length === 0) {
+        pGrid.innerHTML = "<div style='grid-column:1/-1;font-size:13px;color:var(--muted);'>আপনার কোনো ছবি এখনো পোস্ট করা হয়নি।</div>";
+        return;
+      }
+      pGrid.innerHTML = imgs.map((url) => `
+        <img class="photo-grid-item" src="${escapeHtml(url)}" alt="Photo" loading="lazy" onclick="openDirectPhotoModal('${escapeHtml(url)}')" />
+      `).join("");
+    }
+
+    function openDirectPhotoModal(imgUrl) {
+      document.getElementById("story-modal-author").textContent = document.getElementById("profile-display-name").textContent || "DuluConnect";
+      document.getElementById("story-modal-img").src = imgUrl;
+      document.getElementById("story-modal-caption").textContent = "";
+      document.getElementById("story-modal").classList.remove("hidden");
     }
 
     async function persistProfileRecord(username, bio, avatarUrl, coverUrl, phone) {
@@ -1543,13 +1804,26 @@
       e.preventDefault();
       const username = document.getElementById("profile-username").value.trim();
       const phone = (document.getElementById("profile-phone") && document.getElementById("profile-phone").value.trim()) || "";
+      const birthday = (document.getElementById("profile-birthday") && document.getElementById("profile-birthday").value.trim()) || "";
+      const relationship = (document.getElementById("profile-relationship") && document.getElementById("profile-relationship").value.trim()) || "";
+      const gender = (document.getElementById("profile-gender") && document.getElementById("profile-gender").value.trim()) || "";
+      const socialLink = (document.getElementById("profile-social-link") && document.getElementById("profile-social-link").value.trim()) || "";
+      const work = (document.getElementById("profile-work") && document.getElementById("profile-work").value.trim()) || "";
+      const education = (document.getElementById("profile-education") && document.getElementById("profile-education").value.trim()) || "";
       const bio = document.getElementById("profile-bio").value.trim();
+
       try {
         await persistProfileRecord(username, bio, currentAvatarUrl, currentCoverUrl, phone);
+        try {
+          await sb.auth.updateUser({
+            data: { username, phone, birthday, relationship, gender, social_link: socialLink, work, education }
+          });
+        } catch (_) {}
         profilesMap[currentUser.id] = username;
         if (currentAvatarUrl) avatarsMap[currentUser.id] = currentAvatarUrl;
         document.getElementById("header-user").textContent = username;
         renderProfileVisuals(username, bio, currentAvatarUrl, currentCoverUrl, phone);
+        renderProfileAtAGlance({ birthday, relationship, gender, socialLink, work, education });
         alert("প্রোফাইল সেভ হয়েছে!");
       } catch (err) {
         alert("প্রোফাইল সেভ হয়নি: " + (err.message || err));
