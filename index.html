@@ -4,8 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1877f2" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="DuluConnect" />
+  <link rel="manifest" href="/MD-DULU-MIA/manifest.json" />
   <title>DuluConnect</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -27,7 +29,12 @@
       display: flex; align-items: center; justify-content: space-between;
       box-shadow: 0 2px 6px rgba(0,0,0,0.12);
     }
+    .header-right { display: flex; align-items: center; gap: 8px; }
     .header-sub { font-size: 12px; opacity: 0.92; font-weight: 500; }
+    .install-btn {
+      background: #ffffff; color: var(--fb-blue); border: none; border-radius: 6px;
+      padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
     .container { max-width: 560px; margin: 16px auto; padding: 0 12px 48px; }
     .card {
       background: var(--card); border-radius: 12px; padding: 16px;
@@ -115,7 +122,10 @@
 <body>
   <header>
     <span>DuluConnect</span>
-    <span id="header-user" class="header-sub"></span>
+    <div class="header-right">
+      <span id="header-user" class="header-sub"></span>
+      <button id="install-app-btn" class="install-btn hidden" type="button" onclick="installPWA()">ইনস্টল</button>
+    </div>
   </header>
 
   <div class="container">
@@ -209,6 +219,34 @@
 
     let currentUser = null;
     let profilesMap = {};
+    let deferredPrompt = null;
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById("install-app-btn");
+      if (btn) btn.classList.remove("hidden");
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredPrompt = null;
+      const btn = document.getElementById("install-app-btn");
+      if (btn) btn.classList.add("hidden");
+    });
+
+    async function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById("install-app-btn").classList.add("hidden");
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/MD-DULU-MIA/sw.js").catch(() => {});
+      });
+    }
 
     function showAuthError(msg) {
       const el = document.getElementById("auth-error");
