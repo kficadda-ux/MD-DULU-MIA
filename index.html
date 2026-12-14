@@ -136,6 +136,11 @@
       overflow: hidden; flex-shrink: 0; background: #1c1e21; color: #fff;
       box-shadow: 0 1px 3px rgba(0,0,0,0.14); cursor: pointer;
     }
+    .story-count-badge {
+      position: absolute; top: 8px; left: 8px; z-index: 3;
+      background: var(--fb-blue); color: #fff; font-size: 11px; font-weight: 800;
+      padding: 2px 7px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    }
     .story-tile img.story-bg {
       width: 100%; height: 100%; object-fit: cover; display: block;
     }
@@ -305,7 +310,16 @@
       background: var(--card); padding: 12px 14px 10px; margin-bottom: 10px;
       box-shadow: 0 1px 2px rgba(0,0,0,0.06);
     }
-    .post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .post-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .post-header-left { display: flex; align-items: center; gap: 10px; }
+    .post-header-actions { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 16px; font-weight: 800; }
+    .post-menu-btn, .post-dismiss-btn {
+      background: transparent; border: none; color: var(--muted);
+      border-radius: 50%; width: 30px; height: 30px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; font-weight: 800;
+    }
+    .post-menu-btn:hover, .post-dismiss-btn:hover { background: var(--soft); color: var(--text); }
+    .post-see-more { color: var(--muted); font-weight: 700; cursor: pointer; margin-left: 4px; }
     .mini-avatar {
       width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
       background: var(--fb-blue); color: #fff; font-weight: 700; font-size: 15px;
@@ -869,11 +883,9 @@
         </div>
       `;
 
-      const storyTilesHtml = storiesData.map((s) => `
+      const storyTilesHtml = storiesData.map((s, idx) => `
         <div class="story-tile" onclick="openStoryModal(${s.index})">
-          <div class="story-avatar-ring">
-            ${s.avatar ? `<img src="${escapeHtml(s.avatar)}" alt="${escapeHtml(s.author)}" />` : escapeHtml(s.initial)}
-          </div>
+          <div class="story-count-badge">${idx + 1}</div>
           <img class="story-bg" src="${escapeHtml(s.imageUrl)}" alt="${escapeHtml(s.author)}" loading="lazy" />
           <div class="story-scrim"></div>
           <div class="story-author-name">${escapeHtml(s.author)}</div>
@@ -938,16 +950,29 @@
           </div>
         `).join("");
 
+        const rawText = String(p.content || "");
+        const shouldTrim = rawText.length > 115;
+        const shortText = shouldTrim ? rawText.slice(0, 115).trimEnd() + "..." : rawText;
+
         return `
-          <div class="post-card">
+          <div class="post-card" id="post-card-${p.id}">
             <div class="post-header">
-              ${renderAvatarBadge(p.user_id, authorName)}
-              <div>
-                <span class="post-author">${escapeHtml(authorName)}</span>
-                <span class="post-time">${new Date(p.created_at).toLocaleString()}</span>
+              <div class="post-header-left">
+                ${renderAvatarBadge(p.user_id, authorName)}
+                <div>
+                  <span class="post-author">${escapeHtml(authorName)}</span>
+                  <span class="post-time">${new Date(p.created_at).toLocaleString()} • 🌐</span>
+                </div>
+              </div>
+              <div class="post-header-actions">
+                <button class="post-menu-btn" type="button" title="অপশন" onclick="focusComment('${p.id}')">•••</button>
+                <button class="post-dismiss-btn" type="button" title="লুকান" onclick="dismissPostCard('${p.id}')">✕</button>
               </div>
             </div>
-            <div class="post-text">${escapeHtml(p.content)}</div>
+            <div class="post-text">${shouldTrim
+              ? `<span id="post-short-${p.id}">${escapeHtml(shortText)}<span class="post-see-more" onclick="expandPostText('${p.id}')">See more</span></span><span id="post-full-${p.id}" class="hidden">${escapeHtml(rawText)}</span>`
+              : escapeHtml(rawText)
+            }</div>
             ${p.image_url ? `<img class="post-img" src="${escapeHtml(p.image_url)}" alt="Post image" loading="lazy" />` : ""}
             <div class="post-stats">
               <span>👍 ${likeCount} লাইক</span>
@@ -1028,6 +1053,19 @@
 
       const { likesByPost, likedByMe, commentsByPost } = await fetchFeedContext(posts);
       list.innerHTML = buildPostsHtml(posts, likesByPost, likedByMe, commentsByPost);
+    }
+
+    
+    function expandPostText(postId) {
+      const s = document.getElementById("post-short-" + postId);
+      const f = document.getElementById("post-full-" + postId);
+      if (s) s.classList.add("hidden");
+      if (f) f.classList.remove("hidden");
+    }
+
+    function dismissPostCard(postId) {
+      const card = document.getElementById("post-card-" + postId);
+      if (card) card.classList.add("hidden");
     }
 
     function focusComment(postId) {
