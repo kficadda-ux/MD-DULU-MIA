@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d6efd" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="DuluConnect" />
+  <title>DuluConnect</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f0f2f5; color: #1c1e21; }
+    header {
+      background: #0d6efd; color: #fff; padding: 14px 18px;
+      font-size: 20px; font-weight: 700; position: sticky; top: 0; z-index: 10;
+    }
+    .container { max-width: 540px; margin: 20px auto; padding: 0 14px 40px; }
+    .card {
+      background: #fff; border-radius: 12px; padding: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 14px;
+    }
+    h2 { margin: 0 0 6px; font-size: 22px; color: #0d6efd; text-align: center; }
+    .subtitle { margin: 0 0 16px; color: #65676b; font-size: 14px; text-align: center; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      flex: 1; padding: 10px; border: none; border-radius: 8px;
+      font-weight: 600; cursor: pointer; background: #e4e6eb; color: #1c1e21;
+    }
+    .tab-btn.active { background: #0d6efd; color: #fff; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 5px; }
+    input, textarea, select {
+      width: 100%; padding: 11px 12px; border: 1px solid #ccd0d5;
+      border-radius: 8px; font-size: 15px; background: #fff;
+    }
+    .primary-btn {
+      width: 100%; margin-top: 14px; padding: 12px; border: none;
+      border-radius: 8px; background: #0d6efd; color: #fff;
+      font-size: 16px; font-weight: 600; cursor: pointer;
+    }
+    .secondary-btn {
+      padding: 8px 12px; border: none; border-radius: 8px;
+      background: #e4e6eb; color: #1c1e21; font-weight: 600; cursor: pointer;
+    }
+    .error-box {
+      background: #fde8e8; color: #9b1c1c; border: 1px solid #f8b4b4;
+      padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 14px;
+    }
+    .info-box {
+      background: #e8f4fd; color: #084298; border: 1px solid #b6daff;
+      padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 14px;
+    }
+    .nav-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+    .nav-tabs button {
+      flex: 1; padding: 10px 6px; border: none; border-radius: 8px;
+      background: #fff; font-weight: 600; cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .nav-tabs button.active { background: #0d6efd; color: #fff; }
+    .post-item { border-top: 1px solid #e4e6eb; padding-top: 12px; margin-top: 12px; }
+    .post-meta { font-size: 12px; color: #65676b; margin-bottom: 6px; }
+    .msg-item { background: #f0f2f5; padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>DuluConnect</header>
+
+  <div class="container">
+    <div id="auth-section" class="card">
+      <h2>DuluConnect-এ স্বাগতম</h2>
+      <p class="subtitle">বন্ধুদের সাথে যুক্ত থাকুন, পোস্ট ও চ্যাট করুন</p>
+
+      <div class="tabs">
+        <button id="btn-show-login" class="tab-btn active" type="button" onclick="switchAuthTab('login')">লগইন</button>
+        <button id="btn-show-signup" class="tab-btn" type="button" onclick="switchAuthTab('signup')">নতুন অ্যাকাউন্ট</button>
+      </div>
+
+      <div id="auth-error" class="error-box hidden"></div>
+      <div id="auth-info" class="info-box hidden"></div>
+
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <label for="login-email">ইমেইল ঠিকানা</label>
+        <input id="login-email" type="email" required placeholder="example@gmail.com" />
+
+        <label for="login-password">পাসওয়ার্ড</label>
+        <input id="login-password" type="password" required placeholder="••••••" />
+
+        <button class="primary-btn" type="submit">লগইন করুন</button>
+      </form>
+
+      <form id="signup-form" class="hidden" onsubmit="handleSignup(event)">
+        <label for="signup-username">আপনার নাম (Username)</label>
+        <input id="signup-username" type="text" required placeholder="DuluConnect" />
+
+        <label for="signup-email">ইমেইল ঠিকানা</label>
+        <input id="signup-email" type="email" required placeholder="example@gmail.com" />
+
+        <label for="signup-password">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
+        <input id="signup-password" type="password" minlength="6" required placeholder="••••••" />
+
+        <button class="primary-btn" type="submit">অ্যাকাউন্ট খুলুন</button>
+      </form>
+    </div>
+
+    <div id="app-section" class="hidden">
+      <div class="nav-tabs">
+        <button id="nav-feed" class="active" type="button" onclick="switchAppTab('feed')">ফিড</button>
+        <button id="nav-chat" type="button" onclick="switchAppTab('chat')">চ্যাট</button>
+        <button id="nav-profile" type="button" onclick="switchAppTab('profile')">প্রোফাইল</button>
+        <button type="button" onclick="handleLogout()">লগআউট</button>
+      </div>
+
+      <div id="tab-feed" class="card">
+        <form onsubmit="createPost(event)">
+          <label for="post-content">নতুন পোস্ট লিখুন</label>
+          <textarea id="post-content" rows="3" required placeholder="আজ কী ভাবছেন?"></textarea>
+          <button class="primary-btn" type="submit">পোস্ট করুন</button>
+        </form>
+        <div id="posts-list"></div>
+      </div>
+
+      <div id="tab-chat" class="card hidden">
+        <label for="chat-receiver">যার সাথে চ্যাট করবেন</label>
+        <select id="chat-receiver" onchange="loadMessages()"></select>
+        <div id="messages-list" style="margin-top:12px;"></div>
+        <form onsubmit="sendMessage(event)" style="margin-top:10px;">
+          <input id="chat-input" type="text" required placeholder="বার্তা লিখুন..." />
+          <button class="primary-btn" type="submit">পাঠান</button>
+        </form>
+      </div>
+
+      <div id="tab-profile" class="card hidden">
+        <form onsubmit="saveProfile(event)">
+          <label for="profile-username">নাম</label>
+          <input id="profile-username" type="text" required />
+
+          <label for="profile-bio">বায়ো</label>
+          <textarea id="profile-bio" rows="3" placeholder="নিজের সম্পর্কে কিছু লিখুন..."></textarea>
+
+          <button class="primary-btn" type="submit">প্রোফাইল সেভ করুন</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://jjvhqdydhrfqzpgifpzs.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_cq8BomJ3NmSR4ZUMIYQ8tw_RMFeb4d0";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentUser = null;
+
+    function showAuthError(msg) {
+      const el = document.getElementById("auth-error");
+      el.textContent = "ত্রুটি: " + msg;
+      el.classList.remove("hidden");
+      document.getElementById("auth-info").classList.add("hidden");
+    }
+
+    function showAuthInfo(msg) {
+      const el = document.getElementById("auth-info");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      document.getElementById("auth-error").classList.add("hidden");
+    }
+
+    function clearAuthMessages() {
+      document.getElementById("auth-error").classList.add("hidden");
+      document.getElementById("auth-info").classList.add("hidden");
+    }
+
+    function switchAuthTab(tab) {
+      clearAuthMessages();
+      const isLogin = tab === "login";
+      document.getElementById("btn-show-login").classList.toggle("active", isLogin);
+      document.getElementById("btn-show-signup").classList.toggle("active", !isLogin);
+      document.getElementById("login-form").classList.toggle("hidden", !isLogin);
+      document.getElementById("signup-form").classList.toggle("hidden", isLogin);
+    }
+
+    function switchAppTab(tab) {
+      ["feed", "chat", "profile"].forEach((t) => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+        document.getElementById("nav-" + t).classList.toggle("active", t === tab);
+      });
+      if (tab === "feed") loadPosts();
+      if (tab === "chat") { loadUsersForChat(); loadMessages(); }
+      if (tab === "profile") loadProfile();
+    }
+
+    async function handleSignup(e) {
+      e.preventDefault();
+      clearAuthMessages();
+      const username = document.getElementById("signup-username").value.trim();
+      const email = document.getElementById("signup-email").value.trim();
+      const password = document.getElementById("signup-password").value;
+
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: { data: { username } }
+      });
+
+      if (error) return showAuthError(error.message);
+      if (data.session) {
+        await enterApp(data.session.user);
+      } else {
+        showAuthInfo("অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল ভেরিফিকেশন লিংক চেক করে লগইন করুন।");
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      clearAuthMessages();
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showAuthError(error.message);
+      await enterApp(data.user);
+    }
+
+    async function handleLogout() {
+      await sb.auth.signOut();
+      currentUser = null;
+      document.getElementById("app-section").classList.add("hidden");
+      document.getElementById("auth-section").classList.remove("hidden");
+    }
+
+    async function enterApp(user) {
+      currentUser = user;
+      document.getElementById("auth-section").classList.add("hidden");
+      document.getElementById("app-section").classList.remove("hidden");
+      await loadPosts();
+    }
+
+    async function createPost(e) {
+      e.preventDefault();
+      const content = document.getElementById("post-content").value.trim();
+      if (!content || !currentUser) return;
+      const { error } = await sb.from("posts").insert({ user_id: currentUser.id, content });
+      if (error) return alert("পোস্ট করা যায়নি: " + error.message);
+      document.getElementById("post-content").value = "";
+      await loadPosts();
+    }
+
+    async function loadPosts() {
+      const { data: posts, error } = await sb
+        .from("posts")
+        .select("id, content, created_at, user_id")
+        .order("created_at", { ascending: false });
+
+      const list = document.getElementById("posts-list");
+      if (error) {
+        list.innerHTML = "<p>পোস্ট লোড করা যায়নি।</p>";
+        return;
+      }
+      if (!posts || posts.length === 0) {
+        list.innerHTML = "<p style='color:#65676b;margin-top:12px;'>এখনো কোনো পোস্ট নেই।</p>";
+        return;
+      }
+      list.innerHTML = posts.map((p) => `
+        <div class="post-item">
+          <div class="post-meta">${new Date(p.created_at).toLocaleString()}</div>
+          <div>${escapeHtml(p.content)}</div>
+        </div>
+      `).join("");
+    }
+
+    async function loadUsersForChat() {
+      const { data: profiles } = await sb.from("profiles").select("id, username");
+      const select = document.getElementById("chat-receiver");
+      const others = (profiles || []).filter((u) => u.id !== currentUser.id);
+      if (others.length === 0) {
+        select.innerHTML = `<option value="">অন্য কোনো ইউজার পাওয়া যায়নি</option>`;
+        return;
+      }
+      select.innerHTML = others.map((u) => `
+        <option value="${u.id}">${escapeHtml(u.username || u.id)}</option>
+      `).join("");
+    }
+
+    async function sendMessage(e) {
+      e.preventDefault();
+      const receiverId = document.getElementById("chat-receiver").value;
+      const content = document.getElementById("chat-input").value.trim();
+      if (!receiverId || !content) return;
+      const { error } = await sb.from("messages").insert({
+        sender_id: currentUser.id,
+        receiver_id: receiverId,
+        content
+      });
+      if (error) return alert("বার্তা পাঠানো যায়নি: " + error.message);
+      document.getElementById("chat-input").value = "";
+      await loadMessages();
+    }
+
+    async function loadMessages() {
+      const receiverId = document.getElementById("chat-receiver").value;
+      const box = document.getElementById("messages-list");
+      if (!receiverId) {
+        box.innerHTML = "";
+        return;
+      }
+      const { data } = await sb
+        .from("messages")
+        .select("*")
+        .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${receiverId}),and(sender_id.eq.${receiverId},receiver_id.eq.${currentUser.id})`)
+        .order("created_at", { ascending: true });
+
+      box.innerHTML = (data || []).map((m) => `
+        <div class="msg-item">
+          <strong>${m.sender_id === currentUser.id ? "আপনি" : "বন্ধু"}:</strong> ${escapeHtml(m.content)}
+        </div>
+      `).join("");
+    }
+
+    async function loadProfile() {
+      const { data } = await sb.from("profiles").select("username, bio").eq("id", currentUser.id).single();
+      if (data) {
+        document.getElementById("profile-username").value = data.username || "";
+        document.getElementById("profile-bio").value = data.bio || "";
+      }
+    }
+
+    async function saveProfile(e) {
+      e.preventDefault();
+      const username = document.getElementById("profile-username").value.trim();
+      const bio = document.getElementById("profile-bio").value.trim();
+      const { error } = await sb.from("profiles").upsert({
+        id: currentUser.id,
+        username,
+        bio,
+        updated_at: new Date().toISOString()
+      });
+      if (error) return alert("প্রোফাইল সেভ হয়নি: " + error.message);
+      alert("প্রোফাইল সেভ হয়েছে!");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    (async () => {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session && session.user) {
+        await enterApp(session.user);
+      }
+    })();
+  </script>
+</body>
+</html>
