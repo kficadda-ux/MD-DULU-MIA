@@ -14,6 +14,7 @@
     :root {
       --fb-blue: #1877f2;
       --fb-blue-dark: #145dbf;
+      --fb-green: #45bd62;
       --bg: #f0f2f5;
       --card: #ffffff;
       --text: #050505;
@@ -23,19 +24,21 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
+
     header {
       background: #ffffff; color: var(--text); padding: 10px 14px;
       position: sticky; top: 0; z-index: 30;
       display: flex; align-items: center; justify-content: space-between;
       border-bottom: 1px solid var(--border);
     }
-    .brand-title { font-size: 22px; font-weight: 800; color: var(--fb-blue); letter-spacing: -0.3px; }
+    .brand-title { font-size: 24px; font-weight: 900; color: var(--fb-blue); letter-spacing: -0.6px; }
     .header-right { display: flex; align-items: center; gap: 8px; }
     .header-sub { font-size: 12px; color: var(--muted); font-weight: 600; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .install-btn {
       background: var(--fb-blue); color: #ffffff; border: none; border-radius: 6px;
       padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
+
     .container { max-width: 600px; margin: 0 auto; padding-bottom: 64px; }
     .card {
       background: var(--card); padding: 14px; margin-bottom: 10px;
@@ -43,8 +46,9 @@
     }
     @media (min-width: 620px) {
       .container { margin-top: 12px; }
-      .card, .post-card { border-radius: 10px; }
+      .card, .post-card, .stories-card { border-radius: 10px; }
     }
+
     h2 { margin: 0 0 6px; font-size: 22px; color: var(--fb-blue); text-align: center; }
     .subtitle { margin: 0 0 16px; color: var(--muted); font-size: 14px; text-align: center; }
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
@@ -57,10 +61,6 @@
     input[type="text"], input[type="email"], input[type="password"], textarea, select {
       width: 100%; padding: 11px 12px; border: 1px solid #ccd0d5;
       border-radius: 8px; font-size: 15px; background: #fff; color: var(--text);
-    }
-    input[type="file"] {
-      width: 100%; padding: 8px; border: 1px dashed #bcc0c4;
-      border-radius: 8px; background: #f7f8fa; font-size: 13px; margin-top: 6px;
     }
     .primary-btn {
       width: 100%; margin-top: 12px; padding: 10px 14px; border: none;
@@ -77,6 +77,7 @@
       background: #e8f4fd; color: #084298; border: 1px solid #b6daff;
       padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 14px;
     }
+
     .nav-tabs {
       display: flex; background: #fff; border-bottom: 1px solid var(--border);
       position: sticky; top: 49px; z-index: 25;
@@ -86,6 +87,118 @@
       background: transparent; font-weight: 700; font-size: 13px; cursor: pointer; color: var(--muted);
     }
     .nav-tabs button.active { color: var(--fb-blue); border-bottom-color: var(--fb-blue); }
+
+    /* Facebook-style Composer ("What's on your mind?") */
+    .composer-card { background: #fff; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+    .composer-top { display: flex; align-items: center; gap: 10px; }
+    .composer-pill-btn {
+      flex: 1; text-align: left; background: var(--soft); border: 1px solid #e4e6eb;
+      border-radius: 22px; padding: 10px 14px; font-size: 15px; color: var(--muted);
+      cursor: pointer; font-weight: 500;
+    }
+    .composer-pill-btn:hover { background: #e4e6eb; }
+    .composer-photo-quick {
+      background: transparent; border: none; border-radius: 8px;
+      padding: 8px; font-size: 20px; cursor: pointer; color: var(--fb-green);
+    }
+    .composer-photo-quick:hover { background: var(--soft); }
+    .composer-expanded { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .composer-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .photo-pick-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--soft); color: var(--text); border-radius: 8px;
+      padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .photo-pick-btn:hover { background: #e4e6eb; }
+    .file-chosen-name { font-size: 12px; color: var(--muted); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .composer-actions-right { display: flex; gap: 8px; margin-left: auto; }
+    .cancel-mini-btn {
+      background: #e4e6eb; color: var(--text); border: none; border-radius: 8px;
+      padding: 9px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .submit-mini-btn {
+      background: var(--fb-blue); color: #fff; border: none; border-radius: 8px;
+      padding: 9px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .submit-mini-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Facebook-style Stories Strip */
+    .stories-card {
+      background: #fff; padding: 12px 10px; margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+    .stories-strip {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+    .story-tile {
+      position: relative; width: 108px; height: 182px; border-radius: 12px;
+      overflow: hidden; flex-shrink: 0; background: #1c1e21; color: #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.14); cursor: pointer;
+    }
+    .story-tile img.story-bg {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .story-gradient-fallback {
+      width: 100%; height: 100%;
+      background: linear-gradient(160deg, #1877f2 0%, #0d47a1 100%);
+    }
+    .story-scrim {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.05) 45%, rgba(0,0,0,0.68) 100%);
+      pointer-events: none;
+    }
+    .story-create-card { background: #fff; color: var(--text); border: 1px solid #e4e6eb; }
+    .story-create-top { height: 122px; overflow: hidden; background: #e4e6eb; }
+    .story-create-top img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .story-create-bottom {
+      position: relative; height: 60px; background: #fff;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      padding-bottom: 8px;
+    }
+    .story-plus-badge {
+      position: absolute; top: -16px; left: 50%; transform: translateX(-50%);
+      width: 32px; height: 32px; border-radius: 50%; background: var(--fb-blue);
+      color: #fff; border: 3px solid #fff; font-size: 20px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; line-height: 1;
+    }
+    .story-create-label { font-size: 12px; font-weight: 700; color: var(--text); text-align: center; }
+    .story-avatar-ring {
+      position: absolute; top: 8px; left: 8px; z-index: 2;
+      width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--fb-blue);
+      overflow: hidden; background: var(--fb-blue); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800;
+    }
+    .story-avatar-ring img { width: 100%; height: 100%; object-fit: cover; }
+    .story-author-name {
+      position: absolute; bottom: 8px; left: 8px; right: 8px; z-index: 2;
+      font-size: 12px; font-weight: 700; color: #fff; line-height: 1.25;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    }
+
+    /* Story Viewer Modal */
+    .story-modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 60;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .story-modal-box {
+      width: 100%; max-width: 420px; max-height: 86vh; background: #18191a;
+      border-radius: 14px; overflow: hidden; position: relative; color: #fff;
+      display: flex; flex-direction: column;
+    }
+    .story-modal-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; background: rgba(0,0,0,0.45);
+    }
+    .story-modal-user { font-weight: 700; font-size: 14px; }
+    .story-close-btn {
+      background: rgba(255,255,255,0.18); color: #fff; border: none;
+      border-radius: 50%; width: 32px; height: 32px; font-size: 16px;
+      font-weight: 700; cursor: pointer;
+    }
+    .story-modal-img { width: 100%; max-height: 70vh; object-fit: contain; background: #000; }
+    .story-modal-caption { padding: 12px 14px; font-size: 14px; line-height: 1.4; }
 
     /* Facebook-style Profile Header */
     .profile-shell { background: #fff; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
@@ -138,43 +251,44 @@
       font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 5px;
     }
 
+    /* Facebook-style Post Card */
     .post-card {
-      background: var(--card); padding: 14px; margin-bottom: 10px;
+      background: var(--card); padding: 12px 14px 10px; margin-bottom: 10px;
       box-shadow: 0 1px 2px rgba(0,0,0,0.06);
     }
     .post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
     .mini-avatar {
-      width: 38px; height: 38px; border-radius: 50%; object-fit: cover;
+      width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
       background: var(--fb-blue); color: #fff; font-weight: 700; font-size: 15px;
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .post-author { font-weight: 700; font-size: 15px; color: var(--text); display: block; }
+    .post-author { font-weight: 700; font-size: 15px; color: var(--text); display: block; line-height: 1.25; }
     .post-time { font-size: 12px; color: var(--muted); }
     .post-text { font-size: 15px; line-height: 1.45; white-space: pre-wrap; margin-bottom: 10px; }
     .post-img {
-      width: 100%; max-height: 440px; object-fit: cover;
-      border-radius: 8px; margin-bottom: 10px; border: 1px solid var(--border);
+      width: 100%; max-height: 460px; object-fit: cover;
+      border-radius: 8px; margin-bottom: 8px; border: 1px solid #eef0f2; display: block;
     }
     .post-stats {
       display: flex; justify-content: space-between; font-size: 13px;
       color: var(--muted); padding: 6px 2px 8px; border-bottom: 1px solid var(--border);
     }
-    .post-actions { display: flex; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--border); }
+    .post-actions { display: flex; gap: 4px; padding: 3px 0; border-bottom: 1px solid var(--border); }
     .action-btn {
       flex: 1; padding: 8px; border: none; border-radius: 6px;
       background: transparent; color: var(--muted); font-weight: 700;
-      font-size: 13px; cursor: pointer;
+      font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
     }
     .action-btn:hover { background: var(--soft); }
     .action-btn.liked { color: var(--fb-blue); }
     .comments-box { margin-top: 8px; }
     .comment-item {
-      background: var(--soft); padding: 8px 11px; border-radius: 12px;
-      margin-bottom: 6px; font-size: 13px;
+      background: var(--soft); padding: 8px 12px; border-radius: 14px;
+      margin-bottom: 6px; font-size: 13px; line-height: 1.35;
     }
     .comment-author { font-weight: 700; margin-right: 6px; }
     .comment-form { display: flex; gap: 8px; margin-top: 8px; }
-    .comment-form input { flex: 1; padding: 8px 12px; font-size: 14px; margin: 0; border-radius: 18px; }
+    .comment-form input { flex: 1; padding: 8px 12px; font-size: 14px; margin: 0; border-radius: 18px; background: var(--soft); border: none; }
     .comment-form button {
       padding: 8px 14px; border: none; border-radius: 18px;
       background: var(--fb-blue); color: #fff; font-weight: 700; cursor: pointer;
@@ -238,17 +352,42 @@
       </div>
 
       <div id="tab-feed">
-        <div class="card">
-          <form onsubmit="createPost(event)">
-            <label for="post-content">নতুন পোস্ট লিখুন</label>
-            <textarea id="post-content" rows="3" required placeholder="আজ কী ভাবছেন?"></textarea>
+        <!-- Facebook-style Composer -->
+        <div class="composer-card">
+          <div class="composer-top">
+            <div id="composer-avatar-slot"></div>
+            <button id="composer-trigger-btn" class="composer-pill-btn" type="button" onclick="openComposer(false)">
+              আপনার মনে কী চলছে?
+            </button>
+            <button class="composer-photo-quick" type="button" title="ছবি যুক্ত করুন" onclick="openComposer(true)">
+              🖼️
+            </button>
+          </div>
 
-            <label for="post-image">ছবি যুক্ত করুন (ঐচ্ছিক)</label>
-            <input id="post-image" type="file" accept="image/*" />
+          <form id="composer-form" class="composer-expanded hidden" onsubmit="createPost(event)">
+            <textarea id="post-content" rows="3" required placeholder="আপনার মনে কী চলছে?"></textarea>
+            <input id="post-image" type="file" accept="image/*" class="hidden" onchange="updateChosenFileLabel()" />
 
-            <button id="post-submit-btn" class="primary-btn" type="submit">পোস্ট করুন</button>
+            <div class="composer-footer">
+              <label for="post-image" class="photo-pick-btn" style="margin:0;">
+                <span>🖼️ ছবি</span>
+              </label>
+              <span id="post-file-label" class="file-chosen-name">কোনো ছবি নির্বাচিত নয়</span>
+
+              <div class="composer-actions-right">
+                <button class="cancel-mini-btn" type="button" onclick="closeComposer()">বাতিল</button>
+                <button id="post-submit-btn" class="submit-mini-btn" type="submit">পোস্ট করুন</button>
+              </div>
+            </div>
           </form>
         </div>
+
+        <!-- Facebook-style Stories Strip -->
+        <div class="stories-card">
+          <input id="story-file-input" type="file" accept="image/*" class="hidden" onchange="handleStoryUpload(event)" />
+          <div id="stories-strip" class="stories-strip"></div>
+        </div>
+
         <div id="posts-list"></div>
       </div>
 
@@ -318,6 +457,18 @@
     </div>
   </div>
 
+  <!-- Story Viewer Modal -->
+  <div id="story-modal" class="story-modal hidden" onclick="closeStoryModal(event)">
+    <div class="story-modal-box" onclick="event.stopPropagation()">
+      <div class="story-modal-top">
+        <span id="story-modal-author" class="story-modal-user"></span>
+        <button class="story-close-btn" type="button" onclick="closeStoryModal()">✕</button>
+      </div>
+      <img id="story-modal-img" class="story-modal-img" alt="Story photo" />
+      <div id="story-modal-caption" class="story-modal-caption"></div>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = "https://jjvhqdydhrfqzpgifpzs.supabase.co";
     const SUPABASE_KEY = "sb_publishable_cq8BomJ3NmSR4ZUMIYQ8tw_RMFeb4d0";
@@ -326,6 +477,7 @@
     let currentUser = null;
     let profilesMap = {};
     let avatarsMap = {};
+    let storiesData = [];
     let currentCoverUrl = "";
     let currentAvatarUrl = "";
     let deferredPrompt = null;
@@ -355,6 +507,35 @@
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("/MD-DULU-MIA/sw.js").catch(() => {});
       });
+    }
+
+    function openComposer(pickPhotoImmediately) {
+      const form = document.getElementById("composer-form");
+      const trigger = document.getElementById("composer-trigger-btn");
+      form.classList.remove("hidden");
+      trigger.classList.add("hidden");
+      const txt = document.getElementById("post-content");
+      if (txt) txt.focus();
+      if (pickPhotoImmediately) {
+        const fi = document.getElementById("post-image");
+        if (fi) fi.click();
+      }
+    }
+
+    function closeComposer() {
+      const form = document.getElementById("composer-form");
+      const trigger = document.getElementById("composer-trigger-btn");
+      form.classList.add("hidden");
+      trigger.classList.remove("hidden");
+      document.getElementById("post-content").value = "";
+      document.getElementById("post-image").value = "";
+      document.getElementById("post-file-label").textContent = "কোনো ছবি নির্বাচিত নয়";
+    }
+
+    function updateChosenFileLabel() {
+      const fi = document.getElementById("post-image");
+      const lbl = document.getElementById("post-file-label");
+      lbl.textContent = (fi.files && fi.files[0]) ? fi.files[0].name : "কোনো ছবি নির্বাচিত নয়";
     }
 
     function showAuthError(msg) {
@@ -398,8 +579,7 @@
     function focusPostBox() {
       switchAppTab("feed");
       setTimeout(() => {
-        const el = document.getElementById("post-content");
-        if (el) el.focus();
+        openComposer(false);
       }, 60);
     }
 
@@ -459,6 +639,14 @@
         profilesMap[p.id] = p.username || "DuluConnect User";
         if (p.avatar_url) avatarsMap[p.id] = p.avatar_url;
       });
+      updateComposerAvatar();
+    }
+
+    function updateComposerAvatar() {
+      const slot = document.getElementById("composer-avatar-slot");
+      if (!slot || !currentUser) return;
+      const name = profilesMap[currentUser.id] || currentUser.email || "D";
+      slot.innerHTML = renderAvatarBadge(currentUser.id, name);
     }
 
     async function enterApp(user) {
@@ -505,8 +693,7 @@
         });
         if (error) throw error;
 
-        document.getElementById("post-content").value = "";
-        fileInput.value = "";
+        closeComposer();
         await loadPosts();
       } catch (err) {
         alert("পোস্ট করা যায়নি: " + (err.message || err));
@@ -514,6 +701,82 @@
         btn.disabled = false;
         btn.textContent = "পোস্ট করুন";
       }
+    }
+
+    function renderStoriesStrip(posts) {
+      const strip = document.getElementById("stories-strip");
+      if (!strip || !currentUser) return;
+
+      const myName = profilesMap[currentUser.id] || currentUser.email || "D";
+      const myAvatar = avatarsMap[currentUser.id] || "";
+      const myInitial = myName.trim().charAt(0).toUpperCase() || "D";
+
+      const photoPosts = (posts || []).filter((p) => !!p.image_url);
+      storiesData = photoPosts.slice(0, 12).map((p, idx) => ({
+        index: idx,
+        author: profilesMap[p.user_id] || "DuluConnect User",
+        avatar: avatarsMap[p.user_id] || "",
+        initial: (profilesMap[p.user_id] || "D").trim().charAt(0).toUpperCase() || "D",
+        imageUrl: p.image_url,
+        caption: p.content || ""
+      }));
+
+      const createCardHtml = `
+        <div class="story-tile story-create-card" onclick="document.getElementById('story-file-input').click()">
+          <div class="story-create-top">
+            ${myAvatar ? `<img src="${escapeHtml(myAvatar)}" alt="Create story" />` : `<div class="story-gradient-fallback"></div>`}
+          </div>
+          <div class="story-create-bottom">
+            <div class="story-plus-badge">+</div>
+            <div class="story-create-label">Create story</div>
+          </div>
+        </div>
+      `;
+
+      const storyTilesHtml = storiesData.map((s) => `
+        <div class="story-tile" onclick="openStoryModal(${s.index})">
+          <div class="story-avatar-ring">
+            ${s.avatar ? `<img src="${escapeHtml(s.avatar)}" alt="${escapeHtml(s.author)}" />` : escapeHtml(s.initial)}
+          </div>
+          <img class="story-bg" src="${escapeHtml(s.imageUrl)}" alt="${escapeHtml(s.author)}" loading="lazy" />
+          <div class="story-scrim"></div>
+          <div class="story-author-name">${escapeHtml(s.author)}</div>
+        </div>
+      `).join("");
+
+      strip.innerHTML = createCardHtml + storyTilesHtml;
+    }
+
+    async function handleStoryUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !currentUser) return;
+      try {
+        const imageUrl = await uploadImageToBucket(file, "stories");
+        const { error } = await sb.from("posts").insert({
+          user_id: currentUser.id,
+          content: "স্টোরি শেয়ার করেছেন ✨",
+          image_url: imageUrl
+        });
+        if (error) throw error;
+        await loadPosts();
+      } catch (err) {
+        alert("স্টোরি যুক্ত করা যায়নি: " + (err.message || err));
+      } finally {
+        e.target.value = "";
+      }
+    }
+
+    function openStoryModal(idx) {
+      const s = storiesData[idx];
+      if (!s) return;
+      document.getElementById("story-modal-author").textContent = s.author;
+      document.getElementById("story-modal-img").src = s.imageUrl;
+      document.getElementById("story-modal-caption").textContent = s.caption;
+      document.getElementById("story-modal").classList.remove("hidden");
+    }
+
+    function closeStoryModal() {
+      document.getElementById("story-modal").classList.add("hidden");
     }
 
     function renderAvatarBadge(userId, name) {
@@ -551,15 +814,15 @@
             <div class="post-text">${escapeHtml(p.content)}</div>
             ${p.image_url ? `<img class="post-img" src="${escapeHtml(p.image_url)}" alt="Post image" loading="lazy" />` : ""}
             <div class="post-stats">
-              <span>${likeCount} লাইক</span>
+              <span>👍 ${likeCount} লাইক</span>
               <span>${postComments.length} কমেন্ট</span>
             </div>
             <div class="post-actions">
               <button class="action-btn ${isLiked ? "liked" : ""}" type="button" onclick="toggleLike('${p.id}')">
-                ${isLiked ? "লাইক দেওয়া হয়েছে" : "লাইক"}
+                <span>${isLiked ? "👍 লাইক দেওয়া হয়েছে" : "👍 লাইক"}</span>
               </button>
               <button class="action-btn" type="button" onclick="focusComment('${p.id}')">
-                কমেন্ট
+                <span>💬 কমেন্ট</span>
               </button>
             </div>
             <div class="comments-box">
@@ -615,9 +878,13 @@
         .order("created_at", { ascending: false });
 
       if (error) {
+        renderStoriesStrip([]);
         list.innerHTML = "<div class='card'><p>পোস্ট লোড করা যায়নি।</p></div>";
         return;
       }
+
+      renderStoriesStrip(posts || []);
+
       if (!posts || posts.length === 0) {
         list.innerHTML = "<div class='card'><p style='color:#65676b;margin:0;'>এখনো কোনো পোস্ট নেই।</p></div>";
         return;
