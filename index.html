@@ -383,8 +383,8 @@
       <div id="auth-info" class="info-box hidden"></div>
 
       <form id="login-form" onsubmit="handleLogin(event)">
-        <label for="login-email">ইমেইল ঠিকানা</label>
-        <input id="login-email" type="email" required placeholder="example@gmail.com" />
+        <label for="login-email">মোবাইল নাম্বার বা জিমেইল</label>
+        <input id="login-email" type="text" required placeholder="01XXXXXXXXX অথবা example@gmail.com" />
 
         <label for="login-password">পাসওয়ার্ড</label>
         <input id="login-password" type="password" required placeholder="••••••" />
@@ -396,7 +396,10 @@
         <label for="signup-username">আপনার নাম (Username)</label>
         <input id="signup-username" type="text" required placeholder="DuluConnect" />
 
-        <label for="signup-email">ইমেইল ঠিকানা</label>
+        <label for="signup-phone">মোবাইল নাম্বার</label>
+        <input id="signup-phone" type="tel" required placeholder="01XXXXXXXXX" />
+
+        <label for="signup-email">জিমেইল ঠিকানা</label>
         <input id="signup-email" type="email" required placeholder="example@gmail.com" />
 
         <label for="signup-password">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
@@ -495,6 +498,7 @@
             </div>
 
             <div class="profile-details-card">
+              <div id="profile-phone-info"></div>
               <div id="profile-email-info"></div>
               <div>প্ল্যাটফর্ম: DuluConnect Web &amp; PWA</div>
             </div>
@@ -505,6 +509,9 @@
           <form onsubmit="saveProfile(event)">
             <label for="profile-username">নাম</label>
             <input id="profile-username" type="text" required />
+
+            <label for="profile-phone">মোবাইল নাম্বার</label>
+            <input id="profile-phone" type="tel" placeholder="01XXXXXXXXX" />
 
             <label for="profile-bio">বায়ো</label>
             <textarea id="profile-bio" rows="3" placeholder="নিজের সম্পর্কে কিছু লিখুন..."></textarea>
@@ -743,34 +750,52 @@
       }
     }
 
+    function normalizePhoneOrEmail(rawInput) {
+      const val = String(rawInput || "").trim();
+      if (val.includes("@")) return val;
+      const digits = val.replace(/[^0-9]/g, "");
+      if (digits.length >= 8) return `${digits}@phone.duluconnect.local`;
+      return val;
+    }
+
     async function handleSignup(e) {
       e.preventDefault();
       clearAuthMessages();
       const username = document.getElementById("signup-username").value.trim();
+      const phone = document.getElementById("signup-phone").value.trim();
       const email = document.getElementById("signup-email").value.trim();
       const password = document.getElementById("signup-password").value;
 
       const { data, error } = await sb.auth.signUp({
         email,
         password,
-        options: { data: { username } }
+        options: { data: { username, phone, contact_email: email } }
       });
 
       if (error) return showAuthError(error.message);
       if (data.session) {
+        try {
+          await sb.from("profiles").upsert({
+            id: data.session.user.id,
+            username,
+            phone,
+            updated_at: new Date().toISOString()
+          });
+        } catch (_) {}
         await enterApp(data.session.user);
       } else {
-        showAuthInfo("অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল ভেরিফিকেশন লিংক চেক করে লগইন করুন।");
+        showAuthInfo("অ্যাকাউন্ট তৈরি হয়েছে। জিমেইল ভেরিফিকেশন লিংক চেক করে লগইন করুন (মোবাইল নাম্বারও যুক্ত রাখা হয়েছে)।");
       }
     }
 
     async function handleLogin(e) {
       e.preventDefault();
       clearAuthMessages();
-      const email = document.getElementById("login-email").value.trim();
+      const identifier = document.getElementById("login-email").value.trim();
       const password = document.getElementById("login-password").value;
+      const loginEmail = normalizePhoneOrEmail(identifier);
 
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      const { data, error } = await sb.auth.signInWithPassword({ email: loginEmail, password });
       if (error) return showAuthError(error.message);
       await enterApp(data.user);
     }
@@ -1157,11 +1182,15 @@
       `).join("");
     }
 
-    function renderProfileVisuals(username, bio, avatarUrl, coverUrl) {
+    function renderProfileVisuals(username, bio, avatarUrl, coverUrl, phone) {
       const safeName = username || "DuluConnect";
+      const safePhone = phone || (currentUser && currentUser.user_metadata && currentUser.user_metadata.phone) || "";
+      const safeEmail = (currentUser && currentUser.user_metadata && currentUser.user_metadata.contact_email) || (currentUser && currentUser.email) || "";
       document.getElementById("profile-display-name").textContent = safeName;
       document.getElementById("profile-display-bio").textContent = bio || "";
-      document.getElementById("profile-email-info").textContent = currentUser && currentUser.email ? "ইমেইল: " + currentUser.email : "";
+      const phoneEl = document.getElementById("profile-phone-info");
+      if (phoneEl) phoneEl.textContent = safePhone ? "মোবাইল নাম্বার: " + safePhone : "মোবাইল নাম্বার: যুক্ত করা হয়নি";
+      document.getElementById("profile-email-info").textContent = safeEmail ? "জিমেইল: " + safeEmail : "";
 
       const avatarImg = document.getElementById("profile-avatar-preview");
       const avatarInit = document.getElementById("profile-avatar-initial");
@@ -1191,18 +1220,21 @@
       if (!currentUser) return;
       const { data } = await sb
         .from("profiles")
-        .select("username, bio, avatar_url, cover_url")
+        .select("*")
         .eq("id", currentUser.id)
         .maybeSingle();
 
       const username = (data && data.username) || currentUser.user_metadata?.username || "DuluConnect";
+      const phone = (data && data.phone) || currentUser.user_metadata?.phone || "";
       const bio = (data && data.bio) || "";
       currentAvatarUrl = (data && data.avatar_url) || "";
       currentCoverUrl = (data && data.cover_url) || "";
 
       document.getElementById("profile-username").value = username;
+      const phoneInput = document.getElementById("profile-phone");
+      if (phoneInput) phoneInput.value = phone;
       document.getElementById("profile-bio").value = bio;
-      renderProfileVisuals(username, bio, currentAvatarUrl, currentCoverUrl);
+      renderProfileVisuals(username, bio, currentAvatarUrl, currentCoverUrl, phone);
 
       const myPostsBox = document.getElementById("my-posts-list");
       const { data: myPosts } = await sb
@@ -1219,7 +1251,7 @@
       myPostsBox.innerHTML = buildPostsHtml(myPosts, likesByPost, likedByMe, commentsByPost);
     }
 
-    async function persistProfileRecord(username, bio, avatarUrl, coverUrl) {
+    async function persistProfileRecord(username, bio, avatarUrl, coverUrl, phone) {
       const payload = {
         id: currentUser.id,
         username,
@@ -1227,17 +1259,17 @@
         avatar_url: avatarUrl,
         updated_at: new Date().toISOString()
       };
-      if (coverUrl !== undefined) {
-        payload.cover_url = coverUrl;
+      if (phone !== undefined) payload.phone = phone;
+      if (coverUrl !== undefined) payload.cover_url = coverUrl;
+
+      let { error } = await sb.from("profiles").upsert(payload);
+      if (error && (String(error.message || "").includes("cover_url") || String(error.message || "").includes("phone"))) {
+        if (String(error.message || "").includes("cover_url")) delete payload.cover_url;
+        if (String(error.message || "").includes("phone")) delete payload.phone;
+        const retry = await sb.from("profiles").upsert(payload);
+        error = retry.error;
       }
-      const { error } = await sb.from("profiles").upsert(payload);
-      if (error && coverUrl !== undefined && String(error.message || "").includes("cover_url")) {
-        delete payload.cover_url;
-        const { error: fallbackErr } = await sb.from("profiles").upsert(payload);
-        if (fallbackErr) throw fallbackErr;
-      } else if (error) {
-        throw error;
-      }
+      if (error) throw error;
     }
 
     async function handleMediaUpload(e, kind) {
@@ -1269,13 +1301,14 @@
     async function saveProfile(e) {
       e.preventDefault();
       const username = document.getElementById("profile-username").value.trim();
+      const phone = (document.getElementById("profile-phone") && document.getElementById("profile-phone").value.trim()) || "";
       const bio = document.getElementById("profile-bio").value.trim();
       try {
-        await persistProfileRecord(username, bio, currentAvatarUrl, currentCoverUrl);
+        await persistProfileRecord(username, bio, currentAvatarUrl, currentCoverUrl, phone);
         profilesMap[currentUser.id] = username;
         if (currentAvatarUrl) avatarsMap[currentUser.id] = currentAvatarUrl;
         document.getElementById("header-user").textContent = username;
-        renderProfileVisuals(username, bio, currentAvatarUrl, currentCoverUrl);
+        renderProfileVisuals(username, bio, currentAvatarUrl, currentCoverUrl, phone);
         alert("প্রোফাইল সেভ হয়েছে!");
       } catch (err) {
         alert("প্রোফাইল সেভ হয়নি: " + (err.message || err));
