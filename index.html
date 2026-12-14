@@ -356,6 +356,58 @@
     }
 
     /* Facebook-style Post Card */
+    .feed-pymk-card {
+      background: #fff; padding: 12px 14px 14px; margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+    @media (min-width: 620px) { .feed-pymk-card { border-radius: 10px; } }
+    .feed-pymk-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .feed-pymk-title-wrap { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; color: var(--text); }
+    .feed-pymk-controls { display: flex; align-items: center; gap: 4px; color: var(--muted); }
+    .feed-pymk-carousel {
+      display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+    .feed-pymk-item {
+      width: 210px; flex-shrink: 0; border: 1px solid #e4e6eb; border-radius: 12px;
+      overflow: hidden; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .feed-pymk-photo-box {
+      width: 100%; height: 185px; background: #e4e6eb; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .feed-pymk-photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .feed-pymk-init-photo {
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, #1877f2 0%, #42a5f5 100%);
+      color: #fff; font-size: 48px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .feed-pymk-body { padding: 10px; }
+    .feed-pymk-name { font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .feed-pymk-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .feed-pymk-btns { display: flex; gap: 6px; }
+    .feed-pymk-add {
+      flex: 1; background: var(--fb-blue); color: #fff; border: none; border-radius: 7px;
+      padding: 8px 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .feed-pymk-rem {
+      flex: 1; background: #e4e6eb; color: var(--text); border: none; border-radius: 7px;
+      padding: 8px 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .feed-pymk-see-all {
+      margin-top: 10px; padding-top: 8px; border-top: 1px solid #f0f2f5;
+      text-align: center;
+    }
+    .feed-pymk-see-all-btn {
+      background: transparent; border: none; color: var(--muted);
+      font-size: 14px; font-weight: 700; cursor: pointer; padding: 4px 10px;
+    }
+    .feed-pymk-see-all-btn:hover { color: var(--text); }
     .post-card {
       background: var(--card); padding: 12px 14px 10px; margin-bottom: 10px;
       box-shadow: 0 1px 2px rgba(0,0,0,0.06);
@@ -530,6 +582,7 @@
           <div id="stories-strip" class="stories-strip"></div>
         </div>
 
+        <div id="feed-pymk-slot"></div>
         <div id="posts-list"></div>
       </div>
 
@@ -1418,6 +1471,119 @@
 
       const { likesByPost, likedByMe, commentsByPost } = await fetchFeedContext(posts);
       list.innerHTML = buildPostsHtml(posts, likesByPost, likedByMe, commentsByPost);
+      await renderFeedPeopleYouMayKnow();
+    }
+
+    let feedPymkDismissed = false;
+
+    async function renderFeedPeopleYouMayKnow() {
+      const slot = document.getElementById("feed-pymk-slot");
+      if (!slot || !currentUser || feedPymkDismissed) {
+        if (slot) slot.innerHTML = "";
+        return;
+      }
+
+      const { allProfiles, friendships } = await fetchFriendshipsData();
+      const relMap = {};
+      (friendships || []).forEach((f) => {
+        const otherId = f.requester_id === currentUser.id ? f.addressee_id : f.requester_id;
+        relMap[otherId] = f;
+      });
+
+      const candidates = allProfiles
+        .filter((u) => !hiddenSuggestions.has(u.id))
+        .slice(0, 8);
+
+      if (candidates.length === 0) {
+        slot.innerHTML = "";
+        return;
+      }
+
+      const cardsHtml = candidates.map((u) => {
+        const name = u.username || "DuluConnect User";
+        const initial = name.trim().charAt(0).toUpperCase() || "D";
+        const av = avatarsMap[u.id] || u.avatar_url || "";
+        const rel = relMap[u.id];
+
+        const photoHtml = av
+          ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(name)}" loading="lazy" />`
+          : `<div class="feed-pymk-init-photo">${escapeHtml(initial)}</div>`;
+
+        let subText = "DuluConnect Member";
+        let actionBtnsHtml = `
+          <button class="feed-pymk-add" type="button" onclick="sendFeedFriendRequest('${u.id}')">Add friend</button>
+          <button class="feed-pymk-rem" type="button" onclick="hideFeedPymkUser('${u.id}')">Remove</button>
+        `;
+
+        if (rel && rel.status === "accepted") {
+          subText = "Friends";
+          actionBtnsHtml = `<button class="feed-pymk-add" type="button" onclick="openChatWithUser('${u.id}')">Message</button>`;
+        } else if (rel && rel.status === "pending" && rel.requester_id === currentUser.id) {
+          subText = "Request sent";
+          actionBtnsHtml = `<button class="feed-pymk-rem" type="button" onclick="cancelFeedFriendRequest('${rel.id}')">Cancel request</button>`;
+        } else if (rel && rel.status === "pending" && rel.addressee_id === currentUser.id) {
+          subText = "Sent you a request";
+          actionBtnsHtml = `
+            <button class="feed-pymk-add" type="button" onclick="acceptFeedFriendRequest('${rel.id}')">Confirm</button>
+            <button class="feed-pymk-rem" type="button" onclick="cancelFeedFriendRequest('${rel.id}')">Delete</button>
+          `;
+        }
+
+        return `
+          <div class="feed-pymk-item">
+            <div class="feed-pymk-photo-box">${photoHtml}</div>
+            <div class="feed-pymk-body">
+              <div class="feed-pymk-name">${escapeHtml(name)}</div>
+              <div class="feed-pymk-sub">${escapeHtml(subText)}</div>
+              <div class="feed-pymk-btns">${actionBtnsHtml}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      slot.innerHTML = `
+        <div class="feed-pymk-card">
+          <div class="feed-pymk-header">
+            <div class="feed-pymk-title-wrap">
+              <span>👥</span>
+              <span>People you may know</span>
+            </div>
+            <div class="feed-pymk-controls">
+              <button class="post-menu-btn" type="button" title="সব দেখুন" onclick="switchAppTab('friends'); setFriendsFilter('suggestions');">•••</button>
+              <button class="post-dismiss-btn" type="button" title="লুকান" onclick="dismissFeedPymk()">✕</button>
+            </div>
+          </div>
+          <div class="feed-pymk-carousel">${cardsHtml}</div>
+          <div class="feed-pymk-see-all">
+            <button class="feed-pymk-see-all-btn" type="button" onclick="switchAppTab('friends'); setFriendsFilter('suggestions');">See all &rsaquo;</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function hideFeedPymkUser(userId) {
+      hiddenSuggestions.add(userId);
+      renderFeedPeopleYouMayKnow();
+    }
+
+    function dismissFeedPymk() {
+      feedPymkDismissed = true;
+      renderFeedPeopleYouMayKnow();
+    }
+
+    async function sendFeedFriendRequest(targetUserId) {
+      await sendFriendRequest(targetUserId);
+      await renderFeedPeopleYouMayKnow();
+    }
+
+    async function cancelFeedFriendRequest(friendshipId) {
+      await cancelOrUnfriend(friendshipId);
+      await renderFeedPeopleYouMayKnow();
+    }
+
+    async function acceptFeedFriendRequest(friendshipId) {
+      await acceptFriendRequest(friendshipId);
+      await renderFeedPeopleYouMayKnow();
     }
 
     
