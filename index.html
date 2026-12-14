@@ -25,28 +25,44 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
 
+    /* Top Header with Search & Quick Actions */
     header {
-      background: #ffffff; color: var(--text); padding: 10px 14px;
-      position: sticky; top: 0; z-index: 30;
-      display: flex; align-items: center; justify-content: space-between;
+      background: #ffffff; color: var(--text); padding: 8px 14px;
+      position: sticky; top: 0; z-index: 35;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
       border-bottom: 1px solid var(--border);
     }
-    .brand-title { font-size: 24px; font-weight: 900; color: var(--fb-blue); letter-spacing: -0.6px; }
+    .brand-title { font-size: 24px; font-weight: 900; color: var(--fb-blue); letter-spacing: -0.6px; cursor: pointer; }
     .header-right { display: flex; align-items: center; gap: 8px; }
-    .header-sub { font-size: 12px; color: var(--muted); font-weight: 600; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .header-sub { font-size: 12px; color: var(--muted); font-weight: 600; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .header-icon-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      background: var(--soft); color: var(--text); font-size: 16px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .header-icon-btn:hover { background: #e4e6eb; }
     .install-btn {
       background: var(--fb-blue); color: #ffffff; border: none; border-radius: 6px;
       padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
 
-    .container { max-width: 600px; margin: 0 auto; padding-bottom: 64px; }
+    .feed-search-bar {
+      background: #fff; padding: 8px 14px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .feed-search-input {
+      flex: 1; background: var(--soft); border: 1px solid #e4e6eb;
+      border-radius: 20px; padding: 8px 14px; font-size: 14px; color: var(--text);
+    }
+
+    .container { max-width: 600px; margin: 0 auto; padding-bottom: 72px; }
     .card {
       background: var(--card); padding: 14px; margin-bottom: 10px;
       box-shadow: 0 1px 2px rgba(0,0,0,0.06);
     }
     @media (min-width: 620px) {
       .container { margin-top: 12px; }
-      .card, .post-card, .stories-card, .menu-card { border-radius: 10px; }
+      .card, .post-card, .stories-card, .menu-card, .feed-pymk-card, .profile-section-card { border-radius: 10px; }
     }
 
     h2 { margin: 0 0 6px; font-size: 22px; color: var(--fb-blue); text-align: center; }
@@ -58,7 +74,7 @@
     }
     .tab-btn.active { background: var(--fb-blue); color: #fff; }
     label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 5px; }
-    input[type="text"], input[type="email"], input[type="password"], textarea, select {
+    input[type="text"], input[type="email"], input[type="password"], input[type="tel"], textarea, select {
       width: 100%; padding: 11px 12px; border: 1px solid #ccd0d5;
       border-radius: 8px; font-size: 15px; background: #fff; color: var(--text);
     }
@@ -78,18 +94,45 @@
       padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 14px;
     }
 
+    /* Top Sub-Tabs + Bottom Facebook-style Navigation Bar */
     .nav-tabs {
       display: flex; background: #fff; border-bottom: 1px solid var(--border);
-      position: sticky; top: 49px; z-index: 25;
+      position: sticky; top: 51px; z-index: 25;
     }
     .nav-tabs button {
-      flex: 1; padding: 11px 4px; border: none; border-bottom: 3px solid transparent;
+      flex: 1; padding: 10px 4px; border: none; border-bottom: 3px solid transparent;
       background: transparent; font-weight: 700; font-size: 13px; cursor: pointer; color: var(--muted);
     }
     .nav-tabs button.active { color: var(--fb-blue); border-bottom-color: var(--fb-blue); }
 
-    /* Facebook-style Composer ("What's on your mind?") */
+    .bottom-nav-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      background: #ffffff; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-around;
+      padding: 6px 4px; box-shadow: 0 -1px 4px rgba(0,0,0,0.06);
+    }
+    .bottom-nav-btn {
+      flex: 1; background: transparent; border: none; border-radius: 8px;
+      padding: 4px 2px; cursor: pointer; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      position: relative; font-size: 10px; font-weight: 700;
+    }
+    .bottom-nav-btn.active { color: var(--fb-blue); }
+    .bottom-nav-icon { font-size: 19px; line-height: 1.1; }
+    .bottom-nav-badge {
+      position: absolute; top: 1px; right: 18%;
+      background: #e41e3f; color: #fff; font-size: 10px; font-weight: 800;
+      padding: 1px 5px; border-radius: 10px; line-height: 1.2;
+    }
+    .bottom-nav-avatar {
+      width: 22px; height: 22px; border-radius: 50%; object-fit: cover;
+      background: var(--fb-blue); color: #fff; font-size: 11px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* Composer ("What's on your mind?") */
     .composer-card { background: #fff; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+    @media (min-width: 620px) { .composer-card { border-radius: 10px; } }
     .composer-top { display: flex; align-items: center; gap: 10px; }
     .composer-pill-btn {
       flex: 1; text-align: left; background: var(--soft); border: 1px solid #e4e6eb;
@@ -109,7 +152,6 @@
       background: var(--soft); color: var(--text); border-radius: 8px;
       padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
-    .photo-pick-btn:hover { background: #e4e6eb; }
     .file-chosen-name { font-size: 12px; color: var(--muted); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .composer-actions-right { display: flex; gap: 8px; margin-left: auto; }
     .cancel-mini-btn {
@@ -120,17 +162,13 @@
       background: var(--fb-blue); color: #fff; border: none; border-radius: 8px;
       padding: 9px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
-    .submit-mini-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* Facebook-style Stories Strip */
+    /* Stories Strip */
     .stories-card {
       background: #fff; padding: 12px 10px; margin-bottom: 10px;
       box-shadow: 0 1px 2px rgba(0,0,0,0.06);
     }
-    .stories-strip {
-      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
-      scrollbar-width: thin;
-    }
+    .stories-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
     .story-tile {
       position: relative; width: 108px; height: 182px; border-radius: 12px;
       overflow: hidden; flex-shrink: 0; background: #1c1e21; color: #fff;
@@ -139,15 +177,10 @@
     .story-count-badge {
       position: absolute; top: 8px; left: 8px; z-index: 3;
       background: var(--fb-blue); color: #fff; font-size: 11px; font-weight: 800;
-      padding: 2px 7px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+      padding: 2px 7px; border-radius: 10px;
     }
-    .story-tile img.story-bg {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-    }
-    .story-gradient-fallback {
-      width: 100%; height: 100%;
-      background: linear-gradient(160deg, #1877f2 0%, #0d47a1 100%);
-    }
+    .story-tile img.story-bg { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .story-gradient-fallback { width: 100%; height: 100%; background: linear-gradient(160deg, #1877f2 0%, #0d47a1 100%); }
     .story-scrim {
       position: absolute; inset: 0;
       background: linear-gradient(180deg, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.05) 45%, rgba(0,0,0,0.68) 100%);
@@ -168,20 +201,13 @@
       display: flex; align-items: center; justify-content: center; line-height: 1;
     }
     .story-create-label { font-size: 12px; font-weight: 700; color: var(--text); text-align: center; }
-    .story-avatar-ring {
-      position: absolute; top: 8px; left: 8px; z-index: 2;
-      width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--fb-blue);
-      overflow: hidden; background: var(--fb-blue); color: #fff;
-      display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800;
-    }
-    .story-avatar-ring img { width: 100%; height: 100%; object-fit: cover; }
     .story-author-name {
       position: absolute; bottom: 8px; left: 8px; right: 8px; z-index: 2;
       font-size: 12px; font-weight: 700; color: #fff; line-height: 1.25;
       text-shadow: 0 1px 3px rgba(0,0,0,0.8);
     }
 
-    /* Story Viewer Modal */
+    /* Story / Photo Modal */
     .story-modal {
       position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 60;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -205,56 +231,132 @@
     .story-modal-img { width: 100%; max-height: 70vh; object-fit: contain; background: #000; }
     .story-modal-caption { padding: 12px 14px; font-size: 14px; line-height: 1.4; }
 
-    /* Facebook-style Menu Tab */
-    .menu-card { background: #fff; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
-    .menu-profile-banner {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--soft); padding: 10px 12px; border-radius: 12px; cursor: pointer;
+    /* People You May Know Carousel */
+    .feed-pymk-card {
+      background: #fff; padding: 12px 14px 14px; margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
     }
-    .menu-profile-banner:hover { background: #e4e6eb; }
-    .menu-profile-left { display: flex; align-items: center; gap: 10px; }
-    .menu-profile-name { font-size: 16px; font-weight: 800; color: var(--text); }
-    .menu-profile-sub { font-size: 12px; color: var(--muted); }
-    .menu-section-title { font-size: 13px; font-weight: 800; color: var(--muted); margin: 12px 0 8px; }
-    .shortcuts-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
-    .shortcut-chip {
-      display: flex; flex-direction: column; align-items: center; width: 74px; flex-shrink: 0;
-      cursor: pointer; text-align: center;
+    .feed-pymk-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .feed-pymk-title-wrap { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; color: var(--text); }
+    .feed-pymk-controls { display: flex; align-items: center; gap: 4px; color: var(--muted); }
+    .feed-pymk-carousel { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+    .feed-pymk-item {
+      width: 210px; flex-shrink: 0; border: 1px solid #e4e6eb; border-radius: 12px;
+      overflow: hidden; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      display: flex; flex-direction: column; justify-content: space-between;
     }
-    .shortcut-thumb {
-      width: 54px; height: 54px; border-radius: 14px; background: var(--soft);
-      display: flex; align-items: center; justify-content: center; font-size: 22px;
-      margin-bottom: 4px; border: 1px solid #e4e6eb;
+    .feed-pymk-photo-box {
+      width: 100%; height: 185px; background: #e4e6eb; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
     }
-    .shortcut-label { font-size: 11px; font-weight: 700; color: var(--text); line-height: 1.2; }
-    .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
-    .menu-tile-btn {
-      background: #fff; border: 1px solid #e4e6eb; border-radius: 10px;
-      padding: 12px; text-align: left; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-      display: flex; flex-direction: column; gap: 4px;
+    .feed-pymk-photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .feed-pymk-init-photo {
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, #1877f2 0%, #42a5f5 100%);
+      color: #fff; font-size: 48px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
     }
-    .menu-tile-btn:hover { background: var(--soft); }
-    .menu-tile-icon { font-size: 20px; }
-    .menu-tile-title { font-size: 14px; font-weight: 700; color: var(--text); }
-    .menu-tile-desc { font-size: 11px; color: var(--muted); }
-    .menu-accordion-btn {
-      width: 100%; background: var(--soft); color: var(--text); border: none;
-      border-radius: 8px; padding: 11px 12px; font-size: 14px; font-weight: 700;
-      cursor: pointer; display: flex; justify-content: space-between; align-items: center;
-      margin-top: 8px;
+    .feed-pymk-body { padding: 10px; }
+    .feed-pymk-name { font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .feed-pymk-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .feed-pymk-btns { display: flex; gap: 6px; }
+    .feed-pymk-add {
+      flex: 1; background: var(--fb-blue); color: #fff; border: none; border-radius: 7px;
+      padding: 8px 8px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .menu-accordion-panel {
-      background: #f9fafb; border: 1px solid #e4e6eb; border-radius: 8px;
-      padding: 10px 12px; margin-top: 6px; font-size: 13px; color: var(--muted); line-height: 1.45;
+    .feed-pymk-rem {
+      flex: 1; background: #e4e6eb; color: var(--text); border: none; border-radius: 7px;
+      padding: 8px 8px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .menu-logout-btn {
-      width: 100%; margin-top: 14px; padding: 11px 14px; border: none;
-      border-radius: 8px; background: #e4e6eb; color: var(--text);
-      font-size: 14px; font-weight: 800; cursor: pointer;
+    .feed-pymk-see-all { margin-top: 10px; padding-top: 8px; border-top: 1px solid #f0f2f5; text-align: center; }
+    .feed-pymk-see-all-btn {
+      background: transparent; border: none; color: var(--muted);
+      font-size: 14px; font-weight: 700; cursor: pointer; padding: 4px 10px;
     }
-    .menu-logout-btn:hover { background: #d8dadf; }
 
-    /* Facebook-style Profile Header */
+    /* Post Card */
+    .post-card {
+      background: var(--card); padding: 12px 14px 10px; margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+    .post-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .post-header-left { display: flex; align-items: center; gap: 10px; }
+    .post-header-actions { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 16px; font-weight: 800; }
+    .post-menu-btn, .post-dismiss-btn {
+      background: transparent; border: none; color: var(--muted);
+      border-radius: 50%; width: 30px; height: 30px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; font-weight: 800;
+    }
+    .post-menu-btn:hover, .post-dismiss-btn:hover { background: var(--soft); color: var(--text); }
+    .post-see-more { color: var(--muted); font-weight: 700; cursor: pointer; margin-left: 4px; }
+    .mini-avatar {
+      width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
+      background: var(--fb-blue); color: #fff; font-weight: 700; font-size: 15px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .post-author { font-weight: 700; font-size: 15px; color: var(--text); display: block; line-height: 1.25; }
+    .post-time { font-size: 12px; color: var(--muted); }
+    .post-text { font-size: 15px; line-height: 1.45; white-space: pre-wrap; margin-bottom: 10px; }
+    .post-img {
+      width: 100%; max-height: 460px; object-fit: cover;
+      border-radius: 8px; margin-bottom: 8px; border: 1px solid #eef0f2; display: block; cursor: pointer;
+    }
+    .post-stats {
+      display: flex; justify-content: space-between; font-size: 13px;
+      color: var(--muted); padding: 6px 2px 8px; border-bottom: 1px solid var(--border);
+    }
+    .post-actions { display: flex; gap: 4px; padding: 3px 0; border-bottom: 1px solid var(--border); }
+    .action-btn {
+      flex: 1; padding: 8px; border: none; border-radius: 6px;
+      background: transparent; color: var(--muted); font-weight: 700;
+      font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .action-btn:hover { background: var(--soft); }
+    .action-btn.liked { color: var(--fb-blue); }
+    .comments-box { margin-top: 8px; }
+    .comment-item {
+      background: var(--soft); padding: 8px 12px; border-radius: 14px;
+      margin-bottom: 6px; font-size: 13px; line-height: 1.35;
+    }
+    .comment-author { font-weight: 700; margin-right: 6px; }
+    .comment-form { display: flex; gap: 8px; margin-top: 8px; }
+    .comment-form input { flex: 1; padding: 8px 12px; font-size: 14px; margin: 0; border-radius: 18px; background: var(--soft); border: none; }
+    .comment-form button {
+      padding: 8px 14px; border: none; border-radius: 18px;
+      background: var(--fb-blue); color: #fff; font-weight: 700; cursor: pointer;
+    }
+
+    /* Friends & Chat */
+    .msg-item { background: var(--soft); padding: 10px 12px; border-radius: 12px; margin-bottom: 8px; font-size: 14px; }
+    .friends-filter-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .friends-filter-btn {
+      padding: 7px 12px; border: none; border-radius: 18px;
+      background: var(--soft); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .friends-filter-btn.active { background: var(--fb-blue); color: #fff; }
+    .friend-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid #eef0f2;
+    }
+    .friend-row:last-child { border-bottom: none; }
+    .friend-row-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .friend-row-name { font-weight: 700; font-size: 15px; color: var(--text); }
+    .friend-row-sub { font-size: 12px; color: var(--muted); }
+    .friend-row-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .btn-mini-blue {
+      background: var(--fb-blue); color: #fff; border: none; border-radius: 7px;
+      padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-mini-gray {
+      background: #e4e6eb; color: var(--text); border: none; border-radius: 7px;
+      padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-mini-outline {
+      background: var(--soft); color: var(--text); border: 1px solid #ccd0d5; border-radius: 7px;
+      padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Profile & Menu */
     .profile-shell { background: #fff; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
     .cover-wrap { position: relative; width: 100%; height: 190px; background: #d8dadf; overflow: hidden; }
     .cover-img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -268,7 +370,6 @@
       position: absolute; right: 10px; bottom: 10px;
       background: #ffffff; color: var(--text); border: none; border-radius: 6px;
       padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
     }
     .profile-info-box { padding: 0 14px 14px; }
     .avatar-row { display: flex; align-items: flex-end; justify-content: space-between; margin-top: -54px; margin-bottom: 8px; }
@@ -314,15 +415,8 @@
       cursor: pointer; white-space: nowrap;
     }
     .profile-subtab-btn.active { color: var(--fb-blue); border-bottom-color: var(--fb-blue); }
-    .profile-section-card {
-      background: #fff; padding: 14px; margin-bottom: 10px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
-    }
-    @media (min-width: 620px) { .profile-section-card { border-radius: 10px; } }
-    .profile-section-header {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 10px;
-    }
+    .profile-section-card { background: #fff; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+    .profile-section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .profile-section-title { font-size: 16px; font-weight: 800; color: var(--text); margin: 0; }
     .profile-see-all-btn {
       background: transparent; border: none; color: var(--fb-blue);
@@ -332,10 +426,7 @@
     .glance-item { display: flex; align-items: flex-start; gap: 8px; line-height: 1.35; }
     .glance-link { color: var(--fb-blue); word-break: break-all; text-decoration: none; font-weight: 600; }
     .friends-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .friend-grid-tile {
-      display: flex; flex-direction: column; align-items: center; text-align: center;
-      cursor: pointer;
-    }
+    .friend-grid-tile { display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; }
     .friend-grid-avatar {
       width: 60px; height: 60px; border-radius: 50%; object-fit: cover;
       background: var(--fb-blue); color: #fff; font-weight: 800; font-size: 18px;
@@ -345,8 +436,7 @@
     .highlights-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
     .highlight-tile {
       width: 84px; height: 124px; border-radius: 10px; overflow: hidden;
-      flex-shrink: 0; background: var(--soft); border: 1px solid #e4e6eb;
-      cursor: pointer; position: relative;
+      flex-shrink: 0; background: var(--soft); border: 1px solid #e4e6eb; cursor: pointer;
     }
     .highlight-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .photos-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -355,148 +445,67 @@
       background: var(--soft); cursor: pointer; display: block;
     }
 
-    /* Facebook-style Post Card */
-    .feed-pymk-card {
-      background: #fff; padding: 12px 14px 14px; margin-bottom: 10px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
-    }
-    @media (min-width: 620px) { .feed-pymk-card { border-radius: 10px; } }
-    .feed-pymk-header {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 10px;
-    }
-    .feed-pymk-title-wrap { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; color: var(--text); }
-    .feed-pymk-controls { display: flex; align-items: center; gap: 4px; color: var(--muted); }
-    .feed-pymk-carousel {
-      display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px;
-      scrollbar-width: thin;
-    }
-    .feed-pymk-item {
-      width: 210px; flex-shrink: 0; border: 1px solid #e4e6eb; border-radius: 12px;
-      overflow: hidden; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-      display: flex; flex-direction: column; justify-content: space-between;
-    }
-    .feed-pymk-photo-box {
-      width: 100%; height: 185px; background: #e4e6eb; overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .feed-pymk-photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .feed-pymk-init-photo {
-      width: 100%; height: 100%;
-      background: linear-gradient(135deg, #1877f2 0%, #42a5f5 100%);
-      color: #fff; font-size: 48px; font-weight: 800;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .feed-pymk-body { padding: 10px; }
-    .feed-pymk-name { font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .feed-pymk-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
-    .feed-pymk-btns { display: flex; gap: 6px; }
-    .feed-pymk-add {
-      flex: 1; background: var(--fb-blue); color: #fff; border: none; border-radius: 7px;
-      padding: 8px 8px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .feed-pymk-rem {
-      flex: 1; background: #e4e6eb; color: var(--text); border: none; border-radius: 7px;
-      padding: 8px 8px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .feed-pymk-see-all {
-      margin-top: 10px; padding-top: 8px; border-top: 1px solid #f0f2f5;
-      text-align: center;
-    }
-    .feed-pymk-see-all-btn {
-      background: transparent; border: none; color: var(--muted);
-      font-size: 14px; font-weight: 700; cursor: pointer; padding: 4px 10px;
-    }
-    .feed-pymk-see-all-btn:hover { color: var(--text); }
-    .post-card {
-      background: var(--card); padding: 12px 14px 10px; margin-bottom: 10px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
-    }
-    .post-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-    .post-header-left { display: flex; align-items: center; gap: 10px; }
-    .post-header-actions { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 16px; font-weight: 800; }
-    .post-menu-btn, .post-dismiss-btn {
-      background: transparent; border: none; color: var(--muted);
-      border-radius: 50%; width: 30px; height: 30px; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; font-weight: 800;
-    }
-    .post-menu-btn:hover, .post-dismiss-btn:hover { background: var(--soft); color: var(--text); }
-    .post-see-more { color: var(--muted); font-weight: 700; cursor: pointer; margin-left: 4px; }
-    .mini-avatar {
-      width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
-      background: var(--fb-blue); color: #fff; font-weight: 700; font-size: 15px;
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .post-author { font-weight: 700; font-size: 15px; color: var(--text); display: block; line-height: 1.25; }
-    .post-time { font-size: 12px; color: var(--muted); }
-    .post-text { font-size: 15px; line-height: 1.45; white-space: pre-wrap; margin-bottom: 10px; }
-    .post-img {
-      width: 100%; max-height: 460px; object-fit: cover;
-      border-radius: 8px; margin-bottom: 8px; border: 1px solid #eef0f2; display: block;
-    }
-    .post-stats {
-      display: flex; justify-content: space-between; font-size: 13px;
-      color: var(--muted); padding: 6px 2px 8px; border-bottom: 1px solid var(--border);
-    }
-    .post-actions { display: flex; gap: 4px; padding: 3px 0; border-bottom: 1px solid var(--border); }
-    .action-btn {
-      flex: 1; padding: 8px; border: none; border-radius: 6px;
-      background: transparent; color: var(--muted); font-weight: 700;
-      font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
-    }
-    .action-btn:hover { background: var(--soft); }
-    .action-btn.liked { color: var(--fb-blue); }
-    .comments-box { margin-top: 8px; }
-    .comment-item {
-      background: var(--soft); padding: 8px 12px; border-radius: 14px;
-      margin-bottom: 6px; font-size: 13px; line-height: 1.35;
-    }
-    .comment-author { font-weight: 700; margin-right: 6px; }
-    .comment-form { display: flex; gap: 8px; margin-top: 8px; }
-    .comment-form input { flex: 1; padding: 8px 12px; font-size: 14px; margin: 0; border-radius: 18px; background: var(--soft); border: none; }
-    .comment-form button {
-      padding: 8px 14px; border: none; border-radius: 18px;
-      background: var(--fb-blue); color: #fff; font-weight: 700; cursor: pointer;
-    }
-    .msg-item { background: var(--soft); padding: 10px 12px; border-radius: 12px; margin-bottom: 8px; font-size: 14px; }
-    .friends-filter-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-    .friends-filter-btn {
-      padding: 7px 12px; border: none; border-radius: 18px;
-      background: var(--soft); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
-    }
-    .friends-filter-btn.active { background: var(--fb-blue); color: #fff; }
-    .friend-row {
+    .menu-card { background: #fff; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+    .menu-profile-banner {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 0; border-bottom: 1px solid #eef0f2;
+      background: var(--soft); padding: 10px 12px; border-radius: 12px; cursor: pointer;
     }
-    .friend-row:last-child { border-bottom: none; }
-    .friend-row-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .friend-row-name { font-weight: 700; font-size: 15px; color: var(--text); }
-    .friend-row-sub { font-size: 12px; color: var(--muted); }
-    .friend-row-actions { display: flex; gap: 6px; flex-shrink: 0; }
-    .btn-mini-blue {
-      background: var(--fb-blue); color: #fff; border: none; border-radius: 7px;
-      padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    .menu-profile-left { display: flex; align-items: center; gap: 10px; }
+    .menu-profile-name { font-size: 16px; font-weight: 800; color: var(--text); }
+    .menu-profile-sub { font-size: 12px; color: var(--muted); }
+    .menu-section-title { font-size: 13px; font-weight: 800; color: var(--muted); margin: 12px 0 8px; }
+    .shortcuts-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+    .shortcut-chip { display: flex; flex-direction: column; align-items: center; width: 74px; flex-shrink: 0; cursor: pointer; text-align: center; }
+    .shortcut-thumb {
+      width: 54px; height: 54px; border-radius: 14px; background: var(--soft);
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
+      margin-bottom: 4px; border: 1px solid #e4e6eb;
     }
-    .btn-mini-gray {
-      background: #e4e6eb; color: var(--text); border: none; border-radius: 7px;
-      padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    .shortcut-label { font-size: 11px; font-weight: 700; color: var(--text); line-height: 1.2; }
+    .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .menu-tile-btn {
+      background: #fff; border: 1px solid #e4e6eb; border-radius: 10px;
+      padding: 12px; text-align: left; cursor: pointer;
+      display: flex; flex-direction: column; gap: 4px;
     }
-    .btn-mini-outline {
-      background: var(--soft); color: var(--text); border: 1px solid #ccd0d5; border-radius: 7px;
-      padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    .menu-tile-icon { font-size: 20px; }
+    .menu-tile-title { font-size: 14px; font-weight: 700; color: var(--text); }
+    .menu-tile-desc { font-size: 11px; color: var(--muted); }
+    .menu-accordion-btn {
+      width: 100%; background: var(--soft); color: var(--text); border: none;
+      border-radius: 8px; padding: 11px 12px; font-size: 14px; font-weight: 700;
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      margin-top: 8px;
+    }
+    .menu-accordion-panel {
+      background: #f9fafb; border: 1px solid #e4e6eb; border-radius: 8px;
+      padding: 10px 12px; margin-top: 6px; font-size: 13px; color: var(--muted); line-height: 1.45;
+    }
+    .menu-logout-btn {
+      width: 100%; margin-top: 14px; padding: 11px 14px; border: none;
+      border-radius: 8px; background: #e4e6eb; color: var(--text);
+      font-size: 14px; font-weight: 800; cursor: pointer;
     }
     .hidden { display: none; }
   </style>
 </head>
 <body>
+  <!-- Top Header matching circled top bar -->
   <header>
-    <span class="brand-title">DuluConnect</span>
+    <span class="brand-title" onclick="switchAppTab('feed')">DuluConnect</span>
     <div class="header-right">
       <span id="header-user" class="header-sub"></span>
+      <button class="header-icon-btn" type="button" title="নতুন পোস্ট" onclick="focusPostBox()">+</button>
+      <button class="header-icon-btn" type="button" title="খুঁজুন" onclick="toggleFeedSearch()">🔍</button>
+      <button class="header-icon-btn" type="button" title="চ্যাট" onclick="switchAppTab('chat')">💬</button>
       <button id="install-app-btn" class="install-btn hidden" type="button" onclick="installPWA()">ইনস্টল</button>
     </div>
   </header>
+
+  <div id="feed-search-bar" class="feed-search-bar hidden">
+    <input id="feed-search-input" class="feed-search-input" type="text" placeholder="পোস্ট বা লেখক খুঁজুন..." oninput="applyFeedSearchFilter()" />
+    <button class="cancel-mini-btn" type="button" onclick="clearFeedSearch()">✕</button>
+  </div>
 
   <div class="container">
     <div id="auth-section" class="card" style="margin-top:14px;border-radius:12px;">
@@ -548,11 +557,12 @@
       </div>
 
       <div id="tab-feed">
+        <!-- Composer row ("What's on your mind?") -->
         <div class="composer-card">
           <div class="composer-top">
             <div id="composer-avatar-slot"></div>
             <button id="composer-trigger-btn" class="composer-pill-btn" type="button" onclick="openComposer(false)">
-              আপনার মনে কী চলছে?
+              What's on your mind?
             </button>
             <button class="composer-photo-quick" type="button" title="ছবি যুক্ত করুন" onclick="openComposer(true)">
               🖼️
@@ -560,7 +570,7 @@
           </div>
 
           <form id="composer-form" class="composer-expanded hidden" onsubmit="createPost(event)">
-            <textarea id="post-content" rows="3" required placeholder="আপনার মনে কী চলছে?"></textarea>
+            <textarea id="post-content" rows="3" required placeholder="What's on your mind?"></textarea>
             <input id="post-image" type="file" accept="image/*" class="hidden" onchange="updateChosenFileLabel()" />
 
             <div class="composer-footer">
@@ -577,12 +587,16 @@
           </form>
         </div>
 
+        <!-- Stories Strip -->
         <div class="stories-card">
           <input id="story-file-input" type="file" accept="image/*" class="hidden" onchange="handleStoryUpload(event)" />
           <div id="stories-strip" class="stories-strip"></div>
         </div>
 
+        <!-- People You May Know Carousel -->
         <div id="feed-pymk-slot"></div>
+
+        <!-- Feed Posts -->
         <div id="posts-list"></div>
       </div>
 
@@ -720,7 +734,6 @@
         <div id="my-posts-list"></div>
       </div>
 
-      <!-- Facebook-style Menu Tab -->
       <div id="tab-menu" class="menu-card hidden">
         <div class="menu-profile-banner" onclick="switchAppTab('profile')">
           <div class="menu-profile-left">
@@ -799,10 +812,40 @@
 
         <button class="menu-logout-btn" type="button" onclick="handleLogout()">Log out</button>
       </div>
+
+      <!-- Bottom Navigation Bar matching circled bottom bar -->
+      <nav id="bottom-nav-bar" class="bottom-nav-bar" aria-label="Primary">
+        <button id="bnav-feed" class="bottom-nav-btn active" type="button" onclick="switchAppTab('feed')">
+          <span class="bottom-nav-icon">🏠</span>
+          <span>ফিড</span>
+        </button>
+        <button id="bnav-photos" class="bottom-nav-btn" type="button" onclick="openLatestPhotoStory()">
+          <span class="bottom-nav-icon">🎬</span>
+          <span id="bnav-photo-badge" class="bottom-nav-badge hidden">0</span>
+          <span>ছবি/স্টোরি</span>
+        </button>
+        <button id="bnav-friends" class="bottom-nav-btn" type="button" onclick="switchAppTab('friends')">
+          <span class="bottom-nav-icon">👥</span>
+          <span>ফ্রেন্ডস</span>
+        </button>
+        <button id="bnav-menu" class="bottom-nav-btn" type="button" onclick="switchAppTab('menu')">
+          <span class="bottom-nav-icon">☰</span>
+          <span>মেনু</span>
+        </button>
+        <button id="bnav-chat" class="bottom-nav-btn" type="button" onclick="switchAppTab('chat')">
+          <span class="bottom-nav-icon">💬</span>
+          <span id="bnav-chat-badge" class="bottom-nav-badge hidden">0</span>
+          <span>চ্যাট</span>
+        </button>
+        <button id="bnav-profile" class="bottom-nav-btn" type="button" onclick="switchAppTab('profile')">
+          <span id="bnav-profile-slot" class="bottom-nav-avatar">D</span>
+          <span>প্রোফাইল</span>
+        </button>
+      </nav>
     </div>
   </div>
 
-  <!-- Story Viewer Modal -->
+  <!-- Story / Photo Viewer Modal -->
   <div id="story-modal" class="story-modal hidden" onclick="closeStoryModal(event)">
     <div class="story-modal-box" onclick="event.stopPropagation()">
       <div class="story-modal-top">
@@ -828,6 +871,7 @@
     let deferredPrompt = null;
     let currentFriendsFilter = "suggestions";
     let hiddenSuggestions = new Set();
+    let feedPymkDismissed = false;
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -856,7 +900,42 @@
       });
     }
 
+    function toggleFeedSearch() {
+      switchAppTab("feed");
+      const bar = document.getElementById("feed-search-bar");
+      bar.classList.toggle("hidden");
+      if (!bar.classList.contains("hidden")) {
+        const inp = document.getElementById("feed-search-input");
+        if (inp) inp.focus();
+      }
+    }
+
+    function clearFeedSearch() {
+      const inp = document.getElementById("feed-search-input");
+      if (inp) inp.value = "";
+      applyFeedSearchFilter();
+      document.getElementById("feed-search-bar").classList.add("hidden");
+    }
+
+    function applyFeedSearchFilter() {
+      const q = ((document.getElementById("feed-search-input") && document.getElementById("feed-search-input").value) || "").trim().toLowerCase();
+      document.querySelectorAll("#posts-list .post-card").forEach((card) => {
+        const txt = (card.textContent || "").toLowerCase();
+        card.classList.toggle("hidden", !!q && !txt.includes(q));
+      });
+    }
+
+    function openLatestPhotoStory() {
+      if (storiesData && storiesData.length > 0) {
+        openStoryModal(0);
+      } else {
+        switchAppTab("feed");
+        setTimeout(() => document.getElementById("story-file-input").click(), 80);
+      }
+    }
+
     function openComposer(pickPhotoImmediately) {
+      switchAppTab("feed");
       const form = document.getElementById("composer-form");
       const trigger = document.getElementById("composer-trigger-btn");
       form.classList.remove("hidden");
@@ -917,6 +996,8 @@
       ["feed", "friends", "chat", "profile", "menu"].forEach((t) => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
         document.getElementById("nav-" + t).classList.toggle("active", t === tab);
+        const b = document.getElementById("bnav-" + t);
+        if (b) b.classList.toggle("active", t === tab);
       });
       if (tab === "feed") loadPosts();
       if (tab === "friends") loadFriendsSection();
@@ -1113,7 +1194,6 @@
       }).join("");
     }
 
-
     function toggleMenuPanel(panelId) {
       const panel = document.getElementById(panelId);
       if (panel) panel.classList.toggle("hidden");
@@ -1128,11 +1208,20 @@
       if (nameEl) nameEl.textContent = name;
     }
 
+    function updateBottomProfileSlot() {
+      const slot = document.getElementById("bnav-profile-slot");
+      if (!slot || !currentUser) return;
+      const name = profilesMap[currentUser.id] || currentUser.email || "D";
+      const av = avatarsMap[currentUser.id];
+      if (av) {
+        slot.outerHTML = `<img id="bnav-profile-slot" class="bottom-nav-avatar" src="${escapeHtml(av)}" alt="${escapeHtml(name)}" />`;
+      } else {
+        slot.textContent = name.trim().charAt(0).toUpperCase() || "D";
+      }
+    }
+
     function focusPostBox() {
-      switchAppTab("feed");
-      setTimeout(() => {
-        openComposer(false);
-      }, 60);
+      openComposer(false);
     }
 
     function toggleEditProfileForm() {
@@ -1177,7 +1266,7 @@
         } catch (_) {}
         await enterApp(data.session.user);
       } else {
-        showAuthInfo("অ্যাকাউন্ট তৈরি হয়েছে। জিমেইল ভেরিফিকেশন লিংক চেক করে লগইন করুন (মোবাইল নাম্বারও যুক্ত রাখা হয়েছে)।");
+        showAuthInfo("অ্যাকাউন্ট তৈরি হয়েছে। জিমেইল ভেরিফিকেশন লিংক চেক করে লগইন করুন।");
       }
     }
 
@@ -1211,6 +1300,7 @@
       });
       updateComposerAvatar();
       renderMenuBanner();
+      updateBottomProfileSlot();
     }
 
     function updateComposerAvatar() {
@@ -1227,6 +1317,27 @@
       document.getElementById("auth-section").classList.add("hidden");
       document.getElementById("app-section").classList.remove("hidden");
       await loadPosts();
+      await updateBottomBadges();
+    }
+
+    async function updateBottomBadges() {
+      if (!currentUser) return;
+      const { data: msgs } = await sb
+        .from("messages")
+        .select("id")
+        .eq("receiver_id", currentUser.id);
+      const chatBadge = document.getElementById("bnav-chat-badge");
+      if (chatBadge) {
+        const cnt = (msgs || []).length;
+        chatBadge.textContent = String(cnt);
+        chatBadge.classList.toggle("hidden", cnt === 0);
+      }
+      const photoBadge = document.getElementById("bnav-photo-badge");
+      if (photoBadge) {
+        const pCnt = (storiesData || []).length;
+        photoBadge.textContent = String(pCnt);
+        photoBadge.classList.toggle("hidden", pCnt === 0);
+      }
     }
 
     async function uploadImageToBucket(file, folder) {
@@ -1388,10 +1499,10 @@
               </div>
             </div>
             <div class="post-text">${shouldTrim
-              ? `<span id="post-short-${p.id}">${escapeHtml(shortText)}<span class="post-see-more" onclick="expandPostText('${p.id}')">See more</span></span><span id="post-full-${p.id}" class="hidden">${escapeHtml(rawText)}</span>`
+              ? `<span id="post-short-${p.id}">${escapeHtml(shortText)}<span class="post-see-more" onclick="expandPostText('${p.id}')">...more</span></span><span id="post-full-${p.id}" class="hidden">${escapeHtml(rawText)}</span>`
               : escapeHtml(rawText)
             }</div>
-            ${p.image_url ? `<img class="post-img" src="${escapeHtml(p.image_url)}" alt="Post image" loading="lazy" />` : ""}
+            ${p.image_url ? `<img class="post-img" src="${escapeHtml(p.image_url)}" alt="Post image" loading="lazy" onclick="openDirectPhotoModal('${escapeHtml(p.image_url)}')" />` : ""}
             <div class="post-stats">
               <span>👍 ${likeCount} লাইক</span>
               <span>${postComments.length} কমেন্ট</span>
@@ -1463,18 +1574,19 @@
       }
 
       renderStoriesStrip(posts || []);
+      await updateBottomBadges();
 
       if (!posts || posts.length === 0) {
         list.innerHTML = "<div class='card'><p style='color:#65676b;margin:0;'>এখনো কোনো পোস্ট নেই।</p></div>";
+        await renderFeedPeopleYouMayKnow();
         return;
       }
 
       const { likesByPost, likedByMe, commentsByPost } = await fetchFeedContext(posts);
       list.innerHTML = buildPostsHtml(posts, likesByPost, likedByMe, commentsByPost);
       await renderFeedPeopleYouMayKnow();
+      applyFeedSearchFilter();
     }
-
-    let feedPymkDismissed = false;
 
     async function renderFeedPeopleYouMayKnow() {
       const slot = document.getElementById("feed-pymk-slot");
@@ -1586,7 +1698,6 @@
       await renderFeedPeopleYouMayKnow();
     }
 
-    
     function expandPostText(postId) {
       const s = document.getElementById("post-short-" + postId);
       const f = document.getElementById("post-full-" + postId);
@@ -1727,6 +1838,7 @@
         coverImg.classList.add("hidden");
         coverPh.classList.remove("hidden");
       }
+      updateBottomProfileSlot();
     }
 
     async function loadProfile() {
