@@ -357,6 +357,33 @@
       background: var(--fb-blue); color: #fff; font-weight: 700; cursor: pointer;
     }
     .msg-item { background: var(--soft); padding: 10px 12px; border-radius: 12px; margin-bottom: 8px; font-size: 14px; }
+    .friends-filter-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .friends-filter-btn {
+      padding: 7px 12px; border: none; border-radius: 18px;
+      background: var(--soft); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .friends-filter-btn.active { background: var(--fb-blue); color: #fff; }
+    .friend-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid #eef0f2;
+    }
+    .friend-row:last-child { border-bottom: none; }
+    .friend-row-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .friend-row-name { font-weight: 700; font-size: 15px; color: var(--text); }
+    .friend-row-sub { font-size: 12px; color: var(--muted); }
+    .friend-row-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .btn-mini-blue {
+      background: var(--fb-blue); color: #fff; border: none; border-radius: 7px;
+      padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-mini-gray {
+      background: #e4e6eb; color: var(--text); border: none; border-radius: 7px;
+      padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-mini-outline {
+      background: var(--soft); color: var(--text); border: 1px solid #ccd0d5; border-radius: 7px;
+      padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
     .hidden { display: none; }
   </style>
 </head>
@@ -412,6 +439,7 @@
     <div id="app-section" class="hidden">
       <div class="nav-tabs">
         <button id="nav-feed" class="active" type="button" onclick="switchAppTab('feed')">ফিড</button>
+        <button id="nav-friends" type="button" onclick="switchAppTab('friends')">ফ্রেন্ডস</button>
         <button id="nav-chat" type="button" onclick="switchAppTab('chat')">চ্যাট</button>
         <button id="nav-profile" type="button" onclick="switchAppTab('profile')">প্রোফাইল</button>
         <button id="nav-menu" type="button" onclick="switchAppTab('menu')">মেনু</button>
@@ -453,6 +481,16 @@
         </div>
 
         <div id="posts-list"></div>
+      </div>
+
+      <div id="tab-friends" class="card hidden">
+        <h3 style="margin:0 0 10px;font-size:17px;">Friends</h3>
+        <div class="friends-filter-bar">
+          <button id="friends-filter-suggestions" class="friends-filter-btn active" type="button" onclick="setFriendsFilter('suggestions')">People you may know</button>
+          <button id="friends-filter-requests" class="friends-filter-btn" type="button" onclick="setFriendsFilter('requests')">Friend requests (<span id="friends-req-count">0</span>)</button>
+          <button id="friends-filter-all" class="friends-filter-btn" type="button" onclick="setFriendsFilter('friends')">Your friends (<span id="friends-all-count">0</span>)</button>
+        </div>
+        <div id="friends-list-container"></div>
       </div>
 
       <div id="tab-chat" class="card hidden">
@@ -542,6 +580,10 @@
             <div class="shortcut-thumb">📰</div>
             <span class="shortcut-label">ফিড</span>
           </div>
+          <div class="shortcut-chip" onclick="switchAppTab('friends')">
+            <div class="shortcut-thumb">👥</div>
+            <span class="shortcut-label">ফ্রেন্ডস</span>
+          </div>
           <div class="shortcut-chip" onclick="switchAppTab('chat')">
             <div class="shortcut-thumb">💬</div>
             <span class="shortcut-label">চ্যাট</span>
@@ -625,6 +667,8 @@
     let currentCoverUrl = "";
     let currentAvatarUrl = "";
     let deferredPrompt = null;
+    let currentFriendsFilter = "suggestions";
+    let hiddenSuggestions = new Set();
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -711,15 +755,205 @@
     }
 
     function switchAppTab(tab) {
-      ["feed", "chat", "profile", "menu"].forEach((t) => {
+      ["feed", "friends", "chat", "profile", "menu"].forEach((t) => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
         document.getElementById("nav-" + t).classList.toggle("active", t === tab);
       });
       if (tab === "feed") loadPosts();
+      if (tab === "friends") loadFriendsSection();
       if (tab === "chat") { loadUsersForChat(); loadMessages(); }
       if (tab === "profile") loadProfile();
       if (tab === "menu") renderMenuBanner();
     }
+
+    function setFriendsFilter(filterName) {
+      currentFriendsFilter = filterName;
+      ["suggestions", "requests", "all"].forEach((k) => {
+        const btn = document.getElementById("friends-filter-" + k);
+        if (btn) btn.classList.toggle("active", k === filterName);
+      });
+      loadFriendsSection();
+    }
+
+    async function fetchFriendshipsData() {
+      if (!currentUser) return { allProfiles: [], friendships: [] };
+      const [{ data: profiles }, { data: friendships }] = await Promise.all([
+        sb.from("profiles").select("id, username, avatar_url"),
+        sb.from("friendships")
+          .select("id, requester_id, addressee_id, status, created_at")
+          .or(`requester_id.eq.${currentUser.id},addressee_id.eq.${currentUser.id}`)
+      ]);
+      return {
+        allProfiles: (profiles || []).filter((u) => u.id !== currentUser.id),
+        friendships: friendships || []
+      };
+    }
+
+    async function sendFriendRequest(targetUserId) {
+      if (!currentUser || !targetUserId) return;
+      const { error } = await sb.from("friendships").insert({
+        requester_id: currentUser.id,
+        addressee_id: targetUserId,
+        status: "pending"
+      });
+      if (error) return alert("ফ্রেন্ড রিকোয়েস্ট পাঠানো যায়নি: " + error.message);
+      await loadFriendsSection();
+    }
+
+    async function cancelOrUnfriend(friendshipId) {
+      if (!friendshipId) return;
+      const { error } = await sb.from("friendships").delete().eq("id", friendshipId);
+      if (error) return alert("অ্যাকশন সম্পন্ন করা যায়নি: " + error.message);
+      await loadFriendsSection();
+    }
+
+    async function acceptFriendRequest(friendshipId) {
+      if (!friendshipId) return;
+      const { error } = await sb
+        .from("friendships")
+        .update({ status: "accepted" })
+        .eq("id", friendshipId);
+      if (error) return alert("রিকোয়েস্ট গ্রহণ করা যায়নি: " + error.message);
+      await loadFriendsSection();
+    }
+
+    function hideFriendSuggestion(userId) {
+      hiddenSuggestions.add(userId);
+      loadFriendsSection();
+    }
+
+    function openChatWithUser(userId) {
+      switchAppTab("chat");
+      setTimeout(async () => {
+        await loadUsersForChat();
+        const sel = document.getElementById("chat-receiver");
+        if (sel && userId) {
+          sel.value = userId;
+          await loadMessages();
+        }
+      }, 60);
+    }
+
+    async function loadFriendsSection() {
+      if (!currentUser) return;
+      await refreshProfilesMap();
+      const box = document.getElementById("friends-list-container");
+      if (!box) return;
+
+      const { allProfiles, friendships } = await fetchFriendshipsData();
+      const incomingPending = friendships.filter(
+        (f) => f.addressee_id === currentUser.id && f.status === "pending"
+      );
+      const acceptedFriends = friendships.filter((f) => f.status === "accepted");
+
+      const reqCountEl = document.getElementById("friends-req-count");
+      const allCountEl = document.getElementById("friends-all-count");
+      if (reqCountEl) reqCountEl.textContent = String(incomingPending.length);
+      if (allCountEl) allCountEl.textContent = String(acceptedFriends.length);
+
+      const relMap = {};
+      friendships.forEach((f) => {
+        const otherId = f.requester_id === currentUser.id ? f.addressee_id : f.requester_id;
+        relMap[otherId] = f;
+      });
+
+      if (currentFriendsFilter === "requests") {
+        if (incomingPending.length === 0) {
+          box.innerHTML = "<p style='color:var(--muted);font-size:14px;margin:8px 0;'>কোনো নতুন Friend request নেই।</p>";
+          return;
+        }
+        box.innerHTML = incomingPending.map((f) => {
+          const name = profilesMap[f.requester_id] || "DuluConnect User";
+          return `
+            <div class="friend-row">
+              <div class="friend-row-left">
+                ${renderAvatarBadge(f.requester_id, name)}
+                <div>
+                  <div class="friend-row-name">${escapeHtml(name)}</div>
+                  <div class="friend-row-sub">Friend request পাঠিয়েছেন</div>
+                </div>
+              </div>
+              <div class="friend-row-actions">
+                <button class="btn-mini-blue" type="button" onclick="acceptFriendRequest('${f.id}')">Confirm</button>
+                <button class="btn-mini-gray" type="button" onclick="cancelOrUnfriend('${f.id}')">Delete</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+        return;
+      }
+
+      if (currentFriendsFilter === "all") {
+        if (acceptedFriends.length === 0) {
+          box.innerHTML = "<p style='color:var(--muted);font-size:14px;margin:8px 0;'>আপনার বন্ধু তালিকায় এখনো কেউ যুক্ত হয়নি। People you may know থেকে Add friend করুন।</p>";
+          return;
+        }
+        box.innerHTML = acceptedFriends.map((f) => {
+          const friendId = f.requester_id === currentUser.id ? f.addressee_id : f.requester_id;
+          const name = profilesMap[friendId] || "DuluConnect User";
+          return `
+            <div class="friend-row">
+              <div class="friend-row-left">
+                ${renderAvatarBadge(friendId, name)}
+                <div>
+                  <div class="friend-row-name">${escapeHtml(name)}</div>
+                  <div class="friend-row-sub">Friends</div>
+                </div>
+              </div>
+              <div class="friend-row-actions">
+                <button class="btn-mini-blue" type="button" onclick="openChatWithUser('${friendId}')">Message</button>
+                <button class="btn-mini-gray" type="button" onclick="cancelOrUnfriend('${f.id}')">Unfriend</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+        return;
+      }
+
+      const suggestions = allProfiles.filter((u) => !hiddenSuggestions.has(u.id));
+      if (suggestions.length === 0) {
+        box.innerHTML = "<p style='color:var(--muted);font-size:14px;margin:8px 0;'>এখন দেখানোর মতো নতুন কোনো সাজেশন নেই।</p>";
+        return;
+      }
+
+      box.innerHTML = suggestions.map((u) => {
+        const name = u.username || "DuluConnect User";
+        const rel = relMap[u.id];
+        let actionHtml = `
+          <button class="btn-mini-blue" type="button" onclick="sendFriendRequest('${u.id}')">Add friend</button>
+          <button class="btn-mini-gray" type="button" onclick="hideFriendSuggestion('${u.id}')">Remove</button>
+        `;
+        let subLabel = "DuluConnect Member";
+
+        if (rel && rel.status === "accepted") {
+          subLabel = "Friends";
+          actionHtml = `<button class="btn-mini-outline" type="button" onclick="openChatWithUser('${u.id}')">Message</button>`;
+        } else if (rel && rel.status === "pending" && rel.requester_id === currentUser.id) {
+          subLabel = "Request sent";
+          actionHtml = `<button class="btn-mini-gray" type="button" onclick="cancelOrUnfriend('${rel.id}')">Cancel request</button>`;
+        } else if (rel && rel.status === "pending" && rel.addressee_id === currentUser.id) {
+          subLabel = "Sent you a request";
+          actionHtml = `
+            <button class="btn-mini-blue" type="button" onclick="acceptFriendRequest('${rel.id}')">Confirm</button>
+            <button class="btn-mini-gray" type="button" onclick="cancelOrUnfriend('${rel.id}')">Delete</button>
+          `;
+        }
+
+        return `
+          <div class="friend-row">
+            <div class="friend-row-left">
+              ${renderAvatarBadge(u.id, name)}
+              <div>
+                <div class="friend-row-name">${escapeHtml(name)}</div>
+                <div class="friend-row-sub">${escapeHtml(subLabel)}</div>
+              </div>
+            </div>
+            <div class="friend-row-actions">${actionHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
 
     function toggleMenuPanel(panelId) {
       const panel = document.getElementById(panelId);
@@ -1135,15 +1369,22 @@
     }
 
     async function loadUsersForChat() {
-      const { data: profiles } = await sb.from("profiles").select("id, username");
+      const { allProfiles, friendships } = await fetchFriendshipsData();
       const select = document.getElementById("chat-receiver");
-      const others = (profiles || []).filter((u) => u.id !== currentUser.id);
-      if (others.length === 0) {
+      const acceptedIds = new Set(
+        (friendships || [])
+          .filter((f) => f.status === "accepted")
+          .map((f) => (f.requester_id === currentUser.id ? f.addressee_id : f.requester_id))
+      );
+      const acceptedFriends = allProfiles.filter((u) => acceptedIds.has(u.id));
+      const pool = acceptedFriends.length > 0 ? acceptedFriends : allProfiles;
+
+      if (pool.length === 0) {
         select.innerHTML = `<option value="">অন্য কোনো ইউজার পাওয়া যায়নি</option>`;
         return;
       }
-      select.innerHTML = others.map((u) => `
-        <option value="${u.id}">${escapeHtml(u.username || u.id)}</option>
+      select.innerHTML = pool.map((u) => `
+        <option value="${u.id}">${escapeHtml(u.username || u.id)}${acceptedIds.has(u.id) ? " (Friend)" : ""}</option>
       `).join("");
     }
 
