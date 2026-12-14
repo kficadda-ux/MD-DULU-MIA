@@ -46,7 +46,7 @@
     }
     @media (min-width: 620px) {
       .container { margin-top: 12px; }
-      .card, .post-card, .stories-card { border-radius: 10px; }
+      .card, .post-card, .stories-card, .menu-card { border-radius: 10px; }
     }
 
     h2 { margin: 0 0 6px; font-size: 22px; color: var(--fb-blue); text-align: center; }
@@ -200,6 +200,55 @@
     .story-modal-img { width: 100%; max-height: 70vh; object-fit: contain; background: #000; }
     .story-modal-caption { padding: 12px 14px; font-size: 14px; line-height: 1.4; }
 
+    /* Facebook-style Menu Tab */
+    .menu-card { background: #fff; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+    .menu-profile-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--soft); padding: 10px 12px; border-radius: 12px; cursor: pointer;
+    }
+    .menu-profile-banner:hover { background: #e4e6eb; }
+    .menu-profile-left { display: flex; align-items: center; gap: 10px; }
+    .menu-profile-name { font-size: 16px; font-weight: 800; color: var(--text); }
+    .menu-profile-sub { font-size: 12px; color: var(--muted); }
+    .menu-section-title { font-size: 13px; font-weight: 800; color: var(--muted); margin: 12px 0 8px; }
+    .shortcuts-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+    .shortcut-chip {
+      display: flex; flex-direction: column; align-items: center; width: 74px; flex-shrink: 0;
+      cursor: pointer; text-align: center;
+    }
+    .shortcut-thumb {
+      width: 54px; height: 54px; border-radius: 14px; background: var(--soft);
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
+      margin-bottom: 4px; border: 1px solid #e4e6eb;
+    }
+    .shortcut-label { font-size: 11px; font-weight: 700; color: var(--text); line-height: 1.2; }
+    .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .menu-tile-btn {
+      background: #fff; border: 1px solid #e4e6eb; border-radius: 10px;
+      padding: 12px; text-align: left; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .menu-tile-btn:hover { background: var(--soft); }
+    .menu-tile-icon { font-size: 20px; }
+    .menu-tile-title { font-size: 14px; font-weight: 700; color: var(--text); }
+    .menu-tile-desc { font-size: 11px; color: var(--muted); }
+    .menu-accordion-btn {
+      width: 100%; background: var(--soft); color: var(--text); border: none;
+      border-radius: 8px; padding: 11px 12px; font-size: 14px; font-weight: 700;
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      margin-top: 8px;
+    }
+    .menu-accordion-panel {
+      background: #f9fafb; border: 1px solid #e4e6eb; border-radius: 8px;
+      padding: 10px 12px; margin-top: 6px; font-size: 13px; color: var(--muted); line-height: 1.45;
+    }
+    .menu-logout-btn {
+      width: 100%; margin-top: 14px; padding: 11px 14px; border: none;
+      border-radius: 8px; background: #e4e6eb; color: var(--text);
+      font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+    .menu-logout-btn:hover { background: #d8dadf; }
+
     /* Facebook-style Profile Header */
     .profile-shell { background: #fff; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
     .cover-wrap { position: relative; width: 100%; height: 190px; background: #d8dadf; overflow: hidden; }
@@ -348,11 +397,10 @@
         <button id="nav-feed" class="active" type="button" onclick="switchAppTab('feed')">ফিড</button>
         <button id="nav-chat" type="button" onclick="switchAppTab('chat')">চ্যাট</button>
         <button id="nav-profile" type="button" onclick="switchAppTab('profile')">প্রোফাইল</button>
-        <button type="button" onclick="handleLogout()">লগআউট</button>
+        <button id="nav-menu" type="button" onclick="switchAppTab('menu')">মেনু</button>
       </div>
 
       <div id="tab-feed">
-        <!-- Facebook-style Composer -->
         <div class="composer-card">
           <div class="composer-top">
             <div id="composer-avatar-slot"></div>
@@ -382,7 +430,6 @@
           </form>
         </div>
 
-        <!-- Facebook-style Stories Strip -->
         <div class="stories-card">
           <input id="story-file-input" type="file" accept="image/*" class="hidden" onchange="handleStoryUpload(event)" />
           <div id="stories-strip" class="stories-strip"></div>
@@ -453,6 +500,82 @@
         </div>
 
         <div id="my-posts-list"></div>
+      </div>
+
+      <!-- Facebook-style Menu Tab -->
+      <div id="tab-menu" class="menu-card hidden">
+        <div class="menu-profile-banner" onclick="switchAppTab('profile')">
+          <div class="menu-profile-left">
+            <div id="menu-avatar-slot"></div>
+            <div>
+              <div id="menu-user-name" class="menu-profile-name">DuluConnect</div>
+              <div class="menu-profile-sub">আপনার প্রোফাইল দেখুন</div>
+            </div>
+          </div>
+          <span style="color:var(--muted);font-weight:700;">›</span>
+        </div>
+
+        <div class="menu-section-title">Your shortcuts</div>
+        <div class="shortcuts-row">
+          <div class="shortcut-chip" onclick="switchAppTab('feed')">
+            <div class="shortcut-thumb">📰</div>
+            <span class="shortcut-label">ফিড</span>
+          </div>
+          <div class="shortcut-chip" onclick="switchAppTab('chat')">
+            <div class="shortcut-thumb">💬</div>
+            <span class="shortcut-label">চ্যাট</span>
+          </div>
+          <div class="shortcut-chip" onclick="switchAppTab('profile')">
+            <div class="shortcut-thumb">👤</div>
+            <span class="shortcut-label">প্রোফাইল</span>
+          </div>
+          <div class="shortcut-chip" onclick="focusPostBox()">
+            <div class="shortcut-thumb">✍️</div>
+            <span class="shortcut-label">নতুন পোস্ট</span>
+          </div>
+        </div>
+
+        <div class="menu-section-title">সব অপশন</div>
+        <div class="menu-grid">
+          <button class="menu-tile-btn" type="button" onclick="switchAppTab('chat')">
+            <span class="menu-tile-icon">👥</span>
+            <span class="menu-tile-title">Friends &amp; Chat</span>
+            <span class="menu-tile-desc">বন্ধুদের সাথে বার্তা পাঠান</span>
+          </button>
+          <button class="menu-tile-btn" type="button" onclick="switchAppTab('profile')">
+            <span class="menu-tile-icon">📊</span>
+            <span class="menu-tile-title">Profile Dashboard</span>
+            <span class="menu-tile-desc">কভার, ছবি ও পোস্ট দেখুন</span>
+          </button>
+          <button class="menu-tile-btn" type="button" onclick="switchAppTab('feed'); setTimeout(() => document.getElementById('story-file-input').click(), 80);">
+            <span class="menu-tile-icon">✨</span>
+            <span class="menu-tile-title">Create Story</span>
+            <span class="menu-tile-desc">নতুন স্টোরি ছবি যুক্ত করুন</span>
+          </button>
+          <button class="menu-tile-btn" type="button" onclick="switchAppTab('profile'); setTimeout(() => toggleEditProfileForm(), 80);">
+            <span class="menu-tile-icon">⚙️</span>
+            <span class="menu-tile-title">Edit Profile</span>
+            <span class="menu-tile-desc">নাম ও বায়ো আপডেট করুন</span>
+          </button>
+        </div>
+
+        <button class="menu-accordion-btn" type="button" onclick="toggleMenuPanel('menu-help-panel')">
+          <span>Help and support</span>
+          <span>▾</span>
+        </button>
+        <div id="menu-help-panel" class="menu-accordion-panel hidden">
+          DuluConnect একটি ওয়েব ও PWA সোশ্যাল অ্যাপ। ফিডে লেখা ও ছবি দিয়ে পোস্ট করতে পারেন, লাইক ও কমেন্ট দিতে পারেন এবং চ্যাট ট্যাব থেকে বন্ধুদের সাথে মেসেজ আদান-প্রদান করতে পারেন।
+        </div>
+
+        <button class="menu-accordion-btn" type="button" onclick="toggleMenuPanel('menu-settings-panel')">
+          <span>Settings and privacy</span>
+          <span>▾</span>
+        </button>
+        <div id="menu-settings-panel" class="menu-accordion-panel hidden">
+          অ্যাকাউন্ট প্রোফাইল আপডেট করতে <strong>প্রোফাইল</strong> ট্যাবে যান এবং অ্যাপটি হোম স্ক্রিনে রাখতে ব্রাউজার থেকে ইনস্টল করুন।
+        </div>
+
+        <button class="menu-logout-btn" type="button" onclick="handleLogout()">Log out</button>
       </div>
     </div>
   </div>
@@ -567,13 +690,28 @@
     }
 
     function switchAppTab(tab) {
-      ["feed", "chat", "profile"].forEach((t) => {
+      ["feed", "chat", "profile", "menu"].forEach((t) => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
         document.getElementById("nav-" + t).classList.toggle("active", t === tab);
       });
       if (tab === "feed") loadPosts();
       if (tab === "chat") { loadUsersForChat(); loadMessages(); }
       if (tab === "profile") loadProfile();
+      if (tab === "menu") renderMenuBanner();
+    }
+
+    function toggleMenuPanel(panelId) {
+      const panel = document.getElementById(panelId);
+      if (panel) panel.classList.toggle("hidden");
+    }
+
+    function renderMenuBanner() {
+      if (!currentUser) return;
+      const name = profilesMap[currentUser.id] || currentUser.email || "DuluConnect";
+      const slot = document.getElementById("menu-avatar-slot");
+      if (slot) slot.innerHTML = renderAvatarBadge(currentUser.id, name);
+      const nameEl = document.getElementById("menu-user-name");
+      if (nameEl) nameEl.textContent = name;
     }
 
     function focusPostBox() {
@@ -640,6 +778,7 @@
         if (p.avatar_url) avatarsMap[p.id] = p.avatar_url;
       });
       updateComposerAvatar();
+      renderMenuBanner();
     }
 
     function updateComposerAvatar() {
@@ -707,10 +846,7 @@
       const strip = document.getElementById("stories-strip");
       if (!strip || !currentUser) return;
 
-      const myName = profilesMap[currentUser.id] || currentUser.email || "D";
       const myAvatar = avatarsMap[currentUser.id] || "";
-      const myInitial = myName.trim().charAt(0).toUpperCase() || "D";
-
       const photoPosts = (posts || []).filter((p) => !!p.image_url);
       storiesData = photoPosts.slice(0, 12).map((p, idx) => ({
         index: idx,
