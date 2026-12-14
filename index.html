@@ -16,7 +16,7 @@
       --fb-blue-dark: #145dbf;
       --bg: #f0f2f5;
       --card: #ffffff;
-      --text: #1c1e21;
+      --text: #050505;
       --muted: #65676b;
       --border: #dadde1;
       --soft: #f0f2f5;
@@ -24,21 +24,26 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
     header {
-      background: var(--fb-blue); color: #fff; padding: 13px 16px;
-      font-size: 21px; font-weight: 700; position: sticky; top: 0; z-index: 20;
+      background: #ffffff; color: var(--text); padding: 10px 14px;
+      position: sticky; top: 0; z-index: 30;
       display: flex; align-items: center; justify-content: space-between;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+      border-bottom: 1px solid var(--border);
     }
+    .brand-title { font-size: 22px; font-weight: 800; color: var(--fb-blue); letter-spacing: -0.3px; }
     .header-right { display: flex; align-items: center; gap: 8px; }
-    .header-sub { font-size: 12px; opacity: 0.92; font-weight: 500; }
+    .header-sub { font-size: 12px; color: var(--muted); font-weight: 600; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .install-btn {
-      background: #ffffff; color: var(--fb-blue); border: none; border-radius: 6px;
+      background: var(--fb-blue); color: #ffffff; border: none; border-radius: 6px;
       padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .container { max-width: 560px; margin: 16px auto; padding: 0 12px 48px; }
+    .container { max-width: 600px; margin: 0 auto; padding-bottom: 64px; }
     .card {
-      background: var(--card); border-radius: 12px; padding: 16px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 14px;
+      background: var(--card); padding: 14px; margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+    @media (min-width: 620px) {
+      .container { margin-top: 12px; }
+      .card, .post-card { border-radius: 10px; }
     }
     h2 { margin: 0 0 6px; font-size: 22px; color: var(--fb-blue); text-align: center; }
     .subtitle { margin: 0 0 16px; color: var(--muted); font-size: 14px; text-align: center; }
@@ -58,7 +63,7 @@
       border-radius: 8px; background: #f7f8fa; font-size: 13px; margin-top: 6px;
     }
     .primary-btn {
-      width: 100%; margin-top: 12px; padding: 11px 14px; border: none;
+      width: 100%; margin-top: 12px; padding: 10px 14px; border: none;
       border-radius: 8px; background: var(--fb-blue); color: #fff;
       font-size: 15px; font-weight: 600; cursor: pointer;
     }
@@ -72,56 +77,115 @@
       background: #e8f4fd; color: #084298; border: 1px solid #b6daff;
       padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 14px;
     }
-    .nav-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+    .nav-tabs {
+      display: flex; background: #fff; border-bottom: 1px solid var(--border);
+      position: sticky; top: 49px; z-index: 25;
+    }
     .nav-tabs button {
-      flex: 1; padding: 10px 6px; border: none; border-radius: 8px;
-      background: #fff; font-weight: 600; cursor: pointer; color: var(--text);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      flex: 1; padding: 11px 4px; border: none; border-bottom: 3px solid transparent;
+      background: transparent; font-weight: 700; font-size: 13px; cursor: pointer; color: var(--muted);
     }
-    .nav-tabs button.active { background: var(--fb-blue); color: #fff; }
+    .nav-tabs button.active { color: var(--fb-blue); border-bottom-color: var(--fb-blue); }
+
+    /* Facebook-style Profile Header */
+    .profile-shell { background: #fff; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+    .cover-wrap { position: relative; width: 100%; height: 190px; background: #d8dadf; overflow: hidden; }
+    .cover-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cover-placeholder {
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, #1877f2 0%, #42a5f5 60%, #90caf9 100%);
+      display: flex; align-items: flex-start; justify-content: flex-end; padding: 12px;
+      color: rgba(255,255,255,0.9); font-size: 12px; font-weight: 600;
+    }
+    .cover-edit-btn {
+      position: absolute; right: 10px; bottom: 10px;
+      background: #ffffff; color: var(--text); border: none; border-radius: 6px;
+      padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .profile-info-box { padding: 0 14px 14px; }
+    .avatar-row { display: flex; align-items: flex-end; justify-content: space-between; margin-top: -54px; margin-bottom: 8px; }
+    .avatar-wrap { position: relative; width: 108px; height: 108px; flex-shrink: 0; }
+    .avatar-img {
+      width: 108px; height: 108px; border-radius: 50%; object-fit: cover;
+      border: 4px solid #ffffff; background: #e4e6eb; display: block;
+    }
+    .avatar-initial {
+      width: 108px; height: 108px; border-radius: 50%;
+      border: 4px solid #ffffff; background: var(--fb-blue); color: #fff;
+      font-size: 40px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    }
+    .avatar-edit-btn {
+      position: absolute; right: 2px; bottom: 2px;
+      width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff;
+      background: #e4e6eb; color: var(--text); font-size: 14px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .profile-name { font-size: 22px; font-weight: 800; margin: 2px 0; color: var(--text); }
+    .profile-sub-badge { font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    .profile-bio { font-size: 14px; color: var(--text); line-height: 1.4; margin: 4px 0 10px; white-space: pre-wrap; }
+    .profile-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .btn-blue {
+      flex: 1; background: var(--fb-blue); color: #fff; border: none; border-radius: 6px;
+      padding: 8px 12px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .btn-gray {
+      flex: 1; background: #e4e6eb; color: var(--text); border: none; border-radius: 6px;
+      padding: 8px 12px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .profile-details-card {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+      font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 5px;
+    }
+
     .post-card {
-      background: var(--card); border-radius: 12px; padding: 14px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 14px;
+      background: var(--card); padding: 14px; margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
     }
-    .post-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .post-author { font-weight: 700; font-size: 15px; color: var(--text); }
+    .post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .mini-avatar {
+      width: 38px; height: 38px; border-radius: 50%; object-fit: cover;
+      background: var(--fb-blue); color: #fff; font-weight: 700; font-size: 15px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .post-author { font-weight: 700; font-size: 15px; color: var(--text); display: block; }
     .post-time { font-size: 12px; color: var(--muted); }
     .post-text { font-size: 15px; line-height: 1.45; white-space: pre-wrap; margin-bottom: 10px; }
     .post-img {
-      width: 100%; max-height: 420px; object-fit: cover;
-      border-radius: 10px; margin-bottom: 10px; border: 1px solid var(--border);
+      width: 100%; max-height: 440px; object-fit: cover;
+      border-radius: 8px; margin-bottom: 10px; border: 1px solid var(--border);
     }
     .post-stats {
       display: flex; justify-content: space-between; font-size: 13px;
       color: var(--muted); padding: 6px 2px 8px; border-bottom: 1px solid var(--border);
     }
-    .post-actions { display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+    .post-actions { display: flex; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--border); }
     .action-btn {
       flex: 1; padding: 8px; border: none; border-radius: 6px;
-      background: transparent; color: var(--muted); font-weight: 600;
-      font-size: 14px; cursor: pointer;
+      background: transparent; color: var(--muted); font-weight: 700;
+      font-size: 13px; cursor: pointer;
     }
     .action-btn:hover { background: var(--soft); }
     .action-btn.liked { color: var(--fb-blue); }
-    .comments-box { margin-top: 10px; }
+    .comments-box { margin-top: 8px; }
     .comment-item {
-      background: var(--soft); padding: 8px 11px; border-radius: 10px;
-      margin-bottom: 7px; font-size: 13px;
+      background: var(--soft); padding: 8px 11px; border-radius: 12px;
+      margin-bottom: 6px; font-size: 13px;
     }
     .comment-author { font-weight: 700; margin-right: 6px; }
     .comment-form { display: flex; gap: 8px; margin-top: 8px; }
-    .comment-form input { flex: 1; padding: 8px 11px; font-size: 14px; margin: 0; }
+    .comment-form input { flex: 1; padding: 8px 12px; font-size: 14px; margin: 0; border-radius: 18px; }
     .comment-form button {
-      padding: 8px 13px; border: none; border-radius: 8px;
-      background: var(--fb-blue); color: #fff; font-weight: 600; cursor: pointer;
+      padding: 8px 14px; border: none; border-radius: 18px;
+      background: var(--fb-blue); color: #fff; font-weight: 700; cursor: pointer;
     }
-    .msg-item { background: var(--soft); padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; }
+    .msg-item { background: var(--soft); padding: 10px 12px; border-radius: 12px; margin-bottom: 8px; font-size: 14px; }
     .hidden { display: none; }
   </style>
 </head>
 <body>
   <header>
-    <span>DuluConnect</span>
+    <span class="brand-title">DuluConnect</span>
     <div class="header-right">
       <span id="header-user" class="header-sub"></span>
       <button id="install-app-btn" class="install-btn hidden" type="button" onclick="installPWA()">ইনস্টল</button>
@@ -129,7 +193,7 @@
   </header>
 
   <div class="container">
-    <div id="auth-section" class="card">
+    <div id="auth-section" class="card" style="margin-top:14px;border-radius:12px;">
       <h2>DuluConnect-এ স্বাগতম</h2>
       <p class="subtitle">বন্ধুদের সাথে যুক্ত থাকুন, ছবি ও পোস্ট শেয়ার করুন</p>
 
@@ -198,16 +262,58 @@
         </form>
       </div>
 
-      <div id="tab-profile" class="card hidden">
-        <form onsubmit="saveProfile(event)">
-          <label for="profile-username">নাম</label>
-          <input id="profile-username" type="text" required />
+      <div id="tab-profile" class="hidden">
+        <div class="profile-shell">
+          <div class="cover-wrap">
+            <img id="profile-cover-preview" class="cover-img hidden" alt="Cover photo" />
+            <div id="profile-cover-placeholder" class="cover-placeholder">DuluConnect Cover</div>
+            <button class="cover-edit-btn" type="button" onclick="document.getElementById('cover-file-input').click()">
+              কভার ছবি বদলান
+            </button>
+            <input id="cover-file-input" type="file" accept="image/*" class="hidden" onchange="handleMediaUpload(event, 'cover')" />
+          </div>
 
-          <label for="profile-bio">বায়ো</label>
-          <textarea id="profile-bio" rows="3" placeholder="নিজের সম্পর্কে কিছু লিখুন..."></textarea>
+          <div class="profile-info-box">
+            <div class="avatar-row">
+              <div class="avatar-wrap">
+                <img id="profile-avatar-preview" class="avatar-img hidden" alt="Profile avatar" />
+                <div id="profile-avatar-initial" class="avatar-initial">D</div>
+                <button class="avatar-edit-btn" type="button" title="প্রোফাইল ছবি বদলান" onclick="document.getElementById('avatar-file-input').click()">
+                  📷
+                </button>
+                <input id="avatar-file-input" type="file" accept="image/*" class="hidden" onchange="handleMediaUpload(event, 'avatar')" />
+              </div>
+            </div>
 
-          <button class="primary-btn" type="submit">প্রোফাইল সেভ করুন</button>
-        </form>
+            <div id="profile-display-name" class="profile-name">DuluConnect</div>
+            <div class="profile-sub-badge">DuluConnect Member</div>
+            <div id="profile-display-bio" class="profile-bio"></div>
+
+            <div class="profile-actions">
+              <button class="btn-blue" type="button" onclick="focusPostBox()">+ পোস্ট তৈরি করুন</button>
+              <button class="btn-gray" type="button" onclick="toggleEditProfileForm()">প্রোফাইল এডিট</button>
+            </div>
+
+            <div class="profile-details-card">
+              <div id="profile-email-info"></div>
+              <div>প্ল্যাটফর্ম: DuluConnect Web &amp; PWA</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="profile-edit-card" class="card">
+          <form onsubmit="saveProfile(event)">
+            <label for="profile-username">নাম</label>
+            <input id="profile-username" type="text" required />
+
+            <label for="profile-bio">বায়ো</label>
+            <textarea id="profile-bio" rows="3" placeholder="নিজের সম্পর্কে কিছু লিখুন..."></textarea>
+
+            <button class="primary-btn" type="submit">প্রোফাইল সেভ করুন</button>
+          </form>
+        </div>
+
+        <div id="my-posts-list"></div>
       </div>
     </div>
   </div>
@@ -219,6 +325,9 @@
 
     let currentUser = null;
     let profilesMap = {};
+    let avatarsMap = {};
+    let currentCoverUrl = "";
+    let currentAvatarUrl = "";
     let deferredPrompt = null;
 
     window.addEventListener("beforeinstallprompt", (e) => {
@@ -286,6 +395,22 @@
       if (tab === "profile") loadProfile();
     }
 
+    function focusPostBox() {
+      switchAppTab("feed");
+      setTimeout(() => {
+        const el = document.getElementById("post-content");
+        if (el) el.focus();
+      }, 60);
+    }
+
+    function toggleEditProfileForm() {
+      const card = document.getElementById("profile-edit-card");
+      card.classList.toggle("hidden");
+      if (!card.classList.contains("hidden")) {
+        document.getElementById("profile-username").focus();
+      }
+    }
+
     async function handleSignup(e) {
       e.preventDefault();
       clearAuthMessages();
@@ -327,10 +452,12 @@
     }
 
     async function refreshProfilesMap() {
-      const { data } = await sb.from("profiles").select("id, username");
+      const { data } = await sb.from("profiles").select("id, username, avatar_url");
       profilesMap = {};
+      avatarsMap = {};
       (data || []).forEach((p) => {
         profilesMap[p.id] = p.username || "DuluConnect User";
+        if (p.avatar_url) avatarsMap[p.id] = p.avatar_url;
       });
     }
 
@@ -343,10 +470,10 @@
       await loadPosts();
     }
 
-    async function uploadPostImage(file) {
+    async function uploadImageToBucket(file, folder) {
       const rawExt = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
       const ext = rawExt || "jpg";
-      const filePath = `${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const filePath = `${folder}/${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
       const { error: uploadError } = await sb.storage
         .from("post-images")
         .upload(filePath, file, { cacheControl: "3600", upsert: false });
@@ -369,7 +496,7 @@
       try {
         let imageUrl = null;
         if (file) {
-          imageUrl = await uploadPostImage(file);
+          imageUrl = await uploadImageToBucket(file, "posts");
         }
         const { error } = await sb.from("posts").insert({
           user_id: currentUser.id,
@@ -389,24 +516,65 @@
       }
     }
 
-    async function loadPosts() {
-      await refreshProfilesMap();
-      const list = document.getElementById("posts-list");
-
-      const { data: posts, error } = await sb
-        .from("posts")
-        .select("id, content, image_url, created_at, user_id")
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        list.innerHTML = "<div class='card'><p>পোস্ট লোড করা যায়নি।</p></div>";
-        return;
+    function renderAvatarBadge(userId, name) {
+      const initial = (name || "D").trim().charAt(0).toUpperCase() || "D";
+      const url = avatarsMap[userId];
+      if (url) {
+        return `<img class="mini-avatar" src="${escapeHtml(url)}" alt="${escapeHtml(name)}" loading="lazy" />`;
       }
-      if (!posts || posts.length === 0) {
-        list.innerHTML = "<div class='card'><p style='color:#65676b;margin:0;'>এখনো কোনো পোস্ট নেই।</p></div>";
-        return;
-      }
+      return `<div class="mini-avatar">${escapeHtml(initial)}</div>`;
+    }
 
+    function buildPostsHtml(posts, likesByPost, likedByMe, commentsByPost) {
+      return posts.map((p) => {
+        const authorName = profilesMap[p.user_id] || "DuluConnect User";
+        const likeCount = likesByPost[p.id] || 0;
+        const isLiked = likedByMe.has(p.id);
+        const postComments = commentsByPost[p.id] || [];
+
+        const commentsHtml = postComments.map((c) => `
+          <div class="comment-item">
+            <span class="comment-author">${escapeHtml(profilesMap[c.user_id] || "User")}:</span>
+            <span>${escapeHtml(c.content)}</span>
+          </div>
+        `).join("");
+
+        return `
+          <div class="post-card">
+            <div class="post-header">
+              ${renderAvatarBadge(p.user_id, authorName)}
+              <div>
+                <span class="post-author">${escapeHtml(authorName)}</span>
+                <span class="post-time">${new Date(p.created_at).toLocaleString()}</span>
+              </div>
+            </div>
+            <div class="post-text">${escapeHtml(p.content)}</div>
+            ${p.image_url ? `<img class="post-img" src="${escapeHtml(p.image_url)}" alt="Post image" loading="lazy" />` : ""}
+            <div class="post-stats">
+              <span>${likeCount} লাইক</span>
+              <span>${postComments.length} কমেন্ট</span>
+            </div>
+            <div class="post-actions">
+              <button class="action-btn ${isLiked ? "liked" : ""}" type="button" onclick="toggleLike('${p.id}')">
+                ${isLiked ? "লাইক দেওয়া হয়েছে" : "লাইক"}
+              </button>
+              <button class="action-btn" type="button" onclick="focusComment('${p.id}')">
+                কমেন্ট
+              </button>
+            </div>
+            <div class="comments-box">
+              ${commentsHtml}
+              <form class="comment-form" onsubmit="addComment(event, '${p.id}')">
+                <input id="comment-input-${p.id}" type="text" required placeholder="একটি কমেন্ট লিখুন..." />
+                <button type="submit">পাঠান</button>
+              </form>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function fetchFeedContext(posts) {
       const postIds = posts.map((p) => p.id);
       const { data: likes } = await sb
         .from("post_likes")
@@ -434,49 +602,29 @@
         commentsByPost[c.post_id].push(c);
       });
 
-      list.innerHTML = posts.map((p) => {
-        const authorName = profilesMap[p.user_id] || "DuluConnect User";
-        const likeCount = likesByPost[p.id] || 0;
-        const isLiked = likedByMe.has(p.id);
-        const postComments = commentsByPost[p.id] || [];
+      return { likesByPost, likedByMe, commentsByPost };
+    }
 
-        const commentsHtml = postComments.map((c) => `
-          <div class="comment-item">
-            <span class="comment-author">${escapeHtml(profilesMap[c.user_id] || "User")}:</span>
-            <span>${escapeHtml(c.content)}</span>
-          </div>
-        `).join("");
+    async function loadPosts() {
+      await refreshProfilesMap();
+      const list = document.getElementById("posts-list");
 
-        return `
-          <div class="post-card">
-            <div class="post-header">
-              <span class="post-author">${escapeHtml(authorName)}</span>
-              <span class="post-time">${new Date(p.created_at).toLocaleString()}</span>
-            </div>
-            <div class="post-text">${escapeHtml(p.content)}</div>
-            ${p.image_url ? `<img class="post-img" src="${escapeHtml(p.image_url)}" alt="Post image" loading="lazy" />` : ""}
-            <div class="post-stats">
-              <span>${likeCount} লাইক</span>
-              <span>${postComments.length} কমেন্ট</span>
-            </div>
-            <div class="post-actions">
-              <button class="action-btn ${isLiked ? "liked" : ""}" type="button" onclick="toggleLike('${p.id}')">
-                ${isLiked ? "লাইক দেওয়া হয়েছে" : "লাইক"}
-              </button>
-              <button class="action-btn" type="button" onclick="focusComment('${p.id}')">
-                কমেন্ট
-              </button>
-            </div>
-            <div class="comments-box">
-              ${commentsHtml}
-              <form class="comment-form" onsubmit="addComment(event, '${p.id}')">
-                <input id="comment-input-${p.id}" type="text" required placeholder="একটি কমেন্ট লিখুন..." />
-                <button type="submit">পাঠান</button>
-              </form>
-            </div>
-          </div>
-        `;
-      }).join("");
+      const { data: posts, error } = await sb
+        .from("posts")
+        .select("id, content, image_url, created_at, user_id")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        list.innerHTML = "<div class='card'><p>পোস্ট লোড করা যায়নি।</p></div>";
+        return;
+      }
+      if (!posts || posts.length === 0) {
+        list.innerHTML = "<div class='card'><p style='color:#65676b;margin:0;'>এখনো কোনো পোস্ট নেই।</p></div>";
+        return;
+      }
+
+      const { likesByPost, likedByMe, commentsByPost } = await fetchFeedContext(posts);
+      list.innerHTML = buildPostsHtml(posts, likesByPost, likedByMe, commentsByPost);
     }
 
     function focusComment(postId) {
@@ -568,11 +716,112 @@
       `).join("");
     }
 
+    function renderProfileVisuals(username, bio, avatarUrl, coverUrl) {
+      const safeName = username || "DuluConnect";
+      document.getElementById("profile-display-name").textContent = safeName;
+      document.getElementById("profile-display-bio").textContent = bio || "";
+      document.getElementById("profile-email-info").textContent = currentUser && currentUser.email ? "ইমেইল: " + currentUser.email : "";
+
+      const avatarImg = document.getElementById("profile-avatar-preview");
+      const avatarInit = document.getElementById("profile-avatar-initial");
+      if (avatarUrl) {
+        avatarImg.src = avatarUrl;
+        avatarImg.classList.remove("hidden");
+        avatarInit.classList.add("hidden");
+      } else {
+        avatarImg.classList.add("hidden");
+        avatarInit.textContent = safeName.trim().charAt(0).toUpperCase() || "D";
+        avatarInit.classList.remove("hidden");
+      }
+
+      const coverImg = document.getElementById("profile-cover-preview");
+      const coverPh = document.getElementById("profile-cover-placeholder");
+      if (coverUrl) {
+        coverImg.src = coverUrl;
+        coverImg.classList.remove("hidden");
+        coverPh.classList.add("hidden");
+      } else {
+        coverImg.classList.add("hidden");
+        coverPh.classList.remove("hidden");
+      }
+    }
+
     async function loadProfile() {
-      const { data } = await sb.from("profiles").select("username, bio").eq("id", currentUser.id).single();
-      if (data) {
-        document.getElementById("profile-username").value = data.username || "";
-        document.getElementById("profile-bio").value = data.bio || "";
+      if (!currentUser) return;
+      const { data } = await sb
+        .from("profiles")
+        .select("username, bio, avatar_url, cover_url")
+        .eq("id", currentUser.id)
+        .maybeSingle();
+
+      const username = (data && data.username) || currentUser.user_metadata?.username || "DuluConnect";
+      const bio = (data && data.bio) || "";
+      currentAvatarUrl = (data && data.avatar_url) || "";
+      currentCoverUrl = (data && data.cover_url) || "";
+
+      document.getElementById("profile-username").value = username;
+      document.getElementById("profile-bio").value = bio;
+      renderProfileVisuals(username, bio, currentAvatarUrl, currentCoverUrl);
+
+      const myPostsBox = document.getElementById("my-posts-list");
+      const { data: myPosts } = await sb
+        .from("posts")
+        .select("id, content, image_url, created_at, user_id")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false });
+
+      if (!myPosts || myPosts.length === 0) {
+        myPostsBox.innerHTML = "<div class='card'><p style='color:#65676b;margin:0;'>আপনার কোনো পোস্ট এখনো নেই।</p></div>";
+        return;
+      }
+      const { likesByPost, likedByMe, commentsByPost } = await fetchFeedContext(myPosts);
+      myPostsBox.innerHTML = buildPostsHtml(myPosts, likesByPost, likedByMe, commentsByPost);
+    }
+
+    async function persistProfileRecord(username, bio, avatarUrl, coverUrl) {
+      const payload = {
+        id: currentUser.id,
+        username,
+        bio,
+        avatar_url: avatarUrl,
+        updated_at: new Date().toISOString()
+      };
+      if (coverUrl !== undefined) {
+        payload.cover_url = coverUrl;
+      }
+      const { error } = await sb.from("profiles").upsert(payload);
+      if (error && coverUrl !== undefined && String(error.message || "").includes("cover_url")) {
+        delete payload.cover_url;
+        const { error: fallbackErr } = await sb.from("profiles").upsert(payload);
+        if (fallbackErr) throw fallbackErr;
+      } else if (error) {
+        throw error;
+      }
+    }
+
+    async function handleMediaUpload(e, kind) {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !currentUser) return;
+
+      try {
+        const url = await uploadImageToBucket(file, kind === "cover" ? "covers" : "avatars");
+        const username = document.getElementById("profile-username").value.trim() || profilesMap[currentUser.id] || "DuluConnect";
+        const bio = document.getElementById("profile-bio").value.trim();
+
+        if (kind === "cover") {
+          currentCoverUrl = url;
+        } else {
+          currentAvatarUrl = url;
+          avatarsMap[currentUser.id] = url;
+        }
+
+        await persistProfileRecord(username, bio, currentAvatarUrl, currentCoverUrl);
+        renderProfileVisuals(username, bio, currentAvatarUrl, currentCoverUrl);
+        alert(kind === "cover" ? "কভার ছবি আপডেট হয়েছে!" : "প্রোফাইল ছবি আপডেট হয়েছে!");
+      } catch (err) {
+        alert("ছবি আপলোড করা যায়নি: " + (err.message || err));
+      } finally {
+        e.target.value = "";
       }
     }
 
@@ -580,16 +829,16 @@
       e.preventDefault();
       const username = document.getElementById("profile-username").value.trim();
       const bio = document.getElementById("profile-bio").value.trim();
-      const { error } = await sb.from("profiles").upsert({
-        id: currentUser.id,
-        username,
-        bio,
-        updated_at: new Date().toISOString()
-      });
-      if (error) return alert("প্রোফাইল সেভ হয়নি: " + error.message);
-      profilesMap[currentUser.id] = username;
-      document.getElementById("header-user").textContent = username;
-      alert("প্রোফাইল সেভ হয়েছে!");
+      try {
+        await persistProfileRecord(username, bio, currentAvatarUrl, currentCoverUrl);
+        profilesMap[currentUser.id] = username;
+        if (currentAvatarUrl) avatarsMap[currentUser.id] = currentAvatarUrl;
+        document.getElementById("header-user").textContent = username;
+        renderProfileVisuals(username, bio, currentAvatarUrl, currentCoverUrl);
+        alert("প্রোফাইল সেভ হয়েছে!");
+      } catch (err) {
+        alert("প্রোফাইল সেভ হয়নি: " + (err.message || err));
+      }
     }
 
     function escapeHtml(str) {
