@@ -942,7 +942,7 @@
     <div class="home-top-icons">
       <span id="header-user" class="header-sub"></span>
       <div class="plus-anchor-wrap" onclick="event.stopPropagation()">
-        <button class="home-circle-btn" type="button" title="Create" onclick="toggleFbPlusDropdown(event)">+</button>
+        <button class="home-circle-btn" type="button" title="Search" onclick="toggleFbPlusDropdown(event)">🔍</button>
         <div id="fb-plus-dropdown" class="fb-plus-dropdown hidden">
           <button class="fb-plus-item" type="button" onclick="closeFbPlusDropdown(); openComposer(false);">📝 Post</button>
           <button class="fb-plus-item" type="button" onclick="closeFbPlusDropdown(); document.getElementById('story-file-input').click();">📖 Story</button>
@@ -950,7 +950,6 @@
           <button class="fb-plus-item" type="button" onclick="closeFbPlusDropdown(); promptMyNote();">💬 Status</button>
         </div>
       </div>
-      <button class="home-circle-btn" type="button" title="Search" onclick="toggleFeedSearch()">🔍</button>
       <button class="home-circle-btn" type="button" title="Menu" onclick="switchAppTab('menu')">☰</button>
       <button id="install-app-btn" class="install-btn hidden" type="button" onclick="installPWA()">ইনস্টল</button>
     </div>
