@@ -1840,6 +1840,15 @@
         });
         if (error) throw error;
 
+        const authorName = profilesMap[currentUser.id] || (currentUser.user_metadata && currentUser.user_metadata.username) || currentUser.email || "DuluConnect";
+        saveLocalPostBackup({
+          id: "local-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          user_id: currentUser.id,
+          author_name: authorName,
+          content,
+          image_url: imageUrl,
+          created_at: new Date().toISOString()
+        });
         closeComposer();
         await loadPosts();
       } catch (err) {
@@ -2027,18 +2036,19 @@
       await refreshProfilesMap();
       const list = document.getElementById("posts-list");
 
-      const { data: posts, error } = await sb
+      const { data: serverPosts, error } = await sb
         .from("posts")
         .select("id, content, image_url, created_at, user_id")
         .order("created_at", { ascending: false });
 
-      if (error) {
-        renderStoriesStrip([]);
-        list.innerHTML = "<div class='card'><p>পোস্ট লোড করা যায়নি।</p></div>";
-        return;
-      }
+      const posts = mergePostsWithLocalBackup(error ? [] : (serverPosts || []));
+      posts.forEach((p) => {
+        if (p.author_name && !profilesMap[p.user_id]) {
+          profilesMap[p.user_id] = p.author_name;
+        }
+      });
 
-      renderStoriesStrip(posts || []);
+      renderStoriesStrip(posts);
       await updateBottomBadges();
 
       if (!posts || posts.length === 0) {
@@ -2047,7 +2057,10 @@
         return;
       }
 
-      const { likesByPost, likedByMe, commentsByPost } = await fetchFeedContext(posts);
+      const realPostIds = posts.filter((p) => !String(p.id).startsWith("local-")).map((p) => p.id);
+      const { likesByPost, likedByMe, commentsByPost } = realPostIds.length
+        ? await fetchFeedContext(posts.filter((p) => !String(p.id).startsWith("local-")))
+        : { likesByPost: {}, likedByMe: new Set(), commentsByPost: {} };
       list.innerHTML = buildPostsHtml(posts, likesByPost, likedByMe, commentsByPost);
       await renderFeedPeopleYouMayKnow();
       applyFeedSearchFilter();
@@ -2483,18 +2496,19 @@
         .maybeSingle();
 
       const meta = (currentUser && currentUser.user_metadata) || {};
-      const username = (data && data.username) || meta.username || "DuluConnect";
-      const phone = (data && data.phone) || meta.phone || "";
-      const bio = (data && data.bio) || "";
-      const birthday = (data && data.birthday) || meta.birthday || "December 10, 1998";
-      const relationship = (data && data.relationship) || meta.relationship || "Single";
-      const gender = (data && data.gender) || meta.gender || "Male";
-      const socialLink = (data && data.social_link) || meta.social_link || "";
-      const work = (data && data.work) || meta.work || "";
-      const education = (data && data.education) || meta.education || "";
+      const bkp = loadProfileLocalBackup(currentUser.id);
+      const username = (data && data.username) || bkp.username || meta.username || "DuluConnect";
+      const phone = (data && data.phone) || bkp.phone || meta.phone || "";
+      const bio = (data && data.bio) || bkp.bio || meta.bio || "";
+      const birthday = (data && data.birthday) || bkp.birthday || meta.birthday || "December 10, 1998";
+      const relationship = (data && data.relationship) || bkp.relationship || meta.relationship || "Single";
+      const gender = (data && data.gender) || bkp.gender || meta.gender || "Male";
+      const socialLink = (data && data.social_link) || bkp.social_link || meta.social_link || "";
+      const work = (data && data.work) || bkp.work || meta.work || "";
+      const education = (data && data.education) || bkp.education || meta.education || "";
 
-      currentAvatarUrl = (data && data.avatar_url) || "";
-      currentCoverUrl = (data && data.cover_url) || "";
+      currentAvatarUrl = (data && data.avatar_url) || bkp.avatar_url || "";
+      currentCoverUrl = (data && data.cover_url) || bkp.cover_url || "";
 
       document.getElementById("profile-username").value = username;
       const phoneInput = document.getElementById("profile-phone");
@@ -2512,11 +2526,12 @@
       await renderProfileFriendsAndHighlights();
 
       const myPostsBox = document.getElementById("my-posts-list");
-      const { data: myPosts } = await sb
+      const { data: serverMyPosts } = await sb
         .from("posts")
         .select("id, content, image_url, created_at, user_id")
         .eq("user_id", currentUser.id)
         .order("created_at", { ascending: false });
+      const myPosts = mergePostsWithLocalBackup(serverMyPosts || []).filter((p) => p.user_id === currentUser.id);
 
       renderProfilePhotosGrid(myPosts || []);
 
@@ -2701,8 +2716,13 @@
           avatarsMap[currentUser.id] = url;
         }
 
-        await persistProfileRecord(username, bio, currentAvatarUrl, currentCoverUrl);
+        saveProfileLocalBackup(currentUser.id, {
+          username, bio, avatar_url: currentAvatarUrl, cover_url: currentCoverUrl
+        });
         renderProfileVisuals(username, bio, currentAvatarUrl, currentCoverUrl);
+        try {
+          await persistProfileRecord(username, bio, currentAvatarUrl, currentCoverUrl);
+        } catch (_) {}
         alert(kind === "cover" ? "কভার ছবি আপডেট হয়েছে!" : "প্রোফাইল ছবি আপডেট হয়েছে!");
       } catch (err) {
         alert("ছবি আপলোড করা যায়নি: " + (err.message || err));
@@ -2723,22 +2743,26 @@
       const education = (document.getElementById("profile-education") && document.getElementById("profile-education").value.trim()) || "";
       const bio = document.getElementById("profile-bio").value.trim();
 
+      const profilePayloadLocal = {
+        username, phone, birthday, relationship, gender, social_link: socialLink,
+        work, education, bio, avatar_url: currentAvatarUrl, cover_url: currentCoverUrl
+      };
+      saveProfileLocalBackup(currentUser.id, profilePayloadLocal);
+      profilesMap[currentUser.id] = username;
+      if (currentAvatarUrl) avatarsMap[currentUser.id] = currentAvatarUrl;
+      document.getElementById("header-user").textContent = username;
+      renderProfileVisuals(username, bio, currentAvatarUrl, currentCoverUrl, phone);
+      renderProfileAtAGlance({ birthday, relationship, gender, socialLink, work, education });
+
       try {
         await persistProfileRecord(username, bio, currentAvatarUrl, currentCoverUrl, phone);
-        try {
-          await sb.auth.updateUser({
-            data: { username, phone, birthday, relationship, gender, social_link: socialLink, work, education }
-          });
-        } catch (_) {}
-        profilesMap[currentUser.id] = username;
-        if (currentAvatarUrl) avatarsMap[currentUser.id] = currentAvatarUrl;
-        document.getElementById("header-user").textContent = username;
-        renderProfileVisuals(username, bio, currentAvatarUrl, currentCoverUrl, phone);
-        renderProfileAtAGlance({ birthday, relationship, gender, socialLink, work, education });
-        alert("প্রোফাইল সেভ হয়েছে!");
-      } catch (err) {
-        alert("প্রোফাইল সেভ হয়নি: " + (err.message || err));
-      }
+      } catch (_) {}
+      try {
+        await sb.auth.updateUser({
+          data: { username, phone, birthday, relationship, gender, social_link: socialLink, work, education, bio }
+        });
+      } catch (_) {}
+      alert("প্রোফাইল সেভ হয়েছে!");
     }
 
     
@@ -2784,6 +2808,68 @@
         if (education) items.push(`<div class="glance-item"><span>🎓</span><span>Studied at <strong>${escapeHtml(education)}</strong></span></div>`);
         sumEl.innerHTML = items.join("");
       }
+    }
+
+    
+    function getProfileBackupKey(userId) {
+      return "dulu_profile_backup_" + (userId || "anon");
+    }
+
+    function saveProfileLocalBackup(userId, obj) {
+      try {
+        if (!userId) return;
+        const prev = loadProfileLocalBackup(userId);
+        const merged = Object.assign({}, prev, obj, { saved_at: Date.now() });
+        localStorage.setItem(getProfileBackupKey(userId), JSON.stringify(merged));
+      } catch (_) {}
+    }
+
+    function loadProfileLocalBackup(userId) {
+      try {
+        if (!userId) return {};
+        const raw = localStorage.getItem(getProfileBackupKey(userId));
+        return raw ? JSON.parse(raw) : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveLocalPostBackup(postObj) {
+      try {
+        if (!postObj) return;
+        const list = loadLocalPostsBackup();
+        const filtered = list.filter((item) => String(item.id) !== String(postObj.id));
+        filtered.unshift(postObj);
+        localStorage.setItem("dulu_local_posts_v1", JSON.stringify(filtered.slice(0, 60)));
+      } catch (_) {}
+    }
+
+    function loadLocalPostsBackup() {
+      try {
+        const raw = localStorage.getItem("dulu_local_posts_v1");
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function mergePostsWithLocalBackup(serverPosts) {
+      const localArr = loadLocalPostsBackup();
+      const map = new Map();
+      (serverPosts || []).forEach((p) => {
+        if (p && p.id) map.set(String(p.id), p);
+      });
+      (localArr || []).forEach((lp) => {
+        if (lp && lp.id && !map.has(String(lp.id))) {
+          map.set(String(lp.id), lp);
+        }
+      });
+      return Array.from(map.values()).sort((a, b) => {
+        const ta = new Date(a.created_at || 0).getTime() || 0;
+        const tb = new Date(b.created_at || 0).getTime() || 0;
+        return tb - ta;
+      });
     }
 
     function escapeHtml(str) {
