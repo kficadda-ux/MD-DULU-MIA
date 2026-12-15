@@ -43,6 +43,8 @@
     <!-- Hidden File Inputs -->
     <input id="story-media-picker" type="file" accept="image/*,video/*" class="hidden" onchange="onStoryMediaPicked(event)" />
     <input id="post-media-picker" type="file" accept="image/*,video/*" class="hidden" onchange="onPostMediaPicked(event)" />
+    <input id="cover-photo-picker" type="file" accept="image/*" class="hidden" onchange="onCoverPhotoPicked(event)" />
+    <input id="avatar-photo-picker" type="file" accept="image/*" class="hidden" onchange="onAvatarPhotoPicked(event)" />
     <input id="restore-backup-picker" type="file" accept="application/json,.json" class="hidden" onchange="onRestoreBackupPicked(event)" />
 
     <!-- Top Header: Logo, '+', Search, Menu -->
@@ -82,6 +84,10 @@
             <button type="button" onclick="triggerInput('post-media-picker')" class="w-full px-3.5 py-2.5 flex items-center gap-3 text-left text-[13.5px] font-semibold hover:bg-[#f0f2f5] cursor-pointer">
               <span class="w-8 h-8 rounded-full bg-[#f3e8ff] text-[#7e22ce] flex items-center justify-center font-bold">🎬</span>
               <span>নতুন রিল / ভিডিও</span>
+            </button>
+            <button type="button" onclick="openBioEditorModal()" class="w-full px-3.5 py-2.5 flex items-center gap-3 text-left text-[13.5px] font-semibold hover:bg-[#f0f2f5] cursor-pointer">
+              <span class="w-8 h-8 rounded-full bg-[#e0f2fe] text-[#0369a1] flex items-center justify-center font-bold">✍</span>
+              <span>বায়ো / প্রোফাইল এডিট</span>
             </button>
             <button type="button" onclick="downloadBackupFile()" class="w-full px-3.5 py-2.5 flex items-center gap-3 text-left text-[13.5px] font-semibold hover:bg-[#f0f2f5] cursor-pointer">
               <span class="w-8 h-8 rounded-full bg-[#dcfce7] text-[#15803d] flex items-center justify-center font-bold">⬇</span>
@@ -149,10 +155,58 @@
     <!-- VIEW 1: HOME FEED                                          -->
     <!-- ========================================================== -->
     <div id="view-home" class="tab-view flex-1 pb-24">
+      <!-- Profile Banner: Cover Photo, Profile Pic, Bio -->
+      <section class="bg-white mb-2 border-b border-[#dadde1] overflow-hidden">
+        <div class="relative h-32 bg-gradient-to-r from-[#1877f2] via-[#2563eb] to-[#0f172a]">
+          <img id="cover-photo-img" src="" alt="Cover photo" class="hidden w-full h-full object-cover" />
+          <div class="absolute top-2 right-2 flex items-center gap-1.5">
+            <button type="button" onclick="triggerInput('cover-photo-picker')" class="px-2.5 py-1 rounded-lg bg-white/95 hover:bg-white text-[#050505] text-[11px] font-bold shadow cursor-pointer">
+              📷 কভার ফটো
+            </button>
+            <button id="remove-cover-btn" type="button" onclick="removeCoverPhoto()" class="hidden px-2 py-1 rounded-lg bg-black/65 hover:bg-black text-white text-[11px] font-bold cursor-pointer">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div class="px-3.5 pb-3">
+          <div class="flex items-end justify-between -mt-9">
+            <div class="relative w-20 h-20 rounded-full border-4 border-white bg-[#1877f2] text-white font-black text-2xl flex items-center justify-center overflow-hidden shadow shrink-0">
+              <span id="avatar-initials-text">DC</span>
+              <img id="avatar-photo-img" src="" alt="Profile pic" class="hidden w-full h-full object-cover" />
+              <button type="button" onclick="triggerInput('avatar-photo-picker')" title="প্রোফাইল পিক বদলান" class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-xs font-extrabold flex items-center justify-center border border-white cursor-pointer">
+                📷
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1.5 pt-10">
+              <button type="button" onclick="triggerInput('avatar-photo-picker')" class="px-2.5 py-1 rounded-lg bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-[11.5px] font-bold cursor-pointer">
+                প্রোফাইল পিক
+              </button>
+              <button type="button" onclick="openBioEditorModal()" class="px-2.5 py-1 rounded-lg bg-[#e7f3ff] hover:bg-[#dbeafe] text-[#1877f2] text-[11.5px] font-bold cursor-pointer">
+                ✍ বায়ো এডিট
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-2">
+            <div class="flex items-center justify-between gap-2">
+              <h1 id="profile-name-display" class="text-[17px] font-black text-[#050505] leading-tight">DuluConnect</h1>
+              <span id="profile-place-badge" class="text-[11px] font-bold text-[#65676b]">📍 লালমনিরহাট সদর</span>
+            </div>
+            <p id="profile-bio-display" onclick="openBioEditorModal()" class="mt-1 text-[13px] text-[#334155] whitespace-pre-wrap cursor-pointer hover:bg-[#f8fafc] rounded-lg p-1 -mx-1">
+              সব ফিচার নিয়ে ডুলু ভাইয়ের সোশ্যাল প্ল্যাটফর্ম • বায়ো বদলাতে এখানে চাপ দিন।
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Composer Box + Photo / জায়গা / Story Action Row -->
       <section class="bg-white px-3.5 pt-2.5 pb-1.5 mb-2 border-b border-[#dadde1]">
         <div class="flex items-center gap-2.5 pb-2.5 border-b border-[#f0f2f5]">
-          <div class="relative w-10 h-10 rounded-full bg-[#1877f2] text-white font-black text-sm flex items-center justify-center shrink-0">
-            DC
+          <div class="relative w-10 h-10 rounded-full bg-[#1877f2] text-white font-black text-sm flex items-center justify-center shrink-0 overflow-hidden">
+            <span id="composer-avatar-initials">DC</span>
+            <img id="composer-avatar-img" src="" alt="Avatar" class="hidden w-full h-full object-cover" />
             <span class="w-2.5 h-2.5 rounded-full bg-[#31a24c] border-2 border-white absolute bottom-0 right-0"></span>
           </div>
           <button type="button" onclick="openComposerModal()" class="flex-1 text-left bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#65676b] text-[14px] px-4 py-2 rounded-full cursor-pointer truncate">
@@ -176,6 +230,7 @@
         </div>
       </section>
 
+      <!-- Place / জায়গা Selector & Feed Filter Bar -->
       <section class="bg-white px-3.5 py-2 mb-2 border-y border-[#dadde1] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
         <button type="button" onclick="openLocationModal()" class="px-2.5 py-1 rounded-full bg-[#e7f3ff] text-[#1877f2] text-[11.5px] font-bold shrink-0 flex items-center gap-1 cursor-pointer">
           <span>📍</span>
@@ -199,6 +254,7 @@
         </button>
       </section>
 
+      <!-- Stories Row -->
       <section class="bg-white py-2.5 px-3 mb-2 border-y border-[#dadde1] flex gap-2 overflow-x-auto no-scrollbar">
         <div onclick="triggerInput('story-media-picker')" class="w-[106px] h-[176px] rounded-xl overflow-hidden border border-[#dadde1] bg-[#e4e6eb] shrink-0 flex flex-col justify-between cursor-pointer">
           <div class="flex-1 bg-gradient-to-b from-[#cbd5e1] to-[#94a3b8] px-2 pt-3 text-center text-[#050505] text-xs font-extrabold flex items-center justify-center">
@@ -231,6 +287,7 @@
         </div>
       </section>
 
+      <!-- People You May Know Section -->
       <section class="bg-white py-3 mb-2 border-y border-[#dadde1]">
         <div class="px-3.5 pb-2.5 flex items-center justify-between">
           <div class="flex items-center gap-2 text-[15.5px] font-bold text-[#050505]">
@@ -243,10 +300,13 @@
         <div id="pymk-container" class="px-3.5 flex gap-2.5 overflow-x-auto no-scrollbar"></div>
       </section>
 
+      <!-- Feed Posts Container -->
       <div id="home-posts-container" class="space-y-2"></div>
     </div>
 
-    <!-- VIEW 2: FRIENDS TAB -->
+    <!-- ========================================================== -->
+    <!-- VIEW 2: FRIENDS TAB                                        -->
+    <!-- ========================================================== -->
     <div id="view-friends" class="tab-view hidden flex-1 bg-white pb-24">
       <div class="px-3.5 py-2.5 flex items-center justify-between border-b border-[#dadde1]">
         <h2 class="text-[20px] font-black text-[#050505]">Friends</h2>
@@ -257,7 +317,9 @@
       <div id="friends-list-container" class="divide-y divide-[#f0f2f5]"></div>
     </div>
 
-    <!-- VIEW 3: MESSAGES TAB -->
+    <!-- ========================================================== -->
+    <!-- VIEW 3: MESSAGES TAB                                       -->
+    <!-- ========================================================== -->
     <div id="view-messages" class="tab-view hidden flex-1 bg-white pb-24">
       <div class="px-3.5 py-2.5 border-b border-[#dadde1] flex items-center justify-between">
         <h2 class="text-[19px] font-black">Messages</h2>
@@ -266,7 +328,9 @@
       <div id="messages-threads-container" class="divide-y divide-[#f0f2f5]"></div>
     </div>
 
-    <!-- VIEW 4: REELS TAB -->
+    <!-- ========================================================== -->
+    <!-- VIEW 4: REELS TAB                                          -->
+    <!-- ========================================================== -->
     <div id="view-reels" class="tab-view hidden flex-1 bg-white pb-24 p-3.5 space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-[19px] font-black">Reels</h2>
@@ -275,7 +339,9 @@
       <div id="reels-container" class="space-y-2.5"></div>
     </div>
 
-    <!-- VIEW 5: NOTIFICATIONS TAB -->
+    <!-- ========================================================== -->
+    <!-- VIEW 5: NOTIFICATIONS TAB                                  -->
+    <!-- ========================================================== -->
     <div id="view-notifications" class="tab-view hidden flex-1 bg-white pb-24">
       <div class="px-3.5 py-2.5 border-b border-[#dadde1] flex items-center justify-between">
         <h2 class="text-[19px] font-black">Notifications</h2>
@@ -284,13 +350,18 @@
       <div id="notifications-container" class="divide-y divide-[#f0f2f5]"></div>
     </div>
 
-    <!-- VIEW 6: MENU TAB -->
+    <!-- ========================================================== -->
+    <!-- VIEW 6: MENU TAB                                           -->
+    <!-- ========================================================== -->
     <div id="view-menu" class="tab-view hidden flex-1 pb-24 p-3 space-y-2.5">
       <div class="bg-white rounded-xl border border-[#dadde1] p-3.5 flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-full bg-[#1877f2] text-white font-black flex items-center justify-center">DC</div>
+          <div class="w-11 h-11 rounded-full bg-[#1877f2] text-white font-black flex items-center justify-center overflow-hidden">
+            <span id="menu-avatar-initials">DC</span>
+            <img id="menu-avatar-img" src="" alt="Avatar" class="hidden w-full h-full object-cover" />
+          </div>
           <div>
-            <div class="text-[15px] font-extrabold">DuluConnect</div>
+            <div id="menu-profile-name" class="text-[15px] font-extrabold">DuluConnect</div>
             <div id="menu-place-subtitle" class="text-xs text-[#65676b]">📍 লালমনিরহাট সদর</div>
           </div>
         </div>
@@ -298,6 +369,21 @@
       </div>
 
       <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="triggerInput('cover-photo-picker')" class="bg-white rounded-xl border border-[#dadde1] p-3.5 text-left cursor-pointer">
+          <div class="text-lg">🖼</div>
+          <div class="text-[13.5px] font-bold mt-1">কভার ফটো</div>
+          <div class="text-[11px] text-[#65676b]">কভার ছবি আপলোড</div>
+        </button>
+        <button type="button" onclick="triggerInput('avatar-photo-picker')" class="bg-white rounded-xl border border-[#dadde1] p-3.5 text-left cursor-pointer">
+          <div class="text-lg">🪪</div>
+          <div class="text-[13.5px] font-bold mt-1">প্রোফাইল পিক</div>
+          <div class="text-[11px] text-[#65676b]">প্রোফাইল ছবি বদলান</div>
+        </button>
+        <button type="button" onclick="openBioEditorModal()" class="bg-white rounded-xl border border-[#dadde1] p-3.5 text-left cursor-pointer">
+          <div class="text-lg">✍</div>
+          <div class="text-[13.5px] font-bold mt-1">বায়ো / নাম</div>
+          <div class="text-[11px] text-[#65676b]">প্রোফাইল বায়ো লিখুন</div>
+        </button>
         <button type="button" onclick="openLocationModal()" class="bg-white rounded-xl border border-[#dadde1] p-3.5 text-left cursor-pointer">
           <div class="text-lg">📍</div>
           <div class="text-[13.5px] font-bold mt-1">জায়গা / লোকেশন</div>
@@ -307,11 +393,6 @@
           <div class="text-lg">🏠</div>
           <div class="text-[13.5px] font-bold mt-1">Home Feed</div>
           <div class="text-[11px] text-[#65676b]">স্টোরি ও পোস্ট</div>
-        </button>
-        <button type="button" onclick="switchTab('friends')" class="bg-white rounded-xl border border-[#dadde1] p-3.5 text-left cursor-pointer">
-          <div class="text-lg">👥</div>
-          <div class="text-[13.5px] font-bold mt-1">Friends</div>
-          <div class="text-[11px] text-[#65676b]">রিকোয়েস্ট লিস্ট</div>
         </button>
         <button type="button" onclick="triggerInput('restore-backup-picker')" class="bg-white rounded-xl border border-[#dadde1] p-3.5 text-left cursor-pointer">
           <div class="text-lg">📂</div>
@@ -323,6 +404,31 @@
 
     <!-- Bottom Toast Pill -->
     <div id="bottom-toast" class="hidden toast-animate fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#242526] text-white text-[13px] font-semibold px-4 py-2 rounded-full shadow-lg z-50 whitespace-nowrap"></div>
+
+    <!-- Bio & Profile Editor Modal -->
+    <div id="bio-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3" onclick="closeBioEditorModal()">
+      <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl pop-animate space-y-3" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
+          <h3 class="text-[16px] font-extrabold">✍ নাম ও বায়ো এডিট</h3>
+          <button type="button" onclick="closeBioEditorModal()" class="w-8 h-8 rounded-full bg-[#e4e6eb] font-bold flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-[#65676b] mb-1">প্রোফাইলের নাম</label>
+          <input id="bio-name-input" type="text" class="w-full rounded-xl border border-[#ccd0d5] px-3 py-2 text-sm outline-none" placeholder="আপনার নাম লিখুন..." />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-[#65676b] mb-1">বায়ো (Bio)</label>
+          <textarea id="bio-text-input" rows="3" placeholder="নিজের সম্পর্কে বা বায়ো লিখুন..." onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); saveBioAndName(); }" class="w-full rounded-xl border border-[#ccd0d5] p-3 text-sm outline-none"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeBioEditorModal()" class="px-3.5 py-1.5 rounded-lg bg-[#e4e6eb] text-xs font-bold cursor-pointer">Cancel</button>
+          <button type="button" onclick="saveBioAndName()" class="px-4 py-1.5 rounded-lg bg-[#1877f2] text-white text-xs font-bold cursor-pointer">Save Bio</button>
+        </div>
+      </div>
+    </div>
 
     <!-- Composer Modal -->
     <div id="composer-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3" onclick="closeComposerModal()">
@@ -408,7 +514,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'duluconnect_index_html_v4';
+    const STORAGE_KEY = 'duluconnect_index_html_v5';
     let toastTimeout = null;
     let activeChatPeer = 'Md Lemon Mia';
     let pendingMedia = null;
@@ -417,6 +523,12 @@
     const initialLayoutState = {
       activeTab: 'home',
       currentPlace: 'লালমনিরহাট সদর',
+      profile: {
+        name: 'DuluConnect',
+        bio: 'সব ফিচার নিয়ে ডুলু ভাইয়ের সোশ্যাল প্ল্যাটফর্ম • বায়ো বদলাতে এখানে চাপ দিন।',
+        coverUrl: '',
+        avatarUrl: ''
+      },
       posts: [
         {
           id: 'p-lemon-1',
@@ -490,9 +602,35 @@
       }
     }
 
+    function compressImageDataUrl(dataUrl, maxWidth, quality, cb) {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+        const w = Math.max(1, Math.round((img.width || maxWidth) * scale));
+        const h = Math.max(1, Math.round((img.height || maxWidth) * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        try {
+          cb(canvas.toDataURL('image/jpeg', quality));
+        } catch (_) {
+          cb(dataUrl);
+        }
+      };
+      img.onerror = () => cb(dataUrl);
+      img.src = dataUrl;
+    }
+
     function saveLayout(toastMsg) {
       const compact = {
         ...appState,
+        profile: {
+          ...(appState.profile || {}),
+          coverUrl: appState.profile?.coverUrl && appState.profile.coverUrl.length > 900000 ? '' : (appState.profile?.coverUrl || ''),
+          avatarUrl: appState.profile?.avatarUrl && appState.profile.avatarUrl.length > 900000 ? '' : (appState.profile?.avatarUrl || '')
+        },
         posts: appState.posts.map((p) => ({
           ...p,
           mediaUrl: p.mediaUrl && p.mediaUrl.startsWith('data:') && p.mediaUrl.length > 1500000 ? '' : p.mediaUrl
@@ -509,13 +647,131 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          appState = { ...initialLayoutState, ...parsed };
+          appState = {
+            ...initialLayoutState,
+            ...parsed,
+            profile: { ...initialLayoutState.profile, ...(parsed.profile || {}) }
+          };
           if (!Array.isArray(appState.pymk)) appState.pymk = initialLayoutState.pymk;
         }
       } catch (_) {}
+      renderProfileUI();
       syncLocationLabels();
       renderAllViews();
       switchTab(appState.activeTab || 'home', true);
+    }
+
+    function renderProfileUI() {
+      const prof = appState.profile || initialLayoutState.profile;
+      const pName = prof.name || 'DuluConnect';
+      const pBio = prof.bio || 'বায়ো লিখুন...';
+      const words = pName.trim().split(/\s+/);
+      const initials = words.length >= 2
+        ? `${words[0][0] || 'D'}${words[1][0] || 'C'}`.toUpperCase()
+        : (pName.slice(0, 2) || 'DC').toUpperCase();
+
+      const nameEl = document.getElementById('profile-name-display');
+      if (nameEl) nameEl.textContent = pName;
+      const menuNameEl = document.getElementById('menu-profile-name');
+      if (menuNameEl) menuNameEl.textContent = pName;
+      const bioEl = document.getElementById('profile-bio-display');
+      if (bioEl) bioEl.textContent = pBio;
+      const placeBadge = document.getElementById('profile-place-badge');
+      if (placeBadge) placeBadge.textContent = `📍 ${appState.currentPlace || 'লালমনিরহাট সদর'}`;
+
+      ['avatar-initials-text', 'composer-avatar-initials', 'menu-avatar-initials'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = initials;
+      });
+
+      const coverImg = document.getElementById('cover-photo-img');
+      const removeCoverBtn = document.getElementById('remove-cover-btn');
+      if (coverImg) {
+        if (prof.coverUrl) {
+          coverImg.src = prof.coverUrl;
+          coverImg.classList.remove('hidden');
+          if (removeCoverBtn) removeCoverBtn.classList.remove('hidden');
+        } else {
+          coverImg.src = '';
+          coverImg.classList.add('hidden');
+          if (removeCoverBtn) removeCoverBtn.classList.add('hidden');
+        }
+      }
+
+      ['avatar-photo-img', 'composer-avatar-img', 'menu-avatar-img'].forEach((id) => {
+        const img = document.getElementById(id);
+        if (!img) return;
+        if (prof.avatarUrl) {
+          img.src = prof.avatarUrl;
+          img.classList.remove('hidden');
+        } else {
+          img.src = '';
+          img.classList.add('hidden');
+        }
+      });
+    }
+
+    function onCoverPhotoPicked(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        compressImageDataUrl(String(reader.result || ''), 900, 0.78, (optUrl) => {
+          appState.profile = { ...(appState.profile || {}), coverUrl: optUrl };
+          renderProfileUI();
+          saveLayout('কভার ফটো আপলোড হয়েছে');
+        });
+      };
+      reader.readAsDataURL(f);
+      e.target.value = '';
+    }
+
+    function removeCoverPhoto() {
+      appState.profile = { ...(appState.profile || {}), coverUrl: '' };
+      renderProfileUI();
+      saveLayout('কভার ফটো সরানো হয়েছে');
+    }
+
+    function onAvatarPhotoPicked(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        compressImageDataUrl(String(reader.result || ''), 480, 0.8, (optUrl) => {
+          appState.profile = { ...(appState.profile || {}), avatarUrl: optUrl };
+          renderProfileUI();
+          saveLayout('প্রোফাইল পিক আপলোড হয়েছে');
+        });
+      };
+      reader.readAsDataURL(f);
+      e.target.value = '';
+    }
+
+    function openBioEditorModal() {
+      closePlusMenu();
+      const prof = appState.profile || initialLayoutState.profile;
+      const nameInp = document.getElementById('bio-name-input');
+      const bioInp = document.getElementById('bio-text-input');
+      if (nameInp) nameInp.value = prof.name || 'DuluConnect';
+      if (bioInp) bioInp.value = prof.bio || '';
+      document.getElementById('bio-modal').classList.remove('hidden');
+    }
+
+    function closeBioEditorModal() {
+      document.getElementById('bio-modal').classList.add('hidden');
+    }
+
+    function saveBioAndName() {
+      const nameVal = (document.getElementById('bio-name-input')?.value || '').trim() || 'DuluConnect';
+      const bioVal = (document.getElementById('bio-text-input')?.value || '').trim();
+      appState.profile = {
+        ...(appState.profile || {}),
+        name: nameVal,
+        bio: bioVal || 'সব ফিচার নিয়ে ডুলু ভাইয়ের সোশ্যাল প্ল্যাটফর্ম'
+      };
+      renderProfileUI();
+      closeBioEditorModal();
+      saveLayout('বায়ো ও প্রোফাইল সেভ হয়েছে');
     }
 
     function syncLocationLabels() {
@@ -530,6 +786,8 @@
       if (mSub) mSub.textContent = `📍 ${place}`;
       const mCard = document.getElementById('menu-place-card-sub');
       if (mCard) mCard.textContent = place;
+      const pBadge = document.getElementById('profile-place-badge');
+      if (pBadge) pBadge.textContent = `📍 ${place}`;
       const sel = document.getElementById('composer-place-select');
       if (sel) {
         const exists = Array.from(sel.options).some((o) => o.value === place);
@@ -930,8 +1188,16 @@
       const isVid = f.type.startsWith('video/');
       const reader = new FileReader();
       reader.onload = () => {
-        pendingMedia = { type: isVid ? 'video' : 'image', url: String(reader.result || '') };
-        openComposerModal();
+        const rawUrl = String(reader.result || '');
+        if (!isVid) {
+          compressImageDataUrl(rawUrl, 900, 0.78, (optUrl) => {
+            pendingMedia = { type: 'image', url: optUrl };
+            openComposerModal();
+          });
+        } else {
+          pendingMedia = { type: 'video', url: rawUrl };
+          openComposerModal();
+        }
       };
       reader.readAsDataURL(f);
       e.target.value = '';
@@ -946,11 +1212,17 @@
       }
       appState.currentPlace = chosenPlace;
       syncLocationLabels();
+      const profName = appState.profile?.name || 'DuluConnect';
+      const words = profName.trim().split(/\s+/);
+      const initials = words.length >= 2
+        ? `${words[0][0] || 'D'}${words[1][0] || 'C'}`.toUpperCase()
+        : (profName.slice(0, 2) || 'DC').toUpperCase();
+
       appState.posts.unshift({
         id: `p-${Date.now()}`,
-        initials: 'DC',
+        initials,
         avatarBg: '#1877f2',
-        author: 'DuluConnect',
+        author: profName,
         place: chosenPlace,
         timeText: `${nowBanglaTime()} • 🌐`,
         text,
@@ -975,10 +1247,14 @@
       const isVid = f.type.startsWith('video/');
       reader.onload = () => {
         const dataUrl = String(reader.result || '');
-        const html = isVid
-          ? `<video src="${dataUrl}" controls autoplay class="w-full max-h-72 rounded-2xl bg-black"></video>`
-          : `<img src="${dataUrl}" alt="Story" class="w-full max-h-72 object-cover rounded-2xl" />`;
-        openStoryPreview(`New Story • 📍 ${appState.currentPlace || 'লালমনিরহাট সদর'}`, html, 'from-[#0f172a] to-[#1877f2]', true);
+        const showStory = (url) => {
+          const html = isVid
+            ? `<video src="${url}" controls autoplay class="w-full max-h-72 rounded-2xl bg-black"></video>`
+            : `<img src="${url}" alt="Story" class="w-full max-h-72 object-cover rounded-2xl" />`;
+          openStoryPreview(`New Story • 📍 ${appState.currentPlace || 'লালমনিরহাট সদর'}`, html, 'from-[#0f172a] to-[#1877f2]', true);
+        };
+        if (!isVid) compressImageDataUrl(dataUrl, 720, 0.78, showStory);
+        else showStory(dataUrl);
       };
       reader.readAsDataURL(f);
       e.target.value = '';
@@ -1034,7 +1310,7 @@
       const p = appState.posts.find((x) => escId(x.id) === sid);
       if (!p) return;
       p.comments = p.comments || [];
-      p.comments.push({ author: 'DuluConnect', text: val });
+      p.comments.push({ author: appState.profile?.name || 'DuluConnect', text: val });
       renderPosts();
       saveLayout('কমেন্ট যুক্ত হয়েছে');
     }
@@ -1101,7 +1377,12 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(String(reader.result || '{}'));
-          appState = { ...initialLayoutState, ...parsed };
+          appState = {
+            ...initialLayoutState,
+            ...parsed,
+            profile: { ...initialLayoutState.profile, ...(parsed.profile || {}) }
+          };
+          renderProfileUI();
           syncLocationLabels();
           renderAllViews();
           switchTab(appState.activeTab || 'home', true);
