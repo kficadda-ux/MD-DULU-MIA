@@ -854,8 +854,14 @@
     }
 
     /* Facebook App Clone Enhancements matching uploaded video */
+    .plus-anchor-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
     .fb-plus-dropdown {
-      position: absolute; top: 44px; right: 52px; z-index: 55;
+      position: absolute; top: calc(100% + 6px); right: 0; z-index: 55;
       background: #ffffff; border-radius: 12px; padding: 6px;
       box-shadow: 0 4px 18px rgba(0,0,0,0.18); border: 1px solid #e4e6eb;
       width: 170px; display: flex; flex-direction: column; gap: 2px;
@@ -935,16 +941,18 @@
     <span class="home-brand-logo" onclick="switchAppTab('feed')">DuluConnect</span>
     <div class="home-top-icons">
       <span id="header-user" class="header-sub"></span>
-      <button class="home-circle-btn" type="button" title="Create" onclick="toggleFbPlusDropdown(event)">+</button>
+      <div class="plus-anchor-wrap" onclick="event.stopPropagation()">
+        <button class="home-circle-btn" type="button" title="Create" onclick="toggleFbPlusDropdown(event)">+</button>
+        <div id="fb-plus-dropdown" class="fb-plus-dropdown hidden">
+          <button class="fb-plus-item" type="button" onclick="closeFbPlusDropdown(); openComposer(false);">📝 Post</button>
+          <button class="fb-plus-item" type="button" onclick="closeFbPlusDropdown(); document.getElementById('story-file-input').click();">📖 Story</button>
+          <button class="fb-plus-item" type="button" onclick="closeFbPlusDropdown(); switchAppTab('reels');">🎬 Reel</button>
+          <button class="fb-plus-item" type="button" onclick="closeFbPlusDropdown(); promptMyNote();">💬 Status</button>
+        </div>
+      </div>
       <button class="home-circle-btn" type="button" title="Search" onclick="toggleFeedSearch()">🔍</button>
       <button class="home-circle-btn" type="button" title="Menu" onclick="switchAppTab('menu')">☰</button>
       <button id="install-app-btn" class="install-btn hidden" type="button" onclick="installPWA()">ইনস্টল</button>
-    </div>
-    <div id="fb-plus-dropdown" class="fb-plus-dropdown hidden">
-      <button class="fb-plus-item" type="button" onclick="closeFbPlusDropdown(); openComposer(false);">📝 Post</button>
-      <button class="fb-plus-item" type="button" onclick="closeFbPlusDropdown(); document.getElementById('story-file-input').click();">📖 Story</button>
-      <button class="fb-plus-item" type="button" onclick="closeFbPlusDropdown(); switchAppTab('reels');">🎬 Reel</button>
-      <button class="fb-plus-item" type="button" onclick="closeFbPlusDropdown(); promptMyNote();">💬 Status</button>
     </div>
   </header>
 
