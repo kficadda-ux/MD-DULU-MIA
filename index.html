@@ -588,20 +588,311 @@
     .chat-bubble.mine { background: var(--fb-blue); color: #fff; border-bottom-right-radius: 4px; }
     .chat-bubble.theirs { background: var(--soft); color: var(--text); border-bottom-left-radius: 4px; }
 
+  
+    /* Exact Home Page Layout matching reference screenshot */
+    .home-top-row {
+      background: #ffffff;
+      padding: 8px 14px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .home-brand-logo {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--fb-blue);
+      letter-spacing: -0.9px;
+      line-height: 1;
+      cursor: pointer;
+      user-select: none;
+    }
+    .home-top-icons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .home-circle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--soft);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .home-circle-btn:hover { background: #e4e6eb; }
+
+    .home-icon-tabbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: stretch;
+      justify-content: space-around;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 0 4px;
+    }
+    .home-tab-item {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #606770;
+      padding: 9px 4px 7px;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 3px solid transparent;
+      font-size: 20px;
+      line-height: 1;
+    }
+    .home-tab-item.active {
+      color: var(--fb-blue);
+      border-bottom-color: var(--fb-blue);
+    }
+    .home-tab-badge {
+      position: absolute;
+      top: 3px;
+      right: 14%;
+      background: #e41e3f;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 10px;
+      line-height: 1.2;
+    }
+
+    .home-composer-bar {
+      background: #ffffff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 4px solid var(--bg);
+    }
+    .home-composer-avatar-wrap {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+    }
+    .home-composer-online {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #31a24c;
+      border: 2px solid #ffffff;
+    }
+    .home-composer-input-btn {
+      flex: 1;
+      text-align: left;
+      background: var(--soft);
+      border: 1px solid #e4e6eb;
+      border-radius: 22px;
+      padding: 10px 16px;
+      font-size: 15px;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .home-photo-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 4px 6px;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .home-photo-col-icon {
+      font-size: 22px;
+      line-height: 1;
+      color: #45bd62;
+    }
+
+    .home-stories-band {
+      background: #ffffff;
+      padding: 10px 10px 12px;
+      margin-bottom: 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    .home-story-card {
+      position: relative;
+      width: 112px;
+      height: 196px;
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.14);
+    }
+    .home-story-create {
+      background: #ffffff;
+      border: 1px solid #e4e6eb;
+      display: flex;
+      flex-direction: column;
+    }
+    .home-story-create-media {
+      height: 136px;
+      width: 100%;
+      overflow: hidden;
+      background: #e4e6eb;
+    }
+    .home-story-create-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .home-story-create-footer {
+      flex: 1;
+      background: #ffffff;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 8px;
+    }
+    .home-story-plus-circle {
+      position: absolute;
+      top: -17px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--fb-blue);
+      color: #ffffff;
+      border: 3px solid #ffffff;
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .home-story-create-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+      line-height: 1.15;
+    }
+    .home-story-num-pill {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 3;
+      background: #1877f2;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .home-story-caption-bottom {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      z-index: 2;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .home-post-top-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .home-post-author-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .home-post-meta-line {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .home-post-corner-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #606770;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
   </style>
 </head>
 <body>
-  <!-- Top Header matching circled top bar -->
-  <header>
-    <span class="brand-title" onclick="switchAppTab('feed')">DuluConnect</span>
-    <div class="header-right">
+  <!-- Top Brand + Action Row matching reference screenshot -->
+  <header class="home-top-row">
+    <span class="home-brand-logo" onclick="switchAppTab('feed')">DuluConnect</span>
+    <div class="home-top-icons">
       <span id="header-user" class="header-sub"></span>
-      <button class="header-icon-btn" type="button" title="নতুন পোস্ট" onclick="focusPostBox()">+</button>
-      <button class="header-icon-btn" type="button" title="খুঁজুন" onclick="toggleFeedSearch()">🔍</button>
-      <button class="header-icon-btn" type="button" title="চ্যাট" onclick="switchAppTab('chat')">💬</button>
+      <button class="home-circle-btn" type="button" title="নতুন পোস্ট" onclick="focusPostBox()">+</button>
+      <button class="home-circle-btn" type="button" title="খুঁজুন" onclick="toggleFeedSearch()">🔍</button>
+      <button class="home-circle-btn" type="button" title="মেনু" onclick="switchAppTab('menu')">☰</button>
       <button id="install-app-btn" class="install-btn hidden" type="button" onclick="installPWA()">ইনস্টল</button>
     </div>
   </header>
+
+  <!-- Primary 6-Icon Tab Strip matching reference screenshot -->
+  <div id="home-icon-tabbar" class="home-icon-tabbar hidden">
+    <button id="htab-feed" class="home-tab-item active" type="button" title="ফিড" onclick="switchAppTab('feed')">
+      <span>🏠</span>
+      <span id="htab-feed-badge" class="home-tab-badge hidden">0</span>
+    </button>
+    <button id="htab-friends" class="home-tab-item" type="button" title="ফ্রেন্ডস" onclick="switchAppTab('friends')">
+      <span>👥</span>
+      <span id="htab-friends-badge" class="home-tab-badge hidden">0</span>
+    </button>
+    <button id="htab-chat" class="home-tab-item" type="button" title="চ্যাট" onclick="switchAppTab('chat')">
+      <span>💬</span>
+    </button>
+    <button id="htab-stories" class="home-tab-item" type="button" title="স্টোরি ও ছবি" onclick="openLatestPhotoStory()">
+      <span>🎞️</span>
+      <span id="htab-stories-badge" class="home-tab-badge hidden">0</span>
+    </button>
+    <button id="htab-profile" class="home-tab-item" type="button" title="প্রোফাইল" onclick="switchAppTab('profile')">
+      <span>👤</span>
+    </button>
+    <button id="htab-menu" class="home-tab-item" type="button" title="মেনু" onclick="switchAppTab('menu')">
+      <span>☰</span>
+    </button>
+  </div>
 
   <div id="feed-search-bar" class="feed-search-bar hidden">
     <input id="feed-search-input" class="feed-search-input" type="text" placeholder="পোস্ট বা লেখক খুঁজুন..." oninput="applyFeedSearchFilter()" />
@@ -649,7 +940,7 @@
     </div>
 
     <div id="app-section" class="hidden">
-      <div class="nav-tabs">
+      <div class="nav-tabs hidden">
         <button id="nav-feed" class="active" type="button" onclick="switchAppTab('feed')">ফিড</button>
         <button id="nav-friends" type="button" onclick="switchAppTab('friends')">ফ্রেন্ডস</button>
         <button id="nav-chat" type="button" onclick="switchAppTab('chat')">চ্যাট</button>
@@ -658,25 +949,29 @@
       </div>
 
       <div id="tab-feed">
-        <!-- Composer row ("What's on your mind?") -->
-        <div class="composer-card">
-          <div class="composer-top">
-            <div id="composer-avatar-slot"></div>
-            <button id="composer-trigger-btn" class="composer-pill-btn" type="button" onclick="openComposer(false)">
+        <!-- Exact Reference Composer Row: Avatar + Online Dot + "What's on your mind?" + Photo -->
+        <div style="background:#fff;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+          <div class="home-composer-bar">
+            <div class="home-composer-avatar-wrap" onclick="switchAppTab('profile')" style="cursor:pointer;">
+              <div id="composer-avatar-slot"></div>
+              <span class="home-composer-online"></span>
+            </div>
+            <button id="composer-trigger-btn" class="home-composer-input-btn" type="button" onclick="openComposer(false)">
               What's on your mind?
             </button>
-            <button class="composer-photo-quick" type="button" title="ছবি যুক্ত করুন" onclick="openComposer(true)">
-              🖼️
+            <button class="home-photo-col" type="button" title="ছবি যুক্ত করুন" onclick="openComposer(true)">
+              <span class="home-photo-col-icon">🖼️</span>
+              <span>Photo</span>
             </button>
           </div>
 
-          <form id="composer-form" class="composer-expanded hidden" onsubmit="createPost(event)">
+          <form id="composer-form" class="composer-expanded hidden" style="padding:10px 14px 14px;margin-top:0;border-top:none;" onsubmit="createPost(event)">
             <textarea id="post-content" rows="3" required placeholder="What's on your mind?"></textarea>
             <input id="post-image" type="file" accept="image/*" class="hidden" onchange="updateChosenFileLabel()" />
 
             <div class="composer-footer">
               <label for="post-image" class="photo-pick-btn" style="margin:0;">
-                <span>🖼️ ছবি</span>
+                <span>🖼️ Photo</span>
               </label>
               <span id="post-file-label" class="file-chosen-name">কোনো ছবি নির্বাচিত নয়</span>
 
@@ -688,8 +983,8 @@
           </form>
         </div>
 
-        <!-- Stories Strip -->
-        <div class="stories-card">
+        <!-- Stories Strip matching reference screenshot -->
+        <div class="home-stories-band">
           <input id="story-file-input" type="file" accept="image/*" class="hidden" onchange="handleStoryUpload(event)" />
           <div id="stories-strip" class="stories-strip"></div>
         </div>
@@ -1439,6 +1734,8 @@
       document.getElementById("header-user").textContent = profilesMap[user.id] || user.email || "";
       document.getElementById("auth-section").classList.add("hidden");
       document.getElementById("app-section").classList.remove("hidden");
+      const htb = document.getElementById("home-icon-tabbar"); if (htb) htb.classList.remove("hidden");
+      const bnb = document.getElementById("bottom-nav-bar"); if (bnb) bnb.classList.add("hidden");
       await loadPosts();
       await updateBottomBadges();
     }
@@ -1524,23 +1821,23 @@
       }));
 
       const createCardHtml = `
-        <div class="story-tile story-create-card" onclick="document.getElementById('story-file-input').click()">
-          <div class="story-create-top">
+        <div class="home-story-card home-story-create" onclick="document.getElementById('story-file-input').click()">
+          <div class="home-story-create-media">
             ${myAvatar ? `<img src="${escapeHtml(myAvatar)}" alt="Create story" />` : `<div class="story-gradient-fallback"></div>`}
           </div>
-          <div class="story-create-bottom">
-            <div class="story-plus-badge">+</div>
-            <div class="story-create-label">Create story</div>
+          <div class="home-story-create-footer">
+            <div class="home-story-plus-circle">+</div>
+            <div class="home-story-create-text">4 recent photos</div>
           </div>
         </div>
       `;
 
       const storyTilesHtml = storiesData.map((s, idx) => `
-        <div class="story-tile" onclick="openStoryModal(${s.index})">
-          <div class="story-count-badge">${idx + 1}</div>
+        <div class="home-story-card" onclick="openStoryModal(${s.index})">
+          <div class="home-story-num-pill">${idx + 1}</div>
           <img class="story-bg" src="${escapeHtml(s.imageUrl)}" alt="${escapeHtml(s.author)}" loading="lazy" />
           <div class="story-scrim"></div>
-          <div class="story-author-name">${escapeHtml(s.author)}</div>
+          <div class="home-story-caption-bottom">${escapeHtml(s.author)}</div>
         </div>
       `).join("");
 
@@ -1608,15 +1905,15 @@
 
         return `
           <div class="post-card" id="post-card-${p.id}">
-            <div class="post-header">
-              <div class="post-header-left">
+            <div class="home-post-top-bar">
+              <div class="home-post-author-row">
                 ${renderAvatarBadge(p.user_id, authorName)}
                 <div>
                   <span class="post-author">${escapeHtml(authorName)}</span>
-                  <span class="post-time">${new Date(p.created_at).toLocaleString()} • 🌐</span>
+                  <div class="home-post-meta-line">${new Date(p.created_at).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})} • 🌐</div>
                 </div>
               </div>
-              <div class="post-header-actions">
+              <div class="home-post-corner-btns">
                 <button class="post-menu-btn" type="button" title="অপশন" onclick="focusComment('${p.id}')">•••</button>
                 <button class="post-dismiss-btn" type="button" title="লুকান" onclick="dismissPostCard('${p.id}')">✕</button>
               </div>
