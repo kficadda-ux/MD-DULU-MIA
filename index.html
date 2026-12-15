@@ -889,8 +889,8 @@
     <button id="htab-profile" class="home-tab-item" type="button" title="প্রোফাইল" onclick="switchAppTab('profile')">
       <span>👤</span>
     </button>
-    <button id="htab-menu" class="home-tab-item" type="button" title="মেনু" onclick="switchAppTab('menu')">
-      <span>☰</span>
+    <button id="htab-menu" class="home-tab-item" type="button" title="ড্যাশবোর্ড" onclick="openDashboardTab()">
+      <span>⋮</span>
     </button>
   </div>
 
@@ -1152,6 +1152,49 @@
         <div id="my-posts-list"></div>
       </div>
 
+            <div id="tab-dashboard" class="menu-card hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <h3 style="margin:0;font-size:18px;font-weight:900;">Dashboard</h3>
+          <button class="cancel-mini-btn" type="button" onclick="switchAppTab('feed')">← ফিড</button>
+        </div>
+
+        <div class="menu-profile-banner" onclick="switchAppTab('profile')">
+          <div class="menu-profile-left">
+            <div id="dash-avatar-slot"></div>
+            <div>
+              <div id="dash-user-name" class="menu-profile-name">DuluConnect</div>
+              <div class="menu-profile-sub">আপনার প্রোফাইল ও সারসংক্ষেপ</div>
+            </div>
+          </div>
+          <span style="color:var(--muted);font-weight:700;">›</span>
+        </div>
+
+        <div class="menu-grid" style="margin-top:12px;">
+          <button class="menu-tile-btn" type="button" onclick="switchAppTab('profile'); setTimeout(() => toggleProfileGlanceSection(), 80);">
+            <span class="menu-tile-icon">📊</span>
+            <span class="menu-tile-title">At a Glance</span>
+            <span class="menu-tile-desc">জন্মদিন, সম্পর্ক, শিক্ষা ও কাজ</span>
+          </button>
+          <button class="menu-tile-btn" type="button" onclick="switchAppTab('profile'); setTimeout(() => switchProfileSubtab('photos'), 80);">
+            <span class="menu-tile-icon">🖼️</span>
+            <span class="menu-tile-title">Photos &amp; Highlights</span>
+            <span class="menu-tile-desc">আপনার আপলোড করা ছবি দেখুন</span>
+          </button>
+          <button class="menu-tile-btn" type="button" onclick="switchAppTab('friends')">
+            <span class="menu-tile-icon">👥</span>
+            <span class="menu-tile-title">Friends</span>
+            <span class="menu-tile-desc">বন্ধু ও রিকোয়েস্ট ম্যানেজ করুন</span>
+          </button>
+          <button class="menu-tile-btn" type="button" onclick="switchAppTab('chat')">
+            <span class="menu-tile-icon">💬</span>
+            <span class="menu-tile-title">Messages</span>
+            <span class="menu-tile-desc">চ্যাট ও ইনবক্স দেখুন</span>
+          </button>
+        </div>
+
+        <div id="dash-glance-summary" class="glance-list" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);"></div>
+      </div>
+
       <div id="tab-menu" class="menu-card hidden">
         <div class="menu-profile-banner" onclick="switchAppTab('profile')">
           <div class="menu-profile-left">
@@ -1411,11 +1454,13 @@
     }
 
     function switchAppTab(tab) {
-      ["feed", "friends", "chat", "profile", "menu"].forEach((t) => {
+      ["feed", "friends", "chat", "profile", "menu", "dashboard"].forEach((t) => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
         document.getElementById("nav-" + t).classList.toggle("active", t === tab);
         const b = document.getElementById("bnav-" + t);
         if (b) b.classList.toggle("active", t === tab);
+        const h = document.getElementById("htab-" + t);
+        if (h) h.classList.toggle("active", t === tab);
       });
       if (tab === "feed") loadPosts();
       if (tab === "friends") loadFriendsSection();
@@ -2693,6 +2738,51 @@
         alert("প্রোফাইল সেভ হয়েছে!");
       } catch (err) {
         alert("প্রোফাইল সেভ হয়নি: " + (err.message || err));
+      }
+    }
+
+    
+    function openDashboardTab() {
+      ["feed", "friends", "chat", "profile", "menu", "dashboard"].forEach((t) => {
+        const el = document.getElementById("tab-" + t);
+        if (el) el.classList.toggle("hidden", t !== "dashboard");
+        const navBtn = document.getElementById("nav-" + t);
+        if (navBtn) navBtn.classList.toggle("active", t === "dashboard");
+        const bBtn = document.getElementById("bnav-" + t);
+        if (bBtn) bBtn.classList.toggle("active", t === "dashboard");
+      });
+      document.querySelectorAll(".home-tab-item").forEach((b) => b.classList.remove("active"));
+      const h6 = document.getElementById("htab-menu");
+      if (h6) h6.classList.add("active");
+      renderDashboardView();
+    }
+
+    async function renderDashboardView() {
+      if (!currentUser) return;
+      const name = profilesMap[currentUser.id] || currentUser.email || "DuluConnect";
+      const dSlot = document.getElementById("dash-avatar-slot");
+      if (dSlot) dSlot.innerHTML = renderAvatarBadge(currentUser.id, name);
+      const dName = document.getElementById("dash-user-name");
+      if (dName) dName.textContent = name;
+
+      const { data } = await sb.from("profiles").select("*").eq("id", currentUser.id).maybeSingle();
+      const meta = (currentUser && currentUser.user_metadata) || {};
+      const birthday = (data && data.birthday) || meta.birthday || "December 10, 1998";
+      const relationship = (data && data.relationship) || meta.relationship || "Single";
+      const gender = (data && data.gender) || meta.gender || "Male";
+      const work = (data && data.work) || meta.work || "";
+      const education = (data && data.education) || meta.education || "";
+
+      const sumEl = document.getElementById("dash-glance-summary");
+      if (sumEl) {
+        const items = [
+          `<div class="glance-item"><span>🎂</span><span>Born <strong>${escapeHtml(birthday)}</strong></span></div>`,
+          `<div class="glance-item"><span>🤍</span><span>${escapeHtml(relationship)}</span></div>`,
+          `<div class="glance-item"><span>⚤</span><span>${escapeHtml(gender)}</span></div>`
+        ];
+        if (work) items.push(`<div class="glance-item"><span>💼</span><span>Works at <strong>${escapeHtml(work)}</strong></span></div>`);
+        if (education) items.push(`<div class="glance-item"><span>🎓</span><span>Studied at <strong>${escapeHtml(education)}</strong></span></div>`);
+        sumEl.innerHTML = items.join("");
       }
     }
 
