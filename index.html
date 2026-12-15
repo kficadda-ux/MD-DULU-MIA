@@ -487,7 +487,7 @@
       font-size: 14px; font-weight: 800; cursor: pointer;
     }
     .hidden { display: none; }
-  
+
     /* Messenger-style SMS / Messages System */
     .msg-shell { background: #fff; padding: 12px 14px; }
     @media (min-width: 620px) { .msg-shell { border-radius: 10px; } }
@@ -588,7 +588,6 @@
     .chat-bubble.mine { background: var(--fb-blue); color: #fff; border-bottom-right-radius: 4px; }
     .chat-bubble.theirs { background: var(--soft); color: var(--text); border-bottom-left-radius: 4px; }
 
-  
     /* Exact Home Page Layout matching reference screenshot */
     .home-top-row {
       background: #ffffff;
@@ -854,43 +853,124 @@
       font-weight: 800;
     }
 
+    /* Facebook App Clone Enhancements matching uploaded video */
+    .fb-plus-dropdown {
+      position: absolute; top: 44px; right: 52px; z-index: 55;
+      background: #ffffff; border-radius: 12px; padding: 6px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.18); border: 1px solid #e4e6eb;
+      width: 170px; display: flex; flex-direction: column; gap: 2px;
+    }
+    .fb-plus-item {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border: none; background: transparent; border-radius: 8px;
+      font-size: 14px; font-weight: 700; color: var(--text); cursor: pointer; text-align: left;
+    }
+    .fb-plus-item:hover { background: var(--soft); }
+
+    /* Reels Tab */
+    .reels-shell {
+      background: #111; color: #fff; border-radius: 10px; overflow: hidden;
+      margin-bottom: 10px; position: relative; min-height: 460px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .reels-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; background: linear-gradient(180deg, rgba(0,0,0,0.65), transparent);
+      position: relative; z-index: 3;
+    }
+    .reels-media-box {
+      position: relative; width: 100%; height: 420px; background: #000;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .reels-media-box img { width: 100%; height: 100%; object-fit: cover; }
+    .reels-bottom-overlay {
+      padding: 14px; background: linear-gradient(0deg, rgba(0,0,0,0.85), transparent);
+      position: relative; z-index: 3;
+    }
+    .reels-side-actions {
+      position: absolute; right: 12px; bottom: 72px; z-index: 4;
+      display: flex; flex-direction: column; gap: 14px; align-items: center;
+    }
+    .reels-side-btn {
+      background: rgba(255,255,255,0.15); border: none; color: #fff;
+      width: 42px; height: 42px; border-radius: 50%; font-size: 18px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+
+    /* Notifications Tab */
+    .notif-card { background: #fff; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+    .notif-row {
+      display: flex; align-items: flex-start; gap: 10px; padding: 10px 8px;
+      border-radius: 10px; background: #e7f3ff; margin-bottom: 6px; cursor: pointer;
+    }
+    .notif-row.read { background: transparent; }
+    .notif-row:hover { background: var(--soft); }
+    .notif-body { flex: 1; font-size: 14px; line-height: 1.35; }
+    .notif-time { font-size: 12px; color: var(--fb-blue); font-weight: 700; margin-top: 2px; }
+
+    /* Creator Dashboard matching video */
+    .cdash-metrics-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 10px 0 14px;
+    }
+    .cdash-metric-box {
+      border: 1px solid #e4e6eb; border-radius: 12px; padding: 12px; background: #fff;
+    }
+    .cdash-metric-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .cdash-metric-val { font-size: 20px; font-weight: 900; color: var(--text); margin: 4px 0 2px; }
+    .cdash-metric-delta { font-size: 12px; color: #31a24c; font-weight: 700; }
+
+    /* Profile Page Header matching video */
+    .fb-prof-stats-line {
+      font-size: 14px; color: var(--text); font-weight: 700; margin: 4px 0 8px;
+    }
+    .fb-prof-stats-line span { color: var(--muted); font-weight: 500; }
+    .fb-prof-chips {
+      display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; color: var(--text); margin-bottom: 10px;
+    }
   </style>
 </head>
 <body>
-  <!-- Top Brand + Action Row matching reference screenshot -->
-  <header class="home-top-row">
+  <!-- Top Brand + Action Row matching Facebook video -->
+  <header class="home-top-row" style="position:relative;">
     <span class="home-brand-logo" onclick="switchAppTab('feed')">DuluConnect</span>
     <div class="home-top-icons">
       <span id="header-user" class="header-sub"></span>
-      <button class="home-circle-btn" type="button" title="নতুন পোস্ট" onclick="focusPostBox()">+</button>
-      <button class="home-circle-btn" type="button" title="খুঁজুন" onclick="toggleFeedSearch()">🔍</button>
-      <button class="home-circle-btn" type="button" title="মেনু" onclick="switchAppTab('menu')">☰</button>
+      <button class="home-circle-btn" type="button" title="Create" onclick="toggleFbPlusDropdown(event)">+</button>
+      <button class="home-circle-btn" type="button" title="Search" onclick="toggleFeedSearch()">🔍</button>
+      <button class="home-circle-btn" type="button" title="Menu" onclick="switchAppTab('menu')">☰</button>
       <button id="install-app-btn" class="install-btn hidden" type="button" onclick="installPWA()">ইনস্টল</button>
+    </div>
+    <div id="fb-plus-dropdown" class="fb-plus-dropdown hidden">
+      <button class="fb-plus-item" type="button" onclick="closeFbPlusDropdown(); openComposer(false);">📝 Post</button>
+      <button class="fb-plus-item" type="button" onclick="closeFbPlusDropdown(); document.getElementById('story-file-input').click();">📖 Story</button>
+      <button class="fb-plus-item" type="button" onclick="closeFbPlusDropdown(); switchAppTab('reels');">🎬 Reel</button>
+      <button class="fb-plus-item" type="button" onclick="closeFbPlusDropdown(); promptMyNote();">💬 Status</button>
     </div>
   </header>
 
-  <!-- Primary 6-Icon Tab Strip matching reference screenshot -->
+  <!-- Primary 6-Icon Tab Strip matching Facebook video: Home, Friends, Messages, Reels, Notifications, Profile -->
   <div id="home-icon-tabbar" class="home-icon-tabbar hidden">
-    <button id="htab-feed" class="home-tab-item active" type="button" title="ফিড" onclick="switchAppTab('feed')">
+    <button id="htab-feed" class="home-tab-item active" type="button" title="Home" onclick="switchAppTab('feed')">
       <span>🏠</span>
       <span id="htab-feed-badge" class="home-tab-badge hidden">0</span>
     </button>
-    <button id="htab-friends" class="home-tab-item" type="button" title="ফ্রেন্ডস" onclick="switchAppTab('friends')">
+    <button id="htab-friends" class="home-tab-item" type="button" title="Friends" onclick="switchAppTab('friends')">
       <span>👥</span>
       <span id="htab-friends-badge" class="home-tab-badge hidden">0</span>
     </button>
-    <button id="htab-chat" class="home-tab-item" type="button" title="চ্যাট" onclick="switchAppTab('chat')">
+    <button id="htab-chat" class="home-tab-item" type="button" title="Messages" onclick="switchAppTab('chat')">
       <span>💬</span>
+      <span id="htab-chat-badge" class="home-tab-badge hidden">0</span>
     </button>
-    <button id="htab-stories" class="home-tab-item" type="button" title="স্টোরি ও ছবি" onclick="openLatestPhotoStory()">
-      <span>🎞️</span>
-      <span id="htab-stories-badge" class="home-tab-badge hidden">0</span>
+    <button id="htab-reels" class="home-tab-item" type="button" title="Reels" onclick="switchAppTab('reels')">
+      <span>🎬</span>
     </button>
-    <button id="htab-profile" class="home-tab-item" type="button" title="প্রোফাইল" onclick="switchAppTab('profile')">
+    <button id="htab-notifications" class="home-tab-item" type="button" title="Notifications" onclick="switchAppTab('notifications')">
+      <span>🔔</span>
+      <span id="htab-notif-badge" class="home-tab-badge hidden">0</span>
+    </button>
+    <button id="htab-profile" class="home-tab-item" type="button" title="Profile" onclick="switchAppTab('profile')">
       <span>👤</span>
-    </button>
-    <button id="htab-menu" class="home-tab-item" type="button" title="ড্যাশবোর্ড" onclick="openDashboardTab()">
-      <span>⋮</span>
     </button>
   </div>
 
@@ -1001,7 +1081,7 @@
         <div class="friends-filter-bar">
           <button id="friends-filter-suggestions" class="friends-filter-btn active" type="button" onclick="setFriendsFilter('suggestions')">People you may know</button>
           <button id="friends-filter-requests" class="friends-filter-btn" type="button" onclick="setFriendsFilter('requests')">Friend requests (<span id="friends-req-count">0</span>)</button>
-          <button id="friends-filter-all" class="friends-filter-btn" type="button" onclick="setFriendsFilter('friends')">Your friends (<span id="friends-all-count">0</span>)</button>
+          <button id="friends-filter-all" class="friends-filter-btn" type="button" onclick="setFriendsFilter('all')">Your friends (<span id="friends-all-count">0</span>)</button>
         </div>
         <div id="friends-list-container"></div>
       </div>
@@ -1038,6 +1118,30 @@
         </div>
       </div>
 
+      <div id="tab-reels" class="hidden">
+        <div class="reels-shell">
+          <div class="reels-topbar">
+            <strong style="font-size:18px;">Reels</strong>
+            <div style="display:flex;gap:8px;">
+              <button class="story-close-btn" type="button" title="নতুন রিল/ছবি" onclick="openComposer(true)">📷</button>
+              <button class="story-close-btn" type="button" title="পরবর্তী রিল" onclick="nextReelSlide()">⏭</button>
+            </div>
+          </div>
+          <div id="reels-viewer-stage" class="reels-media-box" onclick="nextReelSlide()"></div>
+          <div id="reels-side-bar" class="reels-side-actions"></div>
+          <div id="reels-bottom-info" class="reels-bottom-overlay"></div>
+        </div>
+      </div>
+
+      <div id="tab-notifications" class="notif-card hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <h3 style="margin:0;font-size:20px;font-weight:900;">Notifications</h3>
+          <button class="header-icon-btn" type="button" onclick="toggleFeedSearch()">🔍</button>
+        </div>
+        <div style="font-size:14px;font-weight:800;margin-bottom:8px;">New</div>
+        <div id="notifications-list-box"></div>
+      </div>
+
       <div id="tab-profile" class="hidden">
         <div class="profile-shell">
           <div class="cover-wrap">
@@ -1062,13 +1166,14 @@
             </div>
 
             <div id="profile-display-name" class="profile-name">DuluConnect</div>
-            <div class="profile-sub-badge">DuluConnect Member</div>
+            <div id="profile-stats-line" class="fb-prof-stats-line">0 <span>followers</span> · 0 <span>following</span> · 0 <span>posts</span></div>
             <div id="profile-display-bio" class="profile-bio"></div>
+            <div id="profile-chips-line" class="fb-prof-chips"></div>
 
             <div class="profile-actions">
-              <button class="btn-blue" type="button" onclick="toggleProfileGlanceSection()">Dashboard</button>
-              <button class="btn-gray" type="button" onclick="focusPostBox()">+ Create</button>
-              <button class="btn-gray" type="button" onclick="toggleEditProfileForm()">প্রোফাইল এডিট</button>
+              <button class="btn-blue" type="button" onclick="openDashboardTab()">📊 Dashboard</button>
+              <button class="btn-gray" type="button" onclick="document.getElementById('story-file-input').click()">+ Add to story</button>
+              <button class="btn-gray" type="button" onclick="toggleEditProfileForm()">✎ Edit</button>
             </div>
 
             <div class="profile-details-card">
@@ -1152,10 +1257,10 @@
         <div id="my-posts-list"></div>
       </div>
 
-            <div id="tab-dashboard" class="menu-card hidden">
+      <div id="tab-dashboard" class="menu-card hidden">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-          <h3 style="margin:0;font-size:18px;font-weight:900;">Dashboard</h3>
-          <button class="cancel-mini-btn" type="button" onclick="switchAppTab('feed')">← ফিড</button>
+          <h3 style="margin:0;font-size:19px;font-weight:900;">Creator Dashboard</h3>
+          <button class="cancel-mini-btn" type="button" onclick="switchAppTab('profile')">← Profile</button>
         </div>
 
         <div class="menu-profile-banner" onclick="switchAppTab('profile')">
@@ -1192,7 +1297,9 @@
           </button>
         </div>
 
-        <div id="dash-glance-summary" class="glance-list" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);"></div>
+        <div style="font-size:15px;font-weight:800;margin-top:14px;">Insights <span style="font-size:12px;color:var(--muted);font-weight:500;">(Last 30 days)</span></div>
+        <div id="cdash-insights-grid" class="cdash-metrics-grid"></div>
+        <div id="dash-glance-summary" class="glance-list" style="margin-top:10px;padding-top:12px;border-top:1px solid var(--border);"></div>
       </div>
 
       <div id="tab-menu" class="menu-card hidden">
@@ -1453,10 +1560,26 @@
       document.getElementById("signup-form").classList.toggle("hidden", isLogin);
     }
 
+    function toggleFbPlusDropdown(e) {
+      if (e) e.stopPropagation();
+      const dd = document.getElementById("fb-plus-dropdown");
+      if (dd) dd.classList.toggle("hidden");
+    }
+
+    function closeFbPlusDropdown() {
+      const dd = document.getElementById("fb-plus-dropdown");
+      if (dd) dd.classList.add("hidden");
+    }
+
+    document.addEventListener("click", () => closeFbPlusDropdown());
+
     function switchAppTab(tab) {
-      ["feed", "friends", "chat", "profile", "menu", "dashboard"].forEach((t) => {
-        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
-        document.getElementById("nav-" + t).classList.toggle("active", t === tab);
+      closeFbPlusDropdown();
+      ["feed", "friends", "chat", "reels", "notifications", "profile", "menu", "dashboard"].forEach((t) => {
+        const el = document.getElementById("tab-" + t);
+        if (el) el.classList.toggle("hidden", t !== tab);
+        const navBtn = document.getElementById("nav-" + t);
+        if (navBtn) navBtn.classList.toggle("active", t === tab);
         const b = document.getElementById("bnav-" + t);
         if (b) b.classList.toggle("active", t === tab);
         const h = document.getElementById("htab-" + t);
@@ -1465,8 +1588,93 @@
       if (tab === "feed") loadPosts();
       if (tab === "friends") loadFriendsSection();
       if (tab === "chat") { loadUsersForChat(); loadMessages(); }
+      if (tab === "reels") renderReelsTab();
+      if (tab === "notifications") loadNotificationsTab();
       if (tab === "profile") loadProfile();
       if (tab === "menu") renderMenuBanner();
+      if (tab === "dashboard") renderDashboardView();
+    }
+
+    let currentReelIndex = 0;
+
+    function renderReelsTab() {
+      const stage = document.getElementById("reels-viewer-stage");
+      const side = document.getElementById("reels-side-bar");
+      const bottom = document.getElementById("reels-bottom-info");
+      if (!stage || !side || !bottom) return;
+
+      const items = (storiesData && storiesData.length > 0) ? storiesData : [];
+      if (items.length === 0) {
+        stage.innerHTML = `<div style="padding:20px;text-align:center;color:#ccc;">এখনো কোনো রিল বা ছবি নেই। নিচ থেকে নতুন ছবি যুক্ত করুন।</div>`;
+        side.innerHTML = "";
+        bottom.innerHTML = `<button class="btn-blue" type="button" onclick="openComposer(true)">+ নতুন রিল/ছবি আপলোড</button>`;
+        return;
+      }
+
+      if (currentReelIndex >= items.length) currentReelIndex = 0;
+      const item = items[currentReelIndex];
+
+      stage.innerHTML = `<img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.author)}" />`;
+      side.innerHTML = `
+        <button class="reels-side-btn" type="button" onclick="switchAppTab('feed')">👍</button>
+        <button class="reels-side-btn" type="button" onclick="switchAppTab('feed')">💬</button>
+        <button class="reels-side-btn" type="button" onclick="nextReelSlide()">⏭</button>
+      `;
+      bottom.innerHTML = `
+        <div style="font-weight:800;font-size:15px;margin-bottom:4px;">${escapeHtml(item.author)} · <span style="color:#64b5f6;cursor:pointer;" onclick="switchAppTab('friends')">Follow</span></div>
+        <div style="font-size:13px;color:#e4e6eb;">${escapeHtml(item.caption || "DuluConnect Reel")} (${currentReelIndex + 1}/${items.length})</div>
+      `;
+    }
+
+    function nextReelSlide() {
+      currentReelIndex++;
+      renderReelsTab();
+    }
+
+    async function loadNotificationsTab() {
+      const box = document.getElementById("notifications-list-box");
+      if (!box || !currentUser) return;
+
+      const { friendships } = await fetchFriendshipsData();
+      const incoming = (friendships || []).filter((f) => f.addressee_id === currentUser.id && f.status === "pending");
+      const accepted = (friendships || []).filter((f) => f.status === "accepted");
+
+      const rows = [];
+      incoming.forEach((f) => {
+        const senderName = profilesMap[f.requester_id] || "DuluConnect User";
+        rows.push(`
+          <div class="notif-row">
+            ${renderAvatarBadge(f.requester_id, senderName)}
+            <div class="notif-body">
+              <div><strong>${escapeHtml(senderName)}</strong> sent you a friend request.</div>
+              <div class="notif-time">New</div>
+              <div style="display:flex;gap:8px;margin-top:6px;">
+                <button class="btn-mini-blue" type="button" onclick="acceptFriendRequest('${f.id}'); loadNotificationsTab();">Confirm</button>
+                <button class="btn-mini-gray" type="button" onclick="cancelOrUnfriend('${f.id}'); loadNotificationsTab();">Delete</button>
+              </div>
+            </div>
+          </div>
+        `);
+      });
+
+      accepted.slice(0, 6).forEach((f) => {
+        const otherId = f.requester_id === currentUser.id ? f.addressee_id : f.requester_id;
+        const otherName = profilesMap[otherId] || "DuluConnect User";
+        rows.push(`
+          <div class="notif-row read" onclick="openChatWithUser('${otherId}')">
+            ${renderAvatarBadge(otherId, otherName)}
+            <div class="notif-body">
+              <div><strong>${escapeHtml(otherName)}</strong> is now connected with you on DuluConnect.</div>
+              <div class="notif-time">Friend</div>
+            </div>
+          </div>
+        `);
+      });
+
+      if (rows.length === 0) {
+        rows.push(`<p style="color:var(--muted);font-size:14px;">এখনো কোনো নতুন নোটিফিকেশন নেই।</p>`);
+      }
+      box.innerHTML = rows.join("");
     }
 
     function setFriendsFilter(filterName) {
@@ -2535,6 +2743,21 @@
 
       renderProfilePhotosGrid(myPosts || []);
 
+      const { friendships } = await fetchFriendshipsData();
+      const friendCount = (friendships || []).filter((f) => f.status === "accepted").length;
+      const postCount = (myPosts || []).length;
+      const statsEl = document.getElementById("profile-stats-line");
+      if (statsEl) {
+        statsEl.innerHTML = `${friendCount} <span>followers</span> · ${friendCount} <span>following</span> · ${postCount} <span>posts</span>`;
+      }
+      const chipsEl = document.getElementById("profile-chips-line");
+      if (chipsEl) {
+        const chips = [`<span>✨ Digital creator</span>`];
+        if (work) chips.push(`<span>💼 ${escapeHtml(work)}</span>`);
+        if (education) chips.push(`<span>🎓 ${escapeHtml(education)}</span>`);
+        chipsEl.innerHTML = chips.join(" · ");
+      }
+
       if (!myPosts || myPosts.length === 0) {
         myPostsBox.innerHTML = "<div class='card'><p style='color:#65676b;margin:0;'>আপনার কোনো পোস্ট এখনো নেই।</p></div>";
         return;
@@ -2765,7 +2988,6 @@
       alert("প্রোফাইল সেভ হয়েছে!");
     }
 
-    
     function openDashboardTab() {
       ["feed", "friends", "chat", "profile", "menu", "dashboard"].forEach((t) => {
         const el = document.getElementById("tab-" + t);
@@ -2797,6 +3019,34 @@
       const work = (data && data.work) || meta.work || "";
       const education = (data && data.education) || meta.education || "";
 
+      const localPosts = loadLocalPostsBackup().filter((p) => p.user_id === currentUser.id);
+      const { friendships } = await fetchFriendshipsData();
+      const fCnt = (friendships || []).filter((f) => f.status === "accepted").length;
+      const insightsEl = document.getElementById("cdash-insights-grid");
+      if (insightsEl) {
+        insightsEl.innerHTML = `
+          <div class="cdash-metric-box">
+            <div class="cdash-metric-label">Posts &amp; Views</div>
+            <div class="cdash-metric-val">${localPosts.length}</div>
+            <div class="cdash-metric-delta">+100% active</div>
+          </div>
+          <div class="cdash-metric-box">
+            <div class="cdash-metric-label">3-second reel views</div>
+            <div class="cdash-metric-val">${(storiesData || []).length}</div>
+            <div class="cdash-metric-delta">Stories &amp; Reels</div>
+          </div>
+          <div class="cdash-metric-box">
+            <div class="cdash-metric-label">Approximate earnings</div>
+            <div class="cdash-metric-val">0,00 $US</div>
+            <div class="cdash-metric-delta">+0%</div>
+          </div>
+          <div class="cdash-metric-box">
+            <div class="cdash-metric-label">Followers / Friends</div>
+            <div class="cdash-metric-val">${fCnt}</div>
+            <div class="cdash-metric-delta">Connected</div>
+          </div>
+        `;
+      }
       const sumEl = document.getElementById("dash-glance-summary");
       if (sumEl) {
         const items = [
@@ -2810,7 +3060,6 @@
       }
     }
 
-    
     function getProfileBackupKey(userId) {
       return "dulu_profile_backup_" + (userId || "anon");
     }
