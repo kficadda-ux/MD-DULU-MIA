@@ -77,7 +77,7 @@
               <span class="w-8 h-8 rounded-full bg-[#ffe4e6] text-[#e11d48] flex items-center justify-center font-bold">📍</span>
               <span>জায়গা / চেক-ইন</span>
             </button>
-            <button type="button" onclick="triggerInput('story-media-picker')" class="w-full px-3.5 py-2.5 flex items-center gap-3 text-left text-[13.5px] font-semibold hover:bg-[#f0f2f5] cursor-pointer">
+            <button type="button" onclick="openStoryCreatorModal()" class="w-full px-3.5 py-2.5 flex items-center gap-3 text-left text-[13.5px] font-semibold hover:bg-[#f0f2f5] cursor-pointer">
               <span class="w-8 h-8 rounded-full bg-[#fef3c7] text-[#b45309] flex items-center justify-center font-bold">📖</span>
               <span>নতুন স্টোরি (Story)</span>
             </button>
@@ -144,10 +144,10 @@
     </nav>
 
     <!-- ========================================================== -->
-    <!-- VIEW 1: HOME FEED (Clean Facebook Mobile Layout)           -->
+    <!-- VIEW 1: HOME FEED                                          -->
     <!-- ========================================================== -->
     <div id="view-home" class="tab-view flex-1 pb-24">
-      <!-- Composer Box: DC Avatar + What's on your mind? + Photo icon -->
+      <!-- Composer Box -->
       <section class="bg-white px-3.5 py-2.5 mb-2 border-b border-[#dadde1] flex items-center gap-2.5">
         <div onclick="switchTab('menu')" class="relative w-10 h-10 rounded-full bg-[#1877f2] text-white font-black text-sm flex items-center justify-center shrink-0 overflow-hidden cursor-pointer">
           <span id="composer-avatar-initials">DC</span>
@@ -165,44 +165,12 @@
         </button>
       </section>
 
-      <!-- Stories Row: Bike & Rider (4 recent photos), Story 1 (Md Lemon ...), duluConnect, Story 3 (dulu.) -->
-      <section class="bg-white py-2.5 px-3 mb-2 border-y border-[#dadde1] flex gap-2 overflow-x-auto no-scrollbar">
-        <!-- Card 1: Bike & Rider + 4 recent photos -->
-        <div onclick="triggerInput('story-media-picker')" class="w-[106px] h-[176px] rounded-xl overflow-hidden border border-[#dadde1] bg-[#e4e6eb] shrink-0 flex flex-col justify-between cursor-pointer">
-          <div class="flex-1 bg-[#374a5a] px-2 pt-3 text-center text-white text-[13px] font-extrabold leading-snug flex items-center justify-center">
-            Bike &amp; Rider
-          </div>
-          <div class="relative bg-white pt-5 pb-2 px-1 text-center">
-            <span class="w-8 h-8 rounded-full bg-[#1877f2] border-[3px] border-white text-white font-black text-lg flex items-center justify-center absolute -top-4 left-1/2 -translate-x-1/2">+</span>
-            <div class="text-[10.5px] font-bold text-[#050505] leading-tight">4 recent photos</div>
-          </div>
-        </div>
-
-        <!-- Card 2: Story 1 + Md Lemon ... -->
-        <div onclick="openStoryPreview('Md Lemon Mia', 'Story 1 • 📍 লালমনিরহাট সদর', 'from-[#07130e] to-[#0f291e]')" class="relative w-[106px] h-[176px] rounded-xl overflow-hidden shrink-0 bg-[#07130e] text-white p-2.5 flex flex-col justify-between cursor-pointer">
-          <span class="w-6 h-6 rounded-full bg-[#1877f2] text-white text-xs font-extrabold flex items-center justify-center">1</span>
-          <div class="text-center text-[15px] font-extrabold text-[#78e08f]">Story 1</div>
-          <div class="text-[11.5px] font-bold truncate">Md Lemon ...</div>
-        </div>
-
-        <!-- Card 3: duluConnect -->
-        <div onclick="openStoryPreview('duluConnect', 'DuluConnect কমিউনিটি স্টোরি', 'from-[#1877f2] to-[#1254c7]')" class="relative w-[106px] h-[176px] rounded-xl overflow-hidden shrink-0 bg-[#1877f2] text-white p-2.5 flex flex-col justify-between cursor-pointer">
-          <div class="h-6"></div>
-          <div class="flex items-center justify-center">
-            <svg class="w-10 h-10 text-[#60a5fa]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V10.5L12 3z" /></svg>
-          </div>
-          <div class="text-[11.5px] font-bold truncate">duluConnect</div>
-        </div>
-
-        <!-- Card 4: Story 3 + dulu. -->
-        <div onclick="openStoryPreview('dulu.', 'Story 3 • নতুন আপডেট স্টোরি', 'from-[#0b1320] to-[#162238]')" class="relative w-[106px] h-[176px] rounded-xl overflow-hidden shrink-0 bg-[#0b1320] text-white p-2.5 flex flex-col justify-between cursor-pointer">
-          <span class="w-6 h-6 rounded-full bg-[#1877f2] text-white text-xs font-extrabold flex items-center justify-center">3</span>
-          <div class="text-center text-[15px] font-extrabold text-white">Story 3</div>
-          <div class="text-[11.5px] font-bold truncate">dulu.</div>
-        </div>
+      <!-- Stories Row: Dynamic Stories + Create Story + Default Stories -->
+      <section class="bg-white py-2.5 px-3 mb-2 border-y border-[#dadde1]">
+        <div id="stories-strip" class="flex gap-2 overflow-x-auto no-scrollbar"></div>
       </section>
 
-      <!-- People You May Know Section (Clean Matching Screenshot) -->
+      <!-- People You May Know Section -->
       <section class="bg-white py-3 mb-2 border-y border-[#dadde1]">
         <div class="px-3.5 pb-2.5 flex items-center justify-between">
           <div class="flex items-center gap-2 text-[15.5px] font-bold text-[#050505]">
@@ -218,7 +186,7 @@
         <div id="pymk-container" class="px-3.5 flex gap-2.5 overflow-x-auto no-scrollbar"></div>
       </section>
 
-      <!-- Feed Posts Container (Md Lemon mia 2:28 PM + new posts) -->
+      <!-- Feed Posts Container -->
       <div id="home-posts-container" class="space-y-2"></div>
 
       <!-- See all button at bottom -->
@@ -254,10 +222,9 @@
     </div>
 
     <!-- ========================================================== -->
-    <!-- VIEW 4: PROFILE / MENU TAB (Cover, Avatar, Bio, Reels, Notifs, Location, Backup) -->
+    <!-- VIEW 4: PROFILE / MENU TAB                                 -->
     <!-- ========================================================== -->
     <div id="view-menu" class="tab-view hidden flex-1 pb-24">
-      <!-- Profile Banner Card with Cover Photo, Profile Pic, Name & Bio -->
       <section class="bg-white mb-2 border-b border-[#dadde1] overflow-hidden">
         <div class="relative h-32 bg-gradient-to-r from-[#1877f2] via-[#2563eb] to-[#0f172a]">
           <img id="cover-photo-img" src="" alt="Cover photo" class="hidden w-full h-full object-cover" />
@@ -305,7 +272,6 @@
         </div>
       </section>
 
-      <!-- Menu Action Grid -->
       <div class="p-3 space-y-2.5">
         <div class="grid grid-cols-2 gap-2">
           <button type="button" onclick="triggerInput('cover-photo-picker')" class="bg-white rounded-xl border border-[#dadde1] p-3 text-left cursor-pointer">
@@ -340,7 +306,6 @@
           </button>
         </div>
 
-        <!-- Reels inside Menu -->
         <div class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-2">
           <div class="flex items-center justify-between">
             <div class="text-[14px] font-extrabold">🎬 Reels / ভিডিও</div>
@@ -349,7 +314,6 @@
           <div id="reels-container" class="space-y-2"></div>
         </div>
 
-        <!-- Notifications inside Menu -->
         <div class="bg-white rounded-xl border border-[#dadde1] overflow-hidden">
           <div class="px-3.5 py-2.5 border-b border-[#f0f2f5] flex items-center justify-between">
             <div class="text-[14px] font-extrabold">🔔 Notifications</div>
@@ -362,6 +326,30 @@
 
     <!-- Bottom Toast Pill -->
     <div id="bottom-toast" class="hidden toast-animate fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#242526] text-white text-[13px] font-semibold px-4 py-2 rounded-full shadow-lg z-50 whitespace-nowrap"></div>
+
+    <!-- Story Creator Modal (Text Story or Photo/Video Story) -->
+    <div id="story-creator-modal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center p-3" onclick="closeStoryCreatorModal()">
+      <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl pop-animate space-y-3" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
+          <h3 class="text-[16px] font-extrabold">📖 নতুন স্টোরি তৈরি করুন</h3>
+          <button type="button" onclick="closeStoryCreatorModal()" class="w-8 h-8 rounded-full bg-[#e4e6eb] font-bold flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+
+        <textarea id="story-caption-input" rows="3" placeholder="স্টোরিতে কী লিখতে চান? (অথবা নিচে ছবি/ভিডিও দিন)" class="w-full rounded-xl border border-[#ccd0d5] p-3 text-sm outline-none"></textarea>
+
+        <div id="story-pending-preview" class="hidden rounded-xl overflow-hidden border border-[#e4e6eb] bg-[#f0f2f5] p-2 text-xs font-bold"></div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="triggerInput('story-media-picker')" class="px-3 py-2 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-xs font-bold cursor-pointer">
+            📷 ছবি / ভিডিও যুক্ত করুন
+          </button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeStoryCreatorModal()" class="px-3 py-2 rounded-xl bg-[#e4e6eb] text-xs font-bold cursor-pointer">Cancel</button>
+            <button type="button" onclick="publishStory()" class="px-4 py-2 rounded-xl bg-[#1877f2] text-white text-xs font-bold cursor-pointer">Share Story</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- Bio & Profile Editor Modal -->
     <div id="bio-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3" onclick="closeBioEditorModal()">
@@ -460,22 +448,27 @@
 
     <!-- Story Preview Modal -->
     <div id="story-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4" onclick="closeStoryPreview()">
-      <div id="story-modal-card" class="w-full max-w-[350px] h-[470px] rounded-3xl bg-gradient-to-b from-[#1877f2] to-[#0f172a] text-white p-5 flex flex-col justify-between shadow-2xl pop-animate" onclick="event.stopPropagation()">
+      <div id="story-modal-card" class="w-full max-w-[350px] h-[490px] rounded-3xl bg-gradient-to-b from-[#1877f2] to-[#0f172a] text-white p-4 flex flex-col justify-between shadow-2xl pop-animate" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between">
-          <div id="story-modal-author" class="font-extrabold text-sm">Story</div>
-          <button type="button" onclick="closeStoryPreview()" class="w-8 h-8 rounded-full bg-white/20 font-bold flex items-center justify-center cursor-pointer">✕</button>
+          <div id="story-modal-author" class="font-extrabold text-sm truncate pr-2">Story</div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="story-delete-btn" type="button" onclick="deleteActiveStory()" class="hidden px-2.5 py-1 rounded-full bg-red-500/80 text-white text-xs font-bold cursor-pointer">ডিলিট</button>
+            <button type="button" onclick="closeStoryPreview()" class="w-8 h-8 rounded-full bg-white/20 font-bold flex items-center justify-center cursor-pointer">✕</button>
+          </div>
         </div>
-        <div id="story-modal-body" class="text-center text-xl font-extrabold px-2">Story</div>
-        <div class="text-center text-xs text-white/75">বন্ধ করতে বাইরে ক্লিক করুন</div>
+        <div id="story-modal-body" class="flex-1 my-3 flex flex-col items-center justify-center text-center px-1 overflow-y-auto"></div>
+        <div id="story-modal-footer" class="text-center text-xs text-white/75">বন্ধ করতে বাইরে ক্লিক করুন</div>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'duluconnect_full_fb_v6';
+    const STORAGE_KEY = 'duluconnect_full_fb_v7';
     let toastTimeout = null;
     let activeChatPeer = 'Md Lemon mia';
     let pendingMedia = null;
+    let pendingStoryMedia = null;
+    let activeStoryId = null;
 
     const initialLayoutState = {
       activeTab: 'home',
@@ -486,6 +479,45 @@
         coverUrl: '',
         avatarUrl: ''
       },
+      stories: [
+        {
+          id: 'st-1',
+          author: 'Md Lemon ...',
+          badge: '1',
+          title: 'Story 1',
+          text: 'Story 1 • 📍 লালমনিরহাট সদর',
+          mediaType: '',
+          mediaUrl: '',
+          grad: 'from-[#07130e] to-[#0f291e]',
+          titleColor: 'text-[#78e08f]',
+          isDefault: true
+        },
+        {
+          id: 'st-2',
+          author: 'duluConnect',
+          badge: '',
+          title: '',
+          text: 'DuluConnect কমিউনিটি স্টোরি',
+          mediaType: '',
+          mediaUrl: '',
+          grad: 'from-[#1877f2] to-[#1254c7]',
+          titleColor: 'text-white',
+          isDefault: true,
+          isHomeIcon: true
+        },
+        {
+          id: 'st-3',
+          author: 'dulu.',
+          badge: '3',
+          title: 'Story 3',
+          text: 'Story 3 • নতুন আপডেট স্টোরি',
+          mediaType: '',
+          mediaUrl: '',
+          grad: 'from-[#0b1320] to-[#162238]',
+          titleColor: 'text-white',
+          isDefault: true
+        }
+      ],
       posts: [
         {
           id: 'p-lemon-1',
@@ -589,7 +621,11 @@
           coverUrl: appState.profile?.coverUrl && appState.profile.coverUrl.length > 900000 ? '' : (appState.profile?.coverUrl || ''),
           avatarUrl: appState.profile?.avatarUrl && appState.profile.avatarUrl.length > 900000 ? '' : (appState.profile?.avatarUrl || '')
         },
-        posts: appState.posts.map((p) => ({
+        stories: (appState.stories || []).map((s) => ({
+          ...s,
+          mediaUrl: s.mediaUrl && s.mediaUrl.startsWith('data:') && s.mediaUrl.length > 1200000 ? '' : s.mediaUrl
+        })),
+        posts: (appState.posts || []).map((p) => ({
           ...p,
           mediaUrl: p.mediaUrl && p.mediaUrl.startsWith('data:') && p.mediaUrl.length > 1500000 ? '' : p.mediaUrl
         }))
@@ -611,6 +647,9 @@
             profile: { ...initialLayoutState.profile, ...(parsed.profile || {}) }
           };
           if (!Array.isArray(appState.pymk)) appState.pymk = initialLayoutState.pymk;
+          if (!Array.isArray(appState.stories) || !appState.stories.length) {
+            appState.stories = initialLayoutState.stories;
+          }
         }
       } catch (_) {}
       renderProfileUI();
@@ -783,6 +822,7 @@
     }
 
     function renderAllViews(searchQ) {
+      renderStoriesStrip();
       renderPymkList();
       renderPosts(searchQ);
       renderFriendsList();
@@ -790,6 +830,167 @@
       renderReelsList();
       renderNotificationsList();
       updateTabBadges();
+    }
+
+    function renderStoriesStrip() {
+      const strip = document.getElementById('stories-strip');
+      if (!strip) return;
+      strip.innerHTML = '';
+
+      const createCard = document.createElement('div');
+      createCard.onclick = openStoryCreatorModal;
+      createCard.className = 'w-[106px] h-[176px] rounded-xl overflow-hidden border border-[#dadde1] bg-[#e4e6eb] shrink-0 flex flex-col justify-between cursor-pointer';
+      createCard.innerHTML = `
+        <div class="flex-1 bg-[#374a5a] px-2 pt-3 text-center text-white text-[13px] font-extrabold leading-snug flex items-center justify-center">
+          Bike &amp; Rider
+        </div>
+        <div class="relative bg-white pt-5 pb-2 px-1 text-center">
+          <span class="w-8 h-8 rounded-full bg-[#1877f2] border-[3px] border-white text-white font-black text-lg flex items-center justify-center absolute -top-4 left-1/2 -translate-x-1/2">+</span>
+          <div class="text-[10.5px] font-bold text-[#050505] leading-tight">Create story</div>
+        </div>
+      `;
+      strip.appendChild(createCard);
+
+      (appState.stories || []).forEach((st) => {
+        const sid = escId(st.id);
+        const card = document.createElement('div');
+        card.onclick = () => openStoryById(sid);
+        card.className = `relative w-[106px] h-[176px] rounded-xl overflow-hidden shrink-0 bg-gradient-to-b ${st.grad || 'from-[#1877f2] to-[#0f172a]'} text-white p-2.5 flex flex-col justify-between cursor-pointer`;
+
+        let centerHtml = '';
+        if (st.mediaType === 'image' && st.mediaUrl) {
+          centerHtml = `<img src="${st.mediaUrl}" alt="Story" class="absolute inset-0 w-full h-full object-cover" /><div class="absolute inset-0 bg-black/30"></div>`;
+        } else if (st.mediaType === 'video' && st.mediaUrl) {
+          centerHtml = `<video src="${st.mediaUrl}" muted playsinline class="absolute inset-0 w-full h-full object-cover"></video><div class="absolute inset-0 bg-black/30"></div>`;
+        } else if (st.isHomeIcon) {
+          centerHtml = `<div class="relative z-10 flex items-center justify-center my-auto"><svg class="w-10 h-10 text-[#60a5fa]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V10.5L12 3z" /></svg></div>`;
+        } else {
+          const displayCenter = st.text || st.title || 'Story';
+          centerHtml = `<div class="relative z-10 text-center text-[13px] font-extrabold leading-snug line-clamp-4 my-auto ${st.titleColor || 'text-white'}">${esc(displayCenter)}</div>`;
+        }
+
+        const badgeHtml = st.badge
+          ? `<span class="relative z-10 w-6 h-6 rounded-full bg-[#1877f2] text-white text-xs font-extrabold flex items-center justify-center">${esc(st.badge)}</span>`
+          : `<span class="relative z-10 w-6 h-6 rounded-full bg-white/25 text-white text-[10px] font-extrabold flex items-center justify-center">✦</span>`;
+
+        card.innerHTML = `
+          ${centerHtml}
+          ${badgeHtml}
+          <div class="relative z-10 text-[11.5px] font-bold truncate drop-shadow">${esc(st.author || 'Story')}</div>
+        `;
+        strip.appendChild(card);
+      });
+    }
+
+    function openStoryCreatorModal() {
+      closePlusMenu();
+      const inp = document.getElementById('story-caption-input');
+      if (inp) inp.value = '';
+      renderStoryCreatorPreview();
+      document.getElementById('story-creator-modal').classList.remove('hidden');
+    }
+
+    function closeStoryCreatorModal() {
+      document.getElementById('story-creator-modal').classList.add('hidden');
+      pendingStoryMedia = null;
+      renderStoryCreatorPreview();
+    }
+
+    function renderStoryCreatorPreview() {
+      const box = document.getElementById('story-pending-preview');
+      if (!box) return;
+      if (!pendingStoryMedia) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = pendingStoryMedia.type === 'video'
+        ? `🎬 ভিডিও স্টোরি সিলেক্ট হয়েছে`
+        : `<img src="${pendingStoryMedia.url}" alt="Story preview" class="w-full max-h-36 object-cover rounded-lg" />`;
+    }
+
+    function onStoryMediaPicked(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      const isVid = f.type.startsWith('video/');
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        const finishPick = (url) => {
+          pendingStoryMedia = { type: isVid ? 'video' : 'image', url };
+          openStoryCreatorModal();
+        };
+        if (!isVid) compressImageDataUrl(dataUrl, 720, 0.78, finishPick);
+        else finishPick(dataUrl);
+      };
+      reader.readAsDataURL(f);
+      e.target.value = '';
+    }
+
+    function publishStory() {
+      const text = (document.getElementById('story-caption-input')?.value || '').trim();
+      if (!text && !pendingStoryMedia) {
+        showToast('স্টোরিতে কিছু লিখুন বা ছবি/ভিডিও দিন');
+        return;
+      }
+      const authorName = appState.profile?.name || 'DuluConnect';
+      const place = appState.currentPlace || 'লালমনিরহাট সদর';
+      const newStory = {
+        id: `st-${Date.now()}`,
+        author: `${authorName} • 📍 ${place}`,
+        badge: 'NEW',
+        title: text || 'Story',
+        text: text || `📍 ${place}`,
+        mediaType: pendingStoryMedia ? pendingStoryMedia.type : '',
+        mediaUrl: pendingStoryMedia ? pendingStoryMedia.url : '',
+        grad: 'from-[#1877f2] to-[#0f172a]',
+        titleColor: 'text-white',
+        isDefault: false
+      };
+      appState.stories = appState.stories || [];
+      appState.stories.unshift(newStory);
+      closeStoryCreatorModal();
+      renderStoriesStrip();
+      saveLayout('নতুন স্টোরি যুক্ত হয়েছে এবং দেখা যাচ্ছে');
+    }
+
+    function openStoryById(sid) {
+      const st = (appState.stories || []).find((x) => escId(x.id) === sid);
+      if (!st) return;
+      activeStoryId = sid;
+
+      const card = document.getElementById('story-modal-card');
+      card.className = `w-full max-w-[350px] h-[490px] rounded-3xl bg-gradient-to-b ${st.grad || 'from-[#1877f2] to-[#0f172a]'} text-white p-4 flex flex-col justify-between shadow-2xl pop-animate`;
+      document.getElementById('story-modal-author').textContent = st.author || 'Story';
+
+      const delBtn = document.getElementById('story-delete-btn');
+      if (delBtn) delBtn.classList.toggle('hidden', !!st.isDefault);
+
+      const bodyEl = document.getElementById('story-modal-body');
+      let mediaPart = '';
+      if (st.mediaType === 'video' && st.mediaUrl) {
+        mediaPart = `<video src="${st.mediaUrl}" controls autoplay playsinline class="w-full max-h-64 rounded-2xl bg-black mb-3"></video>`;
+      } else if (st.mediaType === 'image' && st.mediaUrl) {
+        mediaPart = `<img src="${st.mediaUrl}" alt="Story" class="w-full max-h-64 object-cover rounded-2xl mb-3" />`;
+      }
+      const textPart = st.text ? `<div class="text-lg font-extrabold leading-snug">${esc(st.text)}</div>` : '';
+      bodyEl.innerHTML = `${mediaPart}${textPart || '<div class="text-lg font-extrabold">Story</div>'}`;
+
+      document.getElementById('story-modal').classList.remove('hidden');
+    }
+
+    function deleteActiveStory() {
+      if (!activeStoryId) return;
+      appState.stories = (appState.stories || []).filter((x) => escId(x.id) !== activeStoryId);
+      activeStoryId = null;
+      closeStoryPreview();
+      renderStoriesStrip();
+      saveLayout('স্টোরি মুছে ফেলা হয়েছে');
+    }
+
+    function closeStoryPreview() {
+      document.getElementById('story-modal').classList.add('hidden');
     }
 
     function renderPymkList() {
@@ -892,11 +1093,21 @@
           ${p.text ? `<div class="px-3.5 pb-2.5 text-[14px] text-[#050505] whitespace-pre-wrap">${esc(p.text)}</div>` : ''}
           ${mediaEl}
           <div class="px-3.5 py-1.5 flex items-center justify-between text-xs text-[#65676b] border-t border-[#f0f2f5]">
-            <button type="button" onclick="toggleHomeLike('${sid}')" class="flex items-center gap-1 cursor-pointer ${p.liked ? 'text-[#1877f2] font-bold' : ''}">
-              <span>👍</span><span>${Number(p.likes || 0)}</span>
+            <span>👍 ${Number(p.likes || 0)}</span>
+            <span>${(p.comments || []).length} comments • ${Number(p.shares || 0)} shares • 📍 ${esc(postPlace)}</span>
+          </div>
+          <div class="px-2 py-1 border-t border-[#f0f2f5] grid grid-cols-4 text-xs font-semibold text-[#65676b]">
+            <button type="button" onclick="toggleHomeLike('${sid}')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] flex items-center justify-center gap-1 cursor-pointer ${p.liked ? 'text-[#1877f2] font-bold' : ''}">
+              <span>👍</span><span>Like</span>
             </button>
-            <button type="button" onclick="openChatModal('${esc(p.author)}')" class="text-[#1877f2] font-semibold cursor-pointer">
-              💬 Chat • 📍 ${esc(postPlace)}
+            <button type="button" onclick="document.getElementById('post-c-${sid}')?.focus()" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] flex items-center justify-center gap-1 cursor-pointer">
+              <span>💬</span><span>Comment</span>
+            </button>
+            <button type="button" onclick="shareHomePost('${sid}')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] flex items-center justify-center gap-1 cursor-pointer">
+              <span>↗</span><span>Share</span>
+            </button>
+            <button type="button" onclick="openChatModal('${esc(p.author)}')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] flex items-center justify-center gap-1 cursor-pointer">
+              <span>✉</span><span>Chat</span>
             </button>
           </div>
           <div class="px-3.5 pb-2.5 pt-1 border-t border-[#f0f2f5] space-y-1.5">
@@ -909,6 +1120,14 @@
         `;
         box.appendChild(card);
       });
+    }
+
+    function shareHomePost(sid) {
+      const p = appState.posts.find((x) => escId(x.id) === sid);
+      if (!p) return;
+      p.shares = Number(p.shares || 0) + 1;
+      renderPosts();
+      saveLayout('পোস্ট শেয়ার হয়েছে');
     }
 
     function renderFriendsList() {
@@ -1160,40 +1379,6 @@
       renderPosts();
       renderReelsList();
       saveLayout(`পোস্ট সেভ হয়েছে • 📍 ${chosenPlace}`);
-    }
-
-    function onStoryMediaPicked(e) {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
-      const reader = new FileReader();
-      const isVid = f.type.startsWith('video/');
-      reader.onload = () => {
-        const dataUrl = String(reader.result || '');
-        const showStory = (url) => {
-          const html = isVid
-            ? `<video src="${url}" controls autoplay class="w-full max-h-72 rounded-2xl bg-black"></video>`
-            : `<img src="${url}" alt="Story" class="w-full max-h-72 object-cover rounded-2xl" />`;
-          openStoryPreview(`New Story • 📍 ${appState.currentPlace || 'লালমনিরহাট সদর'}`, html, 'from-[#0f172a] to-[#1877f2]', true);
-        };
-        if (!isVid) compressImageDataUrl(dataUrl, 720, 0.78, showStory);
-        else showStory(dataUrl);
-      };
-      reader.readAsDataURL(f);
-      e.target.value = '';
-    }
-
-    function openStoryPreview(author, body, grad, raw) {
-      const card = document.getElementById('story-modal-card');
-      card.className = `w-full max-w-[350px] h-[470px] rounded-3xl bg-gradient-to-b ${grad} text-white p-5 flex flex-col justify-between shadow-2xl pop-animate`;
-      document.getElementById('story-modal-author').textContent = author;
-      const el = document.getElementById('story-modal-body');
-      if (raw) el.innerHTML = body;
-      else el.textContent = body;
-      document.getElementById('story-modal').classList.remove('hidden');
-    }
-
-    function closeStoryPreview() {
-      document.getElementById('story-modal').classList.add('hidden');
     }
 
     function decideRequest(sid, accepted) {
