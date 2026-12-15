@@ -487,6 +487,107 @@
       font-size: 14px; font-weight: 800; cursor: pointer;
     }
     .hidden { display: none; }
+  
+    /* Messenger-style SMS / Messages System */
+    .msg-shell { background: #fff; padding: 12px 14px; }
+    @media (min-width: 620px) { .msg-shell { border-radius: 10px; } }
+    .msg-top-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; gap: 8px;
+    }
+    .msg-top-title-wrap { display: flex; align-items: center; gap: 8px; }
+    .msg-back-btn {
+      background: var(--soft); border: none; border-radius: 50%;
+      width: 34px; height: 34px; font-size: 16px; font-weight: 800;
+      cursor: pointer; color: var(--text); display: inline-flex; align-items: center; justify-content: center;
+    }
+    .msg-heading { margin: 0; font-size: 21px; font-weight: 900; color: var(--text); }
+    .msg-header-actions { display: flex; align-items: center; gap: 6px; }
+    .msg-search-box {
+      background: var(--soft); border: 1px solid #e4e6eb; border-radius: 20px;
+      padding: 8px 14px; font-size: 14px; width: 100%; margin-bottom: 12px;
+    }
+    .msg-notes-strip {
+      display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px;
+      margin-bottom: 10px; border-bottom: 1px solid #f0f2f5; scrollbar-width: thin;
+    }
+    .msg-note-item {
+      width: 68px; flex-shrink: 0; display: flex; flex-direction: column;
+      align-items: center; text-align: center; cursor: pointer;
+    }
+    .msg-note-bubble {
+      background: #fff; border: 1px solid #e4e6eb; border-radius: 12px;
+      padding: 4px 6px; font-size: 10px; font-weight: 700; color: var(--muted);
+      line-height: 1.2; margin-bottom: 4px; max-width: 68px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .msg-note-avatar-wrap { position: relative; width: 52px; height: 52px; margin-bottom: 4px; }
+    .msg-note-avatar {
+      width: 52px; height: 52px; border-radius: 50%; object-fit: cover;
+      background: var(--fb-blue); color: #fff; font-size: 18px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .msg-online-dot {
+      position: absolute; right: 1px; bottom: 1px; width: 13px; height: 13px;
+      border-radius: 50%; background: #31a24c; border: 2px solid #fff;
+    }
+    .msg-note-name {
+      font-size: 11px; font-weight: 600; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%;
+    }
+    .msg-thread-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 4px; border-radius: 10px; cursor: pointer;
+    }
+    .msg-thread-row:hover { background: var(--soft); }
+    .msg-thread-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .msg-thread-avatar-wrap { position: relative; width: 54px; height: 54px; flex-shrink: 0; }
+    .msg-thread-avatar {
+      width: 54px; height: 54px; border-radius: 50%; object-fit: cover;
+      background: var(--fb-blue); color: #fff; font-size: 20px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .msg-thread-meta { min-width: 0; flex: 1; }
+    .msg-thread-name {
+      font-size: 15px; font-weight: 700; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .msg-thread-preview {
+      font-size: 13px; color: var(--muted); margin-top: 2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .msg-thread-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .msg-seen-badge {
+      width: 16px; height: 16px; border-radius: 50%;
+      background: var(--fb-blue); color: #fff; font-size: 10px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .msg-fab-compose {
+      position: fixed; right: 18px; bottom: 68px; z-index: 38;
+      width: 48px; height: 48px; border-radius: 50%; border: none;
+      background: var(--fb-blue); color: #fff; font-size: 24px; font-weight: 700;
+      box-shadow: 0 3px 10px rgba(24, 119, 242, 0.38); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .chat-active-banner {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--soft); padding: 8px 10px; border-radius: 10px; margin-bottom: 10px;
+    }
+    .chat-bubbles-wrap {
+      display: flex; flex-direction: column; gap: 6px;
+      max-height: 360px; overflow-y: auto; padding: 6px 2px;
+    }
+    .chat-bubble-row { display: flex; }
+    .chat-bubble-row.mine { justify-content: flex-end; }
+    .chat-bubble-row.theirs { justify-content: flex-start; }
+    .chat-bubble {
+      max-width: 78%; padding: 9px 13px; border-radius: 18px;
+      font-size: 14px; line-height: 1.4; word-break: break-word;
+    }
+    .chat-bubble.mine { background: var(--fb-blue); color: #fff; border-bottom-right-radius: 4px; }
+    .chat-bubble.theirs { background: var(--soft); color: var(--text); border-bottom-left-radius: 4px; }
+
   </style>
 </head>
 <body>
@@ -610,14 +711,36 @@
         <div id="friends-list-container"></div>
       </div>
 
-      <div id="tab-chat" class="card hidden">
-        <label for="chat-receiver">যার সাথে চ্যাট করবেন</label>
-        <select id="chat-receiver" onchange="loadMessages()"></select>
-        <div id="messages-list" style="margin-top:12px;"></div>
-        <form onsubmit="sendMessage(event)" style="margin-top:10px;">
-          <input id="chat-input" type="text" required placeholder="বার্তা লিখুন..." />
-          <button class="primary-btn" type="submit">পাঠান</button>
-        </form>
+      <div id="tab-chat" class="msg-shell hidden">
+        <div class="msg-top-header">
+          <div class="msg-top-title-wrap">
+            <button id="msg-back-to-list-btn" class="msg-back-btn hidden" type="button" title="সব চ্যাট" onclick="showMessagesInbox()">‹</button>
+            <h3 id="msg-header-title" class="msg-heading">Messages</h3>
+          </div>
+          <div class="msg-header-actions">
+            <button class="header-icon-btn" type="button" title="নোট সেট করুন" onclick="promptMyNote()">⚙️</button>
+            <button class="header-icon-btn" type="button" title="চ্যাট খুঁজুন" onclick="focusMessageSearch()">🔍</button>
+          </div>
+        </div>
+
+        <div id="msg-inbox-view">
+          <input id="msg-search-input" class="msg-search-box" type="text" placeholder="Search messages..." oninput="renderMessagesInbox()" />
+          <div id="msg-notes-strip" class="msg-notes-strip"></div>
+          <div id="msg-threads-list"></div>
+          <button class="msg-fab-compose" type="button" title="নতুন মেসেজ" onclick="openNewMessagePicker()">+</button>
+        </div>
+
+        <div id="msg-thread-view" class="hidden">
+          <div class="chat-active-banner">
+            <label for="chat-receiver" style="margin:0;font-size:12px;color:var(--muted);">চ্যাট পার্টনার:</label>
+            <select id="chat-receiver" style="width:auto;max-width:72%;padding:6px 10px;font-size:13px;" onchange="loadMessages()"></select>
+          </div>
+          <div id="messages-list" class="chat-bubbles-wrap"></div>
+          <form onsubmit="sendMessage(event)" style="margin-top:10px;">
+            <input id="chat-input" type="text" required placeholder="বার্তা লিখুন..." />
+            <button class="primary-btn" type="submit">পাঠান</button>
+          </form>
+        </div>
       </div>
 
       <div id="tab-profile" class="hidden">
@@ -1751,6 +1874,151 @@
       await loadPosts();
     }
 
+    let chatUsersCache = [];
+    let allUserMessagesCache = [];
+    let myNoteText = localStorage.getItem("dulu_my_note") || "add status...";
+
+    function showMessagesInbox() {
+      document.getElementById("msg-inbox-view").classList.remove("hidden");
+      document.getElementById("msg-thread-view").classList.add("hidden");
+      document.getElementById("msg-back-to-list-btn").classList.add("hidden");
+      document.getElementById("msg-header-title").textContent = "Messages";
+      renderMessagesInbox();
+    }
+
+    function openChatThreadView(userId) {
+      document.getElementById("msg-inbox-view").classList.add("hidden");
+      document.getElementById("msg-thread-view").classList.remove("hidden");
+      document.getElementById("msg-back-to-list-btn").classList.remove("hidden");
+      const sel = document.getElementById("chat-receiver");
+      if (userId && sel) sel.value = userId;
+      const targetName = profilesMap[sel && sel.value] || "Messages";
+      document.getElementById("msg-header-title").textContent = targetName;
+      loadMessages();
+      const inp = document.getElementById("chat-input");
+      if (inp) inp.focus();
+    }
+
+    function focusMessageSearch() {
+      showMessagesInbox();
+      const s = document.getElementById("msg-search-input");
+      if (s) s.focus();
+    }
+
+    function promptMyNote() {
+      const nextNote = prompt("আপনার স্ট্যাটাস / নোট লিখুন:", myNoteText === "add status..." ? "" : myNoteText);
+      if (nextNote !== null) {
+        myNoteText = nextNote.trim() || "add status...";
+        localStorage.setItem("dulu_my_note", myNoteText);
+        renderMessagesInbox();
+      }
+    }
+
+    function openNewMessagePicker() {
+      const firstId = (chatUsersCache[0] && chatUsersCache[0].id) || "";
+      openChatThreadView(firstId);
+    }
+
+    function renderMsgAvatarHtml(userId, name, clsName) {
+      const init = (name || "D").trim().charAt(0).toUpperCase() || "D";
+      const av = avatarsMap[userId];
+      if (av) {
+        return `<img class="${clsName}" src="${escapeHtml(av)}" alt="${escapeHtml(name)}" loading="lazy" />`;
+      }
+      return `<div class="${clsName}">${escapeHtml(init)}</div>`;
+    }
+
+    function renderMessagesInbox() {
+      const notesEl = document.getElementById("msg-notes-strip");
+      const threadsEl = document.getElementById("msg-threads-list");
+      if (!notesEl || !threadsEl || !currentUser) return;
+
+      const q = ((document.getElementById("msg-search-input") && document.getElementById("msg-search-input").value) || "").trim().toLowerCase();
+      const myName = profilesMap[currentUser.id] || "You";
+
+      const latestByPartner = {};
+      (allUserMessagesCache || []).forEach((m) => {
+        const partnerId = m.sender_id === currentUser.id ? m.receiver_id : m.sender_id;
+        if (!partnerId) return;
+        const prev = latestByPartner[partnerId];
+        if (!prev || new Date(m.created_at) >= new Date(prev.created_at)) {
+          latestByPartner[partnerId] = m;
+        }
+      });
+
+      const activeNotes = [
+        `<div class="msg-note-item" onclick="promptMyNote()">
+          <div class="msg-note-bubble">${escapeHtml(myNoteText)}</div>
+          <div class="msg-note-avatar-wrap">
+            ${renderMsgAvatarHtml(currentUser.id, myName, "msg-note-avatar")}
+            <span class="msg-online-dot"></span>
+          </div>
+          <div class="msg-note-name">You</div>
+        </div>`
+      ];
+
+      chatUsersCache.slice(0, 8).forEach((u) => {
+        const uName = u.username || "User";
+        const lastMsg = latestByPartner[u.id];
+        const bubbleText = lastMsg ? lastMsg.content : "Online";
+        activeNotes.push(`
+          <div class="msg-note-item" onclick="openChatThreadView('${u.id}')">
+            <div class="msg-note-bubble">${escapeHtml(bubbleText)}</div>
+            <div class="msg-note-avatar-wrap">
+              ${renderMsgAvatarHtml(u.id, uName, "msg-note-avatar")}
+              <span class="msg-online-dot"></span>
+            </div>
+            <div class="msg-note-name">${escapeHtml(uName)}</div>
+          </div>
+        `);
+      });
+      notesEl.innerHTML = activeNotes.join("");
+
+      const orderedUsers = [...chatUsersCache].sort((a, b) => {
+        const ta = latestByPartner[a.id] ? new Date(latestByPartner[a.id].created_at).getTime() : 0;
+        const tb = latestByPartner[b.id] ? new Date(latestByPartner[b.id].created_at).getTime() : 0;
+        return tb - ta;
+      }).filter((u) => {
+        if (!q) return true;
+        const n = (u.username || "").toLowerCase();
+        const lm = (latestByPartner[u.id] && latestByPartner[u.id].content || "").toLowerCase();
+        return n.includes(q) || lm.includes(q);
+      });
+
+      if (orderedUsers.length === 0) {
+        threadsEl.innerHTML = "<p style='color:var(--muted);font-size:14px;padding:8px 0;'>কোনো মেসেজ থ্রেড পাওয়া যায়নি।</p>";
+        return;
+      }
+
+      threadsEl.innerHTML = orderedUsers.map((u) => {
+        const uName = u.username || "DuluConnect User";
+        const lastMsg = latestByPartner[u.id];
+        const isMine = lastMsg && lastMsg.sender_id === currentUser.id;
+        const preview = lastMsg
+          ? `${isMine ? "You: " : ""}${lastMsg.content}`
+          : "You can now message and call each other...";
+        const rightBadge = isMine
+          ? `<span class="msg-seen-badge">✓</span>`
+          : `<span class="msg-online-dot" style="position:static;width:10px;height:10px;"></span>`;
+
+        return `
+          <div class="msg-thread-row" onclick="openChatThreadView('${u.id}')">
+            <div class="msg-thread-left">
+              <div class="msg-thread-avatar-wrap">
+                ${renderMsgAvatarHtml(u.id, uName, "msg-thread-avatar")}
+                <span class="msg-online-dot"></span>
+              </div>
+              <div class="msg-thread-meta">
+                <div class="msg-thread-name">${escapeHtml(uName)}</div>
+                <div class="msg-thread-preview">${escapeHtml(preview)}</div>
+              </div>
+            </div>
+            <div class="msg-thread-right">${rightBadge}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
     async function loadUsersForChat() {
       const { allProfiles, friendships } = await fetchFriendshipsData();
       const select = document.getElementById("chat-receiver");
@@ -1761,14 +2029,28 @@
       );
       const acceptedFriends = allProfiles.filter((u) => acceptedIds.has(u.id));
       const pool = acceptedFriends.length > 0 ? acceptedFriends : allProfiles;
+      chatUsersCache = pool;
+
+      const { data: allMsgs } = await sb
+        .from("messages")
+        .select("*")
+        .or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`)
+        .order("created_at", { ascending: true });
+      allUserMessagesCache = allMsgs || [];
 
       if (pool.length === 0) {
         select.innerHTML = `<option value="">অন্য কোনো ইউজার পাওয়া যায়নি</option>`;
+        renderMessagesInbox();
         return;
       }
+      const prevVal = select.value;
       select.innerHTML = pool.map((u) => `
         <option value="${u.id}">${escapeHtml(u.username || u.id)}${acceptedIds.has(u.id) ? " (Friend)" : ""}</option>
       `).join("");
+      if (prevVal && pool.some((u) => u.id === prevVal)) {
+        select.value = prevVal;
+      }
+      renderMessagesInbox();
     }
 
     async function sendMessage(e) {
@@ -1784,11 +2066,16 @@
       if (error) return alert("বার্তা পাঠানো যায়নি: " + error.message);
       document.getElementById("chat-input").value = "";
       await loadMessages();
+      await loadUsersForChat();
     }
 
     async function loadMessages() {
       const receiverId = document.getElementById("chat-receiver").value;
       const box = document.getElementById("messages-list");
+      const titleEl = document.getElementById("msg-header-title");
+      if (titleEl && receiverId && profilesMap[receiverId]) {
+        titleEl.textContent = profilesMap[receiverId];
+      }
       if (!receiverId) {
         box.innerHTML = "";
         return;
@@ -1799,11 +2086,15 @@
         .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${receiverId}),and(sender_id.eq.${receiverId},receiver_id.eq.${currentUser.id})`)
         .order("created_at", { ascending: true });
 
-      box.innerHTML = (data || []).map((m) => `
-        <div class="msg-item">
-          <strong>${m.sender_id === currentUser.id ? "আপনি" : "বন্ধু"}:</strong> ${escapeHtml(m.content)}
-        </div>
-      `).join("");
+      box.innerHTML = (data || []).map((m) => {
+        const isMine = m.sender_id === currentUser.id;
+        return `
+          <div class="chat-bubble-row ${isMine ? "mine" : "theirs"}">
+            <div class="chat-bubble ${isMine ? "mine" : "theirs"}">${escapeHtml(m.content)}</div>
+          </div>
+        `;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
     }
 
     function renderProfileVisuals(username, bio, avatarUrl, coverUrl, phone) {
