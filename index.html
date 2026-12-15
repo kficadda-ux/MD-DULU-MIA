@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DuluConnect Mobile Layout</title>
+  <title>DuluConnect — Maruf Rana Dulu</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
@@ -64,16 +64,27 @@
 
     <!-- Top Header -->
     <header id="top-header" class="sticky top-0 z-30 bg-white px-3.5 py-2.5 flex items-center justify-between border-b border-[#e4e6eb]">
-      <button
-        type="button"
-        onclick="switchTopTab('home')"
-        class="text-[24px] font-black tracking-[-0.7px] text-[#1877f2] leading-none focus:outline-none cursor-pointer"
-      >
-        DuluConnect
-      </button>
+      <div class="flex items-center gap-2 min-w-0">
+        <button
+          type="button"
+          onclick="switchTopTab('home')"
+          class="w-8 h-8 rounded-full hover:bg-[#f0f2f5] flex items-center justify-center text-[#050505] font-bold shrink-0 cursor-pointer"
+          aria-label="Back"
+        >
+          ←
+        </button>
+        <button
+          type="button"
+          onclick="switchTopTab('home')"
+          class="text-[19px] font-black tracking-[-0.4px] text-[#050505] leading-none truncate focus:outline-none cursor-pointer"
+        >
+          Maruf Rana Dulu
+        </button>
+        <span class="px-1.5 py-0.5 rounded-full bg-[#e41e3f] text-white text-[10px] font-extrabold shrink-0">9+</span>
+      </div>
 
-      <div class="flex items-center gap-2 relative">
-        <!-- Plus '+' button right next to search button -->
+      <div class="flex items-center gap-1.5 relative shrink-0">
+        <!-- Plus '+' create menu -->
         <div class="relative">
           <button
             id="plus-menu-btn"
@@ -91,7 +102,6 @@
             </svg>
           </button>
 
-          <!-- Dropdown Menu: Post, Story, Reel, Status -->
           <div
             id="plus-dropdown-menu"
             role="menu"
@@ -99,30 +109,19 @@
             class="hidden popover-animate absolute right-0 top-[44px] w-48 bg-white rounded-2xl shadow-xl border border-[#e4e6eb] py-1.5 z-50"
           >
             <button type="button" role="menuitem" onclick="selectCreateOption('Post')" class="w-full px-3.5 py-2.5 flex items-center gap-3 text-left text-[15px] font-semibold text-[#050505] hover:bg-[#f0f2f5] transition cursor-pointer">
-              <span class="w-8 h-8 rounded-full bg-[#e7f3ff] flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 text-[#1877f2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
-              </span>
+              <span class="w-8 h-8 rounded-full bg-[#e7f3ff] flex items-center justify-center shrink-0 text-[#1877f2] font-bold">✎</span>
               <span>Post</span>
             </button>
-
             <button type="button" role="menuitem" onclick="selectCreateOption('Story')" class="w-full px-3.5 py-2.5 flex items-center gap-3 text-left text-[15px] font-semibold text-[#050505] hover:bg-[#f0f2f5] transition cursor-pointer">
-              <span class="w-8 h-8 rounded-full bg-[#fce8e6] flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 text-[#d93025]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
-              </span>
+              <span class="w-8 h-8 rounded-full bg-[#fce8e6] flex items-center justify-center shrink-0 text-[#d93025] font-bold">📖</span>
               <span>Story</span>
             </button>
-
             <button type="button" role="menuitem" onclick="selectCreateOption('Reel')" class="w-full px-3.5 py-2.5 flex items-center gap-3 text-left text-[15px] font-semibold text-[#050505] hover:bg-[#f0f2f5] transition cursor-pointer">
-              <span class="w-8 h-8 rounded-full bg-[#fef3c7] flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 text-[#b45309]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 11v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8H4z"></path><path d="M4 11l2.5-6h11L20 11"></path></svg>
-              </span>
+              <span class="w-8 h-8 rounded-full bg-[#fef3c7] flex items-center justify-center shrink-0 text-[#b45309] font-bold">🎬</span>
               <span>Reel</span>
             </button>
-
             <button type="button" role="menuitem" onclick="selectCreateOption('Status')" class="w-full px-3.5 py-2.5 flex items-center gap-3 text-left text-[15px] font-semibold text-[#050505] hover:bg-[#f0f2f5] transition cursor-pointer">
-              <span class="w-8 h-8 rounded-full bg-[#e6f4ea] flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 text-[#1e8e3e]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-              </span>
+              <span class="w-8 h-8 rounded-full bg-[#e6f4ea] flex items-center justify-center shrink-0 text-[#1e8e3e] font-bold">💬</span>
               <span>Status</span>
             </button>
           </div>
@@ -140,238 +139,362 @@
       </div>
     </header>
 
-    <!-- Collapsible Search Bar (Shown when Search icon clicked) -->
+    <!-- Collapsible Search Bar -->
     <div id="inline-search-bar" class="hidden bg-white px-3 py-2 border-b border-[#e4e6eb] flex items-center gap-2 sticky top-[57px] z-20">
       <button type="button" onclick="closeSearchBar()" class="w-8 h-8 rounded-full hover:bg-[#f0f2f5] flex items-center justify-center font-bold cursor-pointer">←</button>
-      <input id="inline-search-input" type="text" placeholder="DuluConnect-এ খুঁজুন..." oninput="filterHomeCards(this.value)" class="flex-1 bg-[#f0f2f5] rounded-full px-4 py-1.5 text-[14px] outline-none" />
+      <input id="inline-search-input" type="text" placeholder="প্রোফাইল ও পোস্টে খুঁজুন..." oninput="filterProfileItems(this.value)" class="flex-1 bg-[#f0f2f5] rounded-full px-4 py-1.5 text-[14px] outline-none" />
       <button type="button" onclick="clearSearchInput()" class="text-xs font-bold text-[#65676b] px-2 cursor-pointer">✕</button>
     </div>
 
-    <!-- 5-Tab Top Navigation Bar (Home, Friends, Messages, Profile, Menu) -->
-    <nav id="main-top-tabs" class="bg-white border-b border-[#dadde1] grid grid-cols-5 sticky top-[57px] z-20">
-      <button id="toptab-home" type="button" onclick="switchTopTab('home')" class="py-2.5 flex items-center justify-center border-b-[3px] border-[#1877f2] text-[#1877f2] transition cursor-pointer" title="Home">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V10.5L12 3z" /></svg>
-      </button>
-
-      <button id="toptab-friends" type="button" onclick="switchTopTab('friends')" class="py-2.5 flex items-center justify-center border-b-[3px] border-transparent text-[#65676b] hover:bg-[#f0f2f5] transition cursor-pointer" title="Friends">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" /></svg>
-      </button>
-
-      <button id="toptab-messages" type="button" onclick="switchTopTab('messages')" class="py-2.5 flex items-center justify-center border-b-[3px] border-transparent text-[#65676b] hover:bg-[#f0f2f5] transition cursor-pointer" title="Chat">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.03 2 11c0 2.7 1.3 5.12 3.36 6.75L4.5 21.5l3.92-1.73C9.56 20.24 10.76 20.5 12 20.5c5.52 0 10-4.03 10-9S17.52 2 12 2zm1.05 12.12l-2.54-2.71-4.96 2.71 5.46-5.79 2.6 2.71 4.9-2.71-5.46 5.79z" /></svg>
-      </button>
-
-      <button id="toptab-profile" type="button" onclick="switchTopTab('profile')" class="py-2.5 flex items-center justify-center border-b-[3px] border-transparent text-[#65676b] hover:bg-[#f0f2f5] transition cursor-pointer" title="Profile">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="12" cy="10" r="3"></circle><path d="M6.5 19c1.2-2.2 3.2-3.5 5.5-3.5s4.3 1.3 5.5 3.5"></path></svg>
-      </button>
-
-      <button id="toptab-menu" type="button" onclick="switchTopTab('menu')" class="py-2.5 flex items-center justify-center border-b-[3px] border-transparent text-[#65676b] hover:bg-[#f0f2f5] transition cursor-pointer" title="Menu">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-      </button>
-    </nav>
-
-    <!-- VIEW 1: HOME FEED -->
-    <div id="view-home" class="app-view flex-1 pb-24">
-      <!-- Composer Bar -->
-      <section class="bg-white px-3.5 py-2.5 flex items-center gap-2.5 border-b-[4px] border-[#f0f2f5]">
-        <div class="w-9 h-9 rounded-full bg-[#1877f2] text-white font-black text-xs flex items-center justify-center shrink-0 cursor-pointer" onclick="switchTopTab('profile')">
-          DC
+    <!-- VIEW 1: PROFILE PAGE (Default Active View matching screenshot) -->
+    <div id="view-profile" class="app-view flex-1 pb-24">
+      <!-- Cover Banner & Avatar -->
+      <section class="bg-white pb-3 mb-2 shadow-2xs">
+        <div class="h-44 bg-gradient-to-r from-[#1e293b] via-[#0f172a] to-[#1e3a8a] relative flex items-center justify-center px-4 text-center text-white">
+          <div class="text-sm sm:text-base font-extrabold tracking-wide leading-snug">
+            লা ইলাহা ইল্লাল্লাহু মুহাম্মাদুর রাসূলুল্লাহ
+          </div>
+          <button
+            type="button"
+            onclick="selectCreateOption('Status')"
+            class="px-3 py-1 rounded-full bg-white text-[#050505] text-[11.5px] font-bold shadow-md hover:bg-[#f0f2f5] cursor-pointer ml-2 shrink-0"
+          >
+            add status...
+          </button>
+          <button
+            type="button"
+            onclick="showToast('কভার ফটো আপডেট অপশন')"
+            class="w-8 h-8 rounded-full bg-[#e4e6eb] text-[#050505] flex items-center justify-center text-xs font-bold absolute bottom-3 right-3 shadow cursor-pointer"
+            title="Edit cover"
+          >
+            📷
+          </button>
         </div>
 
-        <button type="button" onclick="selectCreateOption('Post')" class="flex-1 text-left bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#65676b] text-[14.5px] px-3.5 py-2 rounded-full transition cursor-pointer truncate">
-          What's on your mind?
-        </button>
+        <div class="px-3.5 -mt-12 flex items-end justify-between">
+          <div class="relative w-28 h-28 rounded-full border-4 border-white bg-[#1877f2] text-white font-black text-3xl flex items-center justify-center shadow-md shrink-0">
+            MR
+            <button
+              type="button"
+              onclick="showToast('প্রোফাইল ছবি পরিবর্তন অপশন')"
+              class="w-8 h-8 rounded-full bg-[#e4e6eb] text-[#050505] flex items-center justify-center text-xs font-bold absolute bottom-0.5 right-0.5 border-2 border-white cursor-pointer"
+              title="Change avatar"
+            >
+              📷
+            </button>
+          </div>
+          <span class="text-[11px] font-bold text-[#1877f2] bg-[#e7f3ff] px-2.5 py-1 rounded-full">DuluConnect</span>
+        </div>
 
-        <button type="button" onclick="selectCreateOption('Photo')" class="flex flex-col items-center justify-center px-1.5 py-0.5 rounded-lg hover:bg-[#f0f2f5] transition cursor-pointer shrink-0">
-          <svg class="w-5 h-5 text-[#45bd62]" viewBox="0 0 24 24" fill="currentColor"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" /></svg>
-          <span class="text-[11px] font-semibold text-[#050505] mt-0.5">Photo</span>
-        </button>
+        <!-- Name, Stats & Bio -->
+        <div class="px-3.5 mt-2.5">
+          <h1 class="text-[22px] font-black text-[#050505] leading-tight">Maruf Rana Dulu</h1>
+          <div class="text-[13.5px] text-[#050505] mt-1 flex flex-wrap gap-x-2 gap-y-0.5">
+            <span><strong>5,1 k</strong> followers</span>
+            <span>•</span>
+            <span><strong>8,8 k</strong> following</span>
+            <span>•</span>
+            <span><strong>2 k</strong> posts</span>
+          </div>
+
+          <p class="text-[14px] text-[#050505] mt-2 leading-relaxed">
+            Every injury teaches somethin... <button type="button" onclick="showToast('Every injury teaches something new in life.')" class="text-[#65676b] font-semibold cursor-pointer">See more</button>
+          </p>
+
+          <div class="mt-2 space-y-1 text-[13px] text-[#050505]">
+            <div>✨ <strong>AI creator</strong> • 📱 <strong>Grameenphone</strong> • 🎓 <strong>Lalmonirhat Government College</strong> লালমনিরহাট সরকারি কলেজ</div>
+            <div>📷 <strong>maruf_rana_dulu</strong></div>
+          </div>
+
+          <!-- Action Buttons: Dashboard & Add to story -->
+          <div class="grid grid-cols-[1fr_1fr_auto] gap-2 mt-3.5">
+            <button type="button" onclick="switchTopTab('menu')" class="py-2 px-3 rounded-lg bg-[#1877f2] hover:bg-[#166fe5] text-white text-[13.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>📊</span><span>Dashboard</span>
+            </button>
+            <button type="button" onclick="selectCreateOption('Story')" class="py-2 px-3 rounded-lg bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-[13.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>⊕</span><span>Add to story</span>
+            </button>
+            <button type="button" onclick="showToast('প্রোফাইল সেটিংস')" class="py-2 px-3 rounded-lg bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-[13.5px] font-bold cursor-pointer">
+              •••
+            </button>
+          </div>
+        </div>
+
+        <!-- Sub-tabs: All, Reels, Photos -->
+        <div class="grid grid-cols-3 border-t border-[#e4e6eb] mt-3.5 pt-1 text-[13.5px] font-bold">
+          <button id="subtab-all" type="button" onclick="switchProfileSubtab('all')" class="py-2 text-center border-b-[3px] border-[#1877f2] text-[#1877f2] cursor-pointer">All</button>
+          <button id="subtab-reels" type="button" onclick="switchProfileSubtab('reels')" class="py-2 text-center border-b-[3px] border-transparent text-[#65676b] hover:bg-[#f0f2f5] cursor-pointer">Reels</button>
+          <button id="subtab-photos" type="button" onclick="switchProfileSubtab('photos')" class="py-2 text-center border-b-[3px] border-transparent text-[#65676b] hover:bg-[#f0f2f5] cursor-pointer">Photos</button>
+        </div>
       </section>
 
-      <!-- Stories Strip -->
-      <section class="bg-white px-3 py-3 mb-2">
-        <div id="stories-strip" class="flex gap-2 overflow-x-auto no-scrollbar">
-          <!-- Card 1: Bike & Rider -->
-          <div onclick="openStoryViewer('Bike & Rider', '4 recent photos • Bike & Rider', 'from-[#1e293b] to-[#334155]')" class="w-[106px] h-[184px] rounded-2xl overflow-hidden border border-[#e4e6eb] bg-white shrink-0 flex flex-col cursor-pointer shadow-2xs">
-            <div class="h-[118px] w-full bg-[#1e293b] text-white flex items-center justify-center px-2 text-center">
-              <span class="text-[13px] font-bold leading-snug">Bike &amp; Rider</span>
+      <!-- SUBTAB: ALL -->
+      <div id="profile-subtab-all" class="space-y-2">
+        <!-- Personal Details, Links, Work, Education, Contact info -->
+        <section class="searchable-card bg-white px-3.5 py-3 shadow-2xs" data-search="personal details december 10 1998 single male tiktok grameenphone lalmonirhat government college maruf_rana_dulu marufranadulu32@gmail.com +8801601111910">
+          <h2 class="text-[17px] font-extrabold text-[#050505] mb-2.5">Personal details</h2>
+          <ul class="space-y-2.5 text-[13.5px] text-[#050505]">
+            <li class="flex items-center gap-2.5"><span>🎂</span><span>December 10, 1998</span></li>
+            <li class="flex items-center gap-2.5"><span>♡</span><span>Single</span></li>
+            <li class="flex items-center gap-2.5"><span>⚤</span><span>Male</span></li>
+          </ul>
+          <button type="button" onclick="showToast('বিস্তারিত ব্যক্তিগত তথ্য')" class="text-[13px] font-bold text-[#65676b] mt-2.5 cursor-pointer">See more details</button>
+
+          <div class="border-t border-[#f0f2f5] mt-3 pt-3">
+            <h3 class="text-[15px] font-extrabold text-[#050505] mb-2">Links</h3>
+            <div class="flex items-center gap-2 text-[13px] text-[#050505] truncate">
+              <span>🔗</span>
+              <span class="truncate">tiktok.com/@marufranadulu?_r=1&amp;_t=z...</span>
             </div>
-            <div class="flex-1 bg-white relative flex flex-col items-center justify-end pb-2 px-1">
-              <span class="w-8 h-8 rounded-full bg-[#1877f2] text-white border-[3px] border-white flex items-center justify-center text-lg font-extrabold absolute -top-4 left-1/2 -translate-x-1/2">+</span>
-              <span class="text-[11px] font-bold text-[#050505] text-center leading-tight">4 recent photos</span>
+          </div>
+
+          <div class="border-t border-[#f0f2f5] mt-3 pt-3">
+            <h3 class="text-[15px] font-extrabold text-[#050505] mb-2">Work</h3>
+            <div class="flex items-start gap-2.5">
+              <span class="w-7 h-7 rounded-full bg-[#0284c7] text-white text-xs font-black flex items-center justify-center shrink-0">gp</span>
+              <div>
+                <div class="text-[14px] font-bold text-[#050505]">Grameenphone</div>
+                <div class="text-[12px] text-[#65676b]">Customer Care service.</div>
+                <button type="button" onclick="showToast('কাজের বিস্তারিত তথ্য')" class="text-[12.5px] font-bold text-[#65676b] mt-1 cursor-pointer">See more work</button>
+              </div>
             </div>
           </div>
 
-          <!-- Card 2: Story 1 (Md Lemon Mia) -->
-          <div onclick="openStoryViewer('Md Lemon Mia', 'Story 1 • Md Lemon Mia', 'from-[#111827] to-[#1f2937]')" class="w-[106px] h-[184px] rounded-2xl overflow-hidden relative shrink-0 cursor-pointer bg-gradient-to-b from-[#111827] to-[#1f2937] flex flex-col justify-between p-2">
-            <span class="w-5 h-5 rounded-full bg-[#1877f2] text-white text-[11px] font-extrabold flex items-center justify-center">1</span>
-            <div class="text-center text-white font-extrabold text-[15px]">Story 1</div>
-            <span class="text-white text-[12px] font-bold truncate">Md Lemon Mia</span>
+          <div class="border-t border-[#f0f2f5] mt-3 pt-3">
+            <h3 class="text-[15px] font-extrabold text-[#050505] mb-2">Education</h3>
+            <div class="flex items-start gap-2.5">
+              <span class="w-7 h-7 rounded-full bg-[#059669] text-white text-xs font-black flex items-center justify-center shrink-0">🎓</span>
+              <div>
+                <div class="text-[14px] font-bold text-[#050505]">Lalmonirhat Government College</div>
+                <div class="text-[12.5px] text-[#65676b]">লালমনিরহাট সরকারি কলেজ</div>
+              </div>
+            </div>
           </div>
 
-          <!-- Card 3: Story 2 (duluConnect) -->
-          <div onclick="openStoryViewer('duluConnect', '🏠 Story 2 • duluConnect', 'from-[#2563eb] to-[#1d4ed8]')" class="w-[106px] h-[184px] rounded-2xl overflow-hidden relative shrink-0 cursor-pointer bg-gradient-to-b from-[#2563eb] to-[#1d4ed8] flex flex-col justify-between p-2">
-            <div></div>
-            <div class="text-center text-white text-3xl">🏠</div>
-            <span class="text-white text-[12px] font-bold truncate">duluConnect</span>
+          <div class="border-t border-[#f0f2f5] mt-3 pt-3">
+            <h3 class="text-[15px] font-extrabold text-[#050505] mb-2">Contact info</h3>
+            <ul class="space-y-2 text-[13.5px] text-[#050505]">
+              <li class="flex items-center gap-2.5"><span>@</span><span>maruf_rana_dulu</span></li>
+              <li class="flex items-center gap-2.5"><span>✉</span><span>marufranadulu32@gmail.com</span></li>
+              <li class="flex items-center gap-2.5"><span>📞</span><span>+8801601111910</span></li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Friends Grid -->
+        <section class="searchable-card bg-white px-3.5 py-3 shadow-2xs" data-search="friends emely hilisha lucky tut joni sorkar sabbir dc">
+          <div class="flex items-center justify-between mb-2.5">
+            <div>
+              <h2 class="text-[17px] font-extrabold text-[#050505]">Friends</h2>
+              <p class="text-[12px] text-[#65676b]">Mutual &amp; profile friends</p>
+            </div>
+            <button type="button" onclick="switchTopTab('friends')" class="text-[13.5px] font-semibold text-[#1877f2] cursor-pointer">See all</button>
           </div>
 
-          <!-- Card 4: Story 3 -->
-          <div onclick="openStoryViewer('Story 3', 'Story 3 Update', 'from-[#1e3a8a] to-[#0f172a]')" class="w-[106px] h-[184px] rounded-2xl overflow-hidden relative shrink-0 cursor-pointer bg-gradient-to-b from-[#1e3a8a] to-[#0f172a] flex flex-col justify-between p-2">
-            <span class="w-5 h-5 rounded-full bg-[#1877f2] text-white text-[11px] font-extrabold flex items-center justify-center">3</span>
-            <div class="text-center text-white font-extrabold text-[15px]">Story 3</div>
-            <span class="text-white text-[12px] font-bold truncate">Story 3</span>
+          <div class="grid grid-cols-4 gap-2 text-center">
+            <div onclick="showToast('Emely Hilisha')" class="cursor-pointer">
+              <div class="aspect-square rounded-xl bg-[#e0f2fe] text-[#0369a1] font-extrabold flex items-center justify-center text-sm">EH</div>
+              <div class="text-[11.5px] font-bold text-[#050505] mt-1 leading-tight">Emely Hilisha</div>
+              <div class="text-[10.5px] text-[#65676b]">3 mutual friends</div>
+            </div>
+            <div onclick="showToast('Lucky Tut')" class="cursor-pointer">
+              <div class="aspect-square rounded-xl bg-[#fef3c7] text-[#b45309] font-extrabold flex items-center justify-center text-sm">LT</div>
+              <div class="text-[11.5px] font-bold text-[#050505] mt-1 leading-tight">Lucky Tut</div>
+              <div class="text-[10.5px] text-[#65676b]">2 mutual friends</div>
+            </div>
+            <div onclick="showToast('Joni Sorkar')" class="cursor-pointer">
+              <div class="aspect-square rounded-xl bg-[#fce7f3] text-[#be185d] font-extrabold flex items-center justify-center text-sm">JS</div>
+              <div class="text-[11.5px] font-bold text-[#050505] mt-1 leading-tight">Joni Sorkar</div>
+              <div class="text-[10.5px] text-[#65676b]">96 mutual friends</div>
+            </div>
+            <div onclick="showToast('Sabbir Dc')" class="cursor-pointer">
+              <div class="aspect-square rounded-xl bg-[#1e293b] text-white font-extrabold flex items-center justify-center text-sm">SD</div>
+              <div class="text-[11.5px] font-bold text-[#050505] mt-1 leading-tight">Sabbir Dc</div>
+              <div class="text-[10.5px] text-[#65676b]">1 mutual friend</div>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Dynamic User Posts Area -->
-      <div id="dynamic-posts-area" class="space-y-2 mb-2"></div>
-
-      <!-- People you may know Section -->
-      <section class="bg-white px-3.5 py-3 mb-2 shadow-2xs">
-        <div class="flex items-center justify-between mb-2.5">
-          <h2 class="text-[16px] font-extrabold text-[#050505]">People you may know</h2>
-          <div class="flex items-center gap-2 text-[#65676b]">
-            <button type="button" onclick="showToast('People you may know অপশন')" class="font-bold px-1 cursor-pointer">•••</button>
-            <button type="button" onclick="showToast('সেকশন হাইড করা হয়েছে')" class="text-sm font-bold px-1 cursor-pointer">✕</button>
+        <!-- Highlights Strip -->
+        <section class="searchable-card bg-white px-3.5 py-3 shadow-2xs" data-search="highlights collection 2021">
+          <h2 class="text-[17px] font-extrabold text-[#050505] mb-2.5">Highlights</h2>
+          <div class="flex gap-2 overflow-x-auto no-scrollbar">
+            <button type="button" onclick="selectCreateOption('Story')" class="w-[104px] h-[156px] rounded-2xl bg-[#e7f3ff] text-[#1877f2] shrink-0 flex flex-col items-center justify-center p-2 font-bold text-xs text-center cursor-pointer">
+              <span class="text-2xl mb-1">♡</span>
+              <span>Create highlight</span>
+            </button>
+            <div onclick="openStoryViewer('Highlight 2021', '2021 Collection', 'from-[#1e293b] to-[#334155]')" class="w-[104px] h-[156px] rounded-2xl bg-[#1e293b] text-white shrink-0 p-2.5 flex flex-col justify-between cursor-pointer">
+              <span class="w-5 h-5 rounded-full bg-black/50 text-[11px] font-bold flex items-center justify-center self-end">1</span>
+              <div class="text-center text-xl font-black">2021</div>
+              <div class="text-center text-xs font-bold">Collection</div>
+            </div>
+            <div onclick="openStoryViewer('Highlight Portrait', 'Portrait Collection', 'from-[#059669] to-[#065f46]')" class="w-[104px] h-[156px] rounded-2xl bg-gradient-to-b from-[#059669] to-[#065f46] text-white shrink-0 p-2.5 flex flex-col justify-between cursor-pointer">
+              <span class="w-5 h-5 rounded-full bg-black/50 text-[11px] font-bold flex items-center justify-center self-end">1</span>
+              <div class="text-center text-2xl">🌿</div>
+              <div class="text-center text-xs font-bold">Collection</div>
+            </div>
+            <div onclick="openStoryViewer('Highlight Lights', 'Bokeh Collection', 'from-[#ec4899] to-[#8b5cf6]')" class="w-[104px] h-[156px] rounded-2xl bg-gradient-to-b from-[#ec4899] to-[#8b5cf6] text-white shrink-0 p-2.5 flex flex-col justify-between cursor-pointer">
+              <span class="w-5 h-5 rounded-full bg-black/50 text-[11px] font-bold flex items-center justify-center self-end">1</span>
+              <div class="text-center text-2xl">✨</div>
+              <div class="text-center text-xs font-bold">Collection</div>
+            </div>
           </div>
-        </div>
+        </section>
 
+        <!-- Posts Composer & Posts -->
+        <section class="bg-white px-3.5 py-2.5 shadow-2xs">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-[17px] font-extrabold text-[#050505]">Posts</h2>
+            <button type="button" onclick="showToast('Manage posts')" class="text-xs font-bold text-[#1877f2] cursor-pointer">Manage posts</button>
+          </div>
+          <div class="flex items-center gap-2 pb-2.5 border-b border-[#f0f2f5]">
+            <div class="w-9 h-9 rounded-full bg-[#1877f2] text-white font-bold text-xs flex items-center justify-center shrink-0">MR</div>
+            <button type="button" onclick="selectCreateOption('Post')" class="flex-1 text-left bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#65676b] text-[13.5px] px-3.5 py-2 rounded-full cursor-pointer">
+              Post a status update
+            </button>
+            <button type="button" onclick="selectCreateOption('Photo')" class="w-8 h-8 rounded-lg hover:bg-[#f0f2f5] flex items-center justify-center text-base cursor-pointer">🖼</button>
+          </div>
+          <div class="grid grid-cols-3 pt-1.5 text-[12.5px] font-semibold text-[#65676b]">
+            <button type="button" onclick="selectCreateOption('Photo')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] flex items-center justify-center gap-1 cursor-pointer">🖼 Photo</button>
+            <button type="button" onclick="selectCreateOption('Reel')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] flex items-center justify-center gap-1 cursor-pointer">🎬 Reels</button>
+            <button type="button" onclick="selectCreateOption('Status')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] flex items-center justify-center gap-1 cursor-pointer">🚩 Life Event</button>
+          </div>
+        </section>
+
+        <!-- Dynamic User Posts Area -->
+        <div id="dynamic-posts-area" class="space-y-2"></div>
+
+        <!-- Post with DuluConnect GitHub Link -->
+        <article class="searchable-card bg-white shadow-2xs" data-search="maruf rana dulu lalmonirhat rangpur bangladesh duluconnect kficadda-ux.github.io">
+          <div class="px-3.5 pt-3 pb-2 flex items-start justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-full bg-[#1877f2] text-white font-extrabold flex items-center justify-center">MR</div>
+              <div>
+                <div class="text-[14px] font-extrabold text-[#050505]">Maruf Rana Dulu <span class="font-normal text-[#65676b]">is in</span> লালমনিরহাট, রংপুর, বাংলাদেশ.</div>
+                <div class="text-[11.5px] text-[#65676b]">AI content • 17h • 🌐</div>
+              </div>
+            </div>
+            <button type="button" onclick="showToast('পোস্ট অপশন')" class="text-[#65676b] font-bold px-1 cursor-pointer">•••</button>
+          </div>
+          <div class="px-3.5 pb-2.5">
+            <a href="https://kficadda-ux.github.io/MD-DULU-MIA/" target="_blank" rel="noopener noreferrer" class="text-[13.5px] font-semibold text-[#1877f2] break-all hover:underline">
+              https://kficadda-ux.github.io/MD-DULU-MIA/
+            </a>
+            <span class="text-[13.5px] text-[#050505]"> - in লালমনিরহাট, রংপুর, বাংলাদেশ.</span>
+          </div>
+          <a href="https://kficadda-ux.github.io/MD-DULU-MIA/" target="_blank" rel="noopener noreferrer" class="block bg-[#f0f2f5] px-3.5 py-3 border-y border-[#e4e6eb] hover:bg-[#e4e6eb]/70 transition">
+            <div class="text-[11px] font-bold text-[#65676b] uppercase">KFICADDA-UX.GITHUB.IO</div>
+            <div class="text-[15px] font-extrabold text-[#050505] mt-0.5">DuluConnect</div>
+          </a>
+          <div class="grid grid-cols-3 py-1.5 text-[13px] font-semibold text-[#65676b]">
+            <button type="button" onclick="togglePostLike(1)" id="like-btn-1" class="py-1 rounded-lg hover:bg-[#f0f2f5] cursor-pointer">👍 Like</button>
+            <button type="button" onclick="selectCreateOption('Post')" class="py-1 rounded-lg hover:bg-[#f0f2f5] cursor-pointer">💬 Comment</button>
+            <button type="button" onclick="showToast('লিংক শেয়ার করা হয়েছে')" class="py-1 rounded-lg hover:bg-[#f0f2f5] cursor-pointer">↗ Share</button>
+          </div>
+        </article>
+
+        <!-- Post: From the archives memory -->
+        <article class="searchable-card bg-white shadow-2xs" data-search="from the archives memory maruf rana dulu">
+          <div class="px-3.5 pt-3 pb-2 flex items-start justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-full bg-[#334155] text-white font-extrabold flex items-center justify-center">MR</div>
+              <div>
+                <div class="text-[14px] font-extrabold text-[#050505]">Maruf Rana Dulu <span class="font-normal text-[#65676b]">shared a memory.</span></div>
+                <div class="text-[11.5px] text-[#65676b]">1d • 🌐</div>
+              </div>
+            </div>
+            <button type="button" onclick="showToast('মেমোরি অপশন')" class="text-[#65676b] font-bold px-1 cursor-pointer">•••</button>
+          </div>
+          <div class="px-3.5 pb-2 text-[12.5px] text-[#65676b] flex items-center gap-1.5">
+            <span>📷</span><span>From the archives</span>
+          </div>
+          <div class="mx-auto w-56 h-72 rounded-2xl bg-gradient-to-b from-[#ea580c] via-[#dc2626] to-[#991b1b] text-white p-4 flex flex-col items-center justify-center text-center shadow-inner">
+            <div class="text-xs font-bold bg-white/20 px-2.5 py-0.5 rounded-full mb-3">Archive Memory</div>
+            <div class="text-base font-extrabold">💻 Desk &amp; Package Memory</div>
+            <div class="text-xs text-white/80 mt-1">From the archives</div>
+          </div>
+          <div class="mt-2.5 bg-[#e7f3ff] py-2 text-center">
+            <button type="button" onclick="showToast('See your memories')" class="text-[13px] font-bold text-[#1877f2] cursor-pointer">See your memories</button>
+          </div>
+          <div class="px-3.5 py-1.5 flex items-center justify-between text-[12px] text-[#65676b] border-b border-[#e4e6eb]">
+            <span id="like-count-2">👍 1</span>
+            <span></span>
+          </div>
+          <div class="grid grid-cols-2 py-1.5 text-[13px] font-semibold text-[#65676b]">
+            <button type="button" onclick="togglePostLike(2)" id="like-btn-2" class="py-1 rounded-lg hover:bg-[#f0f2f5] cursor-pointer">👍 Like</button>
+            <button type="button" onclick="selectCreateOption('Post')" class="py-1 rounded-lg hover:bg-[#f0f2f5] cursor-pointer">💬 Comment</button>
+          </div>
+        </article>
+      </div>
+
+      <!-- SUBTAB: REELS -->
+      <div id="profile-subtab-reels" class="hidden bg-white p-3.5 space-y-2.5">
+        <div class="text-[15px] font-extrabold text-[#050505]">Reels</div>
         <div class="grid grid-cols-2 gap-2.5">
-          <!-- PYMK Card 1: sumonnmia -->
-          <div id="home-pymk-1" class="searchable-card rounded-2xl border border-[#e4e6eb] overflow-hidden bg-white flex flex-col" data-search="sumonnmia delete negative people">
-            <div class="h-44 bg-[#e2e8f0] p-3 flex flex-col justify-between relative">
-              <div class="text-center text-[11.5px] font-semibold text-[#1e293b] leading-snug">
-                Delete negative people<br />
-                Accept your mistake<br />
-                Forget your past<br />
-                Restart your life
-              </div>
-              <div class="bg-[#0f172a] text-white rounded-xl py-2 px-2 text-center text-xs font-bold">
-                🦋 Restart
-              </div>
-              <span class="w-5 h-5 rounded-full bg-[#1877f2] text-white text-[11px] font-extrabold flex items-center justify-center self-end">5</span>
-            </div>
-            <div class="p-2.5 flex-1 flex flex-col justify-between">
-              <div>
-                <div class="text-[14.5px] font-bold text-[#050505] truncate">sumonnmia</div>
-                <div id="req-status-1" class="text-[11.5px] text-[#65676b] mt-0.5">Request sent</div>
-              </div>
-              <button type="button" onclick="toggleRequestSent('req-status-1', this, 'sumonnmia')" class="mt-2.5 w-full py-1.5 rounded-lg bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-[12.5px] font-bold transition cursor-pointer">
-                Cancel request
-              </button>
-            </div>
+          <div onclick="openStoryViewer('Reel 1', 'DuluConnect Reel #1', 'from-[#1e293b] to-[#0f172a]')" class="h-48 rounded-2xl bg-gradient-to-b from-[#1e293b] to-[#0f172a] text-white p-3 flex flex-col justify-between cursor-pointer">
+            <span class="text-xs font-bold bg-white/20 px-2 py-0.5 rounded-full w-fit">▶ Reel</span>
+            <div class="text-sm font-bold">Maruf Rana Dulu</div>
           </div>
-
-          <!-- PYMK Card 2: Md Lemon mia -->
-          <div id="home-pymk-2" class="searchable-card rounded-2xl border border-[#e4e6eb] overflow-hidden bg-white flex flex-col" data-search="md lemon mia">
-            <div class="h-44 bg-[#1877f2] text-white flex items-center justify-center text-5xl font-black">
-              M
-            </div>
-            <div class="p-2.5 flex-1 flex flex-col justify-between">
-              <div>
-                <div class="text-[14.5px] font-bold text-[#050505] truncate">Md Lemon mia</div>
-                <div id="req-status-2" class="text-[11.5px] text-[#65676b] mt-0.5">Request sent</div>
-              </div>
-              <button type="button" onclick="toggleRequestSent('req-status-2', this, 'Md Lemon mia')" class="mt-2.5 w-full py-1.5 rounded-lg bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-[12.5px] font-bold transition cursor-pointer">
-                Cancel request
-              </button>
-            </div>
+          <div onclick="openStoryViewer('Reel 2', 'DuluConnect Reel #2', 'from-[#1877f2] to-[#1e3a8a]')" class="h-48 rounded-2xl bg-gradient-to-b from-[#1877f2] to-[#1e3a8a] text-white p-3 flex flex-col justify-between cursor-pointer">
+            <span class="text-xs font-bold bg-white/20 px-2 py-0.5 rounded-full w-fit">▶ Reel</span>
+            <div class="text-sm font-bold">Lalmonirhat</div>
           </div>
         </div>
-      </section>
+      </div>
+
+      <!-- SUBTAB: PHOTOS -->
+      <div id="profile-subtab-photos" class="hidden bg-white p-3.5 space-y-2.5">
+        <div class="text-[15px] font-extrabold text-[#050505]">Photos</div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="aspect-square rounded-xl bg-[#e2e8f0] flex items-center justify-center text-xs font-bold text-[#334155]">Photo 1</div>
+          <div class="aspect-square rounded-xl bg-[#cbd5e1] flex items-center justify-center text-xs font-bold text-[#334155]">Photo 2</div>
+          <div class="aspect-square rounded-xl bg-[#94a3b8] flex items-center justify-center text-xs font-bold text-white">Photo 3</div>
+        </div>
+      </div>
     </div>
 
-    <!-- VIEW 2: FRIENDS TAB -->
-    <div id="view-friends" class="app-view hidden flex-1 bg-white pb-24 p-3.5 space-y-3">
+    <!-- VIEW 2: HOME FEED -->
+    <div id="view-home" class="app-view hidden flex-1 pb-24 p-3.5 space-y-3">
+      <div class="bg-white rounded-2xl p-3.5 shadow-2xs flex items-center justify-between">
+        <div>
+          <h2 class="text-[18px] font-black text-[#050505]">DuluConnect Home</h2>
+          <p class="text-xs text-[#65676b]">Maruf Rana Dulu • লালমনিরহাট</p>
+        </div>
+        <button type="button" onclick="switchTopTab('profile')" class="px-3 py-1.5 rounded-lg bg-[#1877f2] text-white text-xs font-bold cursor-pointer">View Profile</button>
+      </div>
+    </div>
+
+    <!-- VIEW 3: FRIENDS -->
+    <div id="view-friends" class="app-view hidden flex-1 pb-24 bg-white p-3.5 space-y-3">
       <div class="flex items-center justify-between border-b border-[#e4e6eb] pb-2.5">
         <h2 class="text-[18px] font-black text-[#050505]">Friends</h2>
-        <span class="text-xs font-bold text-[#1877f2] bg-[#e7f3ff] px-2.5 py-1 rounded-full">● 186 active</span>
+        <button type="button" onclick="switchTopTab('profile')" class="text-xs font-bold text-[#1877f2] cursor-pointer">Back to Profile</button>
       </div>
-      <div class="space-y-2.5">
-        <div class="p-3 rounded-2xl border border-[#e4e6eb] flex items-center justify-between">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-full bg-[#1877f2] text-white font-extrabold flex items-center justify-center">ML</div>
-            <div>
-              <div class="font-bold text-[14.5px]">Md Lemon mia</div>
-              <div class="text-xs text-[#65676b]">Friend request sent</div>
-            </div>
-          </div>
-          <button type="button" onclick="openChatModal('Md Lemon mia')" class="px-3 py-1.5 rounded-lg bg-[#e7f3ff] text-[#1877f2] text-xs font-bold cursor-pointer">Message</button>
-        </div>
+      <div class="space-y-2.5 text-sm">
+        <div class="p-2.5 rounded-xl bg-[#f0f2f5] flex justify-between"><span><strong>Emely Hilisha</strong></span><span class="text-[#65676b]">3 mutual friends</span></div>
+        <div class="p-2.5 rounded-xl bg-[#f0f2f5] flex justify-between"><span><strong>Lucky Tut</strong></span><span class="text-[#65676b]">2 mutual friends</span></div>
+        <div class="p-2.5 rounded-xl bg-[#f0f2f5] flex justify-between"><span><strong>Joni Sorkar</strong></span><span class="text-[#65676b]">96 mutual friends</span></div>
+        <div class="p-2.5 rounded-xl bg-[#f0f2f5] flex justify-between"><span><strong>Sabbir Dc</strong></span><span class="text-[#65676b]">1 mutual friend</span></div>
+      </div>
+    </div>
 
-        <div class="p-3 rounded-2xl border border-[#e4e6eb] flex items-center justify-between">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-full bg-[#059669] text-white font-extrabold flex items-center justify-center">S</div>
-            <div>
-              <div class="font-bold text-[14.5px]">sumonnmia</div>
-              <div class="text-xs text-[#65676b]">Friend request sent</div>
-            </div>
-          </div>
-          <button type="button" onclick="openChatModal('sumonnmia')" class="px-3 py-1.5 rounded-lg bg-[#e7f3ff] text-[#1877f2] text-xs font-bold cursor-pointer">Message</button>
+    <!-- VIEW 4: MENU -->
+    <div id="view-menu" class="app-view hidden flex-1 pb-24 p-3.5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[20px] font-black text-[#050505]">Dashboard &amp; Menu</h2>
+        <button type="button" onclick="switchTopTab('profile')" class="text-xs font-bold text-[#1877f2] cursor-pointer">Profile</button>
+      </div>
+      <div class="bg-white rounded-2xl p-3.5 shadow-2xs space-y-2 text-[13.5px]">
+        <div class="font-extrabold text-[15px]">Maruf Rana Dulu</div>
+        <div class="text-[#65676b]">5,1 k followers • 8,8 k following • 2 k posts</div>
+        <div class="pt-1 flex gap-2">
+          <button type="button" onclick="switchTopTab('profile')" class="px-3.5 py-1.5 rounded-lg bg-[#e7f3ff] text-[#1877f2] font-bold text-xs cursor-pointer">Open Profile</button>
+          <button type="button" onclick="selectCreateOption('Post')" class="px-3.5 py-1.5 rounded-lg bg-[#1877f2] text-white font-bold text-xs cursor-pointer">+ Create Post</button>
         </div>
       </div>
     </div>
 
-    <!-- VIEW 3: CHAT / MESSAGES TAB -->
-    <div id="view-messages" class="app-view hidden flex-1 bg-white pb-24 p-3.5 space-y-3">
-      <div class="flex items-center justify-between border-b border-[#e4e6eb] pb-2.5">
-        <h2 class="text-[18px] font-black text-[#050505]">Chats</h2>
-        <button type="button" onclick="openChatModal('Md Lemon mia')" class="px-3 py-1 rounded-full bg-[#1877f2] text-white text-xs font-bold cursor-pointer">+ New Chat</button>
-      </div>
-
-      <div onclick="openChatModal('Md Lemon mia')" class="p-3 rounded-2xl border border-[#e4e6eb] flex items-center justify-between hover:bg-[#f0f2f5] cursor-pointer">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-full bg-[#1877f2] text-white font-extrabold flex items-center justify-center">M</div>
-          <div>
-            <div class="font-bold text-[14.5px]">Md Lemon mia</div>
-            <div class="text-xs text-[#65676b]">2:28 PM • Tap to open chat</div>
-          </div>
-        </div>
-        <span class="w-2.5 h-2.5 rounded-full bg-[#1877f2]"></span>
-      </div>
-    </div>
-
-    <!-- VIEW 4: PROFILE TAB -->
-    <div id="view-profile" class="app-view hidden flex-1 bg-white pb-24 p-4 space-y-3">
-      <div class="flex items-center gap-3 border-b border-[#e4e6eb] pb-3">
-        <div class="w-14 h-14 rounded-full bg-[#1877f2] text-white font-black text-lg flex items-center justify-center">DC</div>
-        <div>
-          <h2 class="text-[18px] font-black text-[#050505]">Maruf Rana Dulu</h2>
-          <p class="text-xs text-[#65676b]">DuluConnect Mobile Layout</p>
-        </div>
-      </div>
-      <button type="button" onclick="selectCreateOption('Post')" class="w-full py-2 rounded-xl bg-[#1877f2] text-white font-bold text-sm cursor-pointer">Create New Post</button>
-    </div>
-
-    <!-- VIEW 5: MENU TAB -->
-    <div id="view-menu" class="app-view hidden flex-1 bg-[#f0f2f5] pb-24 p-3.5 space-y-2.5">
-      <h2 class="text-[18px] font-black text-[#050505]">Menu</h2>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button type="button" onclick="switchTopTab('home')" class="bg-white rounded-2xl p-3.5 text-left font-bold text-sm cursor-pointer shadow-2xs">🏠 Home</button>
-        <button type="button" onclick="switchTopTab('friends')" class="bg-white rounded-2xl p-3.5 text-left font-bold text-sm cursor-pointer shadow-2xs">👥 Friends</button>
-        <button type="button" onclick="switchTopTab('messages')" class="bg-white rounded-2xl p-3.5 text-left font-bold text-sm cursor-pointer shadow-2xs">💬 Chats</button>
-        <button type="button" onclick="switchTopTab('profile')" class="bg-white rounded-2xl p-3.5 text-left font-bold text-sm cursor-pointer shadow-2xs">👤 Profile</button>
-      </div>
-    </div>
-
-    <!-- Sticky Bottom Chat Bar ("Md Lemon mia 2:28 PM") -->
-    <div id="bottom-chat-bar" class="sticky bottom-0 z-30 bg-white border-t border-[#dadde1] px-3 py-2 flex items-center justify-between shadow-sm">
-      <div onclick="openChatModal('Md Lemon mia')" class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
-        <div class="w-8 h-8 rounded-full bg-[#1877f2] text-white text-xs font-extrabold flex items-center justify-center shrink-0">M</div>
-        <div class="truncate">
-          <span class="text-[13.5px] font-bold text-[#050505]">Md Lemon mia</span>
-          <span class="text-[11px] text-[#65676b] ml-1.5">2:28 PM • 💬</span>
-        </div>
-      </div>
-      <div class="flex items-center gap-2 text-[#65676b]">
-        <button type="button" onclick="openChatModal('Md Lemon mia')" class="text-xs font-bold text-[#1877f2] px-2 py-1 rounded-lg hover:bg-[#f0f2f5] cursor-pointer">Reply</button>
-        <button type="button" onclick="document.getElementById('bottom-chat-bar').classList.add('hidden')" class="w-6 h-6 rounded-full hover:bg-[#f0f2f5] text-xs font-bold flex items-center justify-center cursor-pointer">✕</button>
-      </div>
-    </div>
-
-    <!-- Create Action Modal -->
+    <!-- Create Modal -->
     <div id="create-action-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3" onclick="closeCreateModal()">
       <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl popover-animate" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between pb-2.5 border-b border-[#e4e6eb]">
@@ -400,57 +523,43 @@
       </div>
     </div>
 
-    <!-- Chat Drawer Modal -->
-    <div id="chat-drawer-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end justify-center" onclick="closeChatModal()">
-      <div class="w-full max-w-[430px] bg-white rounded-t-3xl p-4 shadow-2xl popover-animate" onclick="event.stopPropagation()">
-        <div class="flex items-center justify-between pb-2.5 border-b border-[#e4e6eb]">
-          <div class="flex items-center gap-2">
-            <span class="w-8 h-8 rounded-full bg-[#1877f2] text-white font-extrabold text-sm flex items-center justify-center">M</span>
-            <span id="chat-drawer-title" class="font-extrabold text-[15px] text-[#050505]">Md Lemon mia</span>
-          </div>
-          <button type="button" onclick="closeChatModal()" class="w-8 h-8 rounded-full bg-[#f0f2f5] text-sm font-bold flex items-center justify-center cursor-pointer">✕</button>
-        </div>
-        <div id="chat-messages-box" class="my-3 space-y-2 max-h-52 overflow-y-auto text-[13px]">
-          <div class="bg-[#f0f2f5] text-[#050505] rounded-2xl px-3 py-2 w-fit">2:28 PM • হাই! কী খবর?</div>
-        </div>
-        <div class="flex gap-2">
-          <input id="chat-reply-input" type="text" placeholder="মেসেজ লিখুন..." class="flex-1 bg-[#f0f2f5] rounded-full px-3.5 py-2 text-[13px] outline-none" onkeydown="if(event.key==='Enter') sendChatReply()" />
-          <button type="button" onclick="sendChatReply()" class="px-4 py-2 rounded-full bg-[#1877f2] text-white text-[13px] font-bold cursor-pointer">Send</button>
-        </div>
-      </div>
-    </div>
-
     <!-- Toast -->
-    <div id="app-toast" class="hidden toast-animate fixed bottom-16 left-1/2 -translate-x-1/2 bg-[#1c1e21] text-white text-[13px] font-semibold px-4 py-2 rounded-full shadow-lg z-50 whitespace-nowrap"></div>
+    <div id="app-toast" class="hidden toast-animate fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#1c1e21] text-white text-[13px] font-semibold px-4 py-2 rounded-full shadow-lg z-50 whitespace-nowrap"></div>
   </div>
 
   <script>
     let isPlusMenuOpen = false;
     let activeCreateType = 'Post';
     let toastTimer = null;
+    const likedPosts = { 1: false, 2: false };
 
     function switchTopTab(tabName) {
       closePlusMenu();
-      const views = ['home', 'friends', 'messages', 'profile', 'menu'];
+      const views = ['profile', 'home', 'friends', 'menu'];
       views.forEach((v) => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.toggle('hidden', v !== tabName);
       });
+    }
 
-      const navTabs = ['home', 'friends', 'messages', 'profile', 'menu'];
-      navTabs.forEach((t) => {
-        const btn = document.getElementById(`toptab-${t}`);
-        if (!btn) return;
-        const active = t === tabName;
-        btn.classList.toggle('border-[#1877f2]', active);
-        btn.classList.toggle('text-[#1877f2]', active);
-        btn.classList.toggle('border-transparent', !active);
-        btn.classList.toggle('text-[#65676b]', !active);
+    function switchProfileSubtab(sub) {
+      ['all', 'reels', 'photos'].forEach((s) => {
+        const panel = document.getElementById(`profile-subtab-${s}`);
+        const btn = document.getElementById(`subtab-${s}`);
+        if (panel) panel.classList.toggle('hidden', s !== sub);
+        if (btn) {
+          const active = s === sub;
+          btn.classList.toggle('border-[#1877f2]', active);
+          btn.classList.toggle('text-[#1877f2]', active);
+          btn.classList.toggle('border-transparent', !active);
+          btn.classList.toggle('text-[#65676b]', !active);
+        }
       });
     }
 
     function openSearchBar() {
-      switchTopTab('home');
+      switchTopTab('profile');
+      switchProfileSubtab('all');
       const bar = document.getElementById('inline-search-bar');
       const inp = document.getElementById('inline-search-input');
       if (bar) bar.classList.remove('hidden');
@@ -460,16 +569,16 @@
     function closeSearchBar() {
       const bar = document.getElementById('inline-search-bar');
       if (bar) bar.classList.add('hidden');
-      filterHomeCards('');
+      filterProfileItems('');
     }
 
     function clearSearchInput() {
       const inp = document.getElementById('inline-search-input');
       if (inp) inp.value = '';
-      filterHomeCards('');
+      filterProfileItems('');
     }
 
-    function filterHomeCards(q) {
+    function filterProfileItems(q) {
       const term = (q || '').trim().toLowerCase();
       document.querySelectorAll('.searchable-card').forEach((card) => {
         const hay = (card.getAttribute('data-search') || card.textContent || '').toLowerCase();
@@ -519,7 +628,6 @@
         closePlusMenu();
         closeCreateModal();
         closeStoryViewer();
-        closeChatModal();
       }
     });
 
@@ -561,24 +669,24 @@
           card.innerHTML = `<div class="flex items-center justify-between mb-1.5"><span class="font-extrabold text-[14.5px] text-[#050505]">Maruf Rana Dulu</span><span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#e7f3ff] text-[#1877f2]">${escapeHTML(activeCreateType)}</span></div><p class="text-[14.5px] text-[#050505] whitespace-pre-wrap">${escapeHTML(text)}</p>`;
           area.prepend(card);
         }
-        switchTopTab('home');
+        switchTopTab('profile');
+        switchProfileSubtab('all');
         showToast(`${activeCreateType} পাবলিশ হয়েছে!`);
       } else {
         showToast(`${activeCreateType} প্রস্তুত`);
       }
     }
 
-    function toggleRequestSent(statusId, btn, personName) {
-      const st = document.getElementById(statusId);
-      const isCancelled = btn.textContent.trim() === 'Add friend';
-      if (isCancelled) {
-        btn.textContent = 'Cancel request';
-        if (st) st.textContent = 'Request sent';
-        showToast(`${personName} কে ফ্রেন্ড রিকোয়েস্ট পাঠানো হয়েছে`);
-      } else {
-        btn.textContent = 'Add friend';
-        if (st) st.textContent = 'Request cancelled';
-        showToast(`${personName} এর রিকোয়েস্ট বাতিল করা হয়েছে`);
+    function togglePostLike(id) {
+      likedPosts[id] = !likedPosts[id];
+      const btn = document.getElementById(`like-btn-${id}`);
+      const countEl = document.getElementById(`like-count-${id}`);
+      if (btn) {
+        btn.classList.toggle('text-[#1877f2]', likedPosts[id]);
+        btn.classList.toggle('font-extrabold', likedPosts[id]);
+      }
+      if (id === 2 && countEl) {
+        countEl.textContent = `👍 ${likedPosts[2] ? 2 : 1}`;
       }
     }
 
@@ -594,32 +702,6 @@
     function closeStoryViewer() {
       const m = document.getElementById('story-viewer-modal');
       if (m) m.classList.add('hidden');
-    }
-
-    function openChatModal(personName) {
-      const titleEl = document.getElementById('chat-drawer-title');
-      if (titleEl) titleEl.textContent = personName;
-      const modal = document.getElementById('chat-drawer-modal');
-      if (modal) modal.classList.remove('hidden');
-    }
-
-    function closeChatModal() {
-      const m = document.getElementById('chat-drawer-modal');
-      if (m) m.classList.add('hidden');
-    }
-
-    function sendChatReply() {
-      const input = document.getElementById('chat-reply-input');
-      const box = document.getElementById('chat-messages-box');
-      if (!input || !box) return;
-      const msg = input.value.trim();
-      if (!msg) return;
-      const b = document.createElement('div');
-      b.className = 'bg-[#1877f2] text-white rounded-2xl px-3 py-2 w-fit ml-auto';
-      b.textContent = msg;
-      box.appendChild(b);
-      box.scrollTop = box.scrollHeight;
-      input.value = '';
     }
 
     function showToast(msg) {
