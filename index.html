@@ -121,7 +121,7 @@
       </div>
     </div>
 
-    <!-- 4 Primary Facebook Nav Tabs (Home, Friends, Messages, Profile/Menu) -->
+    <!-- 4 Primary Facebook Nav Tabs -->
     <nav class="bg-white border-b border-[#dadde1] grid grid-cols-4 sticky top-[48px] z-20">
       <button id="nav-tab-home" type="button" onclick="switchTab('home')" class="py-2.5 flex items-center justify-center border-b-[3px] border-[#1877f2] text-[#1877f2] transition cursor-pointer" title="Home">
         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V10.5L12 3z" /></svg>
@@ -143,11 +143,8 @@
       </button>
     </nav>
 
-    <!-- ========================================================== -->
-    <!-- VIEW 1: HOME FEED                                          -->
-    <!-- ========================================================== -->
+    <!-- VIEW 1: HOME FEED -->
     <div id="view-home" class="tab-view flex-1 pb-24">
-      <!-- Composer Box -->
       <section class="bg-white px-3.5 py-2.5 mb-2 border-b border-[#dadde1] flex items-center gap-2.5">
         <div onclick="switchTab('menu')" class="relative w-10 h-10 rounded-full bg-[#1877f2] text-white font-black text-sm flex items-center justify-center shrink-0 overflow-hidden cursor-pointer">
           <span id="composer-avatar-initials">DC</span>
@@ -165,12 +162,10 @@
         </button>
       </section>
 
-      <!-- Stories Row: Dynamic Stories + Create Story + Default Stories -->
       <section class="bg-white py-2.5 px-3 mb-2 border-y border-[#dadde1]">
         <div id="stories-strip" class="flex gap-2 overflow-x-auto no-scrollbar"></div>
       </section>
 
-      <!-- People You May Know Section -->
       <section class="bg-white py-3 mb-2 border-y border-[#dadde1]">
         <div class="px-3.5 pb-2.5 flex items-center justify-between">
           <div class="flex items-center gap-2 text-[15.5px] font-bold text-[#050505]">
@@ -186,10 +181,8 @@
         <div id="pymk-container" class="px-3.5 flex gap-2.5 overflow-x-auto no-scrollbar"></div>
       </section>
 
-      <!-- Feed Posts Container -->
       <div id="home-posts-container" class="space-y-2"></div>
 
-      <!-- See all button at bottom -->
       <div class="px-3.5 pt-3 pb-2 text-center">
         <button type="button" onclick="switchTab('friends')" class="text-[13.5px] font-semibold text-[#65676b] hover:underline cursor-pointer">
           See all
@@ -197,9 +190,7 @@
       </div>
     </div>
 
-    <!-- ========================================================== -->
-    <!-- VIEW 2: FRIENDS TAB                                        -->
-    <!-- ========================================================== -->
+    <!-- VIEW 2: FRIENDS TAB -->
     <div id="view-friends" class="tab-view hidden flex-1 bg-white pb-24">
       <div class="px-3.5 py-2.5 flex items-center justify-between border-b border-[#dadde1]">
         <h2 class="text-[20px] font-black text-[#050505]">Friends</h2>
@@ -210,9 +201,7 @@
       <div id="friends-list-container" class="divide-y divide-[#f0f2f5]"></div>
     </div>
 
-    <!-- ========================================================== -->
-    <!-- VIEW 3: MESSAGES TAB                                       -->
-    <!-- ========================================================== -->
+    <!-- VIEW 3: MESSAGES TAB -->
     <div id="view-messages" class="tab-view hidden flex-1 bg-white pb-24">
       <div class="px-3.5 py-2.5 border-b border-[#dadde1] flex items-center justify-between">
         <h2 class="text-[19px] font-black">Messages</h2>
@@ -221,9 +210,7 @@
       <div id="messages-threads-container" class="divide-y divide-[#f0f2f5]"></div>
     </div>
 
-    <!-- ========================================================== -->
-    <!-- VIEW 4: PROFILE / MENU TAB                                 -->
-    <!-- ========================================================== -->
+    <!-- VIEW 4: PROFILE / MENU TAB -->
     <div id="view-menu" class="tab-view hidden flex-1 pb-24">
       <section class="bg-white mb-2 border-b border-[#dadde1] overflow-hidden">
         <div class="relative h-32 bg-gradient-to-r from-[#1877f2] via-[#2563eb] to-[#0f172a]">
@@ -327,7 +314,7 @@
     <!-- Bottom Toast Pill -->
     <div id="bottom-toast" class="hidden toast-animate fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#242526] text-white text-[13px] font-semibold px-4 py-2 rounded-full shadow-lg z-50 whitespace-nowrap"></div>
 
-    <!-- Story Creator Modal (Text Story or Photo/Video Story) -->
+    <!-- Story Creator Modal -->
     <div id="story-creator-modal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center p-3" onclick="closeStoryCreatorModal()">
       <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl pop-animate space-y-3" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
@@ -464,11 +451,17 @@
 
   <script>
     const STORAGE_KEY = 'duluconnect_full_fb_v7';
+    const BACKUP_LS_KEY = 'duluconnect_persistent_mirror_v1';
+    const DB_NAME = 'DuluConnectPermanentDB';
+    const DB_STORE = 'app_records';
+
     let toastTimeout = null;
     let activeChatPeer = 'Md Lemon mia';
     let pendingMedia = null;
     let pendingStoryMedia = null;
     let activeStoryId = null;
+    let dbInstance = null;
+    let mediaStore = {};
 
     const initialLayoutState = {
       activeTab: 'home',
@@ -613,49 +606,185 @@
       img.src = dataUrl;
     }
 
+    function openPermanentDB(cb) {
+      if (!('indexedDB' in window)) {
+        if (cb) cb(null);
+        return;
+      }
+      if (dbInstance) {
+        if (cb) cb(dbInstance);
+        return;
+      }
+      try {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) {
+            db.createObjectStore(DB_STORE);
+          }
+        };
+        req.onsuccess = () => {
+          dbInstance = req.result;
+          if (cb) cb(dbInstance);
+        };
+        req.onerror = () => {
+          if (cb) cb(null);
+        };
+      } catch (_) {
+        if (cb) cb(null);
+      }
+    }
+
+    function putToIDB(key, val) {
+      openPermanentDB((db) => {
+        if (!db) return;
+        try {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).put(val, key);
+        } catch (_) {}
+      });
+    }
+
+    function getAllFromIDB(cb) {
+      openPermanentDB((db) => {
+        if (!db) {
+          cb(null);
+          return;
+        }
+        try {
+          const tx = db.transaction(DB_STORE, 'readonly');
+          const store = tx.objectStore(DB_STORE);
+          const stateReq = store.get('full_state');
+          const mediaReq = store.get('media_map');
+          tx.oncomplete = () => {
+            cb({
+              fullState: stateReq.result || null,
+              mediaMap: mediaReq.result || {}
+            });
+          };
+          tx.onerror = () => cb(null);
+        } catch (_) {
+          cb(null);
+        }
+      });
+    }
+
+    function registerMedia(mediaUrl) {
+      if (!mediaUrl) return '';
+      if (mediaUrl.startsWith('media:')) return mediaUrl;
+      const key = `media:m-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      mediaStore[key] = mediaUrl;
+      return key;
+    }
+
+    function resolveMedia(refOrUrl) {
+      if (!refOrUrl) return '';
+      if (refOrUrl.startsWith('media:')) {
+        return mediaStore[refOrUrl] || '';
+      }
+      return refOrUrl;
+    }
+
+    function buildPortableSnapshot() {
+      return {
+        ...appState,
+        profile: {
+          ...(appState.profile || {}),
+          coverUrl: resolveMedia(appState.profile?.coverUrl || ''),
+          avatarUrl: resolveMedia(appState.profile?.avatarUrl || '')
+        },
+        stories: (appState.stories || []).map((s) => ({
+          ...s,
+          mediaUrl: resolveMedia(s.mediaUrl || '')
+        })),
+        posts: (appState.posts || []).map((p) => ({
+          ...p,
+          mediaUrl: resolveMedia(p.mediaUrl || '')
+        }))
+      };
+    }
+
     function saveLayout(toastMsg) {
+      putToIDB('full_state', appState);
+      putToIDB('media_map', mediaStore);
+
       const compact = {
         ...appState,
         profile: {
           ...(appState.profile || {}),
-          coverUrl: appState.profile?.coverUrl && appState.profile.coverUrl.length > 900000 ? '' : (appState.profile?.coverUrl || ''),
-          avatarUrl: appState.profile?.avatarUrl && appState.profile.avatarUrl.length > 900000 ? '' : (appState.profile?.avatarUrl || '')
+          coverUrl: (appState.profile?.coverUrl || '').startsWith('media:') ? '' : (appState.profile?.coverUrl || ''),
+          avatarUrl: (appState.profile?.avatarUrl || '').startsWith('media:') ? '' : (appState.profile?.avatarUrl || '')
         },
         stories: (appState.stories || []).map((s) => ({
           ...s,
-          mediaUrl: s.mediaUrl && s.mediaUrl.startsWith('data:') && s.mediaUrl.length > 1200000 ? '' : s.mediaUrl
+          mediaUrl: (s.mediaUrl || '').startsWith('media:') ? '' : (s.mediaUrl || '')
         })),
         posts: (appState.posts || []).map((p) => ({
           ...p,
-          mediaUrl: p.mediaUrl && p.mediaUrl.startsWith('data:') && p.mediaUrl.length > 1500000 ? '' : p.mediaUrl
+          mediaUrl: (p.mediaUrl || '').startsWith('media:') ? '' : (p.mediaUrl || '')
         }))
       };
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(compact));
       } catch (_) {}
+
+      try {
+        const textOnlyMirror = {
+          ...compact,
+          posts: (compact.posts || []).map((p) => ({ ...p, mediaUrl: '' })),
+          stories: (compact.stories || []).map((s) => ({ ...s, mediaUrl: '' })),
+          profile: { ...(compact.profile || {}), coverUrl: '', avatarUrl: '' }
+        };
+        localStorage.setItem(BACKUP_LS_KEY, JSON.stringify(textOnlyMirror));
+      } catch (_) {}
+
       if (toastMsg) showToast(toastMsg);
     }
 
+    function applyParsedState(parsed, loadedMedia) {
+      if (loadedMedia && typeof loadedMedia === 'object') {
+        mediaStore = { ...mediaStore, ...loadedMedia };
+      }
+      if (!parsed || typeof parsed !== 'object') return;
+      appState = {
+        ...initialLayoutState,
+        ...parsed,
+        profile: { ...initialLayoutState.profile, ...(parsed.profile || {}) }
+      };
+      if (!Array.isArray(appState.pymk)) appState.pymk = initialLayoutState.pymk;
+      if (!Array.isArray(appState.stories) || !appState.stories.length) {
+        appState.stories = initialLayoutState.stories;
+      }
+      if (!Array.isArray(appState.posts)) {
+        appState.posts = initialLayoutState.posts;
+      }
+    }
+
     function loadLayout() {
+      let lsState = null;
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          appState = {
-            ...initialLayoutState,
-            ...parsed,
-            profile: { ...initialLayoutState.profile, ...(parsed.profile || {}) }
-          };
-          if (!Array.isArray(appState.pymk)) appState.pymk = initialLayoutState.pymk;
-          if (!Array.isArray(appState.stories) || !appState.stories.length) {
-            appState.stories = initialLayoutState.stories;
-          }
-        }
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(BACKUP_LS_KEY);
+        if (raw) lsState = JSON.parse(raw);
       } catch (_) {}
+
+      if (lsState) applyParsedState(lsState, null);
       renderProfileUI();
       syncLocationLabels();
       renderAllViews();
       switchTab(appState.activeTab || 'home', true);
+
+      getAllFromIDB((idbData) => {
+        if (!idbData) return;
+        const bestState = idbData.fullState || lsState;
+        const bestMedia = idbData.mediaMap || {};
+        if (bestState || Object.keys(bestMedia).length) {
+          applyParsedState(bestState, bestMedia);
+          renderProfileUI();
+          syncLocationLabels();
+          renderAllViews();
+          switchTab(appState.activeTab || 'home', true);
+        }
+      });
     }
 
     function renderProfileUI() {
@@ -679,11 +808,12 @@
         if (el) el.textContent = initials;
       });
 
+      const coverSrc = resolveMedia(prof.coverUrl || '');
       const coverImg = document.getElementById('cover-photo-img');
       const removeCoverBtn = document.getElementById('remove-cover-btn');
       if (coverImg) {
-        if (prof.coverUrl) {
-          coverImg.src = prof.coverUrl;
+        if (coverSrc) {
+          coverImg.src = coverSrc;
           coverImg.classList.remove('hidden');
           if (removeCoverBtn) removeCoverBtn.classList.remove('hidden');
         } else {
@@ -693,11 +823,12 @@
         }
       }
 
+      const avatarSrc = resolveMedia(prof.avatarUrl || '');
       ['avatar-photo-img', 'composer-avatar-img'].forEach((id) => {
         const img = document.getElementById(id);
         if (!img) return;
-        if (prof.avatarUrl) {
-          img.src = prof.avatarUrl;
+        if (avatarSrc) {
+          img.src = avatarSrc;
           img.classList.remove('hidden');
         } else {
           img.src = '';
@@ -711,10 +842,11 @@
       if (!f) return;
       const reader = new FileReader();
       reader.onload = () => {
-        compressImageDataUrl(String(reader.result || ''), 900, 0.78, (optUrl) => {
-          appState.profile = { ...(appState.profile || {}), coverUrl: optUrl };
+        compressImageDataUrl(String(reader.result || ''), 1000, 0.82, (optUrl) => {
+          const ref = registerMedia(optUrl);
+          appState.profile = { ...(appState.profile || {}), coverUrl: ref };
           renderProfileUI();
-          saveLayout('কভার ফটো আপলোড হয়েছে');
+          saveLayout('কভার ফটো স্থায়ীভাবে সেভ হয়েছে');
         });
       };
       reader.readAsDataURL(f);
@@ -732,10 +864,11 @@
       if (!f) return;
       const reader = new FileReader();
       reader.onload = () => {
-        compressImageDataUrl(String(reader.result || ''), 480, 0.8, (optUrl) => {
-          appState.profile = { ...(appState.profile || {}), avatarUrl: optUrl };
+        compressImageDataUrl(String(reader.result || ''), 600, 0.82, (optUrl) => {
+          const ref = registerMedia(optUrl);
+          appState.profile = { ...(appState.profile || {}), avatarUrl: ref };
           renderProfileUI();
-          saveLayout('প্রোফাইল পিক আপলোড হয়েছে');
+          saveLayout('প্রোফাইল পিক স্থায়ীভাবে সেভ হয়েছে');
         });
       };
       reader.readAsDataURL(f);
@@ -857,11 +990,12 @@
         card.onclick = () => openStoryById(sid);
         card.className = `relative w-[106px] h-[176px] rounded-xl overflow-hidden shrink-0 bg-gradient-to-b ${st.grad || 'from-[#1877f2] to-[#0f172a]'} text-white p-2.5 flex flex-col justify-between cursor-pointer`;
 
+        const mediaSrc = resolveMedia(st.mediaUrl || '');
         let centerHtml = '';
-        if (st.mediaType === 'image' && st.mediaUrl) {
-          centerHtml = `<img src="${st.mediaUrl}" alt="Story" class="absolute inset-0 w-full h-full object-cover" /><div class="absolute inset-0 bg-black/30"></div>`;
-        } else if (st.mediaType === 'video' && st.mediaUrl) {
-          centerHtml = `<video src="${st.mediaUrl}" muted playsinline class="absolute inset-0 w-full h-full object-cover"></video><div class="absolute inset-0 bg-black/30"></div>`;
+        if (st.mediaType === 'image' && mediaSrc) {
+          centerHtml = `<img src="${mediaSrc}" alt="Story" class="absolute inset-0 w-full h-full object-cover" /><div class="absolute inset-0 bg-black/30"></div>`;
+        } else if (st.mediaType === 'video' && mediaSrc) {
+          centerHtml = `<video src="${mediaSrc}" muted playsinline class="absolute inset-0 w-full h-full object-cover"></video><div class="absolute inset-0 bg-black/30"></div>`;
         } else if (st.isHomeIcon) {
           centerHtml = `<div class="relative z-10 flex items-center justify-center my-auto"><svg class="w-10 h-10 text-[#60a5fa]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V10.5L12 3z" /></svg></div>`;
         } else {
@@ -905,9 +1039,10 @@
         return;
       }
       box.classList.remove('hidden');
+      const previewUrl = resolveMedia(pendingStoryMedia.url);
       box.innerHTML = pendingStoryMedia.type === 'video'
         ? `🎬 ভিডিও স্টোরি সিলেক্ট হয়েছে`
-        : `<img src="${pendingStoryMedia.url}" alt="Story preview" class="w-full max-h-36 object-cover rounded-lg" />`;
+        : `<img src="${previewUrl}" alt="Story preview" class="w-full max-h-36 object-cover rounded-lg" />`;
     }
 
     function onStoryMediaPicked(e) {
@@ -918,10 +1053,10 @@
       reader.onload = () => {
         const dataUrl = String(reader.result || '');
         const finishPick = (url) => {
-          pendingStoryMedia = { type: isVid ? 'video' : 'image', url };
+          pendingStoryMedia = { type: isVid ? 'video' : 'image', url: registerMedia(url) };
           openStoryCreatorModal();
         };
-        if (!isVid) compressImageDataUrl(dataUrl, 720, 0.78, finishPick);
+        if (!isVid) compressImageDataUrl(dataUrl, 800, 0.8, finishPick);
         else finishPick(dataUrl);
       };
       reader.readAsDataURL(f);
@@ -952,7 +1087,7 @@
       appState.stories.unshift(newStory);
       closeStoryCreatorModal();
       renderStoriesStrip();
-      saveLayout('নতুন স্টোরি যুক্ত হয়েছে এবং দেখা যাচ্ছে');
+      saveLayout('নতুন স্টোরি স্থায়ীভাবে যুক্ত হয়েছে');
     }
 
     function openStoryById(sid) {
@@ -968,11 +1103,12 @@
       if (delBtn) delBtn.classList.toggle('hidden', !!st.isDefault);
 
       const bodyEl = document.getElementById('story-modal-body');
+      const mediaSrc = resolveMedia(st.mediaUrl || '');
       let mediaPart = '';
-      if (st.mediaType === 'video' && st.mediaUrl) {
-        mediaPart = `<video src="${st.mediaUrl}" controls autoplay playsinline class="w-full max-h-64 rounded-2xl bg-black mb-3"></video>`;
-      } else if (st.mediaType === 'image' && st.mediaUrl) {
-        mediaPart = `<img src="${st.mediaUrl}" alt="Story" class="w-full max-h-64 object-cover rounded-2xl mb-3" />`;
+      if (st.mediaType === 'video' && mediaSrc) {
+        mediaPart = `<video src="${mediaSrc}" controls autoplay playsinline class="w-full max-h-64 rounded-2xl bg-black mb-3"></video>`;
+      } else if (st.mediaType === 'image' && mediaSrc) {
+        mediaPart = `<img src="${mediaSrc}" alt="Story" class="w-full max-h-64 object-cover rounded-2xl mb-3" />`;
       }
       const textPart = st.text ? `<div class="text-lg font-extrabold leading-snug">${esc(st.text)}</div>` : '';
       bodyEl.innerHTML = `${mediaPart}${textPart || '<div class="text-lg font-extrabold">Story</div>'}`;
@@ -1059,11 +1195,12 @@
           return;
         }
         const sid = escId(p.id);
+        const mediaSrc = resolveMedia(p.mediaUrl || '');
         let mediaEl = '';
-        if (p.mediaType === 'video' && p.mediaUrl) {
-          mediaEl = `<div class="bg-black"><video src="${p.mediaUrl}" controls playsinline class="w-full max-h-72 object-contain mx-auto"></video></div>`;
-        } else if (p.mediaType === 'image' && p.mediaUrl) {
-          mediaEl = `<div class="bg-[#f0f2f5]"><img src="${p.mediaUrl}" alt="Post media" class="w-full max-h-72 object-cover" /></div>`;
+        if (p.mediaType === 'video' && mediaSrc) {
+          mediaEl = `<div class="bg-black"><video src="${mediaSrc}" controls playsinline class="w-full max-h-72 object-contain mx-auto"></video></div>`;
+        } else if (p.mediaType === 'image' && mediaSrc) {
+          mediaEl = `<div class="bg-[#f0f2f5]"><img src="${mediaSrc}" alt="Post media" class="w-full max-h-72 object-cover" /></div>`;
         }
 
         const commentsHtml = (p.comments || [])
@@ -1193,7 +1330,7 @@
       }
       box.innerHTML = vids.map((v) => `
         <div class="rounded-xl bg-black overflow-hidden">
-          <video src="${v.mediaUrl}" controls playsinline class="w-full max-h-64 object-contain mx-auto"></video>
+          <video src="${resolveMedia(v.mediaUrl)}" controls playsinline class="w-full max-h-64 object-contain mx-auto"></video>
         </div>
       `).join('');
     }
@@ -1304,9 +1441,10 @@
         return;
       }
       box.classList.remove('hidden');
+      const previewSrc = resolveMedia(pendingMedia.url);
       box.innerHTML = pendingMedia.type === 'video'
         ? `🎬 ভিডিও সিলেক্ট হয়েছে`
-        : `<img src="${pendingMedia.url}" alt="Preview" class="w-full max-h-40 object-cover rounded-lg" />`;
+        : `<img src="${previewSrc}" alt="Preview" class="w-full max-h-40 object-cover rounded-lg" />`;
     }
 
     function openComposerModal() {
@@ -1331,12 +1469,12 @@
       reader.onload = () => {
         const rawUrl = String(reader.result || '');
         if (!isVid) {
-          compressImageDataUrl(rawUrl, 900, 0.78, (optUrl) => {
-            pendingMedia = { type: 'image', url: optUrl };
+          compressImageDataUrl(rawUrl, 1000, 0.82, (optUrl) => {
+            pendingMedia = { type: 'image', url: registerMedia(optUrl) };
             openComposerModal();
           });
         } else {
-          pendingMedia = { type: 'video', url: rawUrl };
+          pendingMedia = { type: 'video', url: registerMedia(rawUrl) };
           openComposerModal();
         }
       };
@@ -1378,7 +1516,7 @@
       switchTab('home', true);
       renderPosts();
       renderReelsList();
-      saveLayout(`পোস্ট সেভ হয়েছে • 📍 ${chosenPlace}`);
+      saveLayout(`পোস্ট স্থায়ীভাবে সেভ হয়েছে • 📍 ${chosenPlace}`);
     }
 
     function decideRequest(sid, accepted) {
@@ -1465,7 +1603,8 @@
 
     function downloadBackupFile() {
       saveLayout(false);
-      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const snapshot = buildPortableSnapshot();
+      const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1474,7 +1613,7 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('ব্যাকআপ ডাউনলোড হয়েছে');
+      showToast('সব পোস্ট ও ছবিসহ ব্যাকআপ ডাউনলোড হয়েছে');
     }
 
     function onRestoreBackupPicked(e) {
@@ -1484,11 +1623,7 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(String(reader.result || '{}'));
-          appState = {
-            ...initialLayoutState,
-            ...parsed,
-            profile: { ...initialLayoutState.profile, ...(parsed.profile || {}) }
-          };
+          applyParsedState(parsed, null);
           renderProfileUI();
           syncLocationLabels();
           renderAllViews();
@@ -1499,6 +1634,7 @@
         }
       };
       reader.readAsText(f);
+      e.target.value = '';
     }
 
     function showToast(msg) {
@@ -1512,6 +1648,9 @@
 
     window.addEventListener('DOMContentLoaded', loadLayout);
     window.addEventListener('beforeunload', () => saveLayout(false));
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveLayout(false);
+    });
   </script>
 </body>
 </html>
