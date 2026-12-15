@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DuluConnect — Screen Recording &amp; Facebook Feed Studio</title>
+  <title>DuluConnect Mobile Layout</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
@@ -28,6 +28,21 @@
       scrollbar-width: none;
     }
 
+    @keyframes popoverFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .popover-animate {
+      animation: popoverFadeIn 0.16s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
     @keyframes toastSlideUp {
       from {
         opacity: 0;
@@ -44,188 +59,588 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex justify-center items-start sm:py-3">
-  <div id="mobile-app-shell" class="w-full max-w-[430px] min-h-screen sm:min-h-[900px] bg-[#f0f2f5] sm:rounded-3xl sm:shadow-2xl relative flex flex-col overflow-x-clip border border-[#d8dadf]">
-
-    <!-- Hidden File Pickers -->
-    <input id="screen-rec-input" type="file" accept="video/*,image/*" class="hidden" onchange="handleScreenRecordSelected(event)" />
-    <input id="restore-json-input" type="file" accept="application/json,.json" class="hidden" onchange="restoreBackupFromFile(event)" />
+<body class="min-h-screen flex justify-center items-start sm:py-6">
+  <div id="mobile-app-shell" class="w-full max-w-[430px] min-h-screen sm:min-h-[820px] bg-[#f0f2f5] sm:rounded-3xl sm:shadow-2xl relative flex flex-col overflow-x-clip border border-[#d8dadf]">
 
     <!-- Top Header -->
-    <header class="sticky top-0 z-30 bg-white px-3.5 pt-2.5 pb-1.5 flex items-center justify-between border-b border-[#e4e6eb]">
-      <button type="button" onclick="switchTab('feed')" class="text-[26px] font-black tracking-[-0.8px] text-[#1877f2] leading-none cursor-pointer">
+    <header class="sticky top-0 z-30 bg-white px-3.5 py-2.5 flex items-center justify-between border-b border-[#e4e6eb]">
+      <button
+        type="button"
+        onclick="showToast('DuluConnect Home')"
+        class="text-[26px] font-black tracking-[-0.8px] text-[#1877f2] leading-none focus:outline-none cursor-pointer"
+      >
         DuluConnect
       </button>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 relative">
+        <!-- Plus '+' button right next to search button -->
+        <div class="relative">
+          <button
+            id="plus-menu-btn"
+            type="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="plus-dropdown-menu"
+            onclick="togglePlusMenu(event)"
+            class="w-9 h-9 rounded-full bg-[#f0f2f5] hover:bg-[#e4e6eb] active:scale-95 text-[#050505] flex items-center justify-center transition cursor-pointer shadow-xs"
+            title="Create"
+          >
+            <svg id="plus-icon-svg" class="w-5 h-5 transition-transform duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+
+          <!-- Dropdown Menu: Post, Story, Reel, Status -->
+          <div
+            id="plus-dropdown-menu"
+            role="menu"
+            aria-labelledby="plus-menu-btn"
+            class="hidden popover-animate absolute right-0 top-[44px] w-48 bg-white rounded-2xl shadow-xl border border-[#e4e6eb] py-1.5 z-50"
+          >
+            <button
+              type="button"
+              role="menuitem"
+              onclick="selectCreateOption('Post')"
+              class="w-full px-3.5 py-2.5 flex items-center gap-3 text-left text-[15px] font-semibold text-[#050505] hover:bg-[#f0f2f5] active:bg-[#e4e6eb] transition cursor-pointer"
+            >
+              <span class="w-8 h-8 rounded-full bg-[#e7f3ff] flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-[#1877f2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+              </span>
+              <span>Post</span>
+            </button>
+
+            <button
+              type="button"
+              role="menuitem"
+              onclick="selectCreateOption('Story')"
+              class="w-full px-3.5 py-2.5 flex items-center gap-3 text-left text-[15px] font-semibold text-[#050505] hover:bg-[#f0f2f5] active:bg-[#e4e6eb] transition cursor-pointer"
+            >
+              <span class="w-8 h-8 rounded-full bg-[#fce8e6] flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-[#d93025]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+              </span>
+              <span>Story</span>
+            </button>
+
+            <button
+              type="button"
+              role="menuitem"
+              onclick="selectCreateOption('Reel')"
+              class="w-full px-3.5 py-2.5 flex items-center gap-3 text-left text-[15px] font-semibold text-[#050505] hover:bg-[#f0f2f5] active:bg-[#e4e6eb] transition cursor-pointer"
+            >
+              <span class="w-8 h-8 rounded-full bg-[#fef3c7] flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-[#b45309]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 11v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8H4z"></path>
+                  <path d="M4 11l2.5-6h11L20 11"></path>
+                  <path d="M10 5l2 6"></path>
+                  <path d="M15 5l2 6"></path>
+                </svg>
+              </span>
+              <span>Reel</span>
+            </button>
+
+            <button
+              type="button"
+              role="menuitem"
+              onclick="selectCreateOption('Status')"
+              class="w-full px-3.5 py-2.5 flex items-center gap-3 text-left text-[15px] font-semibold text-[#050505] hover:bg-[#f0f2f5] active:bg-[#e4e6eb] transition cursor-pointer"
+            >
+              <span class="w-8 h-8 rounded-full bg-[#e6f4ea] flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-[#1e8e3e]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+              </span>
+              <span>Status</span>
+            </button>
+          </div>
+        </div>
+
         <button
+          id="search-btn"
           type="button"
-          onclick="document.getElementById('screen-rec-input').click()"
-          class="px-3 py-1.5 rounded-full bg-[#1877f2] hover:bg-[#166fe5] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-2xs cursor-pointer"
+          onclick="toggleSearchBar()"
+          aria-label="Search"
+          class="w-9 h-9 rounded-full bg-[#f0f2f5] hover:bg-[#e4e6eb] active:scale-95 text-[#050505] flex items-center justify-center transition cursor-pointer"
         >
-          <span>🎥</span>
-          <span>স্ক্রিন রেকর্ড দিন</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
         </button>
 
         <button
+          id="menu-btn"
           type="button"
-          onclick="downloadJsonBackup()"
-          class="px-2.5 py-1.5 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-xs font-bold cursor-pointer"
-          title="ব্যাকআপ সেভ"
+          onclick="showToast('মেনু খোলা হয়েছে')"
+          aria-label="Menu"
+          class="w-9 h-9 rounded-full bg-[#f0f2f5] hover:bg-[#e4e6eb] active:scale-95 text-[#050505] flex items-center justify-center transition cursor-pointer"
         >
-          ⬇ সেভ
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
         </button>
       </div>
     </header>
 
-    <!-- Main Navigation Tabs -->
-    <nav class="bg-white border-b border-[#dadde1] grid grid-cols-3 sticky top-[49px] z-20">
-      <button id="nav-feed" type="button" onclick="switchTab('feed')" class="py-2.5 text-xs font-extrabold border-b-[3px] border-[#1877f2] text-[#1877f2] cursor-pointer">
-        ফেসবুক পোস্ট ভিউ
+    <!-- Collapsible Search Bar -->
+    <div id="collapsible-search-box" class="hidden bg-white px-3.5 py-2 border-b border-[#e4e6eb]">
+      <div class="flex items-center gap-2 bg-[#f0f2f5] rounded-full px-3.5 py-1.5">
+        <svg class="w-4 h-4 text-[#65676b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          id="search-input"
+          type="text"
+          placeholder="DuluConnect-এ খুঁজুন..."
+          oninput="filterPeople(this.value)"
+          class="bg-transparent border-none outline-none text-[14px] w-full text-[#050505] placeholder-[#65676b]"
+        />
+        <button type="button" onclick="toggleSearchBar()" class="text-xs font-bold text-[#65676b] hover:text-[#050505] cursor-pointer">✕</button>
+      </div>
+    </div>
+
+    <!-- Primary Navigation Tabs -->
+    <nav class="bg-white border-b border-[#dadde1] grid grid-cols-4 sticky top-[57px] z-20">
+      <button
+        id="tab-home"
+        type="button"
+        onclick="switchNavTab('home')"
+        class="nav-tab-btn py-2.5 flex items-center justify-center border-b-[3px] border-[#1877f2] text-[#1877f2] transition cursor-pointer"
+        aria-label="Home"
+      >
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V10.5L12 3z" />
+        </svg>
       </button>
-      <button id="nav-studio" type="button" onclick="switchTab('studio')" class="py-2.5 text-xs font-extrabold border-b-[3px] border-transparent text-[#65676b] hover:bg-[#f0f2f5] cursor-pointer">
-        স্ক্রিন রেকর্ড প্লেয়ার
+
+      <button
+        id="tab-friends"
+        type="button"
+        onclick="switchNavTab('friends')"
+        class="nav-tab-btn py-2.5 flex items-center justify-center border-b-[3px] border-transparent text-[#65676b] hover:bg-[#f0f2f5] transition cursor-pointer"
+        aria-label="Friends"
+      >
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+        </svg>
       </button>
-      <button id="nav-backup" type="button" onclick="switchTab('backup')" class="py-2.5 text-xs font-extrabold border-b-[3px] border-transparent text-[#65676b] hover:bg-[#f0f2f5] cursor-pointer">
-        ব্যাকআপ ও ফাইল
+
+      <button
+        id="tab-chat"
+        type="button"
+        onclick="switchNavTab('chat')"
+        class="nav-tab-btn py-2.5 flex items-center justify-center border-b-[3px] border-transparent text-[#65676b] hover:bg-[#f0f2f5] transition cursor-pointer"
+        aria-label="Messages"
+      >
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.03 2 11c0 2.7 1.3 5.12 3.36 6.75L4.5 21.5l3.92-1.73C9.56 20.24 10.76 20.5 12 20.5c5.52 0 10-4.03 10-9S17.52 2 12 2zm1.05 12.12l-2.54-2.71-4.96 2.71 5.46-5.79 2.6 2.71 4.9-2.71-5.46 5.79z" />
+        </svg>
+      </button>
+
+      <button
+        id="tab-profile"
+        type="button"
+        onclick="switchNavTab('profile')"
+        class="nav-tab-btn py-2.5 flex items-center justify-center border-b-[3px] border-transparent text-[#65676b] hover:bg-[#f0f2f5] transition cursor-pointer"
+        aria-label="Profile"
+      >
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2.5c-3.33 0-10 1.67-10 5V22h20v-2.5c0-3.33-6.67-5-10-5z" />
+        </svg>
       </button>
     </nav>
 
-    <!-- ========================================================== -->
-    <!-- TAB 1: FACEBOOK FEED VIEW (Matches Screen Recording Style)  -->
-    <!-- ========================================================== -->
-    <div id="tab-view-feed" class="flex-1 pb-24 space-y-2.5">
-      <!-- Quick Screen Record Drop / Picker Card -->
-      <section class="bg-white p-3.5 border-b border-[#e4e6eb]">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <div class="text-[14.5px] font-extrabold text-[#050505]">স্ক্রিন রেকর্ড করা ফেসবুক ভিডিও যুক্ত করুন</div>
-            <div class="text-[12px] text-[#65676b] mt-0.5">যেভাবে ভিডিওতে আছে ঠিক সেভাবেই পোস্ট ও প্লেয়ারে সাজানো হবে</div>
+    <!-- Main Content -->
+    <main id="feed-container" class="flex-1 pb-24">
+      <!-- Composer Bar -->
+      <section class="bg-white px-3.5 py-2.5 flex items-center gap-2.5 border-b-[4px] border-[#f0f2f5]">
+        <div class="relative w-10 h-10 shrink-0 cursor-pointer" onclick="selectCreateOption('Status')">
+          <div class="w-10 h-10 rounded-full bg-[#1877f2] text-white font-extrabold text-sm flex items-center justify-center border border-[#e4e6eb]">
+            DC
           </div>
-          <button
-            type="button"
-            onclick="document.getElementById('screen-rec-input').click()"
-            class="px-3.5 py-2 rounded-xl bg-[#e7f3ff] text-[#1877f2] text-xs font-extrabold shrink-0 cursor-pointer"
-          >
-            + ভিডিও বাছুন
-          </button>
+          <span class="w-3 h-3 rounded-full bg-[#31a24c] border-2 border-white absolute bottom-0 right-0"></span>
         </div>
 
-        <div class="mt-2.5 flex gap-2">
-          <input
-            id="quick-caption-input"
-            type="text"
-            placeholder="ক্যাপশন লিখুন (ঐচ্ছিক)..."
-            class="flex-1 bg-[#f0f2f5] rounded-full px-3.5 py-1.5 text-[13px] outline-none"
-            onkeydown="if(event.key==='Enter') addTextOnlyPost()"
-          />
+        <button
+          type="button"
+          onclick="selectCreateOption('Post')"
+          class="flex-1 text-left bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#050505] text-[15px] font-normal px-4 py-2 rounded-full transition cursor-pointer truncate"
+        >
+          What's on your mind?
+        </button>
+
+        <button
+          type="button"
+          onclick="selectCreateOption('Photo')"
+          class="flex flex-col items-center justify-center px-1.5 py-0.5 rounded-lg hover:bg-[#f0f2f5] transition cursor-pointer shrink-0"
+        >
+          <svg class="w-6 h-6 text-[#45bd62]" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" />
+          </svg>
+          <span class="text-[11px] font-semibold text-[#050505] leading-tight mt-0.5">Photo</span>
+        </button>
+      </section>
+
+      <!-- Stories Strip -->
+      <section class="bg-white px-3 py-3 mb-2 shadow-2xs">
+        <div class="flex gap-2 overflow-x-auto no-scrollbar">
+          <!-- Create Story Card -->
+          <div
+            onclick="selectCreateOption('Story')"
+            class="w-[108px] h-[188px] rounded-2xl overflow-hidden border border-[#e4e6eb] bg-white shrink-0 flex flex-col cursor-pointer shadow-2xs active:scale-[0.99] transition"
+          >
+            <div class="h-[126px] w-full bg-[#334155] text-white flex items-center justify-center px-2 text-center">
+              <span class="text-[13px] font-bold leading-snug">Bike &amp; Rider</span>
+            </div>
+            <div class="flex-1 bg-white relative flex items-end justify-center pb-2 px-1">
+              <span class="w-8 h-8 rounded-full bg-[#1877f2] text-white border-[3px] border-white flex items-center justify-center text-lg font-extrabold absolute -top-4 left-1/2 -translate-x-1/2 shadow-xs">
+                +
+              </span>
+              <span class="text-[11.5px] font-bold text-[#050505] text-center leading-tight">
+                4 recent photos
+              </span>
+            </div>
+          </div>
+
+          <!-- Story 1 -->
+          <div
+            onclick="openStoryViewer('Md Lemon mia', 'Story 1', 'from-[#16241d] to-[#0b120e]')"
+            class="w-[108px] h-[188px] rounded-2xl overflow-hidden relative shrink-0 cursor-pointer bg-gradient-to-b from-[#16241d] to-[#0b120e] shadow-2xs active:scale-[0.99] transition flex flex-col justify-between p-2"
+          >
+            <span class="w-5 h-5 rounded-full bg-[#1877f2] text-white text-[11px] font-extrabold flex items-center justify-center z-10 shadow-xs">
+              1
+            </span>
+            <div class="text-center text-[#84cc16] font-extrabold text-[15px]">Story 1</div>
+            <span class="text-white text-[12px] font-bold truncate drop-shadow-xs">
+              Md Lemon ...
+            </span>
+          </div>
+
+          <!-- Story 2: duluConnect -->
+          <div
+            onclick="openStoryViewer('duluConnect', 'duluConnect', 'from-[#1877f2] to-[#0b57d0]')"
+            class="w-[108px] h-[188px] rounded-2xl overflow-hidden relative shrink-0 cursor-pointer bg-gradient-to-b from-[#1877f2] to-[#0b57d0] shadow-2xs active:scale-[0.99] transition flex flex-col justify-between p-2"
+          >
+            <div class="h-5"></div>
+            <div class="flex items-center justify-center flex-1 opacity-35">
+              <svg class="w-12 h-12 text-white" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 3l9 7.5V21h-6v-6H9v6H3V10.5L12 3z" />
+              </svg>
+            </div>
+            <span class="relative z-10 text-white text-[12px] font-bold truncate drop-shadow-xs">
+              duluConnect
+            </span>
+          </div>
+
+          <!-- Story 3 -->
+          <div
+            onclick="openStoryViewer('dulu...', 'Story 3', 'from-[#1e293b] to-[#0f172a]')"
+            class="w-[108px] h-[188px] rounded-2xl overflow-hidden relative shrink-0 cursor-pointer bg-gradient-to-b from-[#1e293b] to-[#0f172a] shadow-2xs active:scale-[0.99] transition flex flex-col justify-between p-2"
+          >
+            <span class="w-5 h-5 rounded-full bg-[#1877f2] text-white text-[11px] font-extrabold flex items-center justify-center z-10 shadow-xs">
+              3
+            </span>
+            <div class="text-center text-white/90 font-bold text-[14px]">Story 3</div>
+            <span class="text-white text-[12px] font-bold truncate drop-shadow-xs">
+              dulu...
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- People You May Know Section -->
+      <section id="pymk-section" class="bg-white px-3.5 py-3 shadow-2xs">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-full bg-[#e7f3ff] text-[#1877f2] flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+              </svg>
+            </span>
+            <h2 class="text-[16px] font-extrabold text-[#050505]">People you may know</h2>
+          </div>
+
+          <div class="flex items-center gap-1 text-[#65676b]">
+            <button type="button" onclick="showToast('সাজেশন অপশন')" class="w-7 h-7 rounded-full hover:bg-[#f0f2f5] flex items-center justify-center font-bold cursor-pointer">
+              •••
+            </button>
+            <button type="button" onclick="document.getElementById('pymk-section').classList.toggle('hidden')" class="w-7 h-7 rounded-full hover:bg-[#f0f2f5] flex items-center justify-center text-sm font-bold cursor-pointer">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div id="pymk-cards-container" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+          <!-- Card 1: sumonmia -->
+          <div class="pymk-card w-[205px] shrink-0 rounded-xl border border-[#dadde1] bg-white overflow-hidden shadow-2xs flex flex-col justify-between" data-name="sumonmia">
+            <div>
+              <div class="h-[195px] bg-[#bce3fa] relative overflow-hidden p-2.5 flex flex-col justify-between">
+                <div class="text-center text-[11.5px] leading-snug text-[#102a43] font-semibold mt-1">
+                  <div>Delete negative people</div>
+                  <div>Accept your mistake</div>
+                  <div>forget your past</div>
+                  <div>Restart your life</div>
+                </div>
+                <div class="flex items-end justify-between">
+                  <div class="w-24 h-24 rounded-full bg-white/55 flex items-center justify-center text-[11px] font-bold text-[#0f2942]">
+                    🦋 Restart
+                  </div>
+                  <div class="flex flex-col items-center gap-2 mb-1">
+                    <span class="w-6 h-6 rounded-full bg-[#1877f2] text-white text-[10px] font-extrabold flex items-center justify-center border border-white">5</span>
+                    <span class="text-white text-sm drop-shadow-xs">♡</span>
+                    <span class="text-white text-sm drop-shadow-xs">💬</span>
+                    <span class="text-white text-xs drop-shadow-xs">🔖</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-2.5">
+                <div class="text-[15px] font-extrabold text-[#050505] truncate">sumonmia</div>
+                <div id="status-sumonmia" class="text-[12px] text-[#65676b] mt-0.5 mb-2.5">Request sent</div>
+              </div>
+            </div>
+
+            <div class="px-2.5 pb-2.5">
+              <button
+                id="btn-req-sumonmia"
+                type="button"
+                onclick="toggleFriendRequest('sumonmia')"
+                class="w-full py-2 px-3 rounded-lg bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-[13px] font-bold transition cursor-pointer"
+              >
+                Cancel request
+              </button>
+            </div>
+          </div>
+
+          <!-- Card 2: Md Lemon mia -->
+          <div class="pymk-card w-[205px] shrink-0 rounded-xl border border-[#dadde1] bg-white overflow-hidden shadow-2xs flex flex-col justify-between" data-name="md lemon mia">
+            <div>
+              <div class="h-[195px] bg-[#0077e6] flex items-center justify-center">
+                <span class="text-[64px] font-extrabold text-white select-none leading-none">M</span>
+              </div>
+
+              <div class="p-2.5">
+                <div class="text-[15px] font-extrabold text-[#050505] truncate">Md Lemon mia</div>
+                <div id="status-lemon" class="text-[12px] text-[#65676b] mt-0.5 mb-2.5">Request sent</div>
+              </div>
+            </div>
+
+            <div class="px-2.5 pb-2.5">
+              <button
+                id="btn-req-lemon"
+                type="button"
+                onclick="toggleFriendRequest('lemon')"
+                class="w-full py-2 px-3 rounded-lg bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-[13px] font-bold transition cursor-pointer"
+              >
+                Cancel request
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-3 pt-2.5 border-t border-[#f0f2f5] text-center">
           <button
             type="button"
-            onclick="addTextOnlyPost()"
-            class="px-3.5 py-1.5 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] text-xs font-bold text-[#050505] cursor-pointer"
+            onclick="showToast('Showing all suggested friends')"
+            class="text-[14px] font-bold text-[#65676b] hover:text-[#050505] inline-flex items-center gap-1 cursor-pointer"
           >
-            টেক্সট পোস্ট
+            <span>See all</span>
+            <span>&rsaquo;</span>
           </button>
         </div>
       </section>
 
-      <!-- Feed Posts Container -->
-      <div id="fb-posts-list" class="space-y-2.5"></div>
-    </div>
+      <div id="dynamic-posts-area" class="mt-2 space-y-2"></div>
+    </main>
 
-    <!-- ========================================================== -->
-    <!-- TAB 2: SCREEN RECORD PLAYER & TIMELINE VIEW                -->
-    <!-- ========================================================== -->
-    <div id="tab-view-studio" class="hidden flex-1 bg-white pb-24 p-3.5 space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-[18px] font-black text-[#050505]">স্ক্রিন রেকর্ড প্লেয়ার</h2>
-        <button
-          type="button"
-          onclick="document.getElementById('screen-rec-input').click()"
-          class="px-3 py-1.5 rounded-lg bg-[#1877f2] text-white text-xs font-bold cursor-pointer"
-        >
-          নতুন ভিডিও দিন
+    <!-- Bottom Floating Chat Bar -->
+    <div id="floating-chat-bar" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-white/95 backdrop-blur-xs border-t border-[#dadde1] px-3.5 py-2 flex items-center justify-between z-30 shadow-lg sm:rounded-b-3xl">
+      <div onclick="openChatDrawer()" class="flex items-center gap-2.5 cursor-pointer min-w-0">
+        <div class="w-10 h-10 rounded-full bg-[#1877f2] text-white font-extrabold text-base flex items-center justify-center shrink-0">
+          M
+        </div>
+        <div class="min-w-0">
+          <div class="text-[14px] font-extrabold text-[#050505] leading-tight truncate">Md Lemon mia</div>
+          <div class="text-[11.5px] text-[#65676b] flex items-center gap-1 leading-tight mt-0.5">
+            <span>2:28 PM</span>
+            <span>•</span>
+            <span class="text-[#1877f2]">🌐</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 text-[#65676b] shrink-0">
+        <button type="button" onclick="openChatDrawer()" class="w-8 h-8 rounded-full hover:bg-[#f0f2f5] flex items-center justify-center font-bold cursor-pointer">
+          •••
+        </button>
+        <button type="button" onclick="document.getElementById('floating-chat-bar').classList.add('hidden')" class="w-8 h-8 rounded-full hover:bg-[#f0f2f5] flex items-center justify-center text-sm font-bold cursor-pointer">
+          ✕
         </button>
       </div>
-
-      <div id="studio-player-box" class="rounded-2xl bg-[#0f172a] text-white p-5 text-center space-y-2">
-        <div class="text-3xl">📱</div>
-        <div class="text-sm font-extrabold">এখনো কোনো স্ক্রিন রেকর্ড ভিডিও লোড হয়নি</div>
-        <div class="text-xs text-white/75">উপরের "স্ক্রিন রেকর্ড দিন" বাটনে চাপ দিয়ে আপনার ফেসবুক স্ক্রিন রেকর্ডিং সিলেক্ট করুন</div>
-      </div>
-
-      <div id="studio-clips-list" class="space-y-2"></div>
     </div>
 
-    <!-- ========================================================== -->
-    <!-- TAB 3: BACKUP & EXPORT VIEW                                -->
-    <!-- ========================================================== -->
-    <div id="tab-view-backup" class="hidden flex-1 bg-[#f0f2f5] pb-24 p-3 space-y-2.5">
-      <div class="bg-white rounded-2xl p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h2 class="text-[16px] font-extrabold text-[#050505]">🛡 রাতের ব্যাকআপ ও ফাইল সংরক্ষণ</h2>
-          <span id="backup-status-pill" class="text-[11px] font-bold text-[#15803d] bg-[#dcfce7] px-2.5 py-0.5 rounded-full">অটো-সেভ চালু</span>
+    <!-- Create Action Modal -->
+    <div id="create-action-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3" onclick="closeCreateModal()">
+      <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl popover-animate" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between pb-2.5 border-b border-[#e4e6eb]">
+          <h3 id="create-modal-title" class="text-[17px] font-extrabold text-[#050505]">Create Post</h3>
+          <button type="button" onclick="closeCreateModal()" class="w-8 h-8 rounded-full bg-[#f0f2f5] hover:bg-[#e4e6eb] text-sm font-bold flex items-center justify-center cursor-pointer">✕</button>
         </div>
-        <p class="text-[12px] text-[#65676b] leading-relaxed">
-          আপনার পোস্ট, ক্যাপশন ও সেটিংস ব্রাউজারে অটো-সেভ হয়। রাতে ফোন বা ব্রাউজার বন্ধ করলেও যেন কিছু না হারায়, তাই JSON ব্যাকআপ ফাইল ডাউনলোড বা রিস্টোর করতে পারেন।
-        </p>
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button type="button" onclick="downloadJsonBackup()" class="py-2 px-3 rounded-xl bg-[#1877f2] text-white text-xs font-bold cursor-pointer">
-            ⬇ ব্যাকআপ ডাউনলোড
+
+        <div class="mt-3">
+          <textarea
+            id="create-modal-input"
+            rows="3"
+            placeholder="আপনার মনের কথা লিখুন..."
+            class="w-full rounded-xl border border-[#ccd0d5] p-3 text-[14px] text-[#050505] focus:outline-none focus:border-[#1877f2]"
+          ></textarea>
+        </div>
+
+        <div class="mt-3 flex justify-end gap-2">
+          <button type="button" onclick="closeCreateModal()" class="px-4 py-2 rounded-lg bg-[#e4e6eb] hover:bg-[#d8dadf] text-[13px] font-bold text-[#050505] cursor-pointer">
+            Cancel
           </button>
-          <button type="button" onclick="document.getElementById('restore-json-input').click()" class="py-2 px-3 rounded-xl bg-[#e4e6eb] text-[#050505] text-xs font-bold cursor-pointer">
-            ⬆ ব্যাকআপ রিস্টোর
+          <button type="button" onclick="submitCreateModal()" class="px-4 py-2 rounded-lg bg-[#1877f2] hover:bg-[#145dbf] text-[13px] font-bold text-white cursor-pointer">
+            Publish
           </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Story Viewer Modal -->
+    <div id="story-viewer-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4" onclick="closeStoryViewer()">
+      <div id="story-viewer-card" class="w-full max-w-[360px] h-[520px] rounded-3xl bg-gradient-to-b from-[#1877f2] to-[#0b57d0] text-white p-5 flex flex-col justify-between shadow-2xl popover-animate" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between">
+          <div id="story-viewer-author" class="font-extrabold text-[15px]">Story</div>
+          <button type="button" onclick="closeStoryViewer()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+        <div id="story-viewer-body" class="text-center text-2xl font-extrabold px-3">Story Content</div>
+        <div class="text-center text-xs text-white/80">ট্যাপ করে বন্ধ করুন অথবা বাইরে ক্লিক করুন</div>
+      </div>
+    </div>
+
+    <!-- Chat Drawer Modal -->
+    <div id="chat-drawer-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end justify-center" onclick="closeChatDrawer()">
+      <div class="w-full max-w-[430px] bg-white rounded-t-3xl p-4 shadow-2xl popover-animate" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between pb-2.5 border-b border-[#e4e6eb]">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-full bg-[#1877f2] text-white font-extrabold text-sm flex items-center justify-center">M</span>
+            <span class="font-extrabold text-[15px] text-[#050505]">Md Lemon mia</span>
+          </div>
+          <button type="button" onclick="closeChatDrawer()" class="w-8 h-8 rounded-full bg-[#f0f2f5] text-sm font-bold flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+        <div id="chat-messages-box" class="my-3 space-y-2 max-h-48 overflow-y-auto text-[13px]">
+          <div class="bg-[#f0f2f5] text-[#050505] rounded-2xl px-3 py-2 w-fit">হাই! DuluConnect কেমন চলছে?</div>
+        </div>
+        <div class="flex gap-2">
+          <input id="chat-reply-input" type="text" placeholder="মেসেজ লিখুন..." class="flex-1 bg-[#f0f2f5] rounded-full px-3.5 py-2 text-[13px] outline-none" onkeydown="if(event.key==='Enter') sendChatReply()" />
+          <button type="button" onclick="sendChatReply()" class="px-4 py-2 rounded-full bg-[#1877f2] text-white text-[13px] font-bold cursor-pointer">Send</button>
         </div>
       </div>
     </div>
 
     <!-- Toast -->
-    <div id="app-toast" class="hidden toast-animate fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#1c1e21] text-white text-[13px] font-semibold px-4 py-2 rounded-full shadow-lg z-50 whitespace-nowrap"></div>
+    <div id="app-toast" class="hidden toast-animate fixed bottom-20 left-1/2 -translate-x-1/2 bg-[#1c1e21] text-white text-[13px] font-semibold px-4 py-2 rounded-full shadow-lg z-50 whitespace-nowrap">
+    </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'duluconnect_screen_rec_v1';
+    let isPlusMenuOpen = false;
+    let activeCreateType = 'Post';
     let toastTimer = null;
 
-    const defaultState = {
-      lastSaved: '',
-      posts: [
-        {
-          id: 'custom-dulu-post-1',
-          author: 'Dulu Vai',
-          timeText: 'Just now • 🌐',
-          caption: 'সব ঠিকঠাক সেট করা হয়েছে! স্ক্রিন রেকর্ড ভিডিও, ক্যাপশন, কমেন্ট ও ব্যাকআপ সব এখন একসাথে কাজ করছে।',
-          mediaType: '',
-          mediaUrl: '',
-          fileName: '',
-          likes: 1,
-          liked: false,
-          shares: 0,
-          comments: []
-        },
-        {
-          id: 'demo-fb-1',
-          author: 'Maruf Rana Dulu',
-          timeText: 'Just now • 🌐',
-          caption: 'আপনার স্ক্রিন রেকর্ড করা ফেসবুক ভিডিও এখানে ঠিক একইভাবে সাজানো থাকবে।',
-          mediaType: '',
-          mediaUrl: '',
-          fileName: '',
-          likes: 12,
-          liked: false,
-          shares: 2,
-          comments: [
-            { author: 'Md Lemon Mia', text: 'খুব সুন্দরভাবে সেট হয়েছে ডুলু ভাই!' }
-          ]
-        }
-      ]
+    const friendRequestState = {
+      sumonmia: true,
+      lemon: true
     };
 
-    let state = JSON.parse(JSON.stringify(defaultState));
+    function togglePlusMenu(event) {
+      if (event) event.stopPropagation();
+      isPlusMenuOpen = !isPlusMenuOpen;
+      updatePlusMenuUI();
+    }
 
-    function escapeHTML(s) {
-      return String(s)
+    function closePlusMenu() {
+      if (!isPlusMenuOpen) return;
+      isPlusMenuOpen = false;
+      updatePlusMenuUI();
+    }
+
+    function updatePlusMenuUI() {
+      const menu = document.getElementById('plus-dropdown-menu');
+      const btn = document.getElementById('plus-menu-btn');
+      const icon = document.getElementById('plus-icon-svg');
+
+      if (menu) menu.classList.toggle('hidden', !isPlusMenuOpen);
+      if (btn) {
+        btn.setAttribute('aria-expanded', String(isPlusMenuOpen));
+        btn.classList.toggle('bg-[#e7f3ff]', isPlusMenuOpen);
+        btn.classList.toggle('text-[#1877f2]', isPlusMenuOpen);
+      }
+      if (icon) icon.classList.toggle('rotate-45', isPlusMenuOpen);
+    }
+
+    document.addEventListener('click', function (event) {
+      const menu = document.getElementById('plus-dropdown-menu');
+      const btn = document.getElementById('plus-menu-btn');
+      if (!menu || !btn) return;
+      if (!menu.contains(event.target) && !btn.contains(event.target)) {
+        closePlusMenu();
+      }
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        closePlusMenu();
+        closeCreateModal();
+        closeStoryViewer();
+        closeChatDrawer();
+      }
+    });
+
+    function selectCreateOption(optionName) {
+      closePlusMenu();
+      activeCreateType = optionName;
+
+      const modal = document.getElementById('create-action-modal');
+      const title = document.getElementById('create-modal-title');
+      const input = document.getElementById('create-modal-input');
+
+      if (title) title.textContent = `Create ${optionName}`;
+      if (input) {
+        input.value = '';
+        const placeholders = {
+          Post: "আপনার মনের কথা লিখুন...",
+          Story: "স্টোরির ক্যাপশন লিখুন...",
+          Reel: "রিলস সম্পর্কে লিখুন...",
+          Status: "আপনার বর্তমান স্ট্যাটাস লিখুন...",
+          Photo: "ছবির ক্যাপশন লিখুন..."
+        };
+        input.placeholder = placeholders[optionName] || "কিছু লিখুন...";
+      }
+
+      if (modal) {
+        modal.classList.remove('hidden');
+        setTimeout(() => input && input.focus(), 60);
+      }
+    }
+
+    function closeCreateModal() {
+      const modal = document.getElementById('create-action-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function escapeHTML(str) {
+      return str
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -233,341 +648,148 @@
         .replace(/'/g, '&#039;');
     }
 
-    function escapeAttr(s) {
-      return String(s).replace(/[^a-zA-Z0-9_-]/g, '');
-    }
+    function submitCreateModal() {
+      const input = document.getElementById('create-modal-input');
+      const text = input ? input.value.trim() : '';
+      closeCreateModal();
 
-    function formatNow() {
-      try {
-        return new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
-      } catch (_) {
-        return new Date().toTimeString().slice(0, 5);
-      }
-    }
-
-    function saveState(toastMsg) {
-      state.lastSaved = formatNow();
-      const lightState = {
-        ...state,
-        posts: state.posts.map((p) => ({
-          ...p,
-          mediaUrl:
-            p.mediaUrl && (p.mediaUrl.startsWith('blob:') || (p.mediaUrl.startsWith('data:') && p.mediaUrl.length > 1500000))
-              ? ''
-              : p.mediaUrl
-        }))
-      };
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(lightState));
-      } catch (_) {}
-      const pill = document.getElementById('backup-status-pill');
-      if (pill) pill.textContent = `সেভ ${state.lastSaved}`;
-      if (toastMsg) showToast(toastMsg);
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state = {
-            ...defaultState,
-            ...parsed,
-            posts: Array.isArray(parsed.posts) && parsed.posts.length ? parsed.posts : defaultState.posts
-          };
-        }
-      } catch (_) {}
-      renderAll();
-    }
-
-    function switchTab(tabName) {
-      ['feed', 'studio', 'backup'].forEach((t) => {
-        const view = document.getElementById(`tab-view-${t}`);
-        if (view) view.classList.toggle('hidden', t !== tabName);
-
-        const btn = document.getElementById(`nav-${t}`);
-        if (btn) {
-          const active = t === tabName;
-          btn.classList.toggle('border-[#1877f2]', active);
-          btn.classList.toggle('text-[#1877f2]', active);
-          btn.classList.toggle('border-transparent', !active);
-          btn.classList.toggle('text-[#65676b]', !active);
-        }
-      });
-    }
-
-    function handleScreenRecordSelected(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-
-      const capInput = document.getElementById('quick-caption-input');
-      const caption = (capInput && capInput.value.trim()) || `স্ক্রিন রেকর্ডিং: ${file.name}`;
-      if (capInput) capInput.value = '';
-
-      const isVideo = file.type.startsWith('video/') || /\.(mp4|mov|webm|mkv|m4v|3gp)$/i.test(file.name);
-      const objectUrl = URL.createObjectURL(file);
-
-      const newPost = {
-        id: `rec-${Date.now()}`,
-        author: 'Dulu Vai',
-        timeText: 'Just now • 📱 Screen Record',
-        caption,
-        mediaType: isVideo ? 'video' : 'image',
-        mediaUrl: objectUrl,
-        fileName: file.name,
-        likes: 0,
-        liked: false,
-        shares: 0,
-        comments: []
-      };
-
-      state.posts.unshift(newPost);
-      renderAll();
-      loadIntoStudio(newPost);
-      saveState('স্ক্রিন রেকর্ড ভিডিও যুক্ত হয়েছে (রিলোডের পর পুনরায় ভিডিও দিন)');
-      switchTab('feed');
-      e.target.value = '';
-    }
-
-    function addTextOnlyPost() {
-      const capInput = document.getElementById('quick-caption-input');
-      const text = capInput ? capInput.value.trim() : '';
-      if (!text) {
-        showToast('আগে কিছু লিখুন');
-        return;
-      }
-      state.posts.unshift({
-        id: `post-${Date.now()}`,
-        author: 'Dulu Vai',
-        timeText: 'Just now • 🌐',
-        caption: text,
-        mediaType: '',
-        mediaUrl: '',
-        fileName: '',
-        likes: 0,
-        liked: false,
-        shares: 0,
-        comments: []
-      });
-      if (capInput) capInput.value = '';
-      renderAll();
-      saveState('পোস্ট সেভ হয়েছে');
-    }
-
-    function loadIntoStudio(post) {
-      const box = document.getElementById('studio-player-box');
-      if (!box || !post || !post.mediaUrl) return;
-      if (post.mediaType === 'video') {
-        box.className = 'rounded-2xl bg-black text-white p-2.5 space-y-2';
-        box.innerHTML = `
-          <video src="${post.mediaUrl}" controls autoplay playsinline class="w-full max-h-[380px] rounded-xl mx-auto bg-black"></video>
-          <div class="text-xs font-bold text-left px-1 text-white/90">${escapeHTML(post.caption || post.fileName)}</div>
-        `;
-      } else {
-        box.className = 'rounded-2xl bg-black text-white p-2.5 space-y-2';
-        box.innerHTML = `
-          <img src="${post.mediaUrl}" alt="Screen capture" class="w-full max-h-[380px] object-contain rounded-xl mx-auto" />
-          <div class="text-xs font-bold text-left px-1 text-white/90">${escapeHTML(post.caption || post.fileName)}</div>
-        `;
-      }
-    }
-
-    function renderAll() {
-      renderFeedPosts();
-      renderStudioClips();
-    }
-
-    function renderFeedPosts() {
-      const list = document.getElementById('fb-posts-list');
-      if (!list) return;
-      list.innerHTML = '';
-
-      state.posts.forEach((p) => {
-        const safeId = escapeAttr(p.id);
-        let mediaHtml = '';
-        if (p.mediaType === 'video' && p.mediaUrl) {
-          mediaHtml = `
-            <div class="bg-black">
-              <video src="${p.mediaUrl}" controls playsinline class="w-full max-h-[360px] object-contain mx-auto"></video>
-            </div>`;
-        } else if (p.mediaType === 'image' && p.mediaUrl) {
-          mediaHtml = `
-            <div class="bg-[#0f172a]">
-              <img src="${p.mediaUrl}" alt="Post media" class="w-full max-h-[360px] object-contain mx-auto" />
-            </div>`;
-        } else if (p.id === 'demo-fb-1') {
-          mediaHtml = `
-            <div class="bg-[#0f172a] text-white py-8 px-4 text-center">
-              <div class="text-base font-extrabold">Facebook Screen Recording Ready</div>
-              <div class="text-xs text-white/75 mt-1">উপরের "স্ক্রিন রেকর্ড দিন" বাটনে ক্লিক করে ভিডিও সিলেক্ট করুন</div>
-            </div>`;
-        } else if (p.fileName && !p.mediaUrl) {
-          mediaHtml = `
-            <div class="bg-[#f0f2f5] py-4 px-4 text-center border-y border-[#e4e6eb]">
-              <div class="text-xs font-bold text-[#65676b]">মিডিয়া ফাইল: ${escapeHTML(p.fileName)}</div>
-              <button type="button" onclick="document.getElementById('screen-rec-input').click()" class="mt-1.5 px-3 py-1 rounded-lg bg-[#e7f3ff] text-[#1877f2] text-xs font-bold cursor-pointer">পুনরায় ভিডিও বাছুন</button>
-            </div>`;
-        }
-
-        const commentsHtml = (p.comments || [])
-          .map((c) => `<div class="bg-[#f0f2f5] rounded-2xl px-3 py-1.5 text-[12.5px]"><span class="font-bold">${escapeHTML(c.author)}:</span> ${escapeHTML(c.text)}</div>`)
-          .join('');
-
-        const article = document.createElement('article');
-        article.className = 'bg-white shadow-2xs';
-        article.innerHTML = `
-          <div class="px-3.5 pt-3 pb-2 flex items-start justify-between">
-            <div class="flex items-center gap-2.5">
-              <div class="w-10 h-10 rounded-full bg-[#1877f2] text-white font-black text-sm flex items-center justify-center shrink-0">DV</div>
-              <div>
-                <div class="text-[14.5px] font-extrabold text-[#050505]">${escapeHTML(p.author || 'Dulu Vai')}</div>
-                <div class="text-[11.5px] text-[#65676b]">${escapeHTML(p.timeText || 'Just now • 🌐')}</div>
+      if (text) {
+        const postsArea = document.getElementById('dynamic-posts-area');
+        if (postsArea) {
+          const card = document.createElement('article');
+          card.className = 'bg-white px-3.5 py-3 shadow-2xs border-t border-[#e4e6eb]';
+          card.innerHTML = `
+            <div class="flex items-center justify-between mb-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-full bg-[#1877f2] text-white font-extrabold text-xs flex items-center justify-center">DC</span>
+                <div>
+                  <div class="text-[14px] font-bold text-[#050505]">DuluConnect User</div>
+                  <div class="text-[11px] text-[#65676b]">${escapeHTML(activeCreateType)} • Just now</div>
+                </div>
               </div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#e7f3ff] text-[#1877f2]">${escapeHTML(activeCreateType)}</span>
             </div>
-            <button type="button" onclick="deletePost('${safeId}')" class="w-8 h-8 rounded-full hover:bg-[#f0f2f5] text-[#65676b] font-bold cursor-pointer">✕</button>
-          </div>
-          ${p.caption ? `<div class="px-3.5 pb-2.5 text-[14.5px] text-[#050505] whitespace-pre-wrap">${escapeHTML(p.caption)}</div>` : ''}
-          ${mediaHtml}
-          <div class="px-3.5 py-2 flex items-center justify-between text-[12px] text-[#65676b] border-b border-[#e4e6eb]">
-            <span>👍 ${Number(p.likes || 0)}</span>
-            <span>${(p.comments || []).length} comments • ${Number(p.shares || 0)} shares</span>
-          </div>
-          <div class="grid grid-cols-3 py-1 text-[13px] font-bold text-[#65676b]">
-            <button type="button" onclick="toggleLike('${safeId}')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] flex items-center justify-center gap-1 cursor-pointer ${p.liked ? 'text-[#1877f2]' : ''}">
-              <span>👍</span><span>Like</span>
-            </button>
-            <button type="button" onclick="focusComment('${safeId}')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] flex items-center justify-center gap-1 cursor-pointer">
-              <span>💬</span><span>Comment</span>
-            </button>
-            <button type="button" onclick="sharePost('${safeId}')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] flex items-center justify-center gap-1 cursor-pointer">
-              <span>↗</span><span>Share</span>
-            </button>
-          </div>
-          <div class="px-3.5 pb-3 pt-2 border-t border-[#f0f2f5] space-y-2">
-            <div class="space-y-1.5">${commentsHtml}</div>
-            <div class="flex gap-2">
-              <input id="c-inp-${safeId}" type="text" placeholder="কমেন্ট লিখুন..." class="flex-1 bg-[#f0f2f5] rounded-full px-3.5 py-1.5 text-[13px] outline-none" onkeydown="if(event.key==='Enter') addComment('${safeId}')" />
-              <button type="button" onclick="addComment('${safeId}')" class="px-3.5 py-1.5 rounded-full bg-[#1877f2] text-white text-xs font-bold cursor-pointer">Send</button>
-            </div>
-          </div>
-        `;
-        list.appendChild(article);
+            <p class="text-[14px] text-[#050505] whitespace-pre-wrap">${escapeHTML(text)}</p>
+          `;
+          postsArea.prepend(card);
+        }
+        showToast(`${activeCreateType} পাবলিশ হয়েছে!`);
+      } else {
+        showToast(`${activeCreateType} প্রস্তুত`);
+      }
+    }
+
+    function openStoryViewer(author, bodyText, gradClasses) {
+      const modal = document.getElementById('story-viewer-modal');
+      const card = document.getElementById('story-viewer-card');
+      const authorEl = document.getElementById('story-viewer-author');
+      const bodyEl = document.getElementById('story-viewer-body');
+      if (card) {
+        card.className = `w-full max-w-[360px] h-[520px] rounded-3xl bg-gradient-to-b ${gradClasses} text-white p-5 flex flex-col justify-between shadow-2xl popover-animate`;
+      }
+      if (authorEl) authorEl.textContent = author;
+      if (bodyEl) bodyEl.textContent = bodyText;
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeStoryViewer() {
+      const modal = document.getElementById('story-viewer-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function openChatDrawer() {
+      const modal = document.getElementById('chat-drawer-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeChatDrawer() {
+      const modal = document.getElementById('chat-drawer-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function sendChatReply() {
+      const input = document.getElementById('chat-reply-input');
+      const box = document.getElementById('chat-messages-box');
+      if (!input || !box) return;
+      const msg = input.value.trim();
+      if (!msg) return;
+      const bubble = document.createElement('div');
+      bubble.className = 'bg-[#1877f2] text-white rounded-2xl px-3 py-2 w-fit ml-auto';
+      bubble.textContent = msg;
+      box.appendChild(bubble);
+      box.scrollTop = box.scrollHeight;
+      input.value = '';
+    }
+
+    function toggleSearchBar() {
+      closePlusMenu();
+      const box = document.getElementById('collapsible-search-box');
+      const input = document.getElementById('search-input');
+      if (!box) return;
+      const willShow = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !willShow);
+      if (willShow && input) {
+        input.focus();
+      } else if (input) {
+        input.value = '';
+        filterPeople('');
+      }
+    }
+
+    function filterPeople(query) {
+      const q = (query || '').trim().toLowerCase();
+      document.querySelectorAll('.pymk-card').forEach((card) => {
+        const name = (card.getAttribute('data-name') || '').toLowerCase();
+        card.classList.toggle('hidden', !!q && !name.includes(q));
       });
     }
 
-    function renderStudioClips() {
-      const box = document.getElementById('studio-clips-list');
-      if (!box) return;
-      const mediaPosts = state.posts.filter((p) => p.mediaUrl);
-      if (!mediaPosts.length) {
-        box.innerHTML = '';
-        return;
+    function switchNavTab(tabKey) {
+      closePlusMenu();
+      const tabs = ['home', 'friends', 'chat', 'profile'];
+      tabs.forEach((t) => {
+        const btn = document.getElementById(`tab-${t}`);
+        if (!btn) return;
+        const active = t === tabKey;
+        btn.classList.toggle('border-[#1877f2]', active);
+        btn.classList.toggle('text-[#1877f2]', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('text-[#65676b]', !active);
+      });
+      showToast(`${tabKey.charAt(0).toUpperCase() + tabKey.slice(1)} ট্যাবে যাওয়া হয়েছে`);
+    }
+
+    function toggleFriendRequest(key) {
+      friendRequestState[key] = !friendRequestState[key];
+      const sent = friendRequestState[key];
+      const statusEl = document.getElementById(`status-${key}`);
+      const btnEl = document.getElementById(`btn-req-${key}`);
+
+      if (statusEl) {
+        statusEl.textContent = sent ? 'Request sent' : 'Suggested for you';
       }
-      box.innerHTML = mediaPosts.map((p) => {
-        const safeId = escapeAttr(p.id);
-        return `
-        <div class="p-3 rounded-xl bg-[#f0f2f5] flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="text-xs font-extrabold text-[#050505] truncate">${escapeHTML(p.caption || p.fileName || 'Media')}</div>
-            <div class="text-[11px] text-[#65676b]">${escapeHTML(p.timeText || '')}</div>
-          </div>
-          <button type="button" onclick="openInStudio('${safeId}')" class="px-3 py-1 rounded-lg bg-[#1877f2] text-white text-xs font-bold shrink-0 cursor-pointer">চালান</button>
-        </div>
-      `;
-      }).join('');
-    }
-
-    function openInStudio(pid) {
-      const post = state.posts.find((x) => escapeAttr(x.id) === pid);
-      if (post) loadIntoStudio(post);
-    }
-
-    function deletePost(pid) {
-      state.posts = state.posts.filter((x) => escapeAttr(x.id) !== pid);
-      renderAll();
-      saveState('পোস্ট মুছে ফেলা হয়েছে');
-    }
-
-    function toggleLike(pid) {
-      const p = state.posts.find((x) => escapeAttr(x.id) === pid);
-      if (!p) return;
-      p.liked = !p.liked;
-      p.likes = Math.max(0, Number(p.likes || 0) + (p.liked ? 1 : -1));
-      renderFeedPosts();
-      saveState(false);
-    }
-
-    function focusComment(pid) {
-      const el = document.getElementById(`c-inp-${pid}`);
-      if (el) el.focus();
-    }
-
-    function addComment(pid) {
-      const el = document.getElementById(`c-inp-${pid}`);
-      if (!el) return;
-      const val = el.value.trim();
-      if (!val) return;
-      const p = state.posts.find((x) => escapeAttr(x.id) === pid);
-      if (!p) return;
-      p.comments = p.comments || [];
-      p.comments.push({ author: 'Dulu Vai', text: val });
-      renderFeedPosts();
-      saveState('কমেন্ট সেভ হয়েছে');
-    }
-
-    function sharePost(pid) {
-      const p = state.posts.find((x) => escapeAttr(x.id) === pid);
-      if (!p) return;
-      p.shares = Number(p.shares || 0) + 1;
-      renderFeedPosts();
-      saveState('শেয়ার গণনা আপডেট হয়েছে');
-    }
-
-    function downloadJsonBackup() {
-      saveState(false);
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `duluconnect-screen-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('ব্যাকআপ ফাইল ডাউনলোড হয়েছে');
-    }
-
-    function restoreBackupFromFile(e) {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || '{}'));
-          if (Array.isArray(parsed.posts)) {
-            state = { ...defaultState, ...parsed };
-            renderAll();
-            saveState('ব্যাকআপ রিস্টোর হয়েছে');
-            switchTab('feed');
-          }
-        } catch (_) {
-          showToast('সঠিক ব্যাকআপ JSON ফাইল দিন');
+      if (btnEl) {
+        if (sent) {
+          btnEl.textContent = 'Cancel request';
+          btnEl.className = 'w-full py-2 px-3 rounded-lg bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-[13px] font-bold transition cursor-pointer';
+        } else {
+          btnEl.textContent = 'Add friend';
+          btnEl.className = 'w-full py-2 px-3 rounded-lg bg-[#1877f2] hover:bg-[#145dbf] text-white text-[13px] font-bold transition cursor-pointer';
         }
-      };
-      reader.readAsText(f);
+      }
+      showToast(sent ? 'ফ্রেন্ড রিকোয়েস্ট পাঠানো হয়েছে' : 'ফ্রেন্ড রিকোয়েস্ট বাতিল করা হয়েছে');
     }
 
-    function showToast(msg) {
+    function showToast(message) {
       const toast = document.getElementById('app-toast');
       if (!toast) return;
-      toast.textContent = msg;
+      toast.textContent = message;
       toast.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2200);
     }
-
-    window.addEventListener('DOMContentLoaded', loadState);
-    window.addEventListener('beforeunload', () => saveState(false));
   </script>
 </body>
 </html>
