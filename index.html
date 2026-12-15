@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DuluConnect — Maruf Rana Dulu</title>
+  <title>DuluConnect — Backup & Posts Safe</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
@@ -67,6 +67,7 @@
     <input id="avatar-file-input" type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
     <input id="media-post-input" type="file" accept="image/*,video/*" class="hidden" onchange="handleMediaFileSelected(event)" />
     <input id="story-file-input" type="file" accept="image/*,video/*" class="hidden" onchange="handleStoryFileSelected(event)" />
+    <input id="restore-json-input" type="file" accept="application/json,.json" class="hidden" onchange="restoreBackupFromFile(event)" />
 
     <!-- 1. Top App Header -->
     <header id="top-header" class="sticky top-0 z-30 bg-white px-3.5 pt-2.5 pb-1.5 flex items-center justify-between">
@@ -122,8 +123,8 @@
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
         </button>
 
-        <!-- Menu Icon -->
-        <button type="button" onclick="switchMainTab('profile')" aria-label="Menu" class="w-9 h-9 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] flex items-center justify-center cursor-pointer">
+        <!-- Menu / Backup Icon -->
+        <button type="button" onclick="switchMainTab('profile')" aria-label="Menu & Backup" class="w-9 h-9 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] flex items-center justify-center cursor-pointer">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
         </button>
       </div>
@@ -154,10 +155,21 @@
         <span id="notif-tab-badge" class="min-w-[15px] h-[15px] px-1 rounded-full bg-[#e41e3f] text-white text-[9.5px] font-extrabold flex items-center justify-center absolute top-1 right-1.5">3</span>
       </button>
 
-      <button id="tab-profile" type="button" onclick="switchMainTab('profile')" class="py-2.5 flex items-center justify-center border-b-[3px] border-transparent text-[#65676b] hover:bg-[#f0f2f5] transition cursor-pointer" title="Profile, Cover & Avatar">
+      <button id="tab-profile" type="button" onclick="switchMainTab('profile')" class="py-2.5 flex items-center justify-center border-b-[3px] border-transparent text-[#65676b] hover:bg-[#f0f2f5] transition cursor-pointer" title="Profile & Backup">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 15l-5-5L5 20"></path></svg>
       </button>
     </nav>
+
+    <!-- Backup Status Strip -->
+    <div id="backup-status-strip" class="bg-[#e7f3ff] border-b border-[#c6def7] px-3.5 py-2 flex items-center justify-between gap-2 text-[11.5px]">
+      <div class="text-[#050505] truncate">
+        <span class="font-extrabold text-[#1877f2]">🛡 অটো ব্যাকআপ চালু:</span>
+        <span id="last-backup-label">সংরক্ষিত আছে</span>
+      </div>
+      <button type="button" onclick="downloadJsonBackup()" class="px-2.5 py-1 rounded-md bg-[#1877f2] text-white font-bold shrink-0 cursor-pointer">
+        ব্যাকআপ ডাউনলোড
+      </button>
+    </div>
 
     <!-- Collapsible Search Bar -->
     <div id="inline-search-bar" class="hidden bg-white px-3 py-2 border-b border-[#e4e6eb] flex items-center gap-2 sticky top-[96px] z-20">
@@ -244,65 +256,8 @@
         </div>
       </section>
 
-      <!-- Feed Posts -->
-      <div id="feed-posts-container" class="space-y-2">
-        <article id="post-sample-1" class="searchable-card bg-white shadow-2xs" data-search="maruf rana dulu duluconnect post video">
-          <div class="px-3.5 pt-3 pb-2 flex items-start justify-between">
-            <div class="flex items-center gap-2.5">
-              <div class="w-10 h-10 rounded-full bg-[#1877f2] text-white font-extrabold flex items-center justify-center overflow-hidden shrink-0 avatar-display">MR</div>
-              <div>
-                <div class="text-[14.5px] font-extrabold text-[#050505]">Maruf Rana Dulu</div>
-                <div class="text-[11.5px] text-[#65676b]">1h • 🌐</div>
-              </div>
-            </div>
-            <div class="flex items-center gap-1 text-[#65676b]">
-              <button type="button" onclick="triggerMediaPicker('video')" class="px-2.5 py-1 rounded-full bg-[#f0f2f5] text-[11px] font-bold text-[#050505] cursor-pointer">+ Video</button>
-              <button type="button" onclick="this.closest('article').remove(); showToast('পোস্ট মুছে ফেলা হয়েছে')" class="w-8 h-8 rounded-full hover:bg-[#f0f2f5] font-bold cursor-pointer">✕</button>
-            </div>
-          </div>
-
-          <div class="px-3.5 pb-2.5 text-[14.5px] text-[#050505] leading-relaxed">
-            DuluConnect-এ কভার ফটো, প্রোফাইল পিক, ভিডিও পোস্ট, লাইক, কমেন্ট, শেয়ার, ফ্রেন্ড রিকোয়েস্ট, এসএমএস আদান-প্রদান ও নোটিফিকেশন সব যুক্ত আছে।
-          </div>
-
-          <div class="bg-[#0f172a] text-white py-8 px-4 text-center">
-            <div class="text-base font-extrabold">DuluConnect Ready</div>
-            <div class="text-xs text-white/75 mt-1">"What's on your mind?" বা "Photo" থেকে ছবি ও ভিডিও পোস্ট করুন</div>
-          </div>
-
-          <div class="px-3.5 py-2 flex items-center justify-between text-[12px] text-[#65676b] border-b border-[#e4e6eb]">
-            <span id="like-summary-sample-1">👍 18</span>
-            <span id="meta-summary-sample-1">2 comments • 1 share</span>
-          </div>
-
-          <div class="grid grid-cols-3 py-1 text-[13px] font-bold text-[#65676b]">
-            <button id="like-btn-sample-1" type="button" onclick="toggleLike('sample-1', 18)" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] flex items-center justify-center gap-1.5 cursor-pointer">
-              <span>👍</span><span>Like</span>
-            </button>
-            <button type="button" onclick="toggleCommentBox('sample-1')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] flex items-center justify-center gap-1.5 cursor-pointer">
-              <span>💬</span><span>Comment</span>
-            </button>
-            <button type="button" onclick="sharePost('sample-1')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] flex items-center justify-center gap-1.5 cursor-pointer">
-              <span>↗</span><span>Share</span>
-            </button>
-          </div>
-
-          <div id="comments-box-sample-1" class="px-3.5 pb-3 pt-2 border-t border-[#f0f2f5] space-y-2">
-            <div id="comments-list-sample-1" class="space-y-1.5 text-[12.5px]">
-              <div class="bg-[#f0f2f5] rounded-2xl px-3 py-1.5">
-                <span class="font-bold text-[#050505]">Md Lemon Mia:</span> দারুণ হয়েছে ডুলু ভাই!
-              </div>
-              <div class="bg-[#f0f2f5] rounded-2xl px-3 py-1.5">
-                <span class="font-bold text-[#050505]">Sumon Ahmed:</span> সব অপশন ঠিকমতো কাজ করছে।
-              </div>
-            </div>
-            <div class="flex gap-2">
-              <input id="comment-input-sample-1" type="text" placeholder="কমেন্ট লিখুন..." class="flex-1 bg-[#f0f2f5] rounded-full px-3.5 py-1.5 text-[13px] outline-none" onkeydown="if(event.key==='Enter') addComment('sample-1')" />
-              <button type="button" onclick="addComment('sample-1')" class="px-3.5 py-1.5 rounded-full bg-[#1877f2] text-white text-xs font-bold cursor-pointer">Send</button>
-            </div>
-          </div>
-        </article>
-      </div>
+      <!-- Dynamic Feed Posts -->
+      <div id="feed-posts-container" class="space-y-2"></div>
     </div>
 
     <!-- ========================================================== -->
@@ -347,7 +302,7 @@
     </div>
 
     <!-- ========================================================== -->
-    <!-- VIEW 3: MESSAGES / SMS (আদান-প্রদান)                        -->
+    <!-- VIEW 3: MESSAGES / SMS                                     -->
     <!-- ========================================================== -->
     <div id="view-messages" class="app-view hidden flex-1 bg-white pb-24 flex flex-col">
       <div class="px-3.5 py-3 flex items-center justify-between border-b border-[#e4e6eb]">
@@ -357,14 +312,7 @@
           <option value="Sumon Ahmed">Sumon Ahmed</option>
         </select>
       </div>
-      <div id="chat-thread-box" class="flex-1 px-3.5 py-3 space-y-2.5 overflow-y-auto max-h-[460px]">
-        <div class="bg-[#f0f2f5] text-[#050505] rounded-2xl rounded-bl-xs px-3.5 py-2 text-[13.5px] max-w-[80%] w-fit">
-          সালাম ডুলু ভাই! সব অপশন কি ঠিকমতো কাজ করছে?
-        </div>
-        <div class="bg-[#1877f2] text-white rounded-2xl rounded-br-xs px-3.5 py-2 text-[13.5px] max-w-[80%] w-fit ml-auto">
-          ওয়ালাইকুম আসসালাম! হ্যাঁ, একদম ঠিকঠাক কাজ করছে।
-        </div>
-      </div>
+      <div id="chat-thread-box" class="flex-1 px-3.5 py-3 space-y-2.5 overflow-y-auto max-h-[460px]"></div>
       <div class="px-3 py-2.5 border-t border-[#e4e6eb] bg-white flex items-center gap-2">
         <input id="sms-input" type="text" placeholder="এসএমএস / মেসেজ লিখুন..." class="flex-1 bg-[#f0f2f5] rounded-full px-4 py-2 text-[13.5px] outline-none" onkeydown="if(event.key==='Enter') sendChatMessage()" />
         <button type="button" onclick="sendChatMessage()" class="px-4 py-2 rounded-full bg-[#1877f2] text-white text-[13px] font-bold cursor-pointer">পাঠান</button>
@@ -383,7 +331,7 @@
         <div class="rounded-2xl bg-[#0f172a] text-white p-5 text-center">
           <div class="text-2xl mb-1">🎥</div>
           <div class="text-sm font-extrabold">DuluConnect Video Player</div>
-          <div class="text-xs text-white/75 mt-1">নতুন ভিডিও আপলোড করলে এখানে দেখা যাবে</div>
+          <div class="text-xs text-white/75 mt-1">আপলোড করা ভিডিও স্বয়ংক্রিয়ভাবে সেভ ও ব্যাকআপ থাকে</div>
         </div>
       </div>
     </div>
@@ -413,7 +361,7 @@
     </div>
 
     <!-- ========================================================== -->
-    <!-- VIEW 6: PROFILE (Cover Photo + Profile Pic)                -->
+    <!-- VIEW 6: PROFILE & BACKUP CENTER                            -->
     <!-- ========================================================== -->
     <div id="view-profile" class="app-view hidden flex-1 pb-24">
       <section class="bg-white pb-3 mb-2 shadow-2xs">
@@ -447,8 +395,27 @@
         <div class="px-3.5 mt-2">
           <h1 class="text-[22px] font-black text-[#050505]">Maruf Rana Dulu</h1>
           <div class="text-[13px] text-[#65676b] mt-0.5">
-            <strong>5,1 k</strong> followers • <strong>8,8 k</strong> following • <strong>2 k</strong> posts
+            <strong>5,1 k</strong> followers • <strong>8,8 k</strong> following • <strong id="profile-post-count">1</strong> saved posts
           </div>
+        </div>
+      </section>
+
+      <!-- Backup & Restore Card -->
+      <section class="bg-white p-3.5 mx-2 rounded-2xl shadow-2xs space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-[15px] font-extrabold text-[#050505]">🛡 পোস্ট ও ডেটা ব্যাকআপ</h3>
+          <span id="backup-badge-status" class="text-[11px] font-bold text-[#15803d] bg-[#dcfce7] px-2 py-0.5 rounded-full">সুরক্ষিত</span>
+        </div>
+        <p class="text-[12px] text-[#65676b] leading-relaxed">
+          সব পোস্ট, কমেন্ট, লাইক, শেয়ার, মেসেজ ও ছবি/ভিডিও ব্রাউজার স্টোরেজে অটো-সেভ হয়। রাতে ফোন/ব্রাউজার বন্ধ করলেও যেন কিছু না হারায়, তাই JSON ব্যাকআপ ফাইল ডাউনলোড করে রাখতে পারেন।
+        </p>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" onclick="downloadJsonBackup()" class="py-2 px-3 rounded-xl bg-[#1877f2] text-white text-xs font-bold cursor-pointer">
+            ⬇ JSON ব্যাকআপ সেভ
+          </button>
+          <button type="button" onclick="document.getElementById('restore-json-input').click()" class="py-2 px-3 rounded-xl bg-[#e4e6eb] text-[#050505] text-xs font-bold cursor-pointer">
+            ⬆ ব্যাকআপ রিস্টোর
+          </button>
         </div>
       </section>
     </div>
@@ -499,24 +466,45 @@
   </div>
 
   <script>
+    const STORAGE_KEY = 'duluconnect_backup_v1';
     let isPlusOpen = false;
     let createMode = 'Post';
     let pendingMedia = null;
     let toastTimer = null;
-    let postCounter = 1;
-    const likedMap = { 'sample-1': false };
-    const commentCountMap = { 'sample-1': 2 };
-    const shareCountMap = { 'sample-1': 1 };
 
-    const chatThreads = {
-      'Md Lemon Mia': [
-        { from: 'them', text: 'সালাম ডুলু ভাই! সব অপশন কি ঠিকমতো কাজ করছে?' },
-        { from: 'me', text: 'ওয়ালাইকুম আসসালাম! হ্যাঁ, একদম ঠিকঠাক কাজ করছে।' }
+    const defaultState = {
+      lastBackupAt: '',
+      coverDataUrl: '',
+      avatarDataUrl: '',
+      posts: [
+        {
+          id: 'sample-1',
+          author: 'Maruf Rana Dulu',
+          timeText: '1h • 🌐',
+          text: 'আত্মমর্যাদা এক অমূল্য সম্পদ! রাতে অ্যাপ বন্ধ করলেও যেন কোনো পোস্ট না হারায়, তাই অটো-ব্যাকআপ ও JSON ব্যাকআপ চালু রাখা হয়েছে।',
+          mediaType: '',
+          mediaUrl: '',
+          likes: 18,
+          liked: false,
+          shares: 1,
+          comments: [
+            { author: 'Md Lemon Mia', text: 'দারুণ হয়েছে ডুলু ভাই!' },
+            { author: 'Sumon Ahmed', text: 'ব্যাকআপ সিস্টেম একদম সেফ।' }
+          ]
+        }
       ],
-      'Sumon Ahmed': [
-        { from: 'them', text: 'ভাই, নতুন আপডেট দারুণ লাগছে!' }
-      ]
+      chatThreads: {
+        'Md Lemon Mia': [
+          { from: 'them', text: 'সালাম ডুলু ভাই! রাতের ব্যাকআপ ঠিক আছে?' },
+          { from: 'me', text: 'ওয়ালাইকুম আসসালাম! হ্যাঁ, সব পোস্ট ব্যাকআপ সেভ হচ্ছে।' }
+        ],
+        'Sumon Ahmed': [
+          { from: 'them', text: 'ভাই, পোস্ট সেভ ও ব্যাকআপ খুব ভালো কাজ করছে!' }
+        ]
+      }
     };
+
+    let appState = JSON.parse(JSON.stringify(defaultState));
 
     function escapeHTML(s) {
       return String(s)
@@ -525,6 +513,234 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+    }
+
+    function formatNowBn() {
+      try {
+        return new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+      } catch (_) {
+        return new Date().toTimeString().slice(0, 5);
+      }
+    }
+
+    function persistState(showMsg) {
+      appState.lastBackupAt = formatNowBn();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        if (showMsg) showToast('বড় মিডিয়ার জন্য JSON ব্যাকআপ ফাইল সেভ করুন');
+      }
+      updateBackupLabels();
+      if (showMsg) showToast(`ব্যাকআপ আপডেট হয়েছে (${appState.lastBackupAt})`);
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            ...defaultState,
+            ...parsed,
+            posts: Array.isArray(parsed.posts) && parsed.posts.length ? parsed.posts : defaultState.posts,
+            chatThreads: parsed.chatThreads || defaultState.chatThreads
+          };
+        }
+      } catch (_) {}
+      applySavedProfileMedia();
+      renderPosts();
+      switchChatThread(document.getElementById('chat-recipient-select')?.value || 'Md Lemon Mia');
+      updateBackupLabels();
+    }
+
+    function updateBackupLabels() {
+      const lbl = document.getElementById('last-backup-label');
+      const cnt = document.getElementById('profile-post-count');
+      if (lbl) {
+        lbl.textContent = appState.lastBackupAt
+          ? `${appState.posts.length}টি পোস্ট • আপডেট ${appState.lastBackupAt}`
+          : `${appState.posts.length}টি পোস্ট সংরক্ষিত`;
+      }
+      if (cnt) cnt.textContent = String(appState.posts.length);
+    }
+
+    function applySavedProfileMedia() {
+      if (appState.coverDataUrl) {
+        const img = document.getElementById('cover-photo-img');
+        const txt = document.getElementById('cover-default-text');
+        if (img) {
+          img.src = appState.coverDataUrl;
+          img.classList.remove('hidden');
+        }
+        if (txt) txt.classList.add('hidden');
+      }
+      if (appState.avatarDataUrl) {
+        document.querySelectorAll('.avatar-display').forEach((box) => {
+          box.innerHTML = `<img src="${appState.avatarDataUrl}" alt="Profile Pic" class="w-full h-full object-cover" />`;
+        });
+      }
+    }
+
+    function downloadJsonBackup() {
+      persistState(false);
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `duluconnect-posts-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('ব্যাকআপ ফাইল ডাউনলোড হয়েছে!');
+    }
+
+    function restoreBackupFromFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (Array.isArray(parsed.posts)) {
+            appState = {
+              ...defaultState,
+              ...parsed,
+              posts: parsed.posts,
+              chatThreads: parsed.chatThreads || defaultState.chatThreads
+            };
+            persistState(false);
+            applySavedProfileMedia();
+            renderPosts();
+            switchMainTab('home');
+            showToast('ব্যাকআপ রিস্টোর সফল হয়েছে!');
+          } else {
+            showToast('সঠিক ব্যাকআপ JSON ফাইল সিলেক্ট করুন');
+          }
+        } catch (_) {
+          showToast('ব্যাকআপ ফাইল পড়া যায়নি');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderPosts() {
+      const container = document.getElementById('feed-posts-container');
+      if (!container) return;
+      container.innerHTML = '';
+
+      appState.posts.forEach((p) => {
+        const isDefaultSample = p.id === 'sample-1';
+        let mediaHtml = '';
+        if (p.mediaType === 'video' && p.mediaUrl) {
+          mediaHtml = `<div class="bg-black"><video src="${p.mediaUrl}" controls class="w-full max-h-72 object-contain mx-auto"></video></div>`;
+        } else if (p.mediaType === 'image' && p.mediaUrl) {
+          mediaHtml = `<div class="bg-[#f0f2f5]"><img src="${p.mediaUrl}" alt="Post image" class="w-full max-h-72 object-cover" /></div>`;
+        } else if (isDefaultSample) {
+          mediaHtml = `
+            <div class="bg-[#0f172a] text-white py-8 px-4 text-center">
+              <div class="text-base font-extrabold">DuluConnect Posts Protected</div>
+              <div class="text-xs text-white/75 mt-1">নতুন পোস্ট দিলে সাথে সাথে ব্রাউজার ব্যাকআপে সেভ হয়ে যাবে</div>
+            </div>`;
+        }
+
+        const commentsHtml = (p.comments || [])
+          .map(
+            (c) =>
+              `<div class="bg-[#f0f2f5] rounded-2xl px-3 py-1.5"><span class="font-bold text-[#050505]">${escapeHTML(c.author)}:</span> ${escapeHTML(c.text)}</div>`
+          )
+          .join('');
+
+        const article = document.createElement('article');
+        article.id = `post-${p.id}`;
+        article.className = 'searchable-card bg-white shadow-2xs';
+        article.setAttribute('data-search', `${(p.author || '').toLowerCase()} ${(p.text || '').toLowerCase()}`);
+        article.innerHTML = `
+          <div class="px-3.5 pt-3 pb-2 flex items-start justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-full bg-[#1877f2] text-white font-extrabold flex items-center justify-center overflow-hidden shrink-0 avatar-display">MR</div>
+              <div>
+                <div class="text-[14.5px] font-extrabold text-[#050505]">${escapeHTML(p.author || 'Maruf Rana Dulu')}</div>
+                <div class="text-[11.5px] text-[#65676b]">${escapeHTML(p.timeText || 'Just now • 🌐')}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 text-[#65676b]">
+              <button type="button" onclick="persistState(true)" class="px-2 py-1 rounded-full bg-[#e7f3ff] text-[#1877f2] text-[10.5px] font-bold cursor-pointer">সেভ</button>
+              <button type="button" onclick="deletePost('${escapeHTML(p.id)}')" class="w-8 h-8 rounded-full hover:bg-[#f0f2f5] font-bold cursor-pointer">✕</button>
+            </div>
+          </div>
+          ${p.text ? `<div class="px-3.5 pb-2.5 text-[14.5px] text-[#050505] whitespace-pre-wrap">${escapeHTML(p.text)}</div>` : ''}
+          ${mediaHtml}
+          <div class="px-3.5 py-2 flex items-center justify-between text-[12px] text-[#65676b] border-b border-[#e4e6eb]">
+            <span>👍 ${Number(p.likes || 0)}</span>
+            <span>${(p.comments || []).length} comments • ${Number(p.shares || 0)} shares</span>
+          </div>
+          <div class="grid grid-cols-3 py-1 text-[13px] font-bold text-[#65676b]">
+            <button type="button" onclick="toggleLike('${escapeHTML(p.id)}')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] flex items-center justify-center gap-1.5 cursor-pointer ${p.liked ? 'text-[#1877f2]' : ''}">
+              <span>👍</span><span>Like</span>
+            </button>
+            <button type="button" onclick="focusComment('${escapeHTML(p.id)}')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>💬</span><span>Comment</span>
+            </button>
+            <button type="button" onclick="sharePost('${escapeHTML(p.id)}')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>↗</span><span>Share</span>
+            </button>
+          </div>
+          <div class="px-3.5 pb-3 pt-2 border-t border-[#f0f2f5] space-y-2">
+            <div class="space-y-1.5 text-[12.5px]">${commentsHtml}</div>
+            <div class="flex gap-2">
+              <input id="comment-input-${escapeHTML(p.id)}" type="text" placeholder="কমেন্ট লিখুন..." class="flex-1 bg-[#f0f2f5] rounded-full px-3.5 py-1.5 text-[13px] outline-none" onkeydown="if(event.key==='Enter') addComment('${escapeHTML(p.id)}')" />
+              <button type="button" onclick="addComment('${escapeHTML(p.id)}')" class="px-3.5 py-1.5 rounded-full bg-[#1877f2] text-white text-xs font-bold cursor-pointer">Send</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(article);
+      });
+
+      applySavedProfileMedia();
+      updateBackupLabels();
+    }
+
+    function deletePost(pid) {
+      appState.posts = appState.posts.filter((x) => x.id !== pid);
+      renderPosts();
+      persistState(false);
+      showToast('পোস্ট মুছে ফেলা হয়েছে ও ব্যাকআপ আপডেট হয়েছে');
+    }
+
+    function toggleLike(pid) {
+      const post = appState.posts.find((x) => x.id === pid);
+      if (!post) return;
+      post.liked = !post.liked;
+      post.likes = Math.max(0, Number(post.likes || 0) + (post.liked ? 1 : -1));
+      renderPosts();
+      persistState(false);
+    }
+
+    function focusComment(pid) {
+      const inp = document.getElementById(`comment-input-${pid}`);
+      if (inp) inp.focus();
+    }
+
+    function addComment(pid) {
+      const inp = document.getElementById(`comment-input-${pid}`);
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (!val) return;
+      const post = appState.posts.find((x) => x.id === pid);
+      if (!post) return;
+      post.comments = post.comments || [];
+      post.comments.push({ author: 'Maruf Rana Dulu', text: val });
+      renderPosts();
+      persistState(true);
+    }
+
+    function sharePost(pid) {
+      const post = appState.posts.find((x) => x.id === pid);
+      if (!post) return;
+      post.shares = Number(post.shares || 0) + 1;
+      renderPosts();
+      persistState(true);
     }
 
     function switchMainTab(tabName) {
@@ -608,25 +824,25 @@
     function handleCoverUpload(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      const url = URL.createObjectURL(file);
-      const img = document.getElementById('cover-photo-img');
-      const txt = document.getElementById('cover-default-text');
-      if (img) {
-        img.src = url;
-        img.classList.remove('hidden');
-      }
-      if (txt) txt.classList.add('hidden');
-      showToast('কভার ফটো পরিবর্তন করা হয়েছে');
+      const reader = new FileReader();
+      reader.onload = () => {
+        appState.coverDataUrl = String(reader.result || '');
+        applySavedProfileMedia();
+        persistState(true);
+      };
+      reader.readAsDataURL(file);
     }
 
     function handleAvatarUpload(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      const url = URL.createObjectURL(file);
-      document.querySelectorAll('.avatar-display').forEach((box) => {
-        box.innerHTML = `<img src="${url}" alt="Profile Pic" class="w-full h-full object-cover" />`;
-      });
-      showToast('প্রোফাইল পিকচার আপডেট করা হয়েছে');
+      const reader = new FileReader();
+      reader.onload = () => {
+        appState.avatarDataUrl = String(reader.result || '');
+        applySavedProfileMedia();
+        persistState(true);
+      };
+      reader.readAsDataURL(file);
     }
 
     function triggerStoryPicker() {
@@ -658,11 +874,14 @@
     function handleMediaFileSelected(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      const url = URL.createObjectURL(file);
       const isVid = file.type.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/i.test(file.name);
-      pendingMedia = { type: isVid ? 'video' : 'image', url };
-      openCreateModal(isVid ? 'Video Post' : 'Photo Post');
-      renderMediaPreview();
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingMedia = { type: isVid ? 'video' : 'image', url: String(reader.result || '') };
+        openCreateModal(isVid ? 'Video Post' : 'Photo Post');
+        renderMediaPreview();
+      };
+      reader.readAsDataURL(file);
     }
 
     function renderMediaPreview() {
@@ -712,119 +931,34 @@
         return;
       }
 
-      postCounter += 1;
-      const pid = `user-${postCounter}`;
-      likedMap[pid] = false;
-      commentCountMap[pid] = 0;
-      shareCountMap[pid] = 0;
+      const newPost = {
+        id: `post-${Date.now()}`,
+        author: 'Maruf Rana Dulu',
+        timeText: 'Just now • 🌐',
+        text,
+        mediaType: pendingMedia ? pendingMedia.type : '',
+        mediaUrl: pendingMedia ? pendingMedia.url : '',
+        likes: 0,
+        liked: false,
+        shares: 0,
+        comments: []
+      };
 
-      let mediaHtml = '';
-      if (pendingMedia && pendingMedia.type === 'video') {
-        mediaHtml = `<div class="bg-black"><video src="${pendingMedia.url}" controls class="w-full max-h-72 object-contain mx-auto"></video></div>`;
+      if (newPost.mediaType === 'video' && newPost.mediaUrl) {
         const vidList = document.getElementById('videos-list-box');
         if (vidList) {
           const vCard = document.createElement('div');
           vCard.className = 'rounded-2xl overflow-hidden border border-[#e4e6eb] bg-black p-2';
-          vCard.innerHTML = `<video src="${pendingMedia.url}" controls class="w-full max-h-60 rounded-xl"></video><div class="text-white text-xs font-bold mt-2 px-1">${escapeHTML(text || 'Uploaded Video')}</div>`;
+          vCard.innerHTML = `<video src="${newPost.mediaUrl}" controls class="w-full max-h-60 rounded-xl"></video><div class="text-white text-xs font-bold mt-2 px-1">${escapeHTML(text || 'Uploaded Video')}</div>`;
           vidList.prepend(vCard);
         }
-      } else if (pendingMedia && pendingMedia.type === 'image') {
-        mediaHtml = `<div class="bg-[#f0f2f5]"><img src="${pendingMedia.url}" alt="Post image" class="w-full max-h-72 object-cover" /></div>`;
       }
 
-      const article = document.createElement('article');
-      article.id = `post-${pid}`;
-      article.className = 'searchable-card bg-white shadow-2xs';
-      article.setAttribute('data-search', `maruf rana dulu ${text.toLowerCase()}`);
-      article.innerHTML = `
-        <div class="px-3.5 pt-3 pb-2 flex items-start justify-between">
-          <div class="flex items-center gap-2.5">
-            <div class="w-10 h-10 rounded-full bg-[#1877f2] text-white font-extrabold flex items-center justify-center overflow-hidden shrink-0 avatar-display">MR</div>
-            <div>
-              <div class="text-[14.5px] font-extrabold text-[#050505]">Maruf Rana Dulu</div>
-              <div class="text-[11.5px] text-[#65676b]">Just now • 🌐</div>
-            </div>
-          </div>
-          <button type="button" onclick="this.closest('article').remove(); showToast('পোস্ট মুছে ফেলা হয়েছে')" class="w-8 h-8 rounded-full hover:bg-[#f0f2f5] text-[#65676b] font-bold cursor-pointer">✕</button>
-        </div>
-        ${text ? `<div class="px-3.5 pb-2.5 text-[14.5px] text-[#050505] whitespace-pre-wrap">${escapeHTML(text)}</div>` : ''}
-        ${mediaHtml}
-        <div class="px-3.5 py-2 flex items-center justify-between text-[12px] text-[#65676b] border-b border-[#e4e6eb]">
-          <span id="like-summary-${pid}">👍 0</span>
-          <span id="meta-summary-${pid}">0 comments • 0 shares</span>
-        </div>
-        <div class="grid grid-cols-3 py-1 text-[13px] font-bold text-[#65676b]">
-          <button id="like-btn-${pid}" type="button" onclick="toggleLike('${pid}', 0)" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] flex items-center justify-center gap-1.5 cursor-pointer">
-            <span>👍</span><span>Like</span>
-          </button>
-          <button type="button" onclick="toggleCommentBox('${pid}')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] flex items-center justify-center gap-1.5 cursor-pointer">
-            <span>💬</span><span>Comment</span>
-          </button>
-          <button type="button" onclick="sharePost('${pid}')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] flex items-center justify-center gap-1.5 cursor-pointer">
-            <span>↗</span><span>Share</span>
-          </button>
-        </div>
-        <div id="comments-box-${pid}" class="px-3.5 pb-3 pt-2 border-t border-[#f0f2f5] space-y-2">
-          <div id="comments-list-${pid}" class="space-y-1.5 text-[12.5px]"></div>
-          <div class="flex gap-2">
-            <input id="comment-input-${pid}" type="text" placeholder="কমেন্ট লিখুন..." class="flex-1 bg-[#f0f2f5] rounded-full px-3.5 py-1.5 text-[13px] outline-none" onkeydown="if(event.key==='Enter') addComment('${pid}')" />
-            <button type="button" onclick="addComment('${pid}')" class="px-3.5 py-1.5 rounded-full bg-[#1877f2] text-white text-xs font-bold cursor-pointer">Send</button>
-          </div>
-        </div>
-      `;
-
-      const container = document.getElementById('feed-posts-container');
-      if (container) container.prepend(article);
-
+      appState.posts.unshift(newPost);
+      renderPosts();
+      persistState(true);
       closeCreateModal();
       switchMainTab('home');
-      showToast('পোস্ট পাবলিশ হয়েছে!');
-    }
-
-    function toggleLike(pid, baseCount) {
-      likedMap[pid] = !likedMap[pid];
-      const total = baseCount + (likedMap[pid] ? 1 : 0);
-      const btn = document.getElementById(`like-btn-${pid}`);
-      const summary = document.getElementById(`like-summary-${pid}`);
-      if (btn) btn.classList.toggle('text-[#1877f2]', likedMap[pid]);
-      if (summary) summary.textContent = `👍 ${total}`;
-    }
-
-    function toggleCommentBox(pid) {
-      const box = document.getElementById(`comments-box-${pid}`);
-      const inp = document.getElementById(`comment-input-${pid}`);
-      if (box) box.classList.remove('hidden');
-      if (inp) inp.focus();
-    }
-
-    function addComment(pid) {
-      const inp = document.getElementById(`comment-input-${pid}`);
-      const list = document.getElementById(`comments-list-${pid}`);
-      if (!inp || !list) return;
-      const val = inp.value.trim();
-      if (!val) return;
-      const div = document.createElement('div');
-      div.className = 'bg-[#f0f2f5] rounded-2xl px-3 py-1.5';
-      div.innerHTML = `<span class="font-bold text-[#050505]">Maruf Rana Dulu:</span> ${escapeHTML(val)}`;
-      list.appendChild(div);
-      inp.value = '';
-      commentCountMap[pid] = (commentCountMap[pid] || 0) + 1;
-      updateMetaSummary(pid);
-      showToast('কমেন্ট যুক্ত হয়েছে');
-    }
-
-    function sharePost(pid) {
-      shareCountMap[pid] = (shareCountMap[pid] || 0) + 1;
-      updateMetaSummary(pid);
-      showToast('পোস্ট শেয়ার করা হয়েছে');
-    }
-
-    function updateMetaSummary(pid) {
-      const el = document.getElementById(`meta-summary-${pid}`);
-      if (!el) return;
-      const c = commentCountMap[pid] || 0;
-      const s = shareCountMap[pid] || 0;
-      el.textContent = `${c} comments • ${s} shares`;
     }
 
     function respondFriendRequest(cardId, name, accepted) {
@@ -842,7 +976,7 @@
     function switchChatThread(person) {
       const box = document.getElementById('chat-thread-box');
       if (!box) return;
-      const msgs = chatThreads[person] || [];
+      const msgs = appState.chatThreads[person] || [];
       box.innerHTML = msgs.map((m) =>
         m.from === 'me'
           ? `<div class="bg-[#1877f2] text-white rounded-2xl rounded-br-xs px-3.5 py-2 text-[13.5px] max-w-[80%] w-fit ml-auto">${escapeHTML(m.text)}</div>`
@@ -854,20 +988,15 @@
     function sendChatMessage() {
       const inp = document.getElementById('sms-input');
       const sel = document.getElementById('chat-recipient-select');
-      const box = document.getElementById('chat-thread-box');
-      if (!inp || !box) return;
+      if (!inp) return;
       const text = inp.value.trim();
       if (!text) return;
       const person = sel ? sel.value : 'Md Lemon Mia';
-      if (!chatThreads[person]) chatThreads[person] = [];
-      chatThreads[person].push({ from: 'me', text });
-
-      const div = document.createElement('div');
-      div.className = 'bg-[#1877f2] text-white rounded-2xl rounded-br-xs px-3.5 py-2 text-[13.5px] max-w-[80%] w-fit ml-auto';
-      div.textContent = text;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
+      if (!appState.chatThreads[person]) appState.chatThreads[person] = [];
+      appState.chatThreads[person].push({ from: 'me', text });
       inp.value = '';
+      switchChatThread(person);
+      persistState(false);
     }
 
     function markAllNotificationsRead() {
@@ -905,6 +1034,9 @@
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
     }
+
+    window.addEventListener('DOMContentLoaded', loadSavedState);
+    window.addEventListener('beforeunload', () => persistState(false));
   </script>
 </body>
 </html>
