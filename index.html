@@ -3,24 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#1877f2" />
-  <title>DuluConnect</title>
+  <meta name="theme-color" content="#b87d14" />
+  <title>DuluConnect — Royal Gold Edition</title>
   <style>
     :root {
-      --bg: #f0f2f5;
-      --surface: #ffffff;
-      --surface-soft: #f7f8fa;
-      --text: #050505;
-      --muted: #65676b;
-      --primary: #1877f2;
-      --primary-hover: #166fe5;
-      --primary-soft: #e7f3ff;
-      --border: #dadde1;
-      --danger: #e41e3f;
-      --success: #31a24c;
-      --warn: #f59e0b;
-      --shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-      --radius: 10px;
+      --bg: #f8f4ea;
+      --bg-pattern: radial-gradient(circle at 12% 8%, rgba(212, 155, 38, 0.14), transparent 36%),
+                    radial-gradient(circle at 88% 18%, rgba(180, 118, 16, 0.10), transparent 40%),
+                    #f8f4ea;
+      --surface: #fffdf9;
+      --surface-elevated: #ffffff;
+      --surface-soft: #f4ecda;
+      --text: #241a04;
+      --muted: #6c5518;
+      --primary: #b87d14;
+      --primary-2: #e0a32e;
+      --primary-hover: #97640b;
+      --primary-soft: rgba(212, 155, 38, 0.16);
+      --border: #e5cf96;
+      --border-strong: #cfa951;
+      --danger: #dc2626;
+      --success: #15803d;
+      --gold-deep: #7a4906;
+      --gold-glow: 0 10px 26px rgba(168, 114, 15, 0.12);
+      --shadow: 0 4px 16px rgba(122, 73, 6, 0.07);
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    body.dark-mode {
+      --bg: #120e05;
+      --bg-pattern: radial-gradient(circle at 15% 10%, rgba(234, 179, 8, 0.12), transparent 38%),
+                    radial-gradient(circle at 85% 20%, rgba(180, 120, 20, 0.09), transparent 42%),
+                    #120e05;
+      --surface: #1e1707;
+      --surface-elevated: #271e09;
+      --surface-soft: #2d230b;
+      --text: #fdf6dc;
+      --muted: #d7bc6e;
+      --primary: #eab308;
+      --primary-2: #facc15;
+      --primary-hover: #fde047;
+      --primary-soft: rgba(234, 179, 8, 0.16);
+      --border: #47360f;
+      --border-strong: #6b5116;
+      --danger: #f87171;
+      --success: #4ade80;
+      --gold-deep: #fde68a;
+      --gold-glow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
     }
 
     * {
@@ -31,50 +62,77 @@
     html, body {
       margin: 0;
       padding: 0;
-      background: var(--bg);
+      background: var(--bg-pattern);
+      background-attachment: fixed;
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", Arial, sans-serif;
       overflow-x: hidden;
+      transition: background-color 0.22s ease, color 0.22s ease;
     }
 
     body {
       padding-bottom: 96px;
     }
 
-    /* Sticky Top Header (FB Style) */
+    /* Sticky Glass Topbar */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 60;
-      background: var(--surface);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+      box-shadow: 0 4px 18px rgba(122, 73, 6, 0.06);
     }
 
     .topbar-inner {
-      max-width: 780px;
+      max-width: 840px;
       margin: 0 auto;
-      padding: 8px 12px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
 
     .brand-wrap {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       min-width: 0;
     }
 
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary-2) 0%, var(--primary) 55%, #854d0e 100%);
+      color: #fff;
+      font-weight: 900;
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(184, 125, 20, 0.32);
+      flex-shrink: 0;
+    }
+
     .brand {
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--primary);
-      letter-spacing: -0.5px;
+      font-size: 21px;
+      font-weight: 850;
+      background: linear-gradient(135deg, var(--gold-deep) 0%, var(--primary) 50%, var(--primary-2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.4px;
       cursor: pointer;
       user-select: none;
+    }
+
+    body.dark-mode .brand {
+      background: linear-gradient(135deg, #fde68a 0%, #eab308 60%, #facc15 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .top-actions {
@@ -85,13 +143,12 @@
     }
 
     .icon-btn {
-      width: 37px;
-      height: 37px;
-      border-radius: 50%;
-      border: none;
-      background: #e4e6eb;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--surface-soft);
       color: var(--text);
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -99,20 +156,27 @@
       cursor: pointer;
       position: relative;
       flex-shrink: 0;
+      border: 1px solid var(--border);
+      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
     }
 
     .icon-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.94);
     }
 
     .badge-count {
       position: absolute;
-      top: -3px;
-      right: -3px;
+      top: -4px;
+      right: -4px;
       background: var(--danger);
       color: #fff;
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 800;
       min-width: 17px;
       height: 17px;
       border-radius: 999px;
@@ -120,34 +184,41 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.35);
     }
 
     .search-row {
-      max-width: 780px;
+      max-width: 840px;
       margin: 0 auto;
-      padding: 0 12px 8px;
+      padding: 0 14px 9px;
       display: flex;
-      gap: 6px;
+      gap: 8px;
       align-items: center;
     }
 
     .search-input {
       flex: 1;
-      border: none;
-      background: #f0f2f5;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
       border-radius: 999px;
-      padding: 8px 14px;
+      padding: 9px 16px;
       font-size: 14px;
       outline: none;
       color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
     }
 
     .filter-pill-row {
-      max-width: 780px;
+      max-width: 840px;
       margin: 0 auto;
-      padding: 0 12px 8px;
+      padding: 0 14px 10px;
       display: flex;
-      gap: 6px;
+      gap: 7px;
       overflow-x: auto;
       scrollbar-width: none;
     }
@@ -159,36 +230,46 @@
     .filter-chip {
       border: 1px solid var(--border);
       background: var(--surface);
-      color: var(--text);
+      color: var(--muted);
       border-radius: 999px;
-      padding: 5px 11px;
+      padding: 6px 13px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .filter-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
     }
 
     .filter-chip.active {
-      background: var(--primary-soft);
-      color: var(--primary);
+      background: linear-gradient(135deg, rgba(224, 163, 46, 0.22), rgba(184, 125, 20, 0.14));
+      color: var(--gold-deep);
       border-color: var(--primary);
+      box-shadow: 0 2px 8px rgba(184, 125, 20, 0.15);
     }
 
-    /* Navigation Tabs */
+    body.dark-mode .filter-chip.active {
+      color: #fde68a;
+    }
+
     .tabs-bar {
-      max-width: 780px;
+      max-width: 840px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      border-top: 1px solid #f0f2f5;
+      grid-template-columns: repeat(5, 1fr);
+      border-top: 1px solid var(--border);
       background: var(--surface);
     }
 
     .tab-btn {
       border: none;
       background: transparent;
-      padding: 10px 4px;
-      font-size: 13px;
+      padding: 11px 4px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--muted);
       cursor: pointer;
@@ -198,11 +279,18 @@
       justify-content: center;
       gap: 4px;
       position: relative;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
     }
 
     .tab-btn.active {
-      color: var(--primary);
+      color: var(--gold-deep);
       border-bottom-color: var(--primary);
+      background: linear-gradient(180deg, transparent 0%, var(--primary-soft) 100%);
+    }
+
+    body.dark-mode .tab-btn.active {
+      color: #fde68a;
     }
 
     .tab-pill {
@@ -215,35 +303,41 @@
       line-height: 1.3;
     }
 
-    /* Main Container */
+    /* Main Layout & Cards */
     .container {
-      max-width: 780px;
+      max-width: 840px;
       margin: 0 auto;
-      padding: 10px 10px 32px;
+      padding: 14px 12px 36px;
     }
 
     .card {
       background: var(--surface);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      padding: 12px;
-      margin-bottom: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
-    /* Composer */
+    .card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--gold-glow);
+    }
+
     .composer-top {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
     }
 
     .avatar {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary-2) 0%, #854d0e 100%);
       color: #fff;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 15px;
       display: inline-flex;
       align-items: center;
@@ -251,6 +345,7 @@
       flex-shrink: 0;
       overflow: hidden;
       position: relative;
+      border: 2px solid var(--border-strong);
     }
 
     .avatar img {
@@ -260,11 +355,11 @@
     }
 
     .online-dot {
-      width: 10px;
-      height: 10px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
       background: var(--success);
-      border: 2px solid #fff;
+      border: 2px solid var(--surface);
       position: absolute;
       right: 0;
       bottom: 0;
@@ -273,91 +368,111 @@
     .composer-trigger {
       flex: 1;
       text-align: left;
-      border: none;
-      background: #f0f2f5;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
       color: var(--muted);
       border-radius: 999px;
-      padding: 10px 14px;
+      padding: 10px 16px;
       font-size: 14px;
       cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .composer-trigger:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--text);
     }
 
     .composer-actions {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px solid #ebedf0;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
     }
 
-    @media (max-width: 500px) {
+    @media (max-width: 520px) {
       .composer-actions {
         grid-template-columns: repeat(2, 1fr);
       }
     }
 
     .soft-btn {
-      border: none;
-      background: #f0f2f5;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
       color: var(--text);
-      padding: 8px 8px;
-      border-radius: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
+      transition: all 0.14s ease;
     }
 
     .soft-btn:hover {
-      background: #e4e6eb;
+      border-color: var(--primary);
+      background: var(--primary-soft);
     }
 
     .primary-btn {
-      border: none;
-      background: var(--primary);
+      border: 1px solid rgba(122, 73, 6, 0.25);
+      background: linear-gradient(135deg, var(--primary-2) 0%, var(--primary) 65%, #9a630c 100%);
       color: #fff;
-      padding: 8px 13px;
-      border-radius: 8px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(184, 125, 20, 0.25);
+      transition: transform 0.12s ease, filter 0.14s ease;
     }
 
     .primary-btn:hover {
-      background: var(--primary-hover);
+      filter: brightness(1.05);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.97);
     }
 
     .secondary-btn {
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--surface-soft);
       color: var(--text);
-      padding: 7px 11px;
-      border-radius: 8px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .secondary-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--primary-soft);
     }
 
     .danger-btn {
       border: none;
-      background: #ffeef0;
+      background: rgba(220, 38, 38, 0.13);
       color: var(--danger);
-      padding: 7px 11px;
-      border-radius: 8px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
 
-    /* Stories */
     .section-title {
       font-size: 15px;
-      font-weight: 700;
-      margin: 0 0 10px;
+      font-weight: 800;
+      margin: 0 0 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -365,9 +480,10 @@
       flex-wrap: wrap;
     }
 
+    /* Stories */
     .stories-row {
       display: flex;
-      gap: 8px;
+      gap: 10px;
       overflow-x: auto;
       padding-bottom: 4px;
       scrollbar-width: none;
@@ -378,29 +494,51 @@
     }
 
     .story-card {
-      min-width: 112px;
-      max-width: 112px;
-      height: 174px;
-      border-radius: 12px;
+      min-width: 118px;
+      max-width: 118px;
+      height: 184px;
+      border-radius: 14px;
       position: relative;
       overflow: hidden;
       flex-shrink: 0;
       cursor: pointer;
-      background: linear-gradient(160deg, #1877f2 0%, #0b2545 100%);
+      background: linear-gradient(160deg, var(--primary-2) 0%, #5c3708 100%);
       color: #fff;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 8px;
+      padding: 9px;
       box-shadow: var(--shadow);
+      border: 1px solid var(--border-strong);
+      transition: transform 0.16s ease;
+    }
+
+    .story-card:hover {
+      transform: translateY(-2px);
     }
 
     .story-card.create-story {
-      background: var(--surface-soft);
+      background: linear-gradient(180deg, var(--surface-soft) 0%, var(--primary-soft) 100%);
       color: var(--text);
-      border: 1px solid var(--border);
-      justify-content: flex-end;
+      border: 1.5px dashed var(--border-strong);
+      justify-content: center;
+      align-items: center;
       text-align: center;
+    }
+
+    .story-plus-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary-2), var(--primary));
+      color: #fff;
+      font-size: 24px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+      box-shadow: 0 4px 10px rgba(184, 125, 20, 0.3);
     }
 
     .story-card img.story-bg {
@@ -416,7 +554,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.08) 45%, rgba(0,0,0,0.76) 100%);
+      background: linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.08) 45%, rgba(0,0,0,0.82) 100%);
       z-index: 0;
       pointer-events: none;
     }
@@ -431,7 +569,7 @@
       text-shadow: 0 1px 3px rgba(0,0,0,0.85);
       font-size: 12px;
       font-weight: 700;
-      line-height: 1.25;
+      line-height: 1.28;
       word-break: break-word;
     }
 
@@ -439,23 +577,24 @@
       position: relative;
       z-index: 1;
       display: inline-block;
-      background: rgba(24, 119, 242, 0.92);
+      background: rgba(184, 125, 20, 0.94);
       color: #fff;
       font-size: 10px;
-      font-weight: 700;
-      padding: 2px 6px;
+      font-weight: 800;
+      padding: 2px 7px;
       border-radius: 999px;
       align-self: flex-start;
+      border: 1px solid rgba(255, 255, 255, 0.25);
     }
 
     .story-preview-box {
       width: 100%;
       height: 190px;
-      border-radius: 10px;
+      border-radius: var(--radius-sm);
       overflow: hidden;
       position: relative;
       display: none;
-      background: #111;
+      background: #171206;
     }
 
     .story-preview-box img {
@@ -465,13 +604,13 @@
       display: block;
     }
 
-    /* Post Card */
+    /* Posts */
     .post-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .post-author-wrap {
@@ -483,7 +622,7 @@
 
     .post-author {
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 800;
       line-height: 1.2;
     }
 
@@ -494,33 +633,39 @@
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
     .privacy-tag {
-      background: #f0f2f5;
-      color: var(--muted);
-      padding: 1px 7px;
+      background: var(--surface-soft);
+      color: var(--gold-deep);
+      padding: 1px 8px;
       border-radius: 999px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
+      border: 1px solid var(--border);
+    }
+
+    body.dark-mode .privacy-tag {
+      color: #fde68a;
     }
 
     .post-text {
       font-size: 14.5px;
-      line-height: 1.48;
+      line-height: 1.55;
       white-space: pre-wrap;
       word-break: break-word;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .post-media {
       width: 100%;
       max-height: 440px;
       object-fit: cover;
-      border-radius: 8px;
-      margin-bottom: 8px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
       display: block;
+      border: 1px solid var(--border);
     }
 
     .post-stats {
@@ -529,98 +674,141 @@
       align-items: center;
       font-size: 12.5px;
       color: var(--muted);
-      padding: 6px 2px;
-      border-top: 1px solid #ebedf0;
-      border-bottom: 1px solid #ebedf0;
+      padding: 8px 4px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
       gap: 8px;
       flex-wrap: wrap;
+    }
+
+    .reaction-picker {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .react-mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .react-mini-btn:hover {
+      transform: scale(1.12);
+      border-color: var(--primary);
     }
 
     .post-buttons {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
-      padding-top: 4px;
+      gap: 5px;
+      padding-top: 6px;
     }
 
     .post-action-btn {
-      border: none;
+      border: 1px solid transparent;
       background: transparent;
       color: var(--muted);
       font-size: 12.5px;
       font-weight: 700;
       padding: 8px 4px;
-      border-radius: 6px;
+      border-radius: 8px;
       cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .post-action-btn:hover {
+      background: var(--surface-soft);
+      color: var(--text);
     }
 
     .post-action-btn.liked {
-      color: var(--primary);
+      color: var(--gold-deep);
       background: var(--primary-soft);
+      border-color: var(--border);
+    }
+
+    body.dark-mode .post-action-btn.liked {
+      color: #fde68a;
     }
 
     .post-action-btn.saved-active {
       color: var(--success);
-      background: #e9f7ef;
+      background: rgba(21, 128, 61, 0.13);
     }
 
     .comments-box {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid #f0f2f5;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
     }
 
     .comment-item {
-      background: #f0f2f5;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 7px 10px;
-      margin-bottom: 6px;
+      padding: 8px 11px;
+      margin-bottom: 7px;
       font-size: 13px;
     }
 
     .comment-author {
       font-weight: 700;
       margin-right: 6px;
+      color: var(--gold-deep);
+    }
+
+    body.dark-mode .comment-author {
+      color: #fde68a;
     }
 
     .comment-form {
       display: flex;
-      gap: 6px;
+      gap: 7px;
       margin-top: 6px;
     }
 
     .comment-input {
       flex: 1;
       border: 1px solid var(--border);
-      background: #f7f8fa;
+      background: var(--surface-soft);
+      color: var(--text);
       border-radius: 999px;
-      padding: 7px 12px;
+      padding: 8px 14px;
       font-size: 13px;
       outline: none;
     }
 
-    /* Friends Grid */
+    .comment-input:focus {
+      border-color: var(--primary);
+    }
+
+    /* Grids & Cards */
     .friends-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
     }
 
-    @media (max-width: 500px) {
+    @media (max-width: 520px) {
       .friends-grid {
         grid-template-columns: 1fr;
       }
     }
 
     .person-card {
-      border: 1px solid #ebedf0;
-      border-radius: 10px;
-      padding: 10px;
-      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface-soft);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
 
     .person-top {
@@ -631,19 +819,19 @@
 
     .person-name {
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 800;
       line-height: 1.25;
     }
 
     .person-sub {
       font-size: 12px;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
     .person-actions {
       display: flex;
-      gap: 6px;
+      gap: 7px;
       flex-wrap: wrap;
     }
 
@@ -652,14 +840,31 @@
       min-width: 0;
     }
 
+    .market-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold-deep);
+      background: var(--primary-soft);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-top: 6px;
+    }
+
+    body.dark-mode .market-badge {
+      color: #fde68a;
+    }
+
     /* Profile */
     .cover-box {
-      height: 168px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #1877f2, #0d47a1);
+      height: 176px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary-2) 0%, var(--primary) 48%, #6b3e07 100%);
       position: relative;
       overflow: hidden;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border-strong);
     }
 
     .cover-box img {
@@ -674,14 +879,15 @@
       right: 10px;
       top: 10px;
       z-index: 2;
-      background: rgba(255, 255, 255, 0.94);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
+      background: rgba(255, 253, 249, 0.94);
+      color: #241a04;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 6px 11px;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.14);
     }
 
     .profile-head {
@@ -690,7 +896,7 @@
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .profile-identity {
@@ -702,31 +908,37 @@
     }
 
     .profile-head .avatar {
-      width: 68px;
-      height: 68px;
-      font-size: 23px;
-      border: 3px solid #fff;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      width: 70px;
+      height: 70px;
+      font-size: 24px;
+      border: 3px solid var(--surface);
+      box-shadow: 0 4px 12px rgba(133, 77, 14, 0.28);
     }
 
     .stats-strip {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 480px) {
+      .stats-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
 
     .stat-box {
       background: var(--surface-soft);
-      border: 1px solid #ebedf0;
-      border-radius: 10px;
-      padding: 9px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
       text-align: center;
     }
 
     .stat-num {
-      font-size: 16px;
-      font-weight: 800;
+      font-size: 17px;
+      font-weight: 900;
       color: var(--primary);
     }
 
@@ -734,22 +946,30 @@
       font-size: 11.5px;
       color: var(--muted);
       margin-top: 2px;
+      font-weight: 600;
     }
 
     .quick-tiles {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .quick-tile {
-      border: 1px solid #ebedf0;
+      border: 1px solid var(--border);
       background: var(--surface-soft);
-      border-radius: 10px;
-      padding: 10px;
+      border-radius: 12px;
+      padding: 11px;
       text-align: left;
       cursor: pointer;
+      color: var(--text);
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .quick-tile:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
     }
 
     .quick-tile strong {
@@ -768,30 +988,36 @@
 
     .form-grid {
       display: grid;
-      gap: 8px;
+      gap: 9px;
     }
 
     .field-input, .field-textarea, .field-select {
       width: 100%;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 11px;
+      border-radius: 10px;
+      padding: 9px 12px;
       font-size: 13.5px;
       font-family: inherit;
-      background: #fff;
+      background: var(--surface-soft);
       color: var(--text);
+      outline: none;
+    }
+
+    .field-input:focus, .field-textarea:focus, .field-select:focus {
+      border-color: var(--primary);
     }
 
     .field-textarea {
-      min-height: 82px;
+      min-height: 84px;
       resize: vertical;
     }
 
-    /* Drawers (Chat & Notifications) */
+    /* Drawers & Modals */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(18, 14, 5, 0.58);
+      backdrop-filter: blur(4px);
       z-index: 80;
       display: none;
       justify-content: flex-end;
@@ -808,11 +1034,12 @@
       background: var(--surface);
       display: flex;
       flex-direction: column;
-      box-shadow: -4px 0 18px rgba(0,0,0,0.18);
+      box-shadow: -6px 0 24px rgba(0,0,0,0.25);
+      border-left: 1px solid var(--border);
     }
 
     .drawer-header {
-      padding: 12px 14px;
+      padding: 13px 15px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -822,18 +1049,18 @@
 
     .chat-threads {
       display: flex;
-      gap: 6px;
+      gap: 7px;
       overflow-x: auto;
-      padding: 8px 12px;
-      border-bottom: 1px solid #f0f2f5;
-      background: #f7f8fa;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-soft);
     }
 
     .thread-chip {
       border: 1px solid var(--border);
-      background: #fff;
+      background: var(--surface);
       color: var(--text);
-      padding: 6px 10px;
+      padding: 6px 11px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
@@ -842,7 +1069,7 @@
     }
 
     .thread-chip.active {
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary-2) 0%, var(--primary) 100%);
       color: #fff;
       border-color: var(--primary);
     }
@@ -854,29 +1081,29 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      background: #f0f2f5;
+      background: var(--bg);
     }
 
     .msg-bubble {
       max-width: 78%;
-      padding: 8px 12px;
-      border-radius: 14px;
+      padding: 9px 13px;
+      border-radius: 15px;
       font-size: 13.5px;
-      line-height: 1.38;
+      line-height: 1.4;
       word-break: break-word;
     }
 
     .msg-bubble.me {
       align-self: flex-end;
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary-2) 0%, var(--primary) 100%);
       color: #fff;
     }
 
     .msg-bubble.them {
       align-self: flex-start;
-      background: #fff;
+      background: var(--surface);
       color: var(--text);
-      border: 1px solid #e4e6eb;
+      border: 1px solid var(--border);
     }
 
     .chat-input-bar {
@@ -884,7 +1111,7 @@
       border-top: 1px solid var(--border);
       display: flex;
       gap: 8px;
-      background: #fff;
+      background: var(--surface);
     }
 
     .notif-list {
@@ -897,27 +1124,28 @@
     }
 
     .notif-item {
-      border: 1px solid #ebedf0;
+      border: 1px solid var(--border);
       background: var(--surface-soft);
-      border-radius: 10px;
-      padding: 10px;
+      border-radius: 11px;
+      padding: 10px 12px;
       font-size: 13px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 8px;
+      cursor: pointer;
     }
 
     .notif-item.unread {
       background: var(--primary-soft);
-      border-color: #bddcff;
+      border-color: var(--primary);
     }
 
-    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(18, 14, 5, 0.62);
+      backdrop-filter: blur(4px);
       z-index: 90;
       display: none;
       align-items: center;
@@ -935,9 +1163,10 @@
       max-height: 88vh;
       overflow-y: auto;
       background: var(--surface);
-      border-radius: 12px;
-      padding: 14px;
-      box-shadow: 0 8px 28px rgba(0,0,0,0.22);
+      border-radius: 14px;
+      padding: 15px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+      border: 1px solid var(--border-strong);
     }
 
     .modal-header {
@@ -946,10 +1175,9 @@
       justify-content: space-between;
       padding-bottom: 10px;
       margin-bottom: 12px;
-      border-bottom: 1px solid #ebedf0;
+      border-bottom: 1px solid var(--border);
     }
 
-    /* Toast */
     .toast-host {
       position: fixed;
       left: 50%;
@@ -966,13 +1194,14 @@
     }
 
     .toast-item {
-      background: rgba(24, 25, 26, 0.94);
-      color: #fff;
-      padding: 9px 15px;
+      background: rgba(36, 26, 4, 0.96);
+      color: #fef6dc;
+      border: 1px solid var(--border-strong);
+      padding: 9px 16px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.28);
       text-align: center;
       line-height: 1.3;
     }
@@ -980,17 +1209,22 @@
     .empty-state {
       text-align: center;
       color: var(--muted);
-      padding: 20px 12px;
+      padding: 22px 12px;
       font-size: 13.5px;
     }
 
     .status-pill {
       font-size: 11px;
       font-weight: 700;
-      color: var(--success);
-      background: #e9f7ef;
-      padding: 3px 8px;
+      color: var(--gold-deep);
+      background: var(--primary-soft);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
       border-radius: 999px;
+    }
+
+    body.dark-mode .status-pill {
+      color: #fde68a;
     }
   </style>
 </head>
@@ -998,10 +1232,12 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-wrap">
+        <div class="brand-mark">D</div>
         <div class="brand" onclick="switchTab('home')">DuluConnect</div>
       </div>
       <div class="top-actions">
         <span class="status-pill" id="saveBadge">Saved (IDB)</span>
+        <button class="icon-btn" id="themeToggleBtn" title="ডার্ক/লাইট মোড" onclick="toggleDarkMode()">🌙</button>
         <button class="icon-btn" title="নতুন পোস্ট" onclick="openPostModal()">+</button>
         <button class="icon-btn" title="নোটিফিকেশন" onclick="openNotifDrawer()">
           🔔
@@ -1019,7 +1255,7 @@
         type="search"
         id="searchInput"
         class="search-input"
-        placeholder="DuluConnect-এ পোস্ট, বন্ধু, স্টোরি বা ঠিকানা খুঁজুন..."
+        placeholder="DuluConnect-এ পোস্ট, বন্ধু, গ্রুপ, মার্কেট বা ঠিকানা খুঁজুন..."
         oninput="renderCurrentTab()"
       />
     </div>
@@ -1037,19 +1273,18 @@
         👥 ফ্রেন্ডস
         <span class="tab-pill" id="reqTabPill" style="display:none;">0</span>
       </button>
-      <button class="tab-btn" id="tab-chat" onclick="switchTab('chat')">✉️ চ্যাট</button>
+      <button class="tab-btn" id="tab-chat" onclick="openChatDrawer()">💬 চ্যাট</button>
       <button class="tab-btn" id="tab-profile" onclick="switchTab('profile')">👤 প্রোফাইল</button>
+      <button class="tab-btn" id="tab-menu" onclick="switchTab('menu')">☰ মেনু</button>
     </nav>
   </header>
 
   <main class="container" id="mainContent"></main>
 
-  <!-- Hidden File Inputs -->
   <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" onchange="handleProfileImageUpload(event, 'avatar')" />
   <input type="file" id="coverFileInput" accept="image/*" style="display:none;" onchange="handleProfileImageUpload(event, 'cover')" />
   <input type="file" id="restoreJsonInput" accept="application/json,.json" style="display:none;" onchange="importBackupJson(event)" />
 
-  <!-- Chat Drawer -->
   <div class="drawer-backdrop" id="chatDrawer" onclick="handleBackdropClick(event, 'chatDrawer', closeChatDrawer)">
     <div class="drawer-panel">
       <div class="drawer-header">
@@ -1068,7 +1303,6 @@
     </div>
   </div>
 
-  <!-- Notifications Drawer -->
   <div class="drawer-backdrop" id="notifDrawer" onclick="handleBackdropClick(event, 'notifDrawer', closeNotifDrawer)">
     <div class="drawer-panel">
       <div class="drawer-header">
@@ -1085,7 +1319,6 @@
     </div>
   </div>
 
-  <!-- Post Create / Edit Modal -->
   <div class="modal-backdrop" id="postModal" onclick="handleBackdropClick(event, 'postModal', closePostModal)">
     <div class="modal-card">
       <div class="modal-header">
@@ -1116,7 +1349,6 @@
     </div>
   </div>
 
-  <!-- Story Modal -->
   <div class="modal-backdrop" id="storyModal" onclick="handleBackdropClick(event, 'storyModal', closeStoryModal)">
     <div class="modal-card">
       <div class="modal-header">
@@ -1133,9 +1365,9 @@
         </div>
         <input type="text" id="storyTextInput" class="field-input" placeholder="স্টোরির লেখা বা ক্যাপশন" />
         <select id="storyBgSelect" class="field-select">
-          <option value="linear-gradient(160deg, #1877f2 0%, #0b2545 100%)">নীল গ্রেডিয়েন্ট</option>
-          <option value="linear-gradient(160deg, #11998e 0%, #38ef7d 100%)">সবুজ গ্রেডিয়েন্ট</option>
-          <option value="linear-gradient(160deg, #8e2de2 0%, #4a00e0 100%)">বেগুনি গ্রেডিয়েন্ট</option>
+          <option value="linear-gradient(160deg, #e0a32e 0%, #5c3708 100%)">রয়্যাল গোল্ড গ্রেডিয়েন্ট</option>
+          <option value="linear-gradient(160deg, #eab308 0%, #854d0e 100%)">ব্রাইট গোল্ড গ্রেডিয়েন্ট</option>
+          <option value="linear-gradient(160deg, #b45309 0%, #241a04 100%)">অ্যান্টিক ব্রোঞ্জ গ্রেডিয়েন্ট</option>
         </select>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
           <button type="button" class="secondary-btn" onclick="closeStoryModal()">বাতিল</button>
@@ -1145,17 +1377,54 @@
     </div>
   </div>
 
-  <!-- Story View Modal -->
   <div class="modal-backdrop" id="storyViewModal" onclick="handleBackdropClick(event, 'storyViewModal', closeStoryViewModal)">
     <div class="modal-card" id="storyViewCard"></div>
+  </div>
+
+  <div class="modal-backdrop" id="groupModal" onclick="handleBackdropClick(event, 'groupModal', closeGroupModal)">
+    <div class="modal-card">
+      <div class="modal-header">
+        <strong style="font-size:16px;">নতুন গ্রুপ তৈরি করুন</strong>
+        <button class="secondary-btn" onclick="closeGroupModal()">✕</button>
+      </div>
+      <form class="form-grid" onsubmit="submitNewGroup(event)">
+        <input type="text" id="groupNameInput" class="field-input" placeholder="গ্রুপের নাম" required />
+        <input type="text" id="groupDescInput" class="field-input" placeholder="গ্রুপের সংক্ষিপ্ত বিবরণ" required />
+        <input type="text" id="groupLocInput" class="field-input" placeholder="এলাকা / লোকেশন" />
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+          <button type="button" class="secondary-btn" onclick="closeGroupModal()">বাতিল</button>
+          <button type="submit" class="primary-btn">গ্রুপ তৈরি করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="marketModal" onclick="handleBackdropClick(event, 'marketModal', closeMarketModal)">
+    <div class="modal-card">
+      <div class="modal-header">
+        <strong style="font-size:16px;">মার্কেটপ্লেসে পণ্য লিস্ট করুন</strong>
+        <button class="secondary-btn" onclick="closeMarketModal()">✕</button>
+      </div>
+      <form class="form-grid" onsubmit="submitNewMarketItem(event)">
+        <input type="text" id="marketTitleInput" class="field-input" placeholder="পণ্যের নাম" required />
+        <input type="text" id="marketPriceInput" class="field-input" placeholder="দাম (যেমন: ৳১,২০০ বা ফ্রি)" required />
+        <input type="text" id="marketLocInput" class="field-input" placeholder="লোকেশন (যেমন: লালমনিরহাট সদর)" />
+        <textarea id="marketDescInput" class="field-textarea" placeholder="পণ্যের বিবরণ..."></textarea>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+          <button type="button" class="secondary-btn" onclick="closeMarketModal()">বাতিল</button>
+          <button type="submit" class="primary-btn">লিস্ট করুন</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <div class="toast-host" id="toastHost" aria-live="polite"></div>
 
   <script>
     (function () {
-      const STORAGE_KEY = "DULUCONNECT_FB_STATE_V2";
+      const STORAGE_KEY = "DULUCONNECT_FB_STATE_V3";
       const LEGACY_KEYS = [
+        "DULUCONNECT_FB_STATE_V2",
         "DULUCONNECT_FB_STATE_V1",
         "DULUCONNECT_STATE_V7",
         "DULUCONNECT_STATE_V6",
@@ -1185,6 +1454,7 @@
       }
 
       const DEFAULT_STATE = {
+        darkMode: false,
         profile: {
           name: "DuluConnect",
           bio: "DuluConnect সোশ্যাল ফিড • লালমনিরহাট সদর",
@@ -1198,7 +1468,7 @@
             author: "DuluConnect",
             text: "লালমনিরহাট সদর",
             tag: "NEW",
-            bg: "linear-gradient(160deg, #1877f2 0%, #0d47a1 100%)",
+            bg: "linear-gradient(160deg, #e0a32e 0%, #5c3708 100%)",
             imageUrl: "",
             time: "আজ"
           },
@@ -1207,7 +1477,7 @@
             author: "Md Lemon mia",
             text: "Story 1 • লালমনিরহাট সদর",
             tag: "1",
-            bg: "linear-gradient(160deg, #0f2027 0%, #203a43 50%, #2c5364 100%)",
+            bg: "linear-gradient(160deg, #eab308 0%, #854d0e 100%)",
             imageUrl: "",
             time: "২ ঘণ্টা আগে"
           }
@@ -1239,7 +1509,10 @@
             id: "sug-1",
             name: "sumonmia",
             location: "লালমনিরহাট সদর",
-            quote: "Delete negative people\nAccept your mistake\nforget your past\nRestart your life",
+            quote: "Delete negative people
+Accept your mistake
+forget your past
+Restart your life",
             badge: "Restart"
           },
           {
@@ -1250,6 +1523,42 @@
             badge: "Connect"
           }
         ],
+        groups: [
+          {
+            id: "grp-1",
+            name: "লালমনিরহাট কমিউনিটি",
+            desc: "স্থানীয় খবর, সাহায্য ও আড্ডার গ্রুপ",
+            location: "লালমনিরহাট সদর",
+            members: 128,
+            joined: true
+          },
+          {
+            id: "grp-2",
+            name: "আদিতমারী ও আশেপাশ",
+            desc: "এলাকার পরিচিতজনদের সংযোগ ও আপডেট",
+            location: "আদিতমারী",
+            members: 84,
+            joined: false
+          }
+        ],
+        marketItems: [
+          {
+            id: "mkt-1",
+            title: "HP ProBook ল্যাপটপ কেস ও অ্যাক্সেসরিজ",
+            price: "৳৮৫০",
+            location: "লালমনিরহাট সদর",
+            desc: "ভালো কন্ডিশনে আছে, সরাসরি দেখা করে নেওয়া যাবে।",
+            seller: "DuluConnect"
+          },
+          {
+            id: "mkt-2",
+            title: "স্কুটার ফোন হোল্ডার ও চার্জার সেট",
+            price: "৳৫৫০",
+            location: "আদিতমারী",
+            desc: "নতুন অবস্থায় রয়েছে।",
+            seller: "Md Lemon mia"
+          }
+        ],
         posts: [
           {
             id: "p-1",
@@ -1257,10 +1566,11 @@
             location: "লালমনিরহাট সদর",
             privacy: "পাবলিক",
             time: "এইমাত্র",
-            text: "DuluConnect-এ স্বাগতম! স্টোরি, পোস্ট এডিট/সেভ, লাইক, কমেন্ট, ফ্রেন্ডস, চ্যাট, নোটিফিকেশন ও প্রোফাইল সব ফিচার এখন প্রস্তুত।",
+            text: "DuluConnect-এ স্বাগতম! নতুন রয়্যাল গোল্ড ডিজাইন, স্টোরি, পোস্ট এডিট/সেভ, রিঅ্যাকশন, কমেন্ট, ফ্রেন্ডস, গ্রুপস, মার্কেটপ্লেস, চ্যাট, ডার্ক মোড ও প্রোফাইল সব ফিচার এখন প্রস্তুত।",
             imageUrl: "",
             likes: 3,
             liked: false,
+            reaction: "👍",
             saved: false,
             comments: [
               { author: "sumonmia", text: "দারুণ হয়েছে!" }
@@ -1305,6 +1615,24 @@
         return "";
       }
 
+      function applyThemeClass() {
+        if (state && state.darkMode) {
+          document.body.classList.add("dark-mode");
+        } else {
+          document.body.classList.remove("dark-mode");
+        }
+        const btn = document.getElementById("themeToggleBtn");
+        if (btn) {
+          btn.textContent = state && state.darkMode ? "☀️" : "🌙";
+        }
+      }
+
+      async function toggleDarkMode() {
+        state.darkMode = !Boolean(state.darkMode);
+        applyThemeClass();
+        await saveState(state.darkMode ? "ডার্ক মোড চালু হয়েছে" : "লাইট মোড চালু হয়েছে");
+      }
+
       function addNotification(text) {
         state.notifications = state.notifications || [];
         state.notifications.unshift({
@@ -1337,7 +1665,7 @@
               author: sanitizeString(s.author, mergedProfile.name),
               text: sanitizeString(s.text, ""),
               tag: sanitizeString(s.tag, "Story"),
-              bg: sanitizeString(s.bg, "linear-gradient(160deg, #1877f2 0%, #0b2545 100%)"),
+              bg: sanitizeString(s.bg, "linear-gradient(160deg, #e0a32e 0%, #5c3708 100%)"),
               imageUrl: sanitizeUrl(s.imageUrl),
               time: sanitizeString(s.time, "এইমাত্র")
             }))
@@ -1371,6 +1699,28 @@
             }))
           : base.suggestions;
 
+        const mergedGroups = Array.isArray(parsed.groups)
+          ? parsed.groups.filter((g) => g && typeof g === "object").map((g, idx) => ({
+              id: sanitizeString(g.id, "grp-" + idx + "-" + Date.now()),
+              name: sanitizeString(g.name, "গ্রুপ"),
+              desc: sanitizeString(g.desc, ""),
+              location: sanitizeString(g.location, mergedProfile.location),
+              members: typeof g.members === "number" && g.members >= 0 ? g.members : 1,
+              joined: Boolean(g.joined)
+            }))
+          : base.groups;
+
+        const mergedMarket = Array.isArray(parsed.marketItems)
+          ? parsed.marketItems.filter((m) => m && typeof m === "object").map((m, idx) => ({
+              id: sanitizeString(m.id, "mkt-" + idx + "-" + Date.now()),
+              title: sanitizeString(m.title, "পণ্য"),
+              price: sanitizeString(m.price, "আলোচনা সাপেক্ষে"),
+              location: sanitizeString(m.location, mergedProfile.location),
+              desc: sanitizeString(m.desc, ""),
+              seller: sanitizeString(m.seller, mergedProfile.name)
+            }))
+          : base.marketItems;
+
         const mergedPosts = Array.isArray(parsed.posts) && parsed.posts.length
           ? parsed.posts.filter((post) => post && typeof post === "object").map((post, idx) => ({
               id: sanitizeString(post.id, "p-" + idx + "-" + Date.now()),
@@ -1382,6 +1732,7 @@
               imageUrl: sanitizeUrl(post.imageUrl),
               likes: typeof post.likes === "number" && post.likes >= 0 ? post.likes : 0,
               liked: Boolean(post.liked),
+              reaction: sanitizeString(post.reaction, "👍"),
               saved: Boolean(post.saved),
               comments: Array.isArray(post.comments)
                 ? post.comments.filter((c) => c && typeof c === "object").map((c) => ({
@@ -1419,11 +1770,14 @@
           : base.notifications;
 
         return {
+          darkMode: Boolean(parsed.darkMode),
           profile: mergedProfile,
           stories: mergedStories.length ? mergedStories : base.stories,
           requests: mergedRequests,
           friends: mergedFriends,
           suggestions: mergedSuggestions,
+          groups: mergedGroups,
+          marketItems: mergedMarket,
           posts: mergedPosts.length ? mergedPosts : base.posts,
           chats: mergedChats,
           notifications: mergedNotifications,
@@ -1471,8 +1825,8 @@
       }
 
       let state = loadStateSync();
+      applyThemeClass();
 
-      // Auto Image Resizer & Compressor (Canvas)
       function resizeImageFile(file, options = {}) {
         const maxWidth = options.maxWidth || 960;
         const maxHeight = options.maxHeight || 960;
@@ -1537,7 +1891,6 @@
         });
       }
 
-      // Dual Storage: IndexedDB + localStorage
       let idbBlocked = false;
 
       function openIdb() {
@@ -1614,6 +1967,7 @@
           const idbData = await readFromIdb();
           if (idbData && typeof idbData === "object") {
             state = mergeWithDefaults(idbData);
+            applyThemeClass();
             try {
               writeLocalSafe(STORAGE_KEY, JSON.stringify(state));
             } catch (_) {}
@@ -1709,7 +2063,8 @@
         const labels = {
           home: "হোম ট্যাব",
           friends: "ফ্রেন্ডস ট্যাব",
-          chat: "চ্যাট ট্যাব",
+          groups: "গ্রুপস ট্যাব",
+          market: "মার্কেটপ্লেস ট্যাব",
           profile: "প্রোফাইল ট্যাব"
         };
         showToast((labels[currentTab] || currentTab) + " খোলা হয়েছে");
@@ -1723,15 +2078,20 @@
           if (!state || typeof state !== "object") {
             state = deepCopy(DEFAULT_STATE);
           }
+          applyThemeClass();
           updateBadges();
           if (currentTab === "home") {
             renderHome(container);
           } else if (currentTab === "friends") {
             renderFriends(container);
-          } else if (currentTab === "chat") {
-            renderChatTab(container);
+          } else if (currentTab === "groups") {
+            renderGroups(container);
+          } else if (currentTab === "market") {
+            renderMarket(container);
           } else if (currentTab === "profile") {
             renderProfile(container);
+          } else if (currentTab === "menu") {
+            renderMenu(container);
           } else {
             renderHome(container);
           }
@@ -1794,13 +2154,13 @@
         const storiesHtml = `
           <div class="card">
             <div class="section-title">
-              <span>স্টোরিজ (${(state.stories || []).length})</span>
+              <span>✨ স্টোরিজ (${(state.stories || []).length})</span>
               <button class="secondary-btn" onclick="openStoryModal()">+ ছবি/স্টোরি দিন</button>
             </div>
             <div class="stories-row">
               <div class="story-card create-story" onclick="openStoryModal()">
-                <div style="font-size:26px;font-weight:800;color:var(--primary);margin-bottom:4px;">+</div>
-                <div style="font-size:12px;font-weight:700;">Create story</div>
+                <div class="story-plus-circle">+</div>
+                <div style="font-size:12px;font-weight:800;">Create story</div>
               </div>
               ${(state.stories || [])
                 .map(
@@ -1832,7 +2192,7 @@
               <button class="soft-btn" onclick="openPostModal()">🖼️ Photo</button>
               <button class="soft-btn" onclick="openStoryModal()">✨ স্টোরি</button>
               <button class="soft-btn" onclick="switchTab('friends')">👥 ফ্রেন্ডস</button>
-              <button class="soft-btn" onclick="openNotifDrawer()">🔔 নোটিফিকেশন</button>
+              <button class="soft-btn" onclick="openChatDrawer()">💬 চ্যাট</button>
             </div>
           </div>
         `;
@@ -1850,7 +2210,7 @@
                   (s) => `
                 <div class="person-card">
                   <div>
-                    <div style="background:#e7f3ff;border-radius:8px;padding:12px;margin-bottom:8px;min-height:86px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12.5px;font-weight:600;white-space:pre-line;">
+                    <div style="background:var(--primary-soft);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;min-height:86px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12.5px;font-weight:600;white-space:pre-line;">
                       ${escapeHtml(s.quote || s.name)}
                     </div>
                     <div class="person-name">${escapeHtml(s.name)}</div>
@@ -1875,6 +2235,7 @@
                 .map((post) => {
                   const isOwnPost = post.author === state.profile.name || post.author === "DuluConnect";
                   const postAvatar = isOwnPost ? state.profile.avatarUrl : "";
+                  const activeEmoji = post.reaction || "👍";
                   return `
             <div class="card">
               <div class="post-header">
@@ -1899,13 +2260,23 @@
               ${post.imageUrl ? `<img src="${escapeHtml(post.imageUrl)}" class="post-media" alt="Post photo" onerror="this.style.display='none'" />` : ""}
 
               <div class="post-stats">
-                <span>👍 ${post.likes || 0} লাইক</span>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span>${escapeHtml(activeEmoji)} ${post.likes || 0} রিঅ্যাকশন</span>
+                  <span class="reaction-picker">
+                    ${["👍", "❤️", "😂", "😮", "👏"]
+                      .map(
+                        (em) =>
+                          `<button type="button" class="react-mini-btn" onclick="setPostReaction('${escapeHtml(post.id)}', '${em}')">${em}</button>`
+                      )
+                      .join("")}
+                  </span>
+                </div>
                 <span>💬 ${(post.comments || []).length} কমেন্ট • ${post.saved ? "🔖 সেভড" : "আনসেভড"}</span>
               </div>
 
               <div class="post-buttons">
                 <button class="post-action-btn ${post.liked ? "liked" : ""}" onclick="toggleLike('${escapeHtml(post.id)}')">
-                  ${post.liked ? "👍 লাইকড" : "👍 লাইক"}
+                  ${post.liked ? `${escapeHtml(activeEmoji)} রিঅ্যাক্টেড` : `${escapeHtml(activeEmoji)} লাইক`}
                 </button>
                 <button class="post-action-btn" onclick="focusComment('${escapeHtml(post.id)}')">
                   💬 কমেন্ট
@@ -2058,48 +2429,234 @@
         `;
       }
 
-      function renderChatTab(container) {
+      function renderGroups(container) {
         const searchEl = document.getElementById("searchInput");
         const q = ((searchEl && searchEl.value) || "").trim().toLowerCase();
-        const list = (state.friends || []).filter(
-          (f) => !q || (f.name || "").toLowerCase().includes(q) || (f.location || "").toLowerCase().includes(q)
+        const groups = (state.groups || []).filter(
+          (g) =>
+            !q ||
+            (g.name || "").toLowerCase().includes(q) ||
+            (g.desc || "").toLowerCase().includes(q) ||
+            (g.location || "").toLowerCase().includes(q)
         );
 
         container.innerHTML = `
           <div class="card">
             <div class="section-title">
-              <span>মেসেজ ও চ্যাট (${list.length})</span>
-              <button class="primary-btn" onclick="openChatDrawer()">চ্যাট বক্স খুলুন</button>
+              <span>গ্রুপস (${groups.length})</span>
+              <button class="primary-btn" onclick="openGroupModal()">+ নতুন গ্রুপ</button>
             </div>
-            <p style="font-size:13.5px;color:var(--muted);margin-top:0;">
-              যেকোনো বন্ধুর পাশে চাপ দিয়ে সরাসরি চ্যাট শুরু করুন। আপনার মেসেজ ও অটো-রিপ্লাই সংরক্ষিত থাকে।
-            </p>
             ${
-              list.length > 0
+              groups.length > 0
                 ? `<div class="friends-grid">
-                    ${list
-                      .map((f) => {
-                        const msgs = (state.chats && state.chats[f.id]) || [];
-                        const lastMsg = msgs.length ? msgs[msgs.length - 1].text : "এখনো কোনো মেসেজ হয়নি";
-                        return `
-                          <div class="person-card">
-                            <div class="person-top">
-                              <div class="avatar">${escapeHtml(getInitials(f.name))}<span class="online-dot"></span></div>
-                              <div style="min-width:0;">
-                                <div class="person-name">${escapeHtml(f.name)}</div>
-                                <div class="person-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(lastMsg)}</div>
-                              </div>
-                            </div>
-                            <div class="person-actions">
-                              <button class="primary-btn" onclick="openChatDrawer('${escapeHtml(f.id)}')">চ্যাট খুলুন</button>
-                            </div>
-                          </div>
-                        `;
-                      })
+                    ${groups
+                      .map(
+                        (g) => `
+                      <div class="person-card">
+                        <div>
+                          <div class="person-name">👪 ${escapeHtml(g.name)}</div>
+                          <div class="person-sub">📍 ${escapeHtml(g.location || "লালমনিরহাট সদর")} • ${g.members || 1} সদস্য</div>
+                          <div style="font-size:13px;margin-top:6px;">${escapeHtml(g.desc || "")}</div>
+                        </div>
+                        <div class="person-actions">
+                          <button class="${g.joined ? "secondary-btn" : "primary-btn"}" onclick="toggleJoinGroup('${escapeHtml(g.id)}')">
+                            ${g.joined ? "✓ Joined" : "+ Join Group"}
+                          </button>
+                        </div>
+                      </div>
+                    `
+                      )
                       .join("")}
                   </div>`
-                : `<div class="empty-state">কোনো চ্যাট ফ্রেন্ড পাওয়া যায়নি</div>`
+                : `<div class="empty-state">কোনো গ্রুপ পাওয়া যায়নি।</div>`
             }
+          </div>
+        `;
+      }
+
+      function renderMarket(container) {
+        const searchEl = document.getElementById("searchInput");
+        const q = ((searchEl && searchEl.value) || "").trim().toLowerCase();
+        const items = (state.marketItems || []).filter(
+          (m) =>
+            !q ||
+            (m.title || "").toLowerCase().includes(q) ||
+            (m.desc || "").toLowerCase().includes(q) ||
+            (m.location || "").toLowerCase().includes(q)
+        );
+
+        container.innerHTML = `
+          <div class="card">
+            <div class="section-title">
+              <span>মার্কেটপ্লেস (${items.length})</span>
+              <button class="primary-btn" onclick="openMarketModal()">+ পণ্য বিক্রি করুন</button>
+            </div>
+            ${
+              items.length > 0
+                ? `<div class="friends-grid">
+                    ${items
+                      .map(
+                        (m) => `
+                      <div class="person-card">
+                        <div>
+                          <div class="person-name">🛍️ ${escapeHtml(m.title)}</div>
+                          <div class="market-badge">${escapeHtml(m.price || "")}</div>
+                          <div class="person-sub">📍 ${escapeHtml(m.location || "লালমনিরহাট সদর")} • বিক্রেতা: ${escapeHtml(m.seller || state.profile.name)}</div>
+                          <div style="font-size:13px;margin-top:6px;">${escapeHtml(m.desc || "")}</div>
+                        </div>
+                        <div class="person-actions">
+                          <button class="primary-btn" onclick="contactMarketSeller('${escapeHtml(m.id)}')">💬 মেসেজ</button>
+                          <button class="danger-btn" onclick="deleteMarketItem('${escapeHtml(m.id)}')">মুছুন</button>
+                        </div>
+                      </div>
+                    `
+                      )
+                      .join("")}
+                  </div>`
+                : `<div class="empty-state">মার্কেটপ্লেসে কোনো পণ্য নেই।</div>`
+            }
+          </div>
+        `;
+      }
+
+      function renderMenu(container) {
+        const savedCount = (state.posts || []).filter((p) => p.saved).length;
+        const myPostsCount = (state.posts || []).filter((p) => p.author === state.profile.name || p.author === "DuluConnect").length;
+        const joinedGroups = (state.groups || []).filter((g) => g.joined).length;
+        const unreadNotifs = (state.notifications || []).filter((n) => !n.read).length;
+        const reqCount = (state.requests || []).length;
+
+        container.innerHTML = `
+          <div class="card">
+            <div class="section-title">
+              <span>☰ মেনু</span>
+              <span class="status-pill">DuluConnect</span>
+            </div>
+
+            <div class="person-card" style="margin-bottom:14px;cursor:pointer;" onclick="switchTab('profile')">
+              <div class="person-top">
+                <div class="avatar">${renderAvatarInner(state.profile.name, state.profile.avatarUrl, true)}</div>
+                <div style="flex:1;min-width:0;">
+                  <div class="person-name">${escapeHtml(state.profile.name)}</div>
+                  <div class="person-sub">📍 ${escapeHtml(state.profile.location || "লালমনিরহাট সদর")} • আপনার প্রোফাইল ও তথ্য দেখুন</div>
+                </div>
+                <span class="status-pill">প্রোফাইল</span>
+              </div>
+            </div>
+
+            <div class="section-title" style="margin-top:4px;">
+              <span>⚡ শর্টকাট ও তৈরি করুন</span>
+            </div>
+            <div class="quick-tiles">
+              <button type="button" class="quick-tile" onclick="openPostModal()">
+                <div>✍️</div>
+                <strong>নতুন পোস্ট</strong>
+                <span>মনের কথা, লোকেশন বা ছবি শেয়ার করুন</span>
+              </button>
+              <button type="button" class="quick-tile" onclick="openStoryModal()">
+                <div>✨</div>
+                <strong>নতুন স্টোরি</strong>
+                <span>ছবি বা স্ট্যাটাস স্টোরি যুক্ত করুন</span>
+              </button>
+              <button type="button" class="quick-tile" onclick="openGroupModal()">
+                <div>➕</div>
+                <strong>নতুন গ্রুপ তৈরি</strong>
+                <span>কমিউনিটি বা আড্ডার গ্রুপ খুলুন</span>
+              </button>
+              <button type="button" class="quick-tile" onclick="openMarketModal()">
+                <div>🏷️</div>
+                <strong>পণ্য বিক্রি করুন</strong>
+                <span>মার্কেটপ্লেসে নতুন পণ্য লিস্ট করুন</span>
+              </button>
+            </div>
+
+            <div class="section-title" style="margin-top:8px;">
+              <span>🌐 কমিউনিটি ও অ্যাক্টিভিটি</span>
+            </div>
+            <div class="quick-tiles">
+              <button type="button" class="quick-tile" onclick="switchTab('friends')">
+                <div>👥</div>
+                <strong>ফ্রেন্ডস (${(state.friends || []).length})</strong>
+                <span>${reqCount > 0 ? reqCount + "টি নতুন ফ্রেন্ড রিকোয়েস্ট" : "বন্ধু তালিকা ও সাজেশন"}</span>
+              </button>
+              <button type="button" class="quick-tile" onclick="openChatDrawer()">
+                <div>💬</div>
+                <strong>চ্যাট / মেসেঞ্জার</strong>
+                <span>${state.unreadCount > 0 ? state.unreadCount + "টি অপঠিত মেসেজ" : "বন্ধুদের সাথে সরাসরি কথা বলুন"}</span>
+              </button>
+              <button type="button" class="quick-tile" onclick="switchTab('groups')">
+                <div>👪</div>
+                <strong>গ্রুপস (${(state.groups || []).length})</strong>
+                <span>${joinedGroups}টি গ্রুপে যুক্ত আছেন</span>
+              </button>
+              <button type="button" class="quick-tile" onclick="switchTab('market')">
+                <div>🛍️</div>
+                <strong>মার্কেটপ্লেস (${(state.marketItems || []).length})</strong>
+                <span>স্থানীয় পণ্য দেখুন ও মেসেজ করুন</span>
+              </button>
+              <button type="button" class="quick-tile" onclick="openNotifDrawer()">
+                <div>🔔</div>
+                <strong>নোটিফিকেশন</strong>
+                <span>${unreadNotifs > 0 ? unreadNotifs + "টি নতুন আপডেট" : "সব সাম্প্রতিক আপডেট দেখুন"}</span>
+              </button>
+              <button type="button" class="quick-tile" onclick="switchTab('home'); setFeedFilter('saved');">
+                <div>🔖</div>
+                <strong>সেভ করা পোস্ট (${savedCount})</strong>
+                <span>সংরক্ষিত পোস্টগুলো একসাথে দেখুন</span>
+              </button>
+              <button type="button" class="quick-tile" onclick="switchTab('home'); setFeedFilter('mine');">
+                <div>📝</div>
+                <strong>আমার পোস্ট (${myPostsCount})</strong>
+                <span>নিজের করা সব পোস্ট ফিল্টার করুন</span>
+              </button>
+              <button type="button" class="quick-tile" onclick="switchTab('home'); const s=document.getElementById('searchInput'); if(s){s.focus();s.scrollIntoView({behavior:'smooth'});}">
+                <div>🔍</div>
+                <strong>সার্চ ও এক্সপ্লোর</strong>
+                <span>পোস্ট, বন্ধু, গ্রুপ বা এলাকা খুঁজুন</span>
+              </button>
+            </div>
+
+            <div class="section-title" style="margin-top:8px;">
+              <span>⚙️ সেটিংস, থিম ও ডেটা ব্যাকআপ</span>
+            </div>
+            <div class="quick-tiles">
+              <button type="button" class="quick-tile" onclick="switchTab('profile')">
+                <div>🪪</div>
+                <strong>প্রোফাইল ও তথ্য এডিট</strong>
+                <span>নাম, বায়ো ও ঠিকানা পরিবর্তন করুন</span>
+              </button>
+              <button type="button" class="quick-tile" onclick="triggerAvatarUpload()">
+                <div>🖼️</div>
+                <strong>প্রোফাইল ছবি বদলান</strong>
+                <span>গ্যালারি থেকে নতুন ছবি সেট করুন</span>
+              </button>
+              <button type="button" class="quick-tile" onclick="triggerCoverUpload()">
+                <div>🌄</div>
+                <strong>কভার ফটো বদলান</strong>
+                <span>প্রোফাইলের কভার ছবি আপডেট করুন</span>
+              </button>
+              <button type="button" class="quick-tile" onclick="toggleDarkMode()">
+                <div>${state.darkMode ? "☀️" : "🌙"}</div>
+                <strong>${state.darkMode ? "লাইট মোড" : "ডার্ক মোড"}</strong>
+                <span>দিন/রাতের থিম পরিবর্তন করুন</span>
+              </button>
+              <button type="button" class="quick-tile" onclick="exportBackupJson()">
+                <div>⬇️</div>
+                <strong>ব্যাকআপ ডাউনলোড</strong>
+                <span>সব ডেটার JSON ফাইল সেভ করুন</span>
+              </button>
+              <button type="button" class="quick-tile" onclick="triggerRestoreJson()">
+                <div>📂</div>
+                <strong>ব্যাকআপ রিস্টোর</strong>
+                <span>JSON ফাইল থেকে আগের ডেটা আনুন</span>
+              </button>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border);">
+              <button type="button" class="secondary-btn" onclick="switchTab('home')">🏠 হোমে ফিরুন</button>
+              <button type="button" class="secondary-btn" onclick="switchTab('profile')">👤 প্রোফাইল সেটিংস</button>
+              <button type="button" class="danger-btn" onclick="resetAllData()">🗑️ সব ডেটা রিসেট</button>
+            </div>
           </div>
         `;
       }
@@ -2107,6 +2664,7 @@
       function renderProfile(container) {
         const myPosts = (state.posts || []).filter((p) => p.author === state.profile.name || p.author === "DuluConnect");
         const savedCount = (state.posts || []).filter((p) => p.saved).length;
+        const joinedGroups = (state.groups || []).filter((g) => g.joined).length;
 
         container.innerHTML = `
           <div class="card">
@@ -2137,6 +2695,10 @@
               <div class="stat-box">
                 <div class="stat-num">${(state.friends || []).length}</div>
                 <div class="stat-lbl">ফ্রেন্ডস</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-num">${joinedGroups}</div>
+                <div class="stat-lbl">গ্রুপস</div>
               </div>
               <div class="stat-box">
                 <div class="stat-num">${savedCount}</div>
@@ -2176,6 +2738,7 @@
               <input type="text" id="profLocInput" class="field-input" value="${escapeHtml(state.profile.location)}" />
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
                 <button type="submit" class="primary-btn">প্রোফাইল সেভ করুন</button>
+                <button type="button" class="secondary-btn" onclick="toggleDarkMode()">${state.darkMode ? "☀️ লাইট মোড" : "🌙 ডার্ক মোড"}</button>
                 <button type="button" class="danger-btn" onclick="resetAllData()">রিসেট</button>
               </div>
             </form>
@@ -2190,7 +2753,7 @@
                 ? myPosts
                     .map(
                       (p) => `
-                  <div class="comment-item" style="background:#f7f8fa;border:1px solid #ebedf0;">
+                  <div class="comment-item" style="border:1px solid var(--border);">
                     <div style="font-weight:700;font-size:12.5px;color:var(--muted);">${escapeHtml(p.time || "সম্প্রতি")} • ${escapeHtml(p.privacy || "পাবলিক")}</div>
                     <div style="margin-top:4px;">${escapeHtml(p.text || "(ছবি পোস্ট)")}</div>
                   </div>
@@ -2306,10 +2869,123 @@
         renderCurrentTab();
       }
 
+      async function toggleJoinGroup(groupId) {
+        const grp = (state.groups || []).find((g) => g.id === groupId);
+        if (!grp) return;
+        grp.joined = !grp.joined;
+        grp.members = Math.max(0, (grp.members || 0) + (grp.joined ? 1 : -1));
+        addNotification((grp.joined ? "আপনি যুক্ত হয়েছেন: " : "আপনি ত্যাগ করেছেন: ") + grp.name);
+        await saveState(grp.joined ? grp.name + " গ্রুপে যুক্ত হয়েছেন" : grp.name + " গ্রুপ থেকে বের হয়েছেন");
+        renderCurrentTab();
+      }
+
+      function openGroupModal() {
+        document.getElementById("groupNameInput").value = "";
+        document.getElementById("groupDescInput").value = "";
+        document.getElementById("groupLocInput").value = state.profile.location || "লালমনিরহাট সদর";
+        document.getElementById("groupModal").classList.add("open");
+      }
+
+      function closeGroupModal() {
+        document.getElementById("groupModal").classList.remove("open");
+      }
+
+      async function submitNewGroup(event) {
+        event.preventDefault();
+        const name = document.getElementById("groupNameInput").value.trim();
+        const desc = document.getElementById("groupDescInput").value.trim();
+        const location = document.getElementById("groupLocInput").value.trim() || state.profile.location;
+        if (!name) return;
+        state.groups = state.groups || [];
+        state.groups.unshift({
+          id: "grp-" + Date.now(),
+          name,
+          desc,
+          location,
+          members: 1,
+          joined: true
+        });
+        addNotification("নতুন গ্রুপ তৈরি করেছেন: " + name);
+        closeGroupModal();
+        await saveState("গ্রুপ তৈরি হয়েছে");
+        renderCurrentTab();
+      }
+
+      function openMarketModal() {
+        document.getElementById("marketTitleInput").value = "";
+        document.getElementById("marketPriceInput").value = "";
+        document.getElementById("marketLocInput").value = state.profile.location || "লালমনিরহাট সদর";
+        document.getElementById("marketDescInput").value = "";
+        document.getElementById("marketModal").classList.add("open");
+      }
+
+      function closeMarketModal() {
+        document.getElementById("marketModal").classList.remove("open");
+      }
+
+      async function submitNewMarketItem(event) {
+        event.preventDefault();
+        const title = document.getElementById("marketTitleInput").value.trim();
+        const price = document.getElementById("marketPriceInput").value.trim();
+        const location = document.getElementById("marketLocInput").value.trim() || state.profile.location;
+        const desc = document.getElementById("marketDescInput").value.trim();
+        if (!title || !price) return;
+        state.marketItems = state.marketItems || [];
+        state.marketItems.unshift({
+          id: "mkt-" + Date.now(),
+          title,
+          price,
+          location,
+          desc,
+          seller: state.profile.name
+        });
+        addNotification("মার্কেটপ্লেসে পণ্য লিস্ট করেছেন: " + title);
+        closeMarketModal();
+        await saveState("পণ্য লিস্ট করা হয়েছে");
+        renderCurrentTab();
+      }
+
+      async function deleteMarketItem(itemId) {
+        state.marketItems = (state.marketItems || []).filter((m) => m.id !== itemId);
+        await saveState("পণ্যটি সরানো হয়েছে");
+        renderCurrentTab();
+      }
+
+      function contactMarketSeller(itemId) {
+        const item = (state.marketItems || []).find((m) => m.id === itemId);
+        if (!item) return;
+        if (!state.friends.length) {
+          showToast("চ্যাট করতে আগে একজন ফ্রেন্ড যুক্ত করুন");
+          return;
+        }
+        const targetId = state.friends[0].id;
+        state.chats[targetId] = state.chats[targetId] || [];
+        state.chats[targetId].push({
+          from: "me",
+          text: "'" + item.title + "' (" + item.price + ") সম্পর্কে জানতে চাচ্ছি।",
+          time: new Date().toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" })
+        });
+        saveState();
+        openChatDrawer(targetId);
+      }
+
+      async function setPostReaction(postId, emoji) {
+        const post = state.posts.find((p) => p.id === postId);
+        if (!post) return;
+        post.reaction = emoji || "👍";
+        if (!post.liked) {
+          post.liked = true;
+          post.likes = (post.likes || 0) + 1;
+        }
+        await saveState(emoji + " রিঅ্যাকশন দেওয়া হয়েছে");
+        renderCurrentTab();
+      }
+
       async function toggleLike(postId) {
         const post = state.posts.find((p) => p.id === postId);
         if (!post) return;
         post.liked = !post.liked;
+        if (!post.reaction) post.reaction = "👍";
         post.likes = Math.max(0, (post.likes || 0) + (post.liked ? 1 : -1));
         await saveState(post.liked ? "লাইক দেওয়া হয়েছে" : "লাইক সরানো হয়েছে");
         renderCurrentTab();
@@ -2356,10 +3032,12 @@
           location: state.profile.location,
           privacy: "পাবলিক",
           time: "এইমাত্র",
-          text: "শেয়ার করা পোস্ট (" + original.author + "):\n" + (original.text || ""),
+          text: "শেয়ার করা পোস্ট (" + original.author + "):
+" + (original.text || ""),
           imageUrl: original.imageUrl || "",
           likes: 0,
           liked: false,
+          reaction: "👍",
           saved: false,
           comments: []
         };
@@ -2480,6 +3158,7 @@
           imageUrl: finalImg,
           likes: 0,
           liked: false,
+          reaction: "👍",
           saved: false,
           comments: []
         });
@@ -2533,7 +3212,7 @@
         const textEl = document.getElementById("storyTextInput");
         const bgEl = document.getElementById("storyBgSelect");
         const text = ((textEl && textEl.value) || "").trim();
-        const bg = (bgEl && bgEl.value) || "linear-gradient(160deg, #1877f2 0%, #0b2545 100%)";
+        const bg = (bgEl && bgEl.value) || "linear-gradient(160deg, #e0a32e 0%, #5c3708 100%)";
 
         if (!pendingStoryImageData && !text) {
           showToast("অনুগ্রহ করে গ্যালারি থেকে ছবি দিন অথবা স্টোরির লেখা লিখুন");
@@ -2564,7 +3243,7 @@
         card.innerHTML = `
           <div style="position:relative;overflow:hidden;border-radius:12px;padding:18px 16px;min-height:340px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:${escapeHtml(st.bg)};">
             ${st.imageUrl ? `<img src="${escapeHtml(st.imageUrl)}" alt="Story" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;" onerror="this.style.display='none'" />` : ""}
-            <div style="position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,0.35);padding:6px 10px;border-radius:8px;">
+            <div style="position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,0.38);padding:6px 10px;border-radius:8px;">
               <strong>${escapeHtml(st.author)}</strong>
               <div style="display:flex;gap:6px;">
                 <button class="danger-btn" onclick="deleteStory('${escapeHtml(st.id)}')">মুছুন</button>
@@ -2574,7 +3253,7 @@
             <div style="position:relative;z-index:1;font-size:18px;font-weight:800;text-align:center;margin:20px 0;text-shadow:0 1px 4px rgba(0,0,0,0.85);">
               ${escapeHtml(st.text || "")}
             </div>
-            <div style="position:relative;z-index:1;font-size:12px;opacity:0.92;background:rgba(0,0,0,0.35);padding:4px 10px;border-radius:8px;align-self:flex-start;">
+            <div style="position:relative;z-index:1;font-size:12px;opacity:0.92;background:rgba(0,0,0,0.38);padding:4px 10px;border-radius:8px;align-self:flex-start;">
               ${escapeHtml(st.time || "")}
             </div>
           </div>
@@ -2715,9 +3394,6 @@
         input.value = "";
         await saveState();
         renderChatDrawer();
-        if (currentTab === "chat") {
-          renderCurrentTab();
-        }
 
         setTimeout(async () => {
           if (!state.chats[targetId]) return;
@@ -2736,9 +3412,6 @@
           await saveState();
           if (document.getElementById("chatDrawer").classList.contains("open") && activeChatFriendId === targetId) {
             renderChatDrawer();
-          }
-          if (currentTab === "chat") {
-            renderCurrentTab();
           }
         }, 650);
       }
@@ -2782,6 +3455,7 @@
           try {
             const parsed = JSON.parse(String(reader.result || "{}"));
             state = mergeWithDefaults(parsed);
+            applyThemeClass();
             await saveState("ব্যাকআপ থেকে ডেটা রিস্টোর হয়েছে");
             renderCurrentTab();
           } catch (_) {
@@ -2806,6 +3480,7 @@
           }
         } catch (_) {}
         state = deepCopy(DEFAULT_STATE);
+        applyThemeClass();
         await saveState("ডিফল্ট ডেটা রিসেট করা হয়েছে");
         renderCurrentTab();
       }
@@ -2819,6 +3494,7 @@
       window.switchTab = switchTab;
       window.setFeedFilter = setFeedFilter;
       window.renderCurrentTab = renderCurrentTab;
+      window.toggleDarkMode = toggleDarkMode;
       window.openPostModal = openPostModal;
       window.openEditPostModal = openEditPostModal;
       window.closePostModal = closePostModal;
@@ -2847,6 +3523,16 @@
       window.addSuggestedFriend = addSuggestedFriend;
       window.removeSuggestion = removeSuggestion;
       window.removeFriend = removeFriend;
+      window.toggleJoinGroup = toggleJoinGroup;
+      window.openGroupModal = openGroupModal;
+      window.closeGroupModal = closeGroupModal;
+      window.submitNewGroup = submitNewGroup;
+      window.openMarketModal = openMarketModal;
+      window.closeMarketModal = closeMarketModal;
+      window.submitNewMarketItem = submitNewMarketItem;
+      window.deleteMarketItem = deleteMarketItem;
+      window.contactMarketSeller = contactMarketSeller;
+      window.setPostReaction = setPostReaction;
       window.toggleLike = toggleLike;
       window.toggleSavePost = toggleSavePost;
       window.focusComment = focusComment;
