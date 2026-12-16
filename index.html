@@ -877,6 +877,12 @@
             <button type="button" onclick="switchPrimaryNav('messages')" class="p-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-left cursor-pointer">
               💬 মেসেঞ্জার চ্যাট
             </button>
+            <button type="button" onclick="openActivityLogModal()" class="p-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-left cursor-pointer">
+              📋 অ্যাক্টিভিটি লগ
+            </button>
+            <button type="button" onclick="openComposerModal('photo')" class="p-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-left cursor-pointer">
+              📷 ছবি / রিলস দিন
+            </button>
           </div>
         </section>
 
@@ -1171,6 +1177,68 @@
       <button type="button" onclick="savePrivacySettings()" class="w-full py-2.5 rounded-xl bg-[#1877f2] hover:bg-[#145dbf] text-white text-[13.5px] font-bold cursor-pointer">
         প্রাইভেসি সেটিংস সেভ করুন
       </button>
+    </div>
+  </div>
+
+  <!-- 9. Facebook Story Viewer Modal -->
+  <div id="story-viewer-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="w-full max-w-[390px] rounded-2xl overflow-hidden bg-[#18191a] text-white border border-white/15 shadow-2xl">
+      <div class="p-3 flex items-center justify-between bg-black/40">
+        <div class="min-w-0">
+          <div id="sv-author" class="text-[13.5px] font-extrabold truncate">DuluConnect</div>
+          <div id="sv-badge" class="text-[10.5px] text-white/75">STORY</div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="deleteCurrentViewedStory()" class="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/35 text-red-200 text-[11px] font-bold cursor-pointer">মুছুন</button>
+          <button type="button" onclick="closeStoryViewer()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div id="sv-stage" class="relative h-72 bg-gradient-to-b from-[#1877f2] to-[#0b3c78] flex flex-col justify-end p-4">
+        <img id="sv-image" src="" alt="Story" class="hidden absolute inset-0 w-full h-full object-cover" />
+        <div class="relative z-10 bg-black/45 backdrop-blur-xs rounded-xl p-3 space-y-1">
+          <div id="sv-title" class="text-[16px] font-extrabold"></div>
+          <div id="sv-body" class="text-[12.5px] text-white/90"></div>
+        </div>
+      </div>
+      <div class="p-3 bg-[#242526] space-y-2">
+        <div class="flex items-center justify-between text-[12px]">
+          <button type="button" onclick="likeCurrentViewedStory()" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 font-bold cursor-pointer">
+            ❤️ লাভ (<span id="sv-likes">0</span>)
+          </button>
+          <span id="sv-replies-count" class="text-white/75">০টি রিপ্লাই</span>
+        </div>
+        <div id="sv-replies-list" class="max-h-20 overflow-y-auto space-y-1 text-[11.5px] text-white/85"></div>
+        <div class="flex gap-2">
+          <input id="sv-reply-input" type="text" onkeydown="if(event.key==='Enter') sendStoryReply()" placeholder="স্টোরিতে রিপ্লাই পাঠান..." class="flex-1 rounded-full bg-[#3a3b3c] px-3 py-1.5 text-[12px] text-white placeholder-white/60 focus:outline-none" />
+          <button type="button" onclick="sendStoryReply()" class="px-3.5 py-1.5 rounded-full bg-[#1877f2] text-white text-[12px] font-bold cursor-pointer">পাঠান</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. Edit Post Modal -->
+  <div id="edit-post-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-[400px] bg-white rounded-2xl border border-[#dadde1] p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[15px] font-extrabold text-[#050505]">পোস্ট এডিট করুন</h3>
+        <button type="button" onclick="closeEditPostModal()" class="w-8 h-8 rounded-full bg-[#f0f2f5] font-bold cursor-pointer">✕</button>
+      </div>
+      <textarea id="edit-post-textarea" rows="4" class="w-full rounded-xl border border-[#ccd0d5] p-3 text-[13.5px] text-[#050505] focus:outline-none focus:border-[#1877f2]"></textarea>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeEditPostModal()" class="px-3.5 py-2 rounded-xl bg-[#f0f2f5] text-[12.5px] font-bold cursor-pointer">বাতিল</button>
+        <button type="button" onclick="saveEditedPost()" class="px-4 py-2 rounded-xl bg-[#1877f2] text-white text-[12.5px] font-bold cursor-pointer">আপডেট করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11. Activity Log & Blocked/Followed Modal -->
+  <div id="activity-log-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-[410px] bg-white rounded-2xl border border-[#dadde1] p-4 space-y-3 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[#f0f2f5] pb-2">
+        <h3 class="text-[15px] font-extrabold text-[#050505]">📋 অ্যাক্টিভিটি লগ ও ফলোয়িং</h3>
+        <button type="button" onclick="closeActivityLogModal()" class="w-8 h-8 rounded-full bg-[#f0f2f5] font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="activity-log-content" class="space-y-2 text-[12.5px]"></div>
     </div>
   </div>
 
@@ -1566,9 +1634,14 @@ Restart your life`,
           if (Array.isArray(parsed) && parsed.length > 0) posts = parsed;
         }
         const savedStories = localStorage.getItem(getUserStorageKey('stories'));
-        if (savedStories) {
+        if (savedStories !== null) {
           const parsedS = JSON.parse(savedStories);
-          if (Array.isArray(parsedS) && parsedS.length > 0) stories = parsedS;
+          if (Array.isArray(parsedS)) stories = parsedS;
+        }
+        const savedGlobalStories = localStorage.getItem('duluconnect_global_stories_v2');
+        if (savedGlobalStories !== null && (!savedStories || JSON.parse(savedStories).length === 0)) {
+          const parsedGS = JSON.parse(savedGlobalStories);
+          if (Array.isArray(parsedGS) && parsedGS.length > 0) stories = parsedGS;
         }
         const savedPrivacy = localStorage.getItem(getUserStorageKey('privacy'));
         if (savedPrivacy && currentSession) {
@@ -1590,6 +1663,7 @@ Restart your life`,
       try {
         localStorage.setItem(getUserStorageKey('posts'), JSON.stringify(posts));
         localStorage.setItem(getUserStorageKey('stories'), JSON.stringify(stories));
+        localStorage.setItem('duluconnect_global_stories_v2', JSON.stringify(stories));
         if (currentSession) {
           if (currentSession.privacySettings) {
             localStorage.setItem(getUserStorageKey('privacy'), JSON.stringify(currentSession.privacySettings));
@@ -1889,10 +1963,10 @@ Restart your life`,
       const storyCards = stories
         .map(
           (s) => `
-          <div class="relative overflow-hidden w-28 h-36 rounded-xl bg-gradient-to-b ${s.gradient} text-white p-2.5 flex flex-col justify-between shrink-0">
-            ${s.imageUrl ? `<img src="${s.imageUrl}" alt="${s.title}" class="absolute inset-0 w-full h-full object-cover" /><div class="absolute inset-0 bg-black/35"></div>` : ''}
-            <span class="self-start text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-black/25">${s.badge}</span>
-            <div>
+          <div onclick="openStoryViewer(${s.id})" class="relative overflow-hidden w-28 h-36 rounded-xl bg-gradient-to-b ${s.gradient} text-white p-2.5 flex flex-col justify-between shrink-0 cursor-pointer ring-2 ring-transparent hover:ring-[#1877f2] transition">
+            ${s.imageUrl ? `<img src="${s.imageUrl}" alt="${s.title}" class="absolute inset-0 w-full h-full object-cover" /><div class="relative z-0 absolute inset-0 bg-black/35"></div>` : ''}
+            <span class="relative z-10 self-start text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-black/30">${s.badge}</span>
+            <div class="relative z-10">
               <div class="text-[11px] font-bold leading-snug line-clamp-2">${s.title}</div>
               <div class="text-[10px] text-white/85 truncate">${s.author}</div>
             </div>
@@ -2149,13 +2223,29 @@ Restart your life`,
                     <div class="text-[11px] text-[#65676b]">${p.time} • 📍 ${p.location} • ${p.privacy}</div>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onclick="deletePostItem(${p.id})"
-                  class="px-2.5 py-1 rounded-lg bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#65676b] hover:text-[#050505] text-[11.5px] font-bold cursor-pointer"
-                >
-                  মুছুন
-                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onclick="toggleFollowCreator('${p.author.replace(/'/g, "\'")}')"
+                    class="px-2 py-1 rounded-lg bg-[#e7f3ff] hover:bg-[#dbeeff] text-[#1877f2] text-[11px] font-bold cursor-pointer"
+                  >
+                    ${followedCreators.includes(p.author) ? '✓ ফলোয়িং' : '+ ফলো'}
+                  </button>
+                  <button
+                    type="button"
+                    onclick="openEditPostModal(${p.id})"
+                    class="px-2 py-1 rounded-lg bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#050505] text-[11px] font-bold cursor-pointer"
+                  >
+                    এডিট
+                  </button>
+                  <button
+                    type="button"
+                    onclick="deletePostItem(${p.id})"
+                    class="px-2 py-1 rounded-lg bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#d93025] text-[11px] font-bold cursor-pointer"
+                  >
+                    মুছুন
+                  </button>
+                </div>
               </div>
 
               <p class="text-[13.5px] text-[#050505] leading-relaxed">${p.text}</p>
@@ -2720,6 +2810,147 @@ Restart your life`,
             .join('');
         }
       }
+    }
+
+    /* ==================== FB STORY VIEWER, FOLLOW & EXTRAS ==================== */
+    let currentViewedStoryId = null;
+    let editingPostId = null;
+    let followedCreators = ['DuluConnect', 'sumonmia'];
+    let activityLogs = ['DuluConnect প্ল্যাটফর্মে যুক্ত হয়েছেন'];
+
+    function recordActivity(entry) {
+      activityLogs.unshift(`${entry} (${new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })})`);
+      if (activityLogs.length > 30) activityLogs = activityLogs.slice(0, 30);
+    }
+
+    function openStoryViewer(storyId) {
+      const st = stories.find((x) => x.id === storyId);
+      if (!st) return;
+      currentViewedStoryId = storyId;
+      if (typeof st.likes !== 'number') st.likes = 0;
+      if (!Array.isArray(st.replies)) st.replies = [];
+
+      document.getElementById('sv-author').textContent = st.author || 'DuluConnect';
+      document.getElementById('sv-badge').textContent = `${st.badge || 'STORY'} • সংরক্ষিত স্টোরি`;
+      document.getElementById('sv-title').textContent = st.title || 'স্টোরি';
+      document.getElementById('sv-body').textContent = st.body || '';
+      document.getElementById('sv-likes').textContent = String(st.likes);
+      document.getElementById('sv-replies-count').textContent = `${st.replies.length}টি রিপ্লাই`;
+
+      const imgEl = document.getElementById('sv-image');
+      if (st.imageUrl) {
+        imgEl.src = st.imageUrl;
+        imgEl.classList.remove('hidden');
+      } else {
+        imgEl.src = '';
+        imgEl.classList.add('hidden');
+      }
+
+      const repliesBox = document.getElementById('sv-replies-list');
+      repliesBox.innerHTML = st.replies.map((r) => `<div class="bg-white/10 px-2.5 py-1 rounded-lg">${r}</div>`).join('');
+
+      document.getElementById('story-viewer-modal').classList.remove('hidden');
+    }
+
+    function closeStoryViewer() {
+      currentViewedStoryId = null;
+      document.getElementById('story-viewer-modal').classList.add('hidden');
+    }
+
+    function likeCurrentViewedStory() {
+      const st = stories.find((x) => x.id === currentViewedStoryId);
+      if (!st) return;
+      st.likes = (st.likes || 0) + 1;
+      saveUserWorkspaceState();
+      openStoryViewer(st.id);
+      showToast('স্টোরিতে লাভ রিঅ্যাকশন দেওয়া হয়েছে');
+    }
+
+    function sendStoryReply() {
+      const st = stories.find((x) => x.id === currentViewedStoryId);
+      const inp = document.getElementById('sv-reply-input');
+      if (!st || !inp) return;
+      const txt = inp.value.trim();
+      if (!txt) return;
+      if (!Array.isArray(st.replies)) st.replies = [];
+      const who = currentSession ? currentSession.name : 'Dulu Vai';
+      st.replies.push(`${who}: ${txt}`);
+      inp.value = '';
+      saveUserWorkspaceState();
+      openStoryViewer(st.id);
+      showToast('স্টোরিতে রিপ্লাই পাঠানো হয়েছে');
+    }
+
+    function deleteCurrentViewedStory() {
+      if (currentViewedStoryId === null) return;
+      stories = stories.filter((x) => x.id !== currentViewedStoryId);
+      saveUserWorkspaceState();
+      renderStories();
+      closeStoryViewer();
+      showToast('স্টোরি মুছে ফেলা হয়েছে');
+    }
+
+    function toggleFollowCreator(creatorName) {
+      if (!creatorName) return;
+      if (followedCreators.includes(creatorName)) {
+        followedCreators = followedCreators.filter((c) => c !== creatorName);
+        recordActivity(`${creatorName}-কে আনফলো করেছেন`);
+        showToast(`${creatorName}-কে আনফলো করা হয়েছে`);
+      } else {
+        followedCreators.push(creatorName);
+        recordActivity(`${creatorName}-কে ফলো করেছেন`);
+        showToast(`${creatorName}-কে ফলো করা হয়েছে`);
+      }
+      renderFeed();
+    }
+
+    function openEditPostModal(postId) {
+      const p = posts.find((item) => item.id === postId);
+      if (!p) return;
+      editingPostId = postId;
+      document.getElementById('edit-post-textarea').value = p.text || '';
+      document.getElementById('edit-post-modal').classList.remove('hidden');
+      document.getElementById('edit-post-textarea').focus();
+    }
+
+    function closeEditPostModal() {
+      editingPostId = null;
+      document.getElementById('edit-post-modal').classList.add('hidden');
+    }
+
+    function saveEditedPost() {
+      if (editingPostId === null) return;
+      const p = posts.find((item) => item.id === editingPostId);
+      const newText = document.getElementById('edit-post-textarea').value.trim();
+      if (!p || !newText) return;
+      p.text = newText;
+      p.time = p.time.includes('(এডিটেড)') ? p.time : `${p.time} (এডিটেড)`;
+      saveUserWorkspaceState();
+      renderFeed();
+      renderProfileTimeline();
+      recordActivity('একটি পোস্ট এডিট করেছেন');
+      closeEditPostModal();
+      showToast('পোস্ট আপডেট হয়েছে');
+    }
+
+    function openActivityLogModal() {
+      const box = document.getElementById('activity-log-content');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="rounded-xl bg-[#f0f2f5] p-3 space-y-1">
+          <div class="font-extrabold text-[#050505]">ফলোয়িং তালিকা (${followedCreators.length}জন)</div>
+          <div class="text-[#65676b]">${followedCreators.length ? followedCreators.join(', ') : 'কাউকে ফলো করা হয়নি'}</div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="font-extrabold text-[#050505]">সাম্প্রতিক কার্যক্রম</div>
+          ${activityLogs.map((item) => `<div class="p-2.5 rounded-xl bg-[#f7f8fa] border border-[#e4e6eb] text-[#050505]">• ${item}</div>`).join('')}
+        </div>
+      `;
+      document.getElementById('activity-log-modal').classList.remove('hidden');
+    }
+
+    function closeActivityLogModal() {
+      document.getElementById('activity-log-modal').classList.add('hidden');
     }
 
     /* ==================== BOOTSTRAP ==================== */
