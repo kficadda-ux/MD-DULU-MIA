@@ -18,6 +18,7 @@
       --border: #dadde1;
       --danger: #e41e3f;
       --success: #31a24c;
+      --warn: #f59e0b;
       --shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
       --radius: 10px;
     }
@@ -37,7 +38,7 @@
     }
 
     body {
-      padding-bottom: 92px;
+      padding-bottom: 96px;
     }
 
     /* Sticky Top Header (FB Style) */
@@ -51,13 +52,20 @@
     }
 
     .topbar-inner {
-      max-width: 740px;
+      max-width: 780px;
       margin: 0 auto;
       padding: 8px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
     }
 
     .brand {
@@ -72,12 +80,13 @@
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      flex-shrink: 0;
     }
 
     .icon-btn {
-      width: 38px;
-      height: 38px;
+      width: 37px;
+      height: 37px;
       border-radius: 50%;
       border: none;
       background: #e4e6eb;
@@ -114,13 +123,16 @@
     }
 
     .search-row {
-      max-width: 740px;
+      max-width: 780px;
       margin: 0 auto;
       padding: 0 12px 8px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
     }
 
     .search-input {
-      width: 100%;
+      flex: 1;
       border: none;
       background: #f0f2f5;
       border-radius: 999px;
@@ -130,9 +142,41 @@
       color: var(--text);
     }
 
+    .filter-pill-row {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 12px 8px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .filter-pill-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-chip.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
     /* Navigation Tabs */
     .tabs-bar {
-      max-width: 740px;
+      max-width: 780px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -153,6 +197,7 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
+      position: relative;
     }
 
     .tab-btn.active {
@@ -160,11 +205,21 @@
       border-bottom-color: var(--primary);
     }
 
+    .tab-pill {
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      line-height: 1.3;
+    }
+
     /* Main Container */
     .container {
-      max-width: 740px;
+      max-width: 780px;
       margin: 0 auto;
-      padding: 10px 10px 28px;
+      padding: 10px 10px 32px;
     }
 
     .card {
@@ -195,12 +250,24 @@
       justify-content: center;
       flex-shrink: 0;
       overflow: hidden;
+      position: relative;
     }
 
     .avatar img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+    }
+
+    .online-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--success);
+      border: 2px solid #fff;
+      position: absolute;
+      right: 0;
+      bottom: 0;
     }
 
     .composer-trigger {
@@ -217,11 +284,17 @@
 
     .composer-actions {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
       margin-top: 10px;
       padding-top: 8px;
       border-top: 1px solid #ebedf0;
+    }
+
+    @media (max-width: 500px) {
+      .composer-actions {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
 
     .soft-btn {
@@ -244,7 +317,7 @@
       border: none;
       background: var(--primary);
       color: #fff;
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 8px;
       font-size: 13px;
       font-weight: 700;
@@ -260,7 +333,7 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 8px;
       font-size: 13px;
       font-weight: 600;
@@ -272,7 +345,7 @@
       border: none;
       background: #ffeef0;
       color: var(--danger);
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 8px;
       font-size: 13px;
       font-weight: 700;
@@ -289,6 +362,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .stories-row {
@@ -306,7 +380,7 @@
     .story-card {
       min-width: 112px;
       max-width: 112px;
-      height: 172px;
+      height: 174px;
       border-radius: 12px;
       position: relative;
       overflow: hidden;
@@ -342,7 +416,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.08) 45%, rgba(0,0,0,0.74) 100%);
+      background: linear-gradient(180deg, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.08) 45%, rgba(0,0,0,0.76) 100%);
       z-index: 0;
       pointer-events: none;
     }
@@ -423,6 +497,15 @@
       margin-top: 2px;
     }
 
+    .privacy-tag {
+      background: #f0f2f5;
+      color: var(--muted);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
     .post-text {
       font-size: 14.5px;
       line-height: 1.48;
@@ -443,16 +526,19 @@
     .post-stats {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       font-size: 12.5px;
       color: var(--muted);
       padding: 6px 2px;
       border-top: 1px solid #ebedf0;
       border-bottom: 1px solid #ebedf0;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .post-buttons {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 4px;
       padding-top: 4px;
     }
@@ -461,7 +547,7 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       padding: 8px 4px;
       border-radius: 6px;
@@ -471,6 +557,11 @@
     .post-action-btn.liked {
       color: var(--primary);
       background: var(--primary-soft);
+    }
+
+    .post-action-btn.saved-active {
+      color: var(--success);
+      background: #e9f7ef;
     }
 
     .comments-box {
@@ -515,7 +606,7 @@
       gap: 10px;
     }
 
-    @media (max-width: 460px) {
+    @media (max-width: 500px) {
       .friends-grid {
         grid-template-columns: 1fr;
       }
@@ -563,7 +654,7 @@
 
     /* Profile */
     .cover-box {
-      height: 164px;
+      height: 168px;
       border-radius: 10px;
       background: linear-gradient(135deg, #1877f2, #0d47a1);
       position: relative;
@@ -618,6 +709,33 @@
       box-shadow: 0 2px 6px rgba(0,0,0,0.15);
     }
 
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border: 1px solid #ebedf0;
+      border-radius: 10px;
+      padding: 9px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-lbl {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
     .quick-tiles {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -669,7 +787,7 @@
       resize: vertical;
     }
 
-    /* Chat Drawer */
+    /* Drawers (Chat & Notifications) */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -685,7 +803,7 @@
 
     .drawer-panel {
       width: 100%;
-      max-width: 420px;
+      max-width: 430px;
       height: 100%;
       background: var(--surface);
       display: flex;
@@ -769,6 +887,32 @@
       background: #fff;
     }
 
+    .notif-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .notif-item {
+      border: 1px solid #ebedf0;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .notif-item.unread {
+      background: var(--primary-soft);
+      border-color: #bddcff;
+    }
+
     /* Modals */
     .modal-backdrop {
       position: fixed;
@@ -787,7 +931,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 480px;
+      max-width: 490px;
       max-height: 88vh;
       overflow-y: auto;
       background: var(--surface);
@@ -853,28 +997,46 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand" onclick="switchTab('home')">DuluConnect</div>
+      <div class="brand-wrap">
+        <div class="brand" onclick="switchTab('home')">DuluConnect</div>
+      </div>
       <div class="top-actions">
         <span class="status-pill" id="saveBadge">Saved (IDB)</span>
         <button class="icon-btn" title="নতুন পোস্ট" onclick="openPostModal()">+</button>
+        <button class="icon-btn" title="নোটিফিকেশন" onclick="openNotifDrawer()">
+          🔔
+          <span class="badge-count" id="notifBadge" style="display:none;">0</span>
+        </button>
         <button class="icon-btn" title="মেসেজ" onclick="openChatDrawer()">
           💬
           <span class="badge-count" id="unreadBadge" style="display:none;">0</span>
         </button>
       </div>
     </div>
+
     <div class="search-row">
       <input
         type="search"
         id="searchInput"
         class="search-input"
-        placeholder="DuluConnect-এ পোস্ট, বন্ধু বা ঠিকানা খুঁজুন..."
+        placeholder="DuluConnect-এ পোস্ট, বন্ধু, স্টোরি বা ঠিকানা খুঁজুন..."
         oninput="renderCurrentTab()"
       />
     </div>
+
+    <div class="filter-pill-row" id="feedFilterRow">
+      <button type="button" class="filter-chip active" id="filter-all" onclick="setFeedFilter('all')">সব পোস্ট</button>
+      <button type="button" class="filter-chip" id="filter-photo" onclick="setFeedFilter('photo')">🖼️ ছবির পোস্ট</button>
+      <button type="button" class="filter-chip" id="filter-saved" onclick="setFeedFilter('saved')">🔖 সেভ করা পোস্ট</button>
+      <button type="button" class="filter-chip" id="filter-mine" onclick="setFeedFilter('mine')">👤 আমার পোস্ট</button>
+    </div>
+
     <nav class="tabs-bar">
       <button class="tab-btn active" id="tab-home" onclick="switchTab('home')">🏠 হোম</button>
-      <button class="tab-btn" id="tab-friends" onclick="switchTab('friends')">👥 ফ্রেন্ডস</button>
+      <button class="tab-btn" id="tab-friends" onclick="switchTab('friends')">
+        👥 ফ্রেন্ডস
+        <span class="tab-pill" id="reqTabPill" style="display:none;">0</span>
+      </button>
       <button class="tab-btn" id="tab-chat" onclick="switchTab('chat')">✉️ চ্যাট</button>
       <button class="tab-btn" id="tab-profile" onclick="switchTab('profile')">👤 প্রোফাইল</button>
     </nav>
@@ -906,15 +1068,40 @@
     </div>
   </div>
 
-  <!-- Post Modal -->
+  <!-- Notifications Drawer -->
+  <div class="drawer-backdrop" id="notifDrawer" onclick="handleBackdropClick(event, 'notifDrawer', closeNotifDrawer)">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <div style="font-weight:800;font-size:15px;">নোটিফিকেশন</div>
+          <div style="font-size:11.5px;color:var(--muted);">সাম্প্রতিক অ্যাক্টিভিটি ও আপডেট</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="secondary-btn" onclick="markAllNotifsRead()">সব পঠিত</button>
+          <button class="secondary-btn" onclick="closeNotifDrawer()">বন্ধ</button>
+        </div>
+      </div>
+      <div class="notif-list" id="notifList"></div>
+    </div>
+  </div>
+
+  <!-- Post Create / Edit Modal -->
   <div class="modal-backdrop" id="postModal" onclick="handleBackdropClick(event, 'postModal', closePostModal)">
     <div class="modal-card">
       <div class="modal-header">
-        <strong style="font-size:16px;">পোস্ট তৈরি করুন</strong>
+        <strong style="font-size:16px;" id="postModalTitle">পোস্ট তৈরি করুন</strong>
         <button class="secondary-btn" onclick="closePostModal()">✕</button>
       </div>
-      <form class="form-grid" onsubmit="submitNewPost(event)">
+      <form class="form-grid" onsubmit="submitPostForm(event)">
         <textarea id="postTextInput" class="field-textarea" placeholder="আপনার মনে কী চলছে?"></textarea>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <select id="postPrivacySelect" class="field-select">
+            <option value="পাবলিক">🌐 পাবলিক</option>
+            <option value="ফ্রেন্ডস">👥 ফ্রেন্ডস</option>
+            <option value="শুধু আমি">🔒 শুধু আমি</option>
+          </select>
+          <input type="text" id="postLocationInput" class="field-input" placeholder="লোকেশন (ঐচ্ছিক)" />
+        </div>
         <input type="url" id="postImageUrlInput" class="field-input" placeholder="ছবির লিংক (ঐচ্ছিক, https://...)" />
         <label style="font-size:12.5px;font-weight:600;color:var(--muted);">
           অথবা গ্যালারি থেকে ছবি নির্বাচন করুন (অটো রিসাইজ হবে):
@@ -923,7 +1110,7 @@
         <img id="postPreviewImg" class="post-media" style="display:none;" alt="Preview" />
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
           <button type="button" class="secondary-btn" onclick="closePostModal()">বাতিল</button>
-          <button type="submit" class="primary-btn">পোস্ট করুন</button>
+          <button type="submit" class="primary-btn" id="postSubmitBtn">পোস্ট করুন</button>
         </div>
       </form>
     </div>
@@ -967,8 +1154,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "DULUCONNECT_FB_STATE_V1";
+      const STORAGE_KEY = "DULUCONNECT_FB_STATE_V2";
       const LEGACY_KEYS = [
+        "DULUCONNECT_FB_STATE_V1",
         "DULUCONNECT_STATE_V7",
         "DULUCONNECT_STATE_V6",
         "DULUCONNECT_STATE_V5",
@@ -983,7 +1171,9 @@
 
       let pendingPostImageData = "";
       let pendingStoryImageData = "";
+      let editingPostId = null;
       let currentTab = "home";
+      let currentFeedFilter = "all";
       let activeChatFriendId = null;
 
       function deepCopy(obj) {
@@ -1065,11 +1255,13 @@
             id: "p-1",
             author: "DuluConnect",
             location: "লালমনিরহাট সদর",
+            privacy: "পাবলিক",
             time: "এইমাত্র",
-            text: "DuluConnect-এ স্বাগতম! স্টোরি, পোস্ট, লাইক, কমেন্ট, ফ্রেন্ডস, চ্যাট ও প্রোফাইল সব ফিচার এখন প্রস্তুত।",
+            text: "DuluConnect-এ স্বাগতম! স্টোরি, পোস্ট এডিট/সেভ, লাইক, কমেন্ট, ফ্রেন্ডস, চ্যাট, নোটিফিকেশন ও প্রোফাইল সব ফিচার এখন প্রস্তুত।",
             imageUrl: "",
             likes: 3,
             liked: false,
+            saved: false,
             comments: [
               { author: "sumonmia", text: "দারুণ হয়েছে!" }
             ]
@@ -1083,6 +1275,20 @@
             { from: "them", text: "আজকে কি বের হবেন?", time: "১১:০৫ AM" }
           ]
         },
+        notifications: [
+          {
+            id: "nt-1",
+            text: "Mamun Mia আপনাকে ফ্রেন্ড রিকোয়েস্ট পাঠিয়েছেন।",
+            time: "এইমাত্র",
+            read: false
+          },
+          {
+            id: "nt-2",
+            text: "sumonmia আপনার পোস্টে কমেন্ট করেছেন: 'দারুণ হয়েছে!'",
+            time: "১০ মিনিট আগে",
+            read: false
+          }
+        ],
         unreadCount: 2
       };
 
@@ -1097,6 +1303,19 @@
           return s;
         }
         return "";
+      }
+
+      function addNotification(text) {
+        state.notifications = state.notifications || [];
+        state.notifications.unshift({
+          id: "nt-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          text: String(text || ""),
+          time: "এইমাত্র",
+          read: false
+        });
+        if (state.notifications.length > 40) {
+          state.notifications = state.notifications.slice(0, 40);
+        }
       }
 
       function mergeWithDefaults(parsed) {
@@ -1157,11 +1376,13 @@
               id: sanitizeString(post.id, "p-" + idx + "-" + Date.now()),
               author: sanitizeString(post.author, mergedProfile.name),
               location: sanitizeString(post.location, mergedProfile.location),
+              privacy: sanitizeString(post.privacy, "পাবলিক"),
               time: sanitizeString(post.time, "এইমাত্র"),
               text: sanitizeString(post.text, ""),
               imageUrl: sanitizeUrl(post.imageUrl),
               likes: typeof post.likes === "number" && post.likes >= 0 ? post.likes : 0,
               liked: Boolean(post.liked),
+              saved: Boolean(post.saved),
               comments: Array.isArray(post.comments)
                 ? post.comments.filter((c) => c && typeof c === "object").map((c) => ({
                     author: sanitizeString(c.author, mergedProfile.name),
@@ -1188,6 +1409,15 @@
           if (!mergedChats[key]) mergedChats[key] = base.chats[key];
         });
 
+        const mergedNotifications = Array.isArray(parsed.notifications)
+          ? parsed.notifications.filter((n) => n && typeof n === "object").map((n, idx) => ({
+              id: sanitizeString(n.id, "nt-" + idx + "-" + Date.now()),
+              text: sanitizeString(n.text, ""),
+              time: sanitizeString(n.time, "সম্প্রতি"),
+              read: Boolean(n.read)
+            }))
+          : base.notifications;
+
         return {
           profile: mergedProfile,
           stories: mergedStories.length ? mergedStories : base.stories,
@@ -1196,6 +1426,7 @@
           suggestions: mergedSuggestions,
           posts: mergedPosts.length ? mergedPosts : base.posts,
           chats: mergedChats,
+          notifications: mergedNotifications,
           unreadCount: typeof parsed.unreadCount === "number" && parsed.unreadCount >= 0 ? parsed.unreadCount : 0
         };
       }
@@ -1438,12 +1669,13 @@
         return clean.slice(0, 2).toUpperCase();
       }
 
-      function renderAvatarInner(name, avatarUrl) {
+      function renderAvatarInner(name, avatarUrl, online = false) {
         const safeUrl = sanitizeUrl(avatarUrl);
+        const dot = online ? `<span class="online-dot"></span>` : "";
         if (safeUrl) {
-          return `<img src="${escapeHtml(safeUrl)}" alt="${escapeHtml(name)}" onerror="this.style.display='none'" />`;
+          return `<img src="${escapeHtml(safeUrl)}" alt="${escapeHtml(name)}" onerror="this.style.display='none'" />${dot}`;
         }
-        return escapeHtml(getInitials(name));
+        return `${escapeHtml(getInitials(name))}${dot}`;
       }
 
       function escapeHtml(str) {
@@ -1454,11 +1686,24 @@
           .replace(/"/g, "&quot;");
       }
 
+      function setFeedFilter(filterName) {
+        currentFeedFilter = filterName || "all";
+        ["all", "photo", "saved", "mine"].forEach((key) => {
+          const el = document.getElementById("filter-" + key);
+          if (el) el.classList.toggle("active", key === currentFeedFilter);
+        });
+        renderCurrentTab();
+      }
+
       function switchTab(tabName) {
         currentTab = tabName || "home";
         const btns = document.querySelectorAll(".tab-btn");
         for (let i = 0; i < btns.length; i++) {
           btns[i].classList.toggle("active", btns[i].id === "tab-" + currentTab);
+        }
+        const filterRow = document.getElementById("feedFilterRow");
+        if (filterRow) {
+          filterRow.style.display = currentTab === "home" ? "flex" : "none";
         }
         renderCurrentTab();
         const labels = {
@@ -1498,19 +1743,46 @@
 
       function updateBadges() {
         const badge = document.getElementById("unreadBadge");
-        if (!badge) return;
-        if (state.unreadCount > 0) {
-          badge.style.display = "inline-flex";
-          badge.textContent = String(state.unreadCount);
-        } else {
-          badge.style.display = "none";
+        if (badge) {
+          if (state.unreadCount > 0) {
+            badge.style.display = "inline-flex";
+            badge.textContent = String(state.unreadCount);
+          } else {
+            badge.style.display = "none";
+          }
+        }
+
+        const notifBadge = document.getElementById("notifBadge");
+        const unreadNotifs = (state.notifications || []).filter((n) => !n.read).length;
+        if (notifBadge) {
+          if (unreadNotifs > 0) {
+            notifBadge.style.display = "inline-flex";
+            notifBadge.textContent = String(unreadNotifs);
+          } else {
+            notifBadge.style.display = "none";
+          }
+        }
+
+        const reqPill = document.getElementById("reqTabPill");
+        const reqCount = (state.requests || []).length;
+        if (reqPill) {
+          if (reqCount > 0) {
+            reqPill.style.display = "inline-block";
+            reqPill.textContent = String(reqCount);
+          } else {
+            reqPill.style.display = "none";
+          }
         }
       }
 
       function renderHome(container) {
         const searchEl = document.getElementById("searchInput");
         const q = ((searchEl && searchEl.value) || "").trim().toLowerCase();
+
         const filteredPosts = (state.posts || []).filter((p) => {
+          if (currentFeedFilter === "photo" && !p.imageUrl) return false;
+          if (currentFeedFilter === "saved" && !p.saved) return false;
+          if (currentFeedFilter === "mine" && p.author !== state.profile.name && p.author !== "DuluConnect") return false;
           if (!q) return true;
           return (
             (p.text || "").toLowerCase().includes(q) ||
@@ -1522,7 +1794,7 @@
         const storiesHtml = `
           <div class="card">
             <div class="section-title">
-              <span>স্টোরিজ</span>
+              <span>স্টোরিজ (${(state.stories || []).length})</span>
               <button class="secondary-btn" onclick="openStoryModal()">+ ছবি/স্টোরি দিন</button>
             </div>
             <div class="stories-row">
@@ -1551,7 +1823,7 @@
         const composerHtml = `
           <div class="card">
             <div class="composer-top">
-              <div class="avatar">${renderAvatarInner(state.profile.name, state.profile.avatarUrl)}</div>
+              <div class="avatar">${renderAvatarInner(state.profile.name, state.profile.avatarUrl, true)}</div>
               <button class="composer-trigger" onclick="openPostModal()">
                 ${escapeHtml(state.profile.name)}—আপনার মনে কী চলছে?
               </button>
@@ -1560,6 +1832,7 @@
               <button class="soft-btn" onclick="openPostModal()">🖼️ Photo</button>
               <button class="soft-btn" onclick="openStoryModal()">✨ স্টোরি</button>
               <button class="soft-btn" onclick="switchTab('friends')">👥 ফ্রেন্ডস</button>
+              <button class="soft-btn" onclick="openNotifDrawer()">🔔 নোটিফিকেশন</button>
             </div>
           </div>
         `;
@@ -1606,16 +1879,20 @@
             <div class="card">
               <div class="post-header">
                 <div class="post-author-wrap">
-                  <div class="avatar">${renderAvatarInner(post.author, postAvatar)}</div>
+                  <div class="avatar">${renderAvatarInner(post.author, postAvatar, isOwnPost)}</div>
                   <div>
                     <div class="post-author">${escapeHtml(post.author)}</div>
                     <div class="post-meta">
                       <span>${escapeHtml(post.time || "এইমাত্র")}</span>
                       ${post.location ? `<span>• 📍 ${escapeHtml(post.location)}</span>` : ""}
+                      <span class="privacy-tag">${escapeHtml(post.privacy || "পাবলিক")}</span>
                     </div>
                   </div>
                 </div>
-                <button class="secondary-btn" onclick="deletePost('${escapeHtml(post.id)}')">মুছুন</button>
+                <div style="display:flex;gap:5px;">
+                  ${isOwnPost ? `<button class="secondary-btn" onclick="openEditPostModal('${escapeHtml(post.id)}')">এডিট</button>` : ""}
+                  <button class="secondary-btn" onclick="deletePost('${escapeHtml(post.id)}')">মুছুন</button>
+                </div>
               </div>
 
               ${post.text ? `<div class="post-text">${escapeHtml(post.text)}</div>` : ""}
@@ -1623,18 +1900,21 @@
 
               <div class="post-stats">
                 <span>👍 ${post.likes || 0} লাইক</span>
-                <span>💬 ${(post.comments || []).length} কমেন্ট</span>
+                <span>💬 ${(post.comments || []).length} কমেন্ট • ${post.saved ? "🔖 সেভড" : "আনসেভড"}</span>
               </div>
 
               <div class="post-buttons">
                 <button class="post-action-btn ${post.liked ? "liked" : ""}" onclick="toggleLike('${escapeHtml(post.id)}')">
-                  ${post.liked ? "👍 লাইক দেওয়া হয়েছে" : "👍 লাইক"}
+                  ${post.liked ? "👍 লাইকড" : "👍 লাইক"}
                 </button>
                 <button class="post-action-btn" onclick="focusComment('${escapeHtml(post.id)}')">
                   💬 কমেন্ট
                 </button>
                 <button class="post-action-btn" onclick="sharePost('${escapeHtml(post.id)}')">
                   ↗️ শেয়ার
+                </button>
+                <button class="post-action-btn ${post.saved ? "saved-active" : ""}" onclick="toggleSavePost('${escapeHtml(post.id)}')">
+                  ${post.saved ? "🔖 সেভড" : "🔖 সেভ"}
                 </button>
               </div>
 
@@ -1664,7 +1944,7 @@
           `;
                 })
                 .join("")
-            : `<div class="card empty-state">কোনো পোস্ট পাওয়া যায়নি। নতুন পোস্ট তৈরি করুন!</div>`;
+            : `<div class="card empty-state">কোনো পোস্ট পাওয়া যায়নি। নতুন পোস্ট তৈরি করুন বা ফিল্টার বদলান!</div>`;
 
         container.innerHTML = storiesHtml + composerHtml + postsHtml + suggestionsHtml;
       }
@@ -1698,7 +1978,7 @@
                           <div class="avatar">${escapeHtml(getInitials(r.name))}</div>
                           <div>
                             <div class="person-name">${escapeHtml(r.name)}</div>
-                            <div class="person-sub">📍 ${escapeHtml(r.location || "লালমনিরহাট সদর")}</div>
+                            <div class="person-sub">📍 ${escapeHtml(r.location || "লালমনিরহাট সদর")} ${r.mutual ? `• ${r.mutual} মিউচুয়াল` : ""}</div>
                           </div>
                         </div>
                         <div class="person-actions">
@@ -1726,7 +2006,7 @@
                         (f) => `
                       <div class="person-card">
                         <div class="person-top">
-                          <div class="avatar">${escapeHtml(getInitials(f.name))}</div>
+                          <div class="avatar">${escapeHtml(getInitials(f.name))}<span class="online-dot"></span></div>
                           <div>
                             <div class="person-name">${escapeHtml(f.name)}</div>
                             <div class="person-sub">📍 ${escapeHtml(f.location || "লালমনিরহাট সদর")} • অনলাইন</div>
@@ -1779,43 +2059,55 @@
       }
 
       function renderChatTab(container) {
+        const searchEl = document.getElementById("searchInput");
+        const q = ((searchEl && searchEl.value) || "").trim().toLowerCase();
+        const list = (state.friends || []).filter(
+          (f) => !q || (f.name || "").toLowerCase().includes(q) || (f.location || "").toLowerCase().includes(q)
+        );
+
         container.innerHTML = `
           <div class="card">
             <div class="section-title">
-              <span>মেসেজ ও চ্যাট</span>
+              <span>মেসেজ ও চ্যাট (${list.length})</span>
               <button class="primary-btn" onclick="openChatDrawer()">চ্যাট বক্স খুলুন</button>
             </div>
             <p style="font-size:13.5px;color:var(--muted);margin-top:0;">
-              যেকোনো বন্ধুর পাশে চাপ দিয়ে সরাসরি চ্যাট শুরু করুন। আপনার মেসেজগুলো সংরক্ষিত থাকে।
+              যেকোনো বন্ধুর পাশে চাপ দিয়ে সরাসরি চ্যাট শুরু করুন। আপনার মেসেজ ও অটো-রিপ্লাই সংরক্ষিত থাকে।
             </p>
-            <div class="friends-grid">
-              ${(state.friends || [])
-                .map((f) => {
-                  const msgs = (state.chats && state.chats[f.id]) || [];
-                  const lastMsg = msgs.length ? msgs[msgs.length - 1].text : "এখনো কোনো মেসেজ হয়নি";
-                  return `
-                    <div class="person-card">
-                      <div class="person-top">
-                        <div class="avatar">${escapeHtml(getInitials(f.name))}</div>
-                        <div style="min-width:0;">
-                          <div class="person-name">${escapeHtml(f.name)}</div>
-                          <div class="person-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(lastMsg)}</div>
-                        </div>
-                      </div>
-                      <div class="person-actions">
-                        <button class="primary-btn" onclick="openChatDrawer('${escapeHtml(f.id)}')">চ্যাট খুলুন</button>
-                      </div>
-                    </div>
-                  `;
-                })
-                .join("")}
-            </div>
+            ${
+              list.length > 0
+                ? `<div class="friends-grid">
+                    ${list
+                      .map((f) => {
+                        const msgs = (state.chats && state.chats[f.id]) || [];
+                        const lastMsg = msgs.length ? msgs[msgs.length - 1].text : "এখনো কোনো মেসেজ হয়নি";
+                        return `
+                          <div class="person-card">
+                            <div class="person-top">
+                              <div class="avatar">${escapeHtml(getInitials(f.name))}<span class="online-dot"></span></div>
+                              <div style="min-width:0;">
+                                <div class="person-name">${escapeHtml(f.name)}</div>
+                                <div class="person-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(lastMsg)}</div>
+                              </div>
+                            </div>
+                            <div class="person-actions">
+                              <button class="primary-btn" onclick="openChatDrawer('${escapeHtml(f.id)}')">চ্যাট খুলুন</button>
+                            </div>
+                          </div>
+                        `;
+                      })
+                      .join("")}
+                  </div>`
+                : `<div class="empty-state">কোনো চ্যাট ফ্রেন্ড পাওয়া যায়নি</div>`
+            }
           </div>
         `;
       }
 
       function renderProfile(container) {
         const myPosts = (state.posts || []).filter((p) => p.author === state.profile.name || p.author === "DuluConnect");
+        const savedCount = (state.posts || []).filter((p) => p.saved).length;
+
         container.innerHTML = `
           <div class="card">
             <div class="cover-box">
@@ -1826,15 +2118,30 @@
             <div class="profile-head">
               <div class="profile-identity">
                 <div class="avatar" onclick="triggerAvatarUpload()" style="cursor:pointer;" title="প্রোফাইল ছবি বদলান">
-                  ${renderAvatarInner(state.profile.name, state.profile.avatarUrl)}
+                  ${renderAvatarInner(state.profile.name, state.profile.avatarUrl, true)}
                 </div>
                 <div style="min-width:0;">
                   <div style="font-size:18px;font-weight:800;">${escapeHtml(state.profile.name)}</div>
                   <div style="font-size:13px;color:var(--muted);">${escapeHtml(state.profile.bio)}</div>
-                  <div style="font-size:12px;color:var(--muted);margin-top:3px;">📍 ${escapeHtml(state.profile.location)} • ${(state.friends || []).length} ফ্রেন্ড</div>
+                  <div style="font-size:12px;color:var(--muted);margin-top:3px;">📍 ${escapeHtml(state.profile.location)}</div>
                 </div>
               </div>
               <button type="button" class="secondary-btn" onclick="triggerAvatarUpload()">🖼️ প্রোফাইল পিক</button>
+            </div>
+
+            <div class="stats-strip">
+              <div class="stat-box">
+                <div class="stat-num">${myPosts.length}</div>
+                <div class="stat-lbl">পোস্ট</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-num">${(state.friends || []).length}</div>
+                <div class="stat-lbl">ফ্রেন্ডস</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-num">${savedCount}</div>
+                <div class="stat-lbl">সেভড</div>
+              </div>
             </div>
 
             <div class="quick-tiles">
@@ -1884,7 +2191,7 @@
                     .map(
                       (p) => `
                   <div class="comment-item" style="background:#f7f8fa;border:1px solid #ebedf0;">
-                    <div style="font-weight:700;font-size:12.5px;color:var(--muted);">${escapeHtml(p.time || "সম্প্রতি")}</div>
+                    <div style="font-weight:700;font-size:12.5px;color:var(--muted);">${escapeHtml(p.time || "সম্প্রতি")} • ${escapeHtml(p.privacy || "পাবলিক")}</div>
                     <div style="margin-top:4px;">${escapeHtml(p.text || "(ছবি পোস্ট)")}</div>
                   </div>
                 `
@@ -1926,9 +2233,11 @@
 
           if (targetType === "cover") {
             state.profile.coverUrl = resizedDataUrl;
+            addNotification("আপনার প্রোফাইলের কভার ফটো আপডেট করা হয়েছে।");
             await saveState("কভার ফটো রিসাইজ হয়ে সেভ হয়েছে");
           } else {
             state.profile.avatarUrl = resizedDataUrl;
+            addNotification("আপনার প্রোফাইল ছবি আপডেট করা হয়েছে।");
             await saveState("প্রোফাইল পিক রিসাইজ হয়ে সেভ হয়েছে");
           }
           renderCurrentTab();
@@ -1954,6 +2263,7 @@
             { from: "them", text: "ফ্রেন্ড রিকোয়েস্ট গ্রহণ করার জন্য ধন্যবাদ!", time: "এইমাত্র" }
           ];
         }
+        addNotification(req.name + " এখন আপনার ফ্রেন্ড লিস্টে যুক্ত হয়েছেন।");
         await saveState(req.name + " এখন আপনার ফ্রেন্ড লিস্টে যুক্ত হয়েছেন");
         renderCurrentTab();
       }
@@ -1979,6 +2289,7 @@
           state.friends.unshift(newFriend);
           state.chats[newFriend.id] = state.chats[newFriend.id] || [];
         }
+        addNotification(sug.name + " ফ্রেন্ড লিস্টে যুক্ত হয়েছেন।");
         await saveState(sug.name + " ফ্রেন্ড লিস্টে যুক্ত হয়েছেন");
         renderCurrentTab();
       }
@@ -2004,6 +2315,14 @@
         renderCurrentTab();
       }
 
+      async function toggleSavePost(postId) {
+        const post = state.posts.find((p) => p.id === postId);
+        if (!post) return;
+        post.saved = !post.saved;
+        await saveState(post.saved ? "পোস্টটি সেভ করা হয়েছে" : "সেভ থেকে সরানো হয়েছে");
+        renderCurrentTab();
+      }
+
       function focusComment(postId) {
         const input = document.getElementById("comment-input-" + postId);
         if (input) {
@@ -2023,6 +2342,7 @@
         post.comments = post.comments || [];
         post.comments.push({ author: state.profile.name, text });
         input.value = "";
+        addNotification("আপনি একটি পোস্টে কমেন্ট করেছেন: '" + text + "'");
         await saveState("কমেন্ট যুক্ত হয়েছে");
         renderCurrentTab();
       }
@@ -2034,14 +2354,17 @@
           id: "p-" + Date.now(),
           author: state.profile.name,
           location: state.profile.location,
+          privacy: "পাবলিক",
           time: "এইমাত্র",
           text: "শেয়ার করা পোস্ট (" + original.author + "):\n" + (original.text || ""),
           imageUrl: original.imageUrl || "",
           likes: 0,
           liked: false,
+          saved: false,
           comments: []
         };
         state.posts.unshift(shared);
+        addNotification("আপনি একটি পোস্ট শেয়ার করেছেন।");
         await saveState("পোস্টটি আপনার ফিডে শেয়ার করা হয়েছে");
         renderCurrentTab();
       }
@@ -2053,8 +2376,13 @@
       }
 
       function openPostModal() {
+        editingPostId = null;
         pendingPostImageData = "";
+        document.getElementById("postModalTitle").textContent = "পোস্ট তৈরি করুন";
+        document.getElementById("postSubmitBtn").textContent = "পোস্ট করুন";
         document.getElementById("postTextInput").value = "";
+        document.getElementById("postPrivacySelect").value = "পাবলিক";
+        document.getElementById("postLocationInput").value = state.profile.location || "লালমনিরহাট সদর";
         document.getElementById("postImageUrlInput").value = "";
         document.getElementById("postImageFileInput").value = "";
         const prev = document.getElementById("postPreviewImg");
@@ -2063,7 +2391,31 @@
         document.getElementById("postModal").classList.add("open");
       }
 
+      function openEditPostModal(postId) {
+        const post = state.posts.find((p) => p.id === postId);
+        if (!post) return;
+        editingPostId = postId;
+        pendingPostImageData = "";
+        document.getElementById("postModalTitle").textContent = "পোস্ট এডিট করুন";
+        document.getElementById("postSubmitBtn").textContent = "আপডেট করুন";
+        document.getElementById("postTextInput").value = post.text || "";
+        document.getElementById("postPrivacySelect").value = post.privacy || "পাবলিক";
+        document.getElementById("postLocationInput").value = post.location || "";
+        document.getElementById("postImageUrlInput").value = post.imageUrl && !post.imageUrl.startsWith("data:") ? post.imageUrl : "";
+        document.getElementById("postImageFileInput").value = "";
+        const prev = document.getElementById("postPreviewImg");
+        if (post.imageUrl) {
+          prev.src = post.imageUrl;
+          prev.style.display = "block";
+        } else {
+          prev.src = "";
+          prev.style.display = "none";
+        }
+        document.getElementById("postModal").classList.add("open");
+      }
+
       function closePostModal() {
+        editingPostId = null;
         document.getElementById("postModal").classList.remove("open");
       }
 
@@ -2086,10 +2438,33 @@
         }
       }
 
-      async function submitNewPost(event) {
+      async function submitPostForm(event) {
         event.preventDefault();
         const text = document.getElementById("postTextInput").value.trim();
+        const privacy = document.getElementById("postPrivacySelect").value || "পাবলিক";
+        const location = document.getElementById("postLocationInput").value.trim();
         const url = sanitizeUrl(document.getElementById("postImageUrlInput").value.trim());
+
+        if (editingPostId) {
+          const existing = state.posts.find((p) => p.id === editingPostId);
+          if (existing) {
+            const finalImg = pendingPostImageData || url || existing.imageUrl || "";
+            if (!text && !finalImg) {
+              showToast("পোস্ট খালি রাখা যাবে না");
+              return;
+            }
+            existing.text = text;
+            existing.privacy = privacy;
+            existing.location = location;
+            existing.imageUrl = finalImg;
+            existing.time = existing.time + " (এডিটেড)";
+            closePostModal();
+            await saveState("পোস্ট আপডেট হয়েছে");
+            renderCurrentTab();
+            return;
+          }
+        }
+
         const finalImg = pendingPostImageData || url;
         if (!text && !finalImg) {
           showToast("অনুগ্রহ করে কিছু লিখুন বা একটি ছবি দিন");
@@ -2098,14 +2473,17 @@
         state.posts.unshift({
           id: "p-" + Date.now(),
           author: state.profile.name,
-          location: state.profile.location,
+          location: location || state.profile.location,
+          privacy,
           time: "এইমাত্র",
           text,
           imageUrl: finalImg,
           likes: 0,
           liked: false,
+          saved: false,
           comments: []
         });
+        addNotification("আপনি একটি নতুন পোস্ট প্রকাশ করেছেন।");
         closePostModal();
         await saveState("নতুন পোস্ট সেভ হয়েছে");
         renderCurrentTab();
@@ -2173,6 +2551,7 @@
         });
 
         pendingStoryImageData = "";
+        addNotification("আপনি একটি নতুন স্টোরি শেয়ার করেছেন।");
         closeStoryModal();
         await saveState("নতুন স্টোরি রিসাইজ হয়ে সেভ হয়েছে");
         renderCurrentTab();
@@ -2212,6 +2591,55 @@
 
       function closeStoryViewModal() {
         document.getElementById("storyViewModal").classList.remove("open");
+      }
+
+      function openNotifDrawer() {
+        renderNotifList();
+        document.getElementById("notifDrawer").classList.add("open");
+      }
+
+      function closeNotifDrawer() {
+        document.getElementById("notifDrawer").classList.remove("open");
+      }
+
+      function renderNotifList() {
+        const listEl = document.getElementById("notifList");
+        if (!listEl) return;
+        const items = state.notifications || [];
+        listEl.innerHTML = items.length
+          ? items
+              .map(
+                (n) => `
+            <div class="notif-item ${n.read ? "" : "unread"}" onclick="markNotifRead('${escapeHtml(n.id)}')">
+              <div>
+                <div style="font-weight:${n.read ? "500" : "700"};">${escapeHtml(n.text)}</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:3px;">${escapeHtml(n.time || "")}</div>
+              </div>
+              ${!n.read ? `<span class="status-pill">নতুন</span>` : ""}
+            </div>
+          `
+              )
+              .join("")
+          : `<div class="empty-state">কোনো নোটিফিকেশন নেই</div>`;
+      }
+
+      async function markNotifRead(notifId) {
+        const item = (state.notifications || []).find((n) => n.id === notifId);
+        if (item) {
+          item.read = true;
+          updateBadges();
+          renderNotifList();
+          await saveState();
+        }
+      }
+
+      async function markAllNotifsRead() {
+        (state.notifications || []).forEach((n) => {
+          n.read = true;
+        });
+        updateBadges();
+        renderNotifList();
+        await saveState("সব নোটিফিকেশন পঠিত হিসেবে চিহ্নিত হয়েছে");
       }
 
       function openChatDrawer(friendId = null) {
@@ -2278,15 +2706,41 @@
         const input = document.getElementById("chatInput");
         const text = input.value.trim();
         if (!text || !activeChatFriendId) return;
-        state.chats[activeChatFriendId] = state.chats[activeChatFriendId] || [];
+        const targetId = activeChatFriendId;
+        const friend = state.friends.find((f) => f.id === targetId);
+
+        state.chats[targetId] = state.chats[targetId] || [];
         const nowTime = new Date().toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" });
-        state.chats[activeChatFriendId].push({ from: "me", text, time: nowTime });
+        state.chats[targetId].push({ from: "me", text, time: nowTime });
         input.value = "";
         await saveState();
         renderChatDrawer();
         if (currentTab === "chat") {
           renderCurrentTab();
         }
+
+        setTimeout(async () => {
+          if (!state.chats[targetId]) return;
+          const replyTime = new Date().toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" });
+          const fName = friend ? friend.name : "বন্ধু";
+          state.chats[targetId].push({
+            from: "them",
+            text: fName + " আপনার মেসেজটি পেয়েছেন: '" + text + "'",
+            time: replyTime
+          });
+          if (!document.getElementById("chatDrawer").classList.contains("open")) {
+            state.unreadCount = (state.unreadCount || 0) + 1;
+            updateBadges();
+          }
+          addNotification(fName + " আপনাকে মেসেজের রিপ্লাই দিয়েছেন।");
+          await saveState();
+          if (document.getElementById("chatDrawer").classList.contains("open") && activeChatFriendId === targetId) {
+            renderChatDrawer();
+          }
+          if (currentTab === "chat") {
+            renderCurrentTab();
+          }
+        }, 650);
       }
 
       async function saveProfileForm(event) {
@@ -2294,6 +2748,7 @@
         state.profile.name = document.getElementById("profNameInput").value.trim() || "DuluConnect";
         state.profile.bio = document.getElementById("profBioInput").value.trim();
         state.profile.location = document.getElementById("profLocInput").value.trim() || "লালমনিরহাট সদর";
+        addNotification("প্রোফাইলের তথ্য আপডেট করা হয়েছে।");
         await saveState("প্রোফাইল সেভ হয়েছে");
         renderCurrentTab();
       }
@@ -2362,11 +2817,13 @@
       }
 
       window.switchTab = switchTab;
+      window.setFeedFilter = setFeedFilter;
       window.renderCurrentTab = renderCurrentTab;
       window.openPostModal = openPostModal;
+      window.openEditPostModal = openEditPostModal;
       window.closePostModal = closePostModal;
       window.handlePostFilePreview = handlePostFilePreview;
-      window.submitNewPost = submitNewPost;
+      window.submitPostForm = submitPostForm;
       window.openStoryModal = openStoryModal;
       window.closeStoryModal = closeStoryModal;
       window.handleStoryFilePreview = handleStoryFilePreview;
@@ -2374,6 +2831,10 @@
       window.viewStory = viewStory;
       window.deleteStory = deleteStory;
       window.closeStoryViewModal = closeStoryViewModal;
+      window.openNotifDrawer = openNotifDrawer;
+      window.closeNotifDrawer = closeNotifDrawer;
+      window.markNotifRead = markNotifRead;
+      window.markAllNotifsRead = markAllNotifsRead;
       window.openChatDrawer = openChatDrawer;
       window.closeChatDrawer = closeChatDrawer;
       window.selectChatThread = selectChatThread;
@@ -2387,6 +2848,7 @@
       window.removeSuggestion = removeSuggestion;
       window.removeFriend = removeFriend;
       window.toggleLike = toggleLike;
+      window.toggleSavePost = toggleSavePost;
       window.focusComment = focusComment;
       window.addComment = addComment;
       window.sharePost = sharePost;
