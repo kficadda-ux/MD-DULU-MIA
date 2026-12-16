@@ -1513,6 +1513,15 @@ Restart your life`,
         if (savedPrivacy && currentSession) {
           currentSession.privacySettings = JSON.parse(savedPrivacy);
         }
+        const savedUserSess = localStorage.getItem(getUserStorageKey('session'));
+        if (savedUserSess && currentSession) {
+          const uSess = JSON.parse(savedUserSess);
+          if (uSess.avatarUrl) currentSession.avatarUrl = uSess.avatarUrl;
+          if (uSess.coverUrl) currentSession.coverUrl = uSess.coverUrl;
+          if (uSess.name) currentSession.name = uSess.name;
+          if (uSess.city) currentSession.city = uSess.city;
+          if (uSess.bio) currentSession.bio = uSess.bio;
+        }
       } catch (e) {}
     }
 
@@ -1520,8 +1529,12 @@ Restart your life`,
       try {
         localStorage.setItem(getUserStorageKey('posts'), JSON.stringify(posts));
         localStorage.setItem(getUserStorageKey('stories'), JSON.stringify(stories));
-        if (currentSession && currentSession.privacySettings) {
-          localStorage.setItem(getUserStorageKey('privacy'), JSON.stringify(currentSession.privacySettings));
+        if (currentSession) {
+          if (currentSession.privacySettings) {
+            localStorage.setItem(getUserStorageKey('privacy'), JSON.stringify(currentSession.privacySettings));
+          }
+          localStorage.setItem(getUserStorageKey('session'), JSON.stringify(currentSession));
+          localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentSession));
         }
       } catch (e) {}
     }
@@ -1609,6 +1622,34 @@ Restart your life`,
       if (extraClasses) el.className += ' ' + extraClasses;
     }
 
+    function publishAutoActivityPost(text, imageUrl, category = 'photo') {
+      const authorName = (currentSession && currentSession.name) ? currentSession.name : 'Dulu Vai';
+      const authorAvatar = (currentSession && currentSession.avatarUrl) ? currentSession.avatarUrl : '';
+      const locationName = (currentSession && currentSession.city) ? currentSession.city : 'লালমনিরহাট সদর';
+      const privacyMode = (currentSession && currentSession.privacySettings && currentSession.privacySettings.defaultPost) || 'পাবলিক';
+
+      const autoPost = {
+        id: Date.now() + Math.floor(Math.random() * 100),
+        author: authorName,
+        authorAvatar,
+        time: 'এইমাত্র',
+        location: locationName,
+        privacy: privacyMode,
+        category,
+        text,
+        imageUrl: imageUrl || '',
+        videoUrl: '',
+        bannerQuote: '',
+        likes: 0,
+        liked: false,
+        saved: false,
+        comments: []
+      };
+      posts.unshift(autoPost);
+      saveUserWorkspaceState();
+      renderFeed();
+    }
+
     function handleProfilePhotoUpload(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
@@ -1617,9 +1658,11 @@ Restart your life`,
         currentSession.avatarUrl = dataUrl;
         try {
           localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentSession));
+          localStorage.setItem(getUserStorageKey('session'), JSON.stringify(currentSession));
         } catch (e) {}
         syncProfileAcrossApp();
-        showToast('প্রোফাইল পিকচার আপডেট হয়েছে');
+        publishAutoActivityPost(`${currentSession.name} নতুন প্রোফাইল পিকচার আপডেট করেছেন।`, dataUrl, 'photo');
+        showToast('প্রোফাইল পিকচার আপডেট ও হোমপেজে পোস্ট হয়েছে');
       });
     }
 
@@ -1631,9 +1674,11 @@ Restart your life`,
         currentSession.coverUrl = dataUrl;
         try {
           localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentSession));
+          localStorage.setItem(getUserStorageKey('session'), JSON.stringify(currentSession));
         } catch (e) {}
         syncProfileAcrossApp();
-        showToast('কভার ফটো আপডেট হয়েছে');
+        publishAutoActivityPost(`${currentSession.name} নতুন কভার ফটো আপডেট করেছেন।`, dataUrl, 'photo');
+        showToast('কভার ফটো আপডেট ও হোমপেজে পোস্ট হয়েছে');
       });
     }
 
@@ -1916,6 +1961,7 @@ Restart your life`,
       if (!p || !p.pollOptions || p.votedIndex !== null) return;
       p.pollOptions[optionIdx].votes += 1;
       p.votedIndex = optionIdx;
+      saveUserWorkspaceState();
       renderFeed();
       showToast('আপনার ভোট রেকর্ড হয়েছে');
     }
@@ -1925,6 +1971,7 @@ Restart your life`,
       if (!p) return;
       p.liked = !p.liked;
       p.likes += p.liked ? 1 : -1;
+      saveUserWorkspaceState();
       renderFeed();
     }
 
@@ -1932,6 +1979,7 @@ Restart your life`,
       const p = posts.find((item) => item.id === postId);
       if (!p) return;
       p.saved = !p.saved;
+      saveUserWorkspaceState();
       renderFeed();
       showToast(p.saved ? 'পোস্ট সেভ করা হয়েছে' : 'সেভ তালিকা থেকে সরানো হয়েছে');
     }
@@ -1954,6 +2002,7 @@ Restart your life`,
       const who = currentSession ? currentSession.name : 'Dulu Vai';
       p.comments.push(`${who}: ${val}`);
       input.value = '';
+      saveUserWorkspaceState();
       renderFeed();
       showToast('কমেন্ট যুক্ত হয়েছে');
     }
