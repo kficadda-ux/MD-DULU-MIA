@@ -1,881 +1,122 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DuluConnect — হোম ও লগইন</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <title>Index</title>
   <style>
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      font-family: 'Inter', 'Hind Siliguri', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: #f0f2f5;
-      color: #050505;
       margin: 0;
       padding: 0;
     }
-
-    @keyframes toastSlideUp {
-      from {
-        opacity: 0;
-        transform: translate(-50%, 10px);
-      }
-      to {
-        opacity: 1;
-        transform: translate(-50%, 0);
-      }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
-
-    .toast-animate {
-      animation: toastSlideUp 0.2s ease-out forwards;
+    header {
+      background-color: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 1rem 1.5rem;
+    }
+    .nav-container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #0f172a;
+      text-decoration: none;
+    }
+    nav a {
+      color: #475569;
+      text-decoration: none;
+      margin-left: 1.25rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+    nav a:hover {
+      color: #2563eb;
+    }
+    main {
+      max-width: 960px;
+      width: 100%;
+      margin: 3rem auto;
+      padding: 0 1.5rem;
+      flex: 1;
+    }
+    .hero {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .hero h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      color: #0f172a;
+    }
+    .hero p {
+      color: #475569;
+      font-size: 1.05rem;
+      margin-bottom: 1.5rem;
+    }
+    .btn {
+      display: inline-block;
+      background-color: #2563eb;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 0.65rem 1.25rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .btn:hover {
+      background-color: #1d4ed8;
+    }
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: #64748b;
+      font-size: 0.875rem;
+      border-top: 1px solid #e2e8f0;
+      background-color: #ffffff;
     }
   </style>
 </head>
-<body class="min-h-screen bg-[#f0f2f5] text-[#050505]">
-  <div class="w-full max-w-[430px] mx-auto min-h-screen bg-[#f0f2f5] border-x border-[#dadde1] flex flex-col">
-
-    <!-- Top Brand Header (Facebook Classic Blue & White) -->
-    <header class="sticky top-0 z-30 bg-white border-b border-[#dadde1] px-3.5 py-2.5">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <div class="w-9 h-9 rounded-full bg-[#1877f2] text-white font-black text-[18px] flex items-center justify-center shadow-2xs">
-            D
-          </div>
-          <div>
-            <div class="text-[20px] font-black tracking-[-0.6px] text-[#1877f2] leading-none">DuluConnect</div>
-            <div class="text-[10.5px] text-[#65676b] mt-0.5">লালমনিরহাট সদর • কমিউনিটি ফিড</div>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-1.5">
-          <button
-            id="header-auth-btn"
-            type="button"
-            onclick="openAuthModal()"
-            class="px-3 py-1.5 rounded-full bg-[#e7f3ff] hover:bg-[#dbeeff] text-[#1877f2] text-[12px] font-bold transition cursor-pointer"
-          >
-            লগইন
-          </button>
-          <button
-            type="button"
-            onclick="openComposer()"
-            aria-label="নতুন পোস্ট"
-            class="w-8 h-8 rounded-full bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#050505] font-bold text-[18px] flex items-center justify-center transition cursor-pointer"
-          >
-            +
-          </button>
-        </div>
-      </div>
-
-      <!-- Search Box -->
-      <div class="mt-2.5">
-        <input
-          id="feed-search-input"
-          type="search"
-          oninput="renderFeed()"
-          placeholder="DuluConnect-এ পোস্ট, বন্ধু, পেজ বা গ্রুপ খুঁজুন..."
-          class="w-full rounded-full bg-[#f0f2f5] px-4 py-2 text-[13px] text-[#050505] placeholder-[#65676b] focus:outline-none focus:ring-2 focus:ring-[#1877f2]/40"
-        />
-      </div>
-
-      <!-- Primary Navigation Tabs -->
-      <nav class="grid grid-cols-4 gap-1 mt-2 pt-1 border-t border-[#f0f2f5] text-[12px] font-bold">
-        <button
-          id="tab-home"
-          type="button"
-          onclick="switchTab('home')"
-          class="py-1.5 text-[#1877f2] border-b-2 border-[#1877f2] cursor-pointer"
-        >
-          হোম
-        </button>
-        <button
-          id="tab-friends"
-          type="button"
-          onclick="switchTab('friends')"
-          class="py-1.5 text-[#65676b] hover:text-[#050505] cursor-pointer"
-        >
-          ফ্রেন্ডস
-        </button>
-        <button
-          id="tab-saved"
-          type="button"
-          onclick="switchTab('saved')"
-          class="py-1.5 text-[#65676b] hover:text-[#050505] cursor-pointer"
-        >
-          সেভড
-        </button>
-        <button
-          id="tab-account"
-          type="button"
-          onclick="switchTab('account')"
-          class="py-1.5 text-[#65676b] hover:text-[#050505] cursor-pointer"
-        >
-          অ্যাকাউন্ট
-        </button>
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="#top" class="brand">Index</a>
+      <nav>
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
       </nav>
-    </header>
-
-    <!-- Active User Banner (Shown when logged in via Gmail or Phone OTP) -->
-    <div id="active-user-banner" class="hidden mx-3 mt-3 bg-white rounded-xl border border-[#dadde1] px-3.5 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div id="banner-avatar" class="w-9 h-9 rounded-full bg-[#1877f2] text-white font-extrabold text-[13px] flex items-center justify-center shrink-0">
-          DC
-        </div>
-        <div class="min-w-0">
-          <div id="banner-name" class="text-[13.5px] font-bold text-[#050505] truncate">Dulu Vai</div>
-          <div id="banner-sub" class="text-[11px] text-[#65676b] truncate">Gmail দিয়ে ভেরিফায়েড</div>
-        </div>
-      </div>
-      <button
-        type="button"
-        onclick="logoutUser()"
-        class="px-2.5 py-1 rounded-lg bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#050505] text-[11.5px] font-bold shrink-0 cursor-pointer"
-      >
-        লগআউট
-      </button>
     </div>
-
-    <!-- Main Content Area -->
-    <main class="flex-1 p-3 space-y-3">
-
-      <!-- Create Post Box -->
-      <section class="bg-white rounded-xl border border-[#dadde1] p-3">
-        <div class="flex items-center gap-2.5">
-          <div id="composer-avatar" class="w-9 h-9 rounded-full bg-[#1877f2] text-white font-bold text-[13px] flex items-center justify-center shrink-0">
-            D
-          </div>
-          <button
-            type="button"
-            onclick="openComposer()"
-            class="flex-1 text-left bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#65676b] text-[13.5px] rounded-full px-4 py-2 transition cursor-pointer"
-          >
-            DuluConnect—আপনার মনে কী চলছে?
-          </button>
-        </div>
-
-        <div id="composer-panel" class="hidden mt-3 pt-3 border-t border-[#f0f2f5] space-y-2.5">
-          <textarea
-            id="new-post-text"
-            rows="3"
-            placeholder="আপনার আপডেট বা মতামত লিখুন..."
-            class="w-full rounded-xl border border-[#ccd0d5] p-3 text-[13.5px] text-[#050505] placeholder-[#65676b] focus:outline-none focus:border-[#1877f2]"
-          ></textarea>
-          <div class="flex justify-end gap-2">
-            <button
-              type="button"
-              onclick="closeComposer()"
-              class="px-3.5 py-1.5 rounded-lg bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-[12.5px] font-bold cursor-pointer"
-            >
-              বাতিল
-            </button>
-            <button
-              type="button"
-              onclick="publishPost()"
-              class="px-4 py-1.5 rounded-lg bg-[#1877f2] hover:bg-[#145dbf] text-white text-[12.5px] font-bold cursor-pointer"
-            >
-              পোস্ট করুন
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Stories Row -->
-      <section class="bg-white rounded-xl border border-[#dadde1] p-3">
-        <div class="flex items-center justify-between mb-2.5">
-          <h2 class="text-[14px] font-extrabold text-[#050505]">স্টোরিজ</h2>
-          <button
-            type="button"
-            onclick="showToast('নতুন স্টোরি ফিচার শীঘ্রই আসছে')"
-            class="text-[12px] font-bold text-[#1877f2] hover:underline cursor-pointer"
-          >
-            + স্টোরি দিন
-          </button>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2">
-          <button
-            type="button"
-            onclick="openComposer()"
-            class="h-36 rounded-xl bg-[#f0f2f5] border border-[#dadde1] flex flex-col items-center justify-center p-2 text-center hover:bg-[#e4e6eb] transition cursor-pointer"
-          >
-            <span class="w-8 h-8 rounded-full bg-[#1877f2] text-white font-bold text-lg flex items-center justify-center mb-1.5">+</span>
-            <span class="text-[12px] font-bold text-[#050505]">Create story</span>
-          </button>
-
-          <div class="h-36 rounded-xl bg-gradient-to-b from-[#3b5998] to-[#1877f2] text-white p-2.5 flex flex-col justify-between">
-            <span class="self-start text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-black/25">PHOTO</span>
-            <div>
-              <div class="text-[11px] font-bold leading-snug">লালমনিরহাট সদর</div>
-              <div class="text-[10px] text-white/85">DuluConnect</div>
-            </div>
-          </div>
-
-          <div class="h-36 rounded-xl bg-gradient-to-b from-[#1877f2] to-[#0b3c78] text-white p-2.5 flex flex-col justify-between">
-            <span class="self-start text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/20">NEW</span>
-            <div>
-              <div class="text-[11px] font-bold leading-snug">লালমনিরহাট সদর</div>
-              <div class="text-[10px] text-white/85">DuluConnect</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Feed Container -->
-      <section id="feed-list" class="space-y-3"></section>
-
-      <!-- People You May Know Section -->
-      <section class="bg-white rounded-xl border border-[#dadde1] p-3">
-        <div class="flex items-center justify-between mb-2.5">
-          <h2 class="text-[14px] font-extrabold text-[#050505]">People you may know</h2>
-          <button
-            type="button"
-            onclick="switchTab('friends')"
-            class="text-[12px] font-bold text-[#1877f2] hover:underline cursor-pointer"
-          >
-            সব দেখুন
-          </button>
-        </div>
-
-        <div id="suggestion-card" class="rounded-xl border border-[#e4e6eb] p-3 bg-[#f7f8fa]">
-          <div class="rounded-lg bg-[#e7f3ff] text-[#050505] p-3 text-center text-[12.5px] font-semibold leading-relaxed mb-2.5">
-            Delete negative people<br />
-            Accept your mistake<br />
-            forget your past<br />
-            Restart your life
-          </div>
-          <div class="text-[14px] font-extrabold text-[#050505]">sumonmia</div>
-          <div class="text-[12px] text-[#65676b] mb-2.5">📍 লালমনিরহাট সদর</div>
-          <div class="grid grid-cols-2 gap-2">
-            <button
-              id="add-friend-btn"
-              type="button"
-              onclick="toggleFriendRequest()"
-              class="py-2 rounded-lg bg-[#1877f2] hover:bg-[#145dbf] text-white text-[13px] font-bold transition cursor-pointer"
-            >
-              Add friend
-            </button>
-            <button
-              type="button"
-              onclick="dismissSuggestion()"
-              class="py-2 rounded-lg bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-[13px] font-bold transition cursor-pointer"
-            >
-              Remove
-            </button>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <!-- Login Modal (Gmail & Phone + OTP) -->
-  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-    <div class="w-full max-w-[400px] bg-white rounded-2xl border border-[#dadde1] shadow-xl overflow-hidden">
-      <div class="px-4 py-3 border-b border-[#e4e6eb] flex items-center justify-between">
-        <div>
-          <h3 class="text-[16px] font-extrabold text-[#1877f2]">DuluConnect লগইন</h3>
-          <p class="text-[11.5px] text-[#65676b]">Gmail অথবা ফোন নম্বর ও OTP দিয়ে লগইন করুন</p>
-        </div>
-        <button
-          type="button"
-          onclick="closeAuthModal()"
-          aria-label="বন্ধ করুন"
-          class="w-8 h-8 rounded-full bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#050505] font-bold flex items-center justify-center cursor-pointer"
-        >
-          ✕
-        </button>
-      </div>
-
-      <div class="p-4">
-        <!-- Tabs -->
-        <div class="grid grid-cols-2 gap-1.5 bg-[#f0f2f5] p-1 rounded-xl mb-3.5">
-          <button
-            id="modal-tab-gmail"
-            type="button"
-            onclick="switchAuthMode('gmail')"
-            class="py-2 rounded-lg text-[12.5px] font-bold bg-white text-[#1877f2] shadow-2xs cursor-pointer"
-          >
-            Gmail লগইন
-          </button>
-          <button
-            id="modal-tab-phone"
-            type="button"
-            onclick="switchAuthMode('phone')"
-            class="py-2 rounded-lg text-[12.5px] font-bold text-[#65676b] hover:text-[#050505] cursor-pointer"
-          >
-            ফোন + OTP
-          </button>
-        </div>
-
-        <!-- Optional Name -->
-        <div class="mb-3">
-          <label for="auth-name-input" class="block text-[12px] font-bold text-[#050505] mb-1">
-            আপনার নাম (ঐচ্ছিক)
-          </label>
-          <input
-            id="auth-name-input"
-            type="text"
-            placeholder="যেমন: Dulu Vai"
-            class="w-full rounded-xl border border-[#ccd0d5] px-3.5 py-2 text-[13.5px] text-[#050505] focus:outline-none focus:border-[#1877f2]"
-          />
-        </div>
-
-        <!-- Gmail Form -->
-        <div id="auth-gmail-panel" class="space-y-3">
-          <div>
-            <label for="auth-gmail-input" class="block text-[12px] font-bold text-[#050505] mb-1">
-              Gmail ঠিকানা
-            </label>
-            <input
-              id="auth-gmail-input"
-              type="email"
-              inputmode="email"
-              placeholder="example@gmail.com"
-              class="w-full rounded-xl border border-[#ccd0d5] px-3.5 py-2 text-[13.5px] text-[#050505] focus:outline-none focus:border-[#1877f2]"
-            />
-          </div>
-          <div>
-            <label for="auth-password-input" class="block text-[12px] font-bold text-[#050505] mb-1">
-              পাসওয়ার্ড
-            </label>
-            <input
-              id="auth-password-input"
-              type="password"
-              placeholder="অন্তত ৬ অক্ষর"
-              class="w-full rounded-xl border border-[#ccd0d5] px-3.5 py-2 text-[13.5px] text-[#050505] focus:outline-none focus:border-[#1877f2]"
-            />
-          </div>
-          <button
-            type="button"
-            onclick="loginWithGmail()"
-            class="w-full py-2.5 rounded-xl bg-[#1877f2] hover:bg-[#145dbf] text-white text-[13.5px] font-bold transition cursor-pointer"
-          >
-            Gmail দিয়ে লগইন করুন
-          </button>
-          <button
-            type="button"
-            onclick="quickGmailLogin()"
-            class="w-full py-2 rounded-xl bg-[#e7f3ff] hover:bg-[#dbeeff] text-[#1877f2] text-[12.5px] font-bold transition cursor-pointer"
-          >
-            দ্রুত Gmail সাইন-ইন
-          </button>
-        </div>
-
-        <!-- Phone + OTP Form -->
-        <div id="auth-phone-panel" class="hidden space-y-3">
-          <div>
-            <label for="auth-phone-input" class="block text-[12px] font-bold text-[#050505] mb-1">
-              ফোন নম্বর (+880)
-            </label>
-            <div class="flex rounded-xl border border-[#ccd0d5] overflow-hidden focus-within:border-[#1877f2]">
-              <span class="bg-[#f0f2f5] px-3 py-2 text-[13px] font-bold text-[#050505] border-r border-[#ccd0d5] flex items-center">
-                +880
-              </span>
-              <input
-                id="auth-phone-input"
-                type="tel"
-                inputmode="numeric"
-                maxlength="11"
-                placeholder="01XXXXXXXXX"
-                class="w-full px-3 py-2 text-[13.5px] text-[#050505] outline-none"
-              />
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onclick="sendOtpCode()"
-            class="w-full py-2.5 rounded-xl bg-[#1877f2] hover:bg-[#145dbf] text-white text-[13.5px] font-bold transition cursor-pointer"
-          >
-            OTP পাঠান
-          </button>
-
-          <div id="otp-section" class="hidden pt-2 border-t border-[#f0f2f5] space-y-2.5">
-            <div class="rounded-lg bg-[#e7f3ff] border border-[#b6d8ff] px-3 py-1.5 text-[12px] text-[#0b3c78]">
-              ডেমো OTP কোড: <strong id="generated-otp-text" class="font-extrabold tracking-widest">123456</strong>
-            </div>
-            <input
-              id="auth-otp-input"
-              type="text"
-              inputmode="numeric"
-              maxlength="6"
-              placeholder="৬ সংখ্যার OTP দিন"
-              class="w-full rounded-xl border border-[#ccd0d5] px-3 py-2 text-[15px] font-bold tracking-[0.25em] text-center text-[#050505] focus:outline-none focus:border-[#1877f2]"
-            />
-            <div class="flex gap-2">
-              <button
-                type="button"
-                onclick="verifyOtpCode()"
-                class="flex-1 py-2 rounded-xl bg-[#1877f2] hover:bg-[#145dbf] text-white text-[13px] font-bold cursor-pointer"
-              >
-                OTP যাচাই করুন
-              </button>
-              <button
-                type="button"
-                onclick="sendOtpCode()"
-                class="px-3 py-2 rounded-xl bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-[12px] font-bold cursor-pointer"
-              >
-                আবার পাঠান
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <p id="auth-error-text" class="hidden mt-2.5 text-[12px] font-semibold text-[#d93025]"></p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast -->
-  <div id="toast-box" class="hidden toast-animate fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#1c1e21] text-white text-[12.5px] font-semibold px-4 py-2 rounded-full shadow-lg z-50 whitespace-nowrap">
-  </div>
-
-  <script>
-    const SESSION_KEY = 'duluconnect_session_v2';
-    let currentTab = 'home';
-    let activeOtp = null;
-    let targetPhone = '';
-    let toastTimeout = null;
-
-    let posts = [
-      {
-        id: 1,
-        author: 'DuluConnect',
-        time: 'এইমাত্র',
-        location: 'লালমনিরহাট সদর',
-        privacy: 'পাবলিক',
-        text: 'DuluConnect-এ স্বাগতম! Facebook-এর মতো ক্লিন ব্লু ও লাইট গ্রে থিম, Gmail লগইন এবং ফোন + OTP সাপোর্ট যুক্ত করা হয়েছে।',
-        likes: 12,
-        liked: false,
-        saved: false,
-        comments: ['দারুণ হয়েছে!']
-      },
-      {
-        id: 2,
-        author: 'DuluConnect',
-        time: '১৫ মিনিট আগে',
-        location: 'লালমনিরহাট সদর',
-        privacy: 'পাবলিক',
-        text: 'DuluConnect-এ স্বাগতম! প্রোফাইল পিক, কভার ফটো এবং পোস্টের বড় ছবি এখন অটো রিসাইজ হয়ে স্থায়ীভাবে সেভ থাকবে।',
-        likes: 3,
-        liked: true,
-        saved: true,
-        comments: ['sumonmia: দারুণ হয়েছে!']
-      }
-    ];
-
-    function showToast(msg) {
-      const box = document.getElementById('toast-box');
-      if (!box) return;
-      box.textContent = msg;
-      box.classList.remove('hidden');
-      if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => box.classList.add('hidden'), 2400);
-    }
-
-    function setAuthError(msg) {
-      const el = document.getElementById('auth-error-text');
-      if (!el) return;
-      if (!msg) {
-        el.textContent = '';
-        el.classList.add('hidden');
-      } else {
-        el.textContent = msg;
-        el.classList.remove('hidden');
-      }
-    }
-
-    function switchTab(tab) {
-      currentTab = tab;
-      ['home', 'friends', 'saved', 'account'].forEach((t) => {
-        const btn = document.getElementById('tab-' + t);
-        if (!btn) return;
-        const active = t === tab;
-        btn.className = active
-          ? 'py-1.5 text-[#1877f2] border-b-2 border-[#1877f2] cursor-pointer'
-          : 'py-1.5 text-[#65676b] hover:text-[#050505] cursor-pointer';
-      });
-
-      if (tab === 'account') {
-        const session = getSession();
-        if (!session) {
-          openAuthModal();
-          return;
-        }
-        showToast(`${session.name} (${session.identifier}) অ্যাকাউন্ট সক্রিয়`);
-      }
-      renderFeed();
-    }
-
-    function openComposer() {
-      document.getElementById('composer-panel').classList.remove('hidden');
-      document.getElementById('new-post-text').focus();
-    }
-
-    function closeComposer() {
-      document.getElementById('composer-panel').classList.add('hidden');
-      document.getElementById('new-post-text').value = '';
-    }
-
-    function publishPost() {
-      const textEl = document.getElementById('new-post-text');
-      const content = textEl.value.trim();
-      if (!content) {
-        showToast('পোস্টের লেখা দিন');
-        return;
-      }
-      const session = getSession();
-      posts.unshift({
-        id: Date.now(),
-        author: session ? session.name : 'DuluConnect',
-        time: 'এইমাত্র',
-        location: 'লালমনিরহাট সদর',
-        privacy: 'পাবলিক',
-        text: content,
-        likes: 0,
-        liked: false,
-        saved: false,
-        comments: []
-      });
-      closeComposer();
-      renderFeed();
-      showToast('নতুন পোস্ট যুক্ত হয়েছে');
-    }
-
-    function toggleLike(postId) {
-      const p = posts.find((item) => item.id === postId);
-      if (!p) return;
-      p.liked = !p.liked;
-      p.likes += p.liked ? 1 : -1;
-      renderFeed();
-    }
-
-    function toggleSave(postId) {
-      const p = posts.find((item) => item.id === postId);
-      if (!p) return;
-      p.saved = !p.saved;
-      renderFeed();
-      showToast(p.saved ? 'পোস্ট সেভ করা হয়েছে' : 'সেভ তালিকা থেকে সরানো হয়েছে');
-    }
-
-    function addComment(postId) {
-      const input = document.getElementById('comment-input-' + postId);
-      if (!input) return;
-      const val = input.value.trim();
-      if (!val) return;
-      const p = posts.find((item) => item.id === postId);
-      if (!p) return;
-      const session = getSession();
-      const prefix = session ? session.name : 'DuluConnect';
-      p.comments.push(`${prefix}: ${val}`);
-      input.value = '';
-      renderFeed();
-      showToast('কমেন্ট যুক্ত হয়েছে');
-    }
-
-    function deletePost(postId) {
-      posts = posts.filter((item) => item.id !== postId);
-      renderFeed();
-      showToast('পোস্ট মুছে ফেলা হয়েছে');
-    }
-
-    function renderFeed() {
-      const container = document.getElementById('feed-list');
-      const searchQuery = (document.getElementById('feed-search-input').value || '').trim().toLowerCase();
-
-      let filtered = posts.filter((p) => {
-        if (currentTab === 'saved' && !p.saved) return false;
-        if (!searchQuery) return true;
-        return (
-          p.text.toLowerCase().includes(searchQuery) ||
-          p.author.toLowerCase().includes(searchQuery) ||
-          p.location.toLowerCase().includes(searchQuery)
-        );
-      });
-
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="bg-white rounded-xl border border-[#dadde1] p-6 text-center text-[13px] text-[#65676b]">
-            কোনো পোস্ট পাওয়া যায়নি।
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = filtered
-        .map(
-          (p) => `
-          <article class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-full bg-[#1877f2] text-white font-extrabold text-[13px] flex items-center justify-center shrink-0">
-                  ${(p.author || 'DC').slice(0, 2).toUpperCase()}
-                </div>
-                <div>
-                  <div class="text-[14px] font-extrabold text-[#050505] leading-tight">${p.author}</div>
-                  <div class="text-[11px] text-[#65676b]">${p.time} • 📍 ${p.location} • ${p.privacy}</div>
-                </div>
-              </div>
-              <button
-                type="button"
-                onclick="deletePost(${p.id})"
-                class="px-2.5 py-1 rounded-lg bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#65676b] hover:text-[#050505] text-[11.5px] font-bold cursor-pointer"
-              >
-                মুছুন
-              </button>
-            </div>
-
-            <p class="text-[13.5px] text-[#050505] leading-relaxed">${p.text}</p>
-
-            <div class="flex items-center justify-between text-[12px] text-[#65676b] pt-1 border-t border-[#f0f2f5]">
-              <span>👍 ${p.likes} রিঅ্যাকশন</span>
-              <span>💬 ${p.comments.length} কমেন্ট</span>
-            </div>
-
-            <div class="grid grid-cols-3 gap-1 pt-1 border-t border-[#f0f2f5] text-[12.5px] font-bold">
-              <button
-                type="button"
-                onclick="toggleLike(${p.id})"
-                class="py-1.5 rounded-lg hover:bg-[#f0f2f5] transition cursor-pointer ${p.liked ? 'text-[#1877f2]' : 'text-[#65676b]'}"
-              >
-                ${p.liked ? '👍 লাইকড' : '👍 লাইক'}
-              </button>
-              <button
-                type="button"
-                onclick="document.getElementById('comment-input-${p.id}').focus()"
-                class="py-1.5 rounded-lg hover:bg-[#f0f2f5] text-[#65676b] transition cursor-pointer"
-              >
-                💬 কমেন্ট
-              </button>
-              <button
-                type="button"
-                onclick="toggleSave(${p.id})"
-                class="py-1.5 rounded-lg hover:bg-[#f0f2f5] transition cursor-pointer ${p.saved ? 'text-[#1877f2]' : 'text-[#65676b]'}"
-              >
-                ${p.saved ? '🔖 সেভড' : '🔖 সেভ'}
-              </button>
-            </div>
-
-            ${
-              p.comments.length > 0
-                ? `<div class="space-y-1 bg-[#f0f2f5] rounded-xl p-2.5">
-                    ${p.comments.map((c) => `<div class="text-[12.5px] text-[#050505]">${c}</div>`).join('')}
-                   </div>`
-                : ''
-            }
-
-            <div class="flex gap-2">
-              <input
-                id="comment-input-${p.id}"
-                type="text"
-                onkeydown="if(event.key==='Enter') addComment(${p.id})"
-                placeholder="কমেন্ট লিখুন..."
-                class="flex-1 rounded-full bg-[#f0f2f5] px-3.5 py-1.5 text-[12.5px] text-[#050505] placeholder-[#65676b] focus:outline-none focus:ring-1 focus:ring-[#1877f2]"
-              />
-              <button
-                type="button"
-                onclick="addComment(${p.id})"
-                class="px-3.5 py-1.5 rounded-full bg-[#1877f2] hover:bg-[#145dbf] text-white text-[12px] font-bold cursor-pointer"
-              >
-                দিন
-              </button>
-            </div>
-          </article>
-        `
-        )
-        .join('');
-    }
-
-    function toggleFriendRequest() {
-      const btn = document.getElementById('add-friend-btn');
-      if (!btn) return;
-      const requested = btn.dataset.requested === 'true';
-      btn.dataset.requested = String(!requested);
-      btn.textContent = !requested ? 'Request sent' : 'Add friend';
-      showToast(!requested ? 'ফ্রেন্ড রিকোয়েস্ট পাঠানো হয়েছে' : 'রিকোয়েস্ট বাতিল করা হয়েছে');
-    }
-
-    function dismissSuggestion() {
-      const card = document.getElementById('suggestion-card');
-      if (card) {
-        card.innerHTML = '<div class="text-center text-[12.5px] text-[#65676b] py-3">সাজেশন লুকানো হয়েছে।</div>';
-      }
-    }
-
-    /* Auth Modal & Session Logic */
-    function openAuthModal() {
-      setAuthError('');
-      document.getElementById('auth-modal').classList.remove('hidden');
-    }
-
-    function closeAuthModal() {
-      setAuthError('');
-      document.getElementById('auth-modal').classList.add('hidden');
-    }
-
-    function switchAuthMode(mode) {
-      setAuthError('');
-      const isGmail = mode === 'gmail';
-      document.getElementById('modal-tab-gmail').className = isGmail
-        ? 'py-2 rounded-lg text-[12.5px] font-bold bg-white text-[#1877f2] shadow-2xs cursor-pointer'
-        : 'py-2 rounded-lg text-[12.5px] font-bold text-[#65676b] hover:text-[#050505] cursor-pointer';
-      document.getElementById('modal-tab-phone').className = !isGmail
-        ? 'py-2 rounded-lg text-[12.5px] font-bold bg-white text-[#1877f2] shadow-2xs cursor-pointer'
-        : 'py-2 rounded-lg text-[12.5px] font-bold text-[#65676b] hover:text-[#050505] cursor-pointer';
-
-      document.getElementById('auth-gmail-panel').classList.toggle('hidden', !isGmail);
-      document.getElementById('auth-phone-panel').classList.toggle('hidden', isGmail);
-    }
-
-    function getSession() {
-      try {
-        const raw = localStorage.getItem(SESSION_KEY);
-        return raw ? JSON.parse(raw) : null;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function applySession(session) {
-      try {
-        if (session) {
-          localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-        } else {
-          localStorage.removeItem(SESSION_KEY);
-        }
-      } catch (e) {
-        // Ignore storage error
-      }
-      renderUserUI(session);
-    }
-
-    function renderUserUI(session) {
-      const banner = document.getElementById('active-user-banner');
-      const headerBtn = document.getElementById('header-auth-btn');
-      const composerAvatar = document.getElementById('composer-avatar');
-
-      if (!session) {
-        banner.classList.add('hidden');
-        headerBtn.textContent = 'লগইন';
-        composerAvatar.textContent = 'D';
-        return;
-      }
-
-      const initials = (session.name || 'DC').trim().slice(0, 2).toUpperCase();
-      banner.classList.remove('hidden');
-      document.getElementById('banner-avatar').textContent = initials;
-      document.getElementById('banner-name').textContent = session.name;
-      document.getElementById('banner-sub').textContent =
-        `${session.identifier} • ${session.method === 'phone' ? 'Phone + OTP' : 'Gmail'}`;
-      headerBtn.textContent = initials;
-      composerAvatar.textContent = initials;
-    }
-
-    function loginWithGmail() {
-      setAuthError('');
-      const nameVal = document.getElementById('auth-name-input').value.trim();
-      const email = document.getElementById('auth-gmail-input').value.trim().toLowerCase();
-      const password = document.getElementById('auth-password-input').value;
-
-      if (!email || !email.includes('@')) {
-        setAuthError('সঠিক Gmail ঠিকানা দিন।');
-        return;
-      }
-      if (!password || password.length < 6) {
-        setAuthError('অন্তত ৬ অক্ষরের পাসওয়ার্ড দিন।');
-        return;
-      }
-
-      applySession({
-        name: nameVal || email.split('@')[0],
-        identifier: email,
-        method: 'gmail'
-      });
-      closeAuthModal();
-      showToast('Gmail দিয়ে লগইন সফল হয়েছে');
-    }
-
-    function quickGmailLogin() {
-      setAuthError('');
-      const nameVal = document.getElementById('auth-name-input').value.trim();
-      const emailVal = document.getElementById('auth-gmail-input').value.trim().toLowerCase();
-      const email = emailVal && emailVal.includes('@') ? emailVal : 'duluconnect.user@gmail.com';
-      applySession({
-        name: nameVal || 'Dulu Vai',
-        identifier: email,
-        method: 'gmail'
-      });
-      closeAuthModal();
-      showToast(`${email} দিয়ে লগইন হয়েছে`);
-    }
-
-    function normalizePhone(raw) {
-      const digits = (raw || '').replace(/\D/g, '');
-      if (digits.startsWith('880') && digits.length === 13) return '+' + digits;
-      if (digits.startsWith('01') && digits.length === 11) return '+88' + digits;
-      if (digits.startsWith('1') && digits.length === 10) return '+880' + digits;
-      return null;
-    }
-
-    function sendOtpCode() {
-      setAuthError('');
-      const rawPhone = document.getElementById('auth-phone-input').value.trim();
-      const formatted = normalizePhone(rawPhone);
-      if (!formatted) {
-        setAuthError('সঠিক ১১ সংখ্যার ফোন নম্বর দিন (যেমন: 01712345678)।');
-        return;
-      }
-
-      targetPhone = formatted;
-      activeOtp = String(Math.floor(100000 + Math.random() * 900000));
-      document.getElementById('generated-otp-text').textContent = activeOtp;
-      document.getElementById('otp-section').classList.remove('hidden');
-      document.getElementById('auth-otp-input').value = '';
-      document.getElementById('auth-otp-input').focus();
-      showToast(`${formatted} নম্বরে OTP পাঠানো হয়েছে`);
-    }
-
-    function verifyOtpCode() {
-      setAuthError('');
-      const otpVal = document.getElementById('auth-otp-input').value.trim();
-      const nameVal = document.getElementById('auth-name-input').value.trim();
-
-      if (!targetPhone) {
-        setAuthError('আগে ফোন নম্বর দিয়ে OTP পাঠান।');
-        return;
-      }
-      if (!/^\d{6}$/.test(otpVal)) {
-        setAuthError('সঠিক ৬ সংখ্যার OTP কোড লিখুন।');
-        return;
-      }
-      if (activeOtp && otpVal !== activeOtp) {
-        setAuthError(`ভুল OTP কোড। ডেমো কোড ${activeOtp} ব্যবহার করুন।`);
-        return;
-      }
-
-      applySession({
-        name: nameVal || targetPhone,
-        identifier: targetPhone,
-        method: 'phone'
-      });
-      closeAuthModal();
-      showToast('ফোন ও OTP যাচাই সম্পন্ন হয়েছে');
-    }
-
-    function logoutUser() {
-      activeOtp = null;
-      targetPhone = '';
-      applySession(null);
-      showToast('লগআউট করা হয়েছে');
-    }
-
-    // Initial render
-    renderUserUI(getSession());
-    renderFeed();
-  </script>
+  </header>
+
+  <main id="home">
+    <section class="hero">
+      <h1>Index</h1>
+      <p>Welcome to the home page. This starter template is ready for your content and customization.</p>
+      <a href="#about" class="btn">Get Started</a>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <p>&copy; 2026 Index. All rights reserved.</p>
+  </footer>
 </body>
 </html>
