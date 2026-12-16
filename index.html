@@ -1054,18 +1054,61 @@
     </div>
   </div>
 
-  <!-- 8. Privacy Modal -->
+  <!-- 8. Facebook-Style Privacy Settings Modal -->
   <div id="privacy-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-    <div class="w-full max-w-[390px] bg-white rounded-2xl border border-[#dadde1] p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="text-[15px] font-extrabold text-[#050505]">প্রাইভেসি ও সিকিউরিটি</h3>
+    <div class="w-full max-w-[410px] bg-white rounded-2xl border border-[#dadde1] shadow-xl p-4 space-y-3 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[#f0f2f5] pb-2.5">
+        <h3 class="text-[15px] font-extrabold text-[#050505]">🔒 প্রাইভেসি সেটিংস (Facebook স্টাইল)</h3>
         <button type="button" onclick="closePrivacyModal()" class="w-8 h-8 rounded-full bg-[#f0f2f5] font-bold cursor-pointer">✕</button>
       </div>
-      <p class="text-[12.5px] text-[#65676b] leading-relaxed">
-        ফোন (+880) অথবা Gmail উভয়ের জন্যই তাৎক্ষণিক ৬ সংখ্যার OTP জেনারেট ও ভেরিফাই হয়। সেশন পরিবর্তন করতে চাইলে লগআউট বাটন ব্যবহার করুন।
-      </p>
-      <button type="button" onclick="closePrivacyModal()" class="w-full py-2 rounded-xl bg-[#1877f2] text-white text-[13px] font-bold cursor-pointer">
-        ঠিক আছে
+
+      <div class="space-y-2.5 text-[12.5px]">
+        <div>
+          <label class="block font-bold text-[#050505] mb-1">১. কে আপনার ভবিষ্যতের পোস্ট দেখতে পারবে?</label>
+          <select id="priv-default-post" class="w-full rounded-xl border border-[#ccd0d5] px-3 py-2 bg-white text-[#050505] font-semibold">
+            <option value="পাবলিক">🌐 পাবলিক (সবাই)</option>
+            <option value="ফ্রেন্ডস">👥 ফ্রেন্ডস (শুধু বন্ধুরা)</option>
+            <option value="শুধু আমি">🔒 শুধু আমি (Only Me)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#050505] mb-1">২. কে আপনার বন্ধু তালিকা দেখতে পারবে?</label>
+          <select id="priv-friends-list" class="w-full rounded-xl border border-[#ccd0d5] px-3 py-2 bg-white text-[#050505] font-semibold">
+            <option value="পাবলিক">🌐 পাবলিক</option>
+            <option value="ফ্রেন্ডস">👥 ফ্রেন্ডস</option>
+            <option value="শুধু আমি">🔒 শুধু আমি</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#050505] mb-1">৩. কে আপনাকে ফ্রেন্ড রিকোয়েস্ট পাঠাতে পারবে?</label>
+          <select id="priv-friend-req" class="w-full rounded-xl border border-[#ccd0d5] px-3 py-2 bg-white text-[#050505] font-semibold">
+            <option value="সবাই">🌐 সবাই (Everyone)</option>
+            <option value="বন্ধুদের বন্ধু">👥 বন্ধুদের বন্ধু (Friends of Friends)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#050505] mb-1">৪. কে আপনার প্রোফাইল ও স্টোরি দেখতে পারবে?</label>
+          <select id="priv-profile-view" class="w-full rounded-xl border border-[#ccd0d5] px-3 py-2 bg-white text-[#050505] font-semibold">
+            <option value="পাবলিক">🌐 পাবলিক</option>
+            <option value="ফ্রেন্ডস">👥 ফ্রেন্ডস</option>
+            <option value="শুধু আমি">🔒 শুধু আমি</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#050505] mb-1">৫. কে আপনার পোস্টে কমেন্ট করতে পারবে?</label>
+          <select id="priv-comment-who" class="w-full rounded-xl border border-[#ccd0d5] px-3 py-2 bg-white text-[#050505] font-semibold">
+            <option value="পাবলিক">🌐 পাবলিক</option>
+            <option value="ফ্রেন্ডস">👥 ফ্রেন্ডস</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" onclick="savePrivacySettings()" class="w-full py-2.5 rounded-xl bg-[#1877f2] hover:bg-[#145dbf] text-white text-[13.5px] font-bold cursor-pointer">
+        প্রাইভেসি সেটিংস সেভ করুন
       </button>
     </div>
   </div>
@@ -1449,10 +1492,54 @@ Restart your life`,
       });
     }
 
+    function getUserStorageKey(suffix) {
+      const id = (currentSession && currentSession.contact) ? currentSession.contact : 'guest';
+      return `duluconnect_user_${encodeURIComponent(id)}_${suffix}`;
+    }
+
+    function loadUserWorkspaceState() {
+      try {
+        const savedPosts = localStorage.getItem(getUserStorageKey('posts'));
+        if (savedPosts) {
+          const parsed = JSON.parse(savedPosts);
+          if (Array.isArray(parsed) && parsed.length > 0) posts = parsed;
+        }
+        const savedStories = localStorage.getItem(getUserStorageKey('stories'));
+        if (savedStories) {
+          const parsedS = JSON.parse(savedStories);
+          if (Array.isArray(parsedS) && parsedS.length > 0) stories = parsedS;
+        }
+        const savedPrivacy = localStorage.getItem(getUserStorageKey('privacy'));
+        if (savedPrivacy && currentSession) {
+          currentSession.privacySettings = JSON.parse(savedPrivacy);
+        }
+      } catch (e) {}
+    }
+
+    function saveUserWorkspaceState() {
+      try {
+        localStorage.setItem(getUserStorageKey('posts'), JSON.stringify(posts));
+        localStorage.setItem(getUserStorageKey('stories'), JSON.stringify(stories));
+        if (currentSession && currentSession.privacySettings) {
+          localStorage.setItem(getUserStorageKey('privacy'), JSON.stringify(currentSession.privacySettings));
+        }
+      } catch (e) {}
+    }
+
     function enterAppWithSession(sessionData) {
       currentSession = sessionData;
+      if (!currentSession.privacySettings) {
+        currentSession.privacySettings = {
+          defaultPost: 'পাবলিক',
+          friendsList: 'ফ্রেন্ডস',
+          friendRequest: 'সবাই',
+          profileView: 'পাবলিক',
+          commentWho: 'পাবলিক'
+        };
+      }
+      loadUserWorkspaceState();
       try {
-        localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sessionData));
+        localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentSession));
       } catch (e) {}
 
       document.getElementById('auth-gate-screen').classList.add('hidden');
@@ -1632,7 +1719,7 @@ Restart your life`,
       document.getElementById('menu-profile-name').textContent = currentSession.name;
       document.getElementById('menu-profile-contact').textContent = currentSession.contact;
       document.getElementById('menu-profile-bio').textContent = currentSession.bio || `${currentSession.city} • DuluConnect সদস্য`;
-      document.getElementById('menu-profile-meta').textContent = `${currentSession.city} • ${currentSession.method}`;
+      const privLabel = (currentSession.privacySettings && currentSession.privacySettings.defaultPost) || 'পাবলিক'; document.getElementById('menu-profile-meta').textContent = `${currentSession.city} • ${currentSession.method} • পোস্ট প্রাইভেসি: ${privLabel}`;
     }
 
     /* ==================== NAVIGATION & FILTERS ==================== */
@@ -1742,6 +1829,7 @@ Restart your life`,
       const sPrev = document.getElementById('story-img-preview');
       if (sPrev) { sPrev.src = ''; sPrev.classList.add('hidden'); }
       closeStoryModal();
+      saveUserWorkspaceState();
       renderStories();
       showToast('নতুন স্টোরি যুক্ত হয়েছে');
     }
@@ -1817,6 +1905,7 @@ Restart your life`,
       }
 
       posts.unshift(newPost);
+      saveUserWorkspaceState();
       closeComposerModal();
       renderFeed();
       showToast('নতুন পোস্ট প্রকাশিত হয়েছে');
@@ -1871,6 +1960,7 @@ Restart your life`,
 
     function deletePostItem(postId) {
       posts = posts.filter((item) => item.id !== postId);
+      saveUserWorkspaceState();
       renderFeed();
       showToast('পোস্ট মুছে ফেলা হয়েছে');
     }
@@ -2392,11 +2482,50 @@ Restart your life`,
     }
 
     function openPrivacyModal() {
+      const p = (currentSession && currentSession.privacySettings) || {
+        defaultPost: 'পাবলিক',
+        friendsList: 'ফ্রেন্ডস',
+        friendRequest: 'সবাই',
+        profileView: 'পাবলিক',
+        commentWho: 'পাবলিক'
+      };
+      const el1 = document.getElementById('priv-default-post');
+      const el2 = document.getElementById('priv-friends-list');
+      const el3 = document.getElementById('priv-friend-req');
+      const el4 = document.getElementById('priv-profile-view');
+      const el5 = document.getElementById('priv-comment-who');
+      if (el1) el1.value = p.defaultPost;
+      if (el2) el2.value = p.friendsList;
+      if (el3) el3.value = p.friendRequest;
+      if (el4) el4.value = p.profileView;
+      if (el5) el5.value = p.commentWho;
       document.getElementById('privacy-modal').classList.remove('hidden');
     }
 
     function closePrivacyModal() {
       document.getElementById('privacy-modal').classList.add('hidden');
+    }
+
+    function savePrivacySettings() {
+      if (!currentSession) return;
+      currentSession.privacySettings = {
+        defaultPost: document.getElementById('priv-default-post').value,
+        friendsList: document.getElementById('priv-friends-list').value,
+        friendRequest: document.getElementById('priv-friend-req').value,
+        profileView: document.getElementById('priv-profile-view').value,
+        commentWho: document.getElementById('priv-comment-who').value
+      };
+      const postPrivSel = document.getElementById('post-privacy-select');
+      if (postPrivSel && currentSession.privacySettings.defaultPost) {
+        postPrivSel.value = currentSession.privacySettings.defaultPost;
+      }
+      saveUserWorkspaceState();
+      try {
+        localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentSession));
+      } catch (e) {}
+      syncProfileAcrossApp();
+      closePrivacyModal();
+      showToast('আপনার প্রাইভেসি সেটিংস সংরক্ষিত হয়েছে');
     }
 
     /* ==================== BOOTSTRAP ==================== */
