@@ -333,13 +333,27 @@
       z-index: 0;
     }
 
+    .story-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.08) 45%, rgba(0,0,0,0.72) 100%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .story-card.create-story::after {
+      display: none;
+    }
+
     .story-overlay {
       position: relative;
       z-index: 1;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.75);
+      text-shadow: 0 1px 3px rgba(0,0,0,0.85);
       font-size: 12px;
       font-weight: 700;
       line-height: 1.25;
+      word-break: break-word;
     }
 
     .story-pill {
@@ -353,6 +367,23 @@
       padding: 2px 6px;
       border-radius: 999px;
       align-self: flex-start;
+    }
+
+    .story-preview-box {
+      width: 100%;
+      height: 190px;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      display: none;
+      background: #111;
+    }
+
+    .story-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     /* Post Card */
@@ -893,7 +924,7 @@
     </div>
   </div>
 
-  <!-- Story Modal -->
+  <!-- Story Modal with Gallery Photo Upload & Auto-Resize -->
   <div class="modal-backdrop" id="storyModal" onclick="handleBackdropClick(event, 'storyModal', closeStoryModal)">
     <div class="modal-card">
       <div class="modal-header">
@@ -901,15 +932,22 @@
         <button class="secondary-btn" onclick="closeStoryModal()">✕</button>
       </div>
       <form class="form-grid" onsubmit="submitNewStory(event)">
-        <input type="text" id="storyTextInput" class="field-input" placeholder="স্টোরির লেখা (যেমন: লালমনিরহাট সদর)" required />
+        <label style="font-size:12.5px;font-weight:700;color:var(--text);">
+          গ্যালারি থেকে ছবি নির্বাচন করুন (বড় ছবি অটো রিসাইজ হবে):
+          <input type="file" id="storyImageFileInput" accept="image/*" style="margin-top:6px;display:block;" onchange="handleStoryFilePreview(event)" />
+        </label>
+        <div class="story-preview-box" id="storyPreviewBox">
+          <img id="storyPreviewImg" alt="Story Preview" />
+        </div>
+        <input type="text" id="storyTextInput" class="field-input" placeholder="স্টোরির ক্যাপশন বা লেখা (ছবি দিলে এটি ঐচ্ছিক)" />
         <select id="storyBgSelect" class="field-select">
-          <option value="linear-gradient(160deg, #1877f2 0%, #0b2545 100%)">নীল গ্রেডিয়েন্ট</option>
+          <option value="linear-gradient(160deg, #1877f2 0%, #0b2545 100%)">নীল গ্রেডিয়েন্ট (ছবি না দিলে)</option>
           <option value="linear-gradient(160deg, #11998e 0%, #38ef7d 100%)">সবুজ গ্রেডিয়েন্ট</option>
           <option value="linear-gradient(160deg, #8e2de2 0%, #4a00e0 100%)">বেগুনি গ্রেডিয়েন্ট</option>
         </select>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
           <button type="button" class="secondary-btn" onclick="closeStoryModal()">বাতিল</button>
-          <button type="submit" class="primary-btn">শেয়ার করুন</button>
+          <button type="submit" class="primary-btn">স্টোরি শেয়ার করুন</button>
         </div>
       </form>
     </div>
@@ -923,12 +961,13 @@
   <div class="toast-host" id="toastHost" aria-live="polite"></div>
 
   <script>
-    const STORAGE_KEY = "DULUCONNECT_STATE_V4";
+    const STORAGE_KEY = "DULUCONNECT_STATE_V5";
     const IDB_NAME = "DuluConnectDB";
     const IDB_STORE = "app_state";
     const IDB_RECORD_KEY = "main_state";
 
     let pendingPostImageData = "";
+    let pendingStoryImageData = "";
     let currentTab = "home";
     let activeChatFriendId = null;
 
@@ -947,6 +986,7 @@
           text: "লালমনিরহাট সদর",
           tag: "NEW",
           bg: "linear-gradient(160deg, #1877f2 0%, #0d47a1 100%)",
+          imageUrl: "",
           time: "আজ"
         },
         {
@@ -955,6 +995,7 @@
           text: "Story 1 • লালমনিরহাট সদর",
           tag: "1",
           bg: "linear-gradient(160deg, #0f2027 0%, #203a43 50%, #2c5364 100%)",
+          imageUrl: "",
           time: "২ ঘণ্টা আগে"
         }
       ],
@@ -985,7 +1026,10 @@
           id: "sug-1",
           name: "sumonmia",
           location: "লালমনিরহাট সদর",
-          quote: "Delete negative people\nAccept your mistake\nforget your past\nRestart your life",
+          quote: "Delete negative people
+Accept your mistake
+forget your past
+Restart your life",
           badge: "Restart"
         },
         {
@@ -1002,7 +1046,7 @@
           author: "DuluConnect",
           location: "লালমনিরহাট সদর",
           time: "এইমাত্র",
-          text: "DuluConnect-এ স্বাগতম! প্রোফাইল পিক, কভার ফটো এবং পোস্টের বড় ছবি এখন অটো রিসাইজ হয়ে স্থায়ীভাবে সেভ থাকবে।",
+          text: "DuluConnect-এ স্বাগতম! এখন স্টোরি, প্রোফাইল পিক, কভার ফটো ও পোস্টের বড় ছবি অটো রিসাইজ হয়ে স্থায়ীভাবে সেভ থাকবে।",
           imageUrl: "",
           likes: 3,
           liked: false,
@@ -1063,14 +1107,12 @@
               return;
             }
 
-            // Fill white background for transparent PNGs converted to JPEG
             ctx.fillStyle = "#ffffff";
             ctx.fillRect(0, 0, width, height);
             ctx.drawImage(img, 0, 0, width, height);
 
             let compressedDataUrl = canvas.toDataURL("image/jpeg", quality);
 
-            // Second compression pass if still larger than ~380KB
             if (compressedDataUrl.length > 520000) {
               const scale2 = 0.72;
               canvas.width = Math.max(240, Math.round(width * scale2));
@@ -1149,7 +1191,7 @@
 
     function loadStateSync() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("DULUCONNECT_STATE_V4");
         if (!raw) {
           return structuredClone(DEFAULT_STATE);
         }
@@ -1290,7 +1332,7 @@
         <div class="card">
           <div class="section-title">
             <span>স্টোরিজ</span>
-            <button class="secondary-btn" onclick="openStoryModal()">+ স্টোরি দিন</button>
+            <button class="secondary-btn" onclick="openStoryModal()">+ ছবি/স্টোরি দিন</button>
           </div>
           <div class="stories-row">
             <div class="story-card create-story" onclick="openStoryModal()">
@@ -1301,10 +1343,11 @@
               .map(
                 (st) => `
               <div class="story-card" style="background:${escapeHtml(st.bg)};" onclick="viewStory('${escapeHtml(st.id)}')">
+                ${st.imageUrl ? `<img src="${escapeHtml(st.imageUrl)}" class="story-bg" alt="Story" onerror="this.style.display='none'" />` : ""}
                 <span class="story-pill">${escapeHtml(st.tag || "Story")}</span>
                 <div class="story-overlay">
-                  <div>${escapeHtml(st.text)}</div>
-                  <div style="font-size:10.5px;opacity:0.88;margin-top:4px;">${escapeHtml(st.author)}</div>
+                  ${st.text ? `<div>${escapeHtml(st.text)}</div>` : ""}
+                  <div style="font-size:10.5px;opacity:0.92;margin-top:4px;">${escapeHtml(st.author)}</div>
                 </div>
               </div>
             `
@@ -1803,7 +1846,8 @@
         author: state.profile.name,
         location: state.profile.location,
         time: "এইমাত্র",
-        text: "শেয়ার করা পোস্ট (" + original.author + "):\n" + (original.text || ""),
+        text: "শেয়ার করা পোস্ট (" + original.author + "):
+" + (original.text || ""),
         imageUrl: original.imageUrl || "",
         likes: 0,
         liked: false,
@@ -1880,9 +1924,21 @@
       renderCurrentTab();
     }
 
-    // Stories
+    // ==========================================
+    // Stories with Gallery Photo Upload & Auto-Resize
+    // ==========================================
     function openStoryModal() {
-      document.getElementById("storyTextInput").value = "";
+      pendingStoryImageData = "";
+      const textInput = document.getElementById("storyTextInput");
+      const fileInput = document.getElementById("storyImageFileInput");
+      const previewBox = document.getElementById("storyPreviewBox");
+      const previewImg = document.getElementById("storyPreviewImg");
+
+      if (textInput) textInput.value = "";
+      if (fileInput) fileInput.value = "";
+      if (previewImg) previewImg.src = "";
+      if (previewBox) previewBox.style.display = "none";
+
       document.getElementById("storyModal").classList.add("open");
     }
 
@@ -1890,21 +1946,49 @@
       document.getElementById("storyModal").classList.remove("open");
     }
 
+    async function handleStoryFilePreview(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      showToast("স্টোরির ছবি অটো রিসাইজ হচ্ছে...");
+      try {
+        pendingStoryImageData = await resizeImageFile(file, {
+          maxWidth: 720,
+          maxHeight: 1280,
+          quality: 0.78
+        });
+        const previewBox = document.getElementById("storyPreviewBox");
+        const previewImg = document.getElementById("storyPreviewImg");
+        if (previewImg) previewImg.src = pendingStoryImageData;
+        if (previewBox) previewBox.style.display = "block";
+        showToast("স্টোরির ছবি রিসাইজ সম্পন্ন হয়েছে");
+      } catch (err) {
+        showToast(err.message || "স্টোরির ছবি লোড করা যায়নি");
+      }
+    }
+
     async function submitNewStory(event) {
       event.preventDefault();
-      const text = document.getElementById("storyTextInput").value.trim();
-      const bg = document.getElementById("storyBgSelect").value;
-      if (!text) return;
+      const text = (document.getElementById("storyTextInput")?.value || "").trim();
+      const bg = document.getElementById("storyBgSelect")?.value || "linear-gradient(160deg, #1877f2 0%, #0b2545 100%)";
+
+      if (!pendingStoryImageData && !text) {
+        showToast("অনুগ্রহ করে গ্যালারি থেকে ছবি দিন অথবা স্টোরির লেখা লিখুন");
+        return;
+      }
+
       state.stories.unshift({
         id: "st-" + Date.now(),
         author: state.profile.name,
-        text,
-        tag: "NEW",
+        text: text || (state.profile.location ? "📍 " + state.profile.location : ""),
+        tag: pendingStoryImageData ? "PHOTO" : "NEW",
         bg,
+        imageUrl: pendingStoryImageData || "",
         time: "এইমাত্র"
       });
+
+      pendingStoryImageData = "";
       closeStoryModal();
-      await saveState("নতুন স্টোরি যুক্ত হয়েছে");
+      await saveState("নতুন স্টোরি রিসাইজ হয়ে সেভ হয়েছে");
       renderCurrentTab();
     }
 
@@ -1913,16 +1997,31 @@
       if (!st) return;
       const card = document.getElementById("storyViewCard");
       card.innerHTML = `
-        <div style="border-radius:12px;padding:24px 16px;min-height:240px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:${escapeHtml(st.bg)};">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="position:relative;overflow:hidden;border-radius:12px;padding:18px 16px;min-height:340px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:${escapeHtml(st.bg)};">
+          ${st.imageUrl ? `<img src="${escapeHtml(st.imageUrl)}" alt="Story" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;" onerror="this.style.display='none'" />` : ""}
+          <div style="position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,0.35);padding:6px 10px;border-radius:8px;">
             <strong>${escapeHtml(st.author)}</strong>
-            <button class="secondary-btn" onclick="closeStoryViewModal()">বন্ধ</button>
+            <div style="display:flex;gap:6px;">
+              <button class="danger-btn" onclick="deleteStory('${escapeHtml(st.id)}')">মুছুন</button>
+              <button class="secondary-btn" onclick="closeStoryViewModal()">বন্ধ</button>
+            </div>
           </div>
-          <div style="font-size:20px;font-weight:800;text-align:center;margin:20px 0;">${escapeHtml(st.text)}</div>
-          <div style="font-size:12px;opacity:0.88;">${escapeHtml(st.time || "")}</div>
+          <div style="position:relative;z-index:1;font-size:18px;font-weight:800;text-align:center;margin:20px 0;text-shadow:0 1px 4px rgba(0,0,0,0.85);">
+            ${escapeHtml(st.text || "")}
+          </div>
+          <div style="position:relative;z-index:1;font-size:12px;opacity:0.92;background:rgba(0,0,0,0.35);padding:4px 10px;border-radius:8px;align-self:flex-start;">
+            ${escapeHtml(st.time || "")}
+          </div>
         </div>
       `;
       document.getElementById("storyViewModal").classList.add("open");
+    }
+
+    async function deleteStory(storyId) {
+      state.stories = state.stories.filter((s) => s.id !== storyId);
+      closeStoryViewModal();
+      await saveState("স্টোরি মুছে ফেলা হয়েছে");
+      renderCurrentTab();
     }
 
     function closeStoryViewModal() {
