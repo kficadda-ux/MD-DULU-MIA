@@ -71,15 +71,15 @@
     }
 
     body {
-      padding-bottom: 96px;
+      padding-bottom: 92px;
     }
 
-    /* Sticky Glass Topbar */
+    /* Sticky Glass Topbar - Fixed Overlap */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 60;
-      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
@@ -89,24 +89,26 @@
     .topbar-inner {
       max-width: 840px;
       margin: 0 auto;
-      padding: 10px 14px;
+      padding: 9px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 6px;
     }
 
     .brand-wrap {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 7px;
       min-width: 0;
+      flex: 1;
+      overflow: hidden;
     }
 
     .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 11px;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
       background: linear-gradient(135deg, var(--primary-2) 0%, var(--primary) 55%, #854d0e 100%);
       color: #fff;
       font-weight: 900;
@@ -114,12 +116,12 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 12px rgba(184, 125, 20, 0.32);
+      box-shadow: 0 3px 10px rgba(184, 125, 20, 0.3);
       flex-shrink: 0;
     }
 
     .brand {
-      font-size: 21px;
+      font-size: 19px;
       font-weight: 850;
       background: linear-gradient(135deg, var(--gold-deep) 0%, var(--primary) 50%, var(--primary-2) 100%);
       -webkit-background-clip: text;
@@ -127,6 +129,9 @@
       letter-spacing: -0.4px;
       cursor: pointer;
       user-select: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     body.dark-mode .brand {
@@ -138,14 +143,36 @@
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
+    .status-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--gold-deep);
+      background: var(--primary-soft);
+      border: 1px solid var(--border);
+      padding: 3px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    body.dark-mode .status-pill {
+      color: #fde68a;
+    }
+
+    @media (max-width: 380px) {
+      .brand { font-size: 16.5px; }
+      .status-pill { display: none; }
+      .icon-btn { width: 32px; height: 32px; font-size: 14px; }
+    }
+
     .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       background: var(--surface-soft);
       color: var(--text);
       font-size: 15px;
@@ -190,7 +217,7 @@
     .search-row {
       max-width: 840px;
       margin: 0 auto;
-      padding: 0 14px 9px;
+      padding: 0 12px 8px;
       display: flex;
       gap: 8px;
       align-items: center;
@@ -201,8 +228,8 @@
       border: 1px solid var(--border);
       background: var(--surface-soft);
       border-radius: 999px;
-      padding: 9px 16px;
-      font-size: 14px;
+      padding: 8px 15px;
+      font-size: 13.5px;
       outline: none;
       color: var(--text);
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -216,9 +243,9 @@
     .filter-pill-row {
       max-width: 840px;
       margin: 0 auto;
-      padding: 0 14px 10px;
+      padding: 0 12px 9px;
       display: flex;
-      gap: 7px;
+      gap: 6px;
       overflow-x: auto;
       scrollbar-width: none;
     }
@@ -232,7 +259,7 @@
       background: var(--surface);
       color: var(--muted);
       border-radius: 999px;
-      padding: 6px 13px;
+      padding: 5px 12px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -268,7 +295,7 @@
     .tab-btn {
       border: none;
       background: transparent;
-      padding: 11px 4px;
+      padding: 10px 2px;
       font-size: 12px;
       font-weight: 700;
       color: var(--muted);
@@ -307,7 +334,7 @@
     .container {
       max-width: 840px;
       margin: 0 auto;
-      padding: 14px 12px 36px;
+      padding: 12px 12px 36px;
     }
 
     .card {
@@ -315,7 +342,7 @@
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       padding: 14px;
-      margin-bottom: 14px;
+      margin-bottom: 13px;
       border: 1px solid var(--border);
       transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
@@ -328,7 +355,7 @@
     .composer-top {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 10px;
     }
 
     .avatar {
@@ -372,8 +399,8 @@
       background: var(--surface-soft);
       color: var(--muted);
       border-radius: 999px;
-      padding: 10px 16px;
-      font-size: 14px;
+      padding: 10px 15px;
+      font-size: 13.5px;
       cursor: pointer;
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
@@ -387,8 +414,8 @@
     .composer-actions {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-top: 12px;
+      gap: 7px;
+      margin-top: 11px;
       padding-top: 10px;
       border-top: 1px solid var(--border);
     }
@@ -403,7 +430,7 @@
       border: 1px solid var(--border);
       background: var(--surface-soft);
       color: var(--text);
-      padding: 8px 10px;
+      padding: 8px 8px;
       border-radius: var(--radius-sm);
       font-size: 12.5px;
       font-weight: 700;
@@ -421,7 +448,7 @@
       border: 1px solid rgba(122, 73, 6, 0.25);
       background: linear-gradient(135deg, var(--primary-2) 0%, var(--primary) 65%, #9a630c 100%);
       color: #fff;
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: var(--radius-sm);
       font-size: 13px;
       font-weight: 700;
@@ -443,9 +470,9 @@
       border: 1px solid var(--border);
       background: var(--surface-soft);
       color: var(--text);
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: var(--radius-sm);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -461,9 +488,9 @@
       border: none;
       background: rgba(220, 38, 38, 0.13);
       color: var(--danger);
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: var(--radius-sm);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -472,7 +499,7 @@
     .section-title {
       font-size: 15px;
       font-weight: 800;
-      margin: 0 0 12px;
+      margin: 0 0 11px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -494,9 +521,9 @@
     }
 
     .story-card {
-      min-width: 118px;
-      max-width: 118px;
-      height: 184px;
+      min-width: 114px;
+      max-width: 114px;
+      height: 178px;
       border-radius: 14px;
       position: relative;
       overflow: hidden;
@@ -527,12 +554,12 @@
     }
 
     .story-plus-circle {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--primary-2), var(--primary));
       color: #fff;
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -604,7 +631,7 @@
       display: block;
     }
 
-    /* Posts */
+    /* Posts & Polls & Feeling */
     .post-header {
       display: flex;
       align-items: center;
@@ -621,9 +648,15 @@
     }
 
     .post-author {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
-      line-height: 1.2;
+      line-height: 1.25;
+    }
+
+    .feeling-tag {
+      font-weight: 600;
+      font-size: 12.5px;
+      color: var(--muted);
     }
 
     .post-meta {
@@ -633,7 +666,7 @@
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-      margin-top: 3px;
+      margin-top: 2px;
     }
 
     .privacy-tag {
@@ -658,6 +691,19 @@
       margin-bottom: 10px;
     }
 
+    .post-bg-card {
+      padding: 26px 18px;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.45;
+      margin-bottom: 10px;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.45);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2);
+    }
+
     .post-media {
       width: 100%;
       max-height: 440px;
@@ -666,6 +712,54 @@
       margin-bottom: 10px;
       display: block;
       border: 1px solid var(--border);
+    }
+
+    /* Poll UI */
+    .poll-box {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+
+    .poll-option-btn {
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 12px;
+      margin-top: 7px;
+      text-align: left;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .poll-option-btn.voted {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+
+    .poll-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: var(--primary-soft);
+      z-index: 0;
+      transition: width 0.25s ease;
+    }
+
+    .poll-label {
+      position: relative;
+      z-index: 1;
     }
 
     .post-stats {
@@ -1213,18 +1307,17 @@
       font-size: 13.5px;
     }
 
-    .status-pill {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--gold-deep);
-      background: var(--primary-soft);
+    .info-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-soft);
       border: 1px solid var(--border);
-      padding: 4px 9px;
+      padding: 5px 10px;
       border-radius: 999px;
-    }
-
-    body.dark-mode .status-pill {
-      color: #fde68a;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
     }
   </style>
 </head>
@@ -1236,7 +1329,7 @@
         <div class="brand" onclick="switchTab('home')">DuluConnect</div>
       </div>
       <div class="top-actions">
-        <span class="status-pill" id="saveBadge">Saved (IDB)</span>
+        <span class="status-pill" id="saveBadge">Saved</span>
         <button class="icon-btn" id="themeToggleBtn" title="ডার্ক/লাইট মোড" onclick="toggleDarkMode()">🌙</button>
         <button class="icon-btn" title="নতুন পোস্ট" onclick="openPostModal()">+</button>
         <button class="icon-btn" title="নোটিফিকেশন" onclick="openNotifDrawer()">
@@ -1255,7 +1348,7 @@
         type="search"
         id="searchInput"
         class="search-input"
-        placeholder="DuluConnect-এ পোস্ট, বন্ধু, গ্রুপ, মার্কেট বা ঠিকানা খুঁজুন..."
+        placeholder="DuluConnect-এ পোস্ট, বন্ধু, পেজ, গ্রুপ, ভিডিও বা মার্কেট খুঁজুন..."
         oninput="renderCurrentTab()"
       />
     </div>
@@ -1263,7 +1356,8 @@
     <div class="filter-pill-row" id="feedFilterRow">
       <button type="button" class="filter-chip active" id="filter-all" onclick="setFeedFilter('all')">সব পোস্ট</button>
       <button type="button" class="filter-chip" id="filter-photo" onclick="setFeedFilter('photo')">🖼️ ছবির পোস্ট</button>
-      <button type="button" class="filter-chip" id="filter-saved" onclick="setFeedFilter('saved')">🔖 সেভ করা পোস্ট</button>
+      <button type="button" class="filter-chip" id="filter-poll" onclick="setFeedFilter('poll')">📊 পোল / ভোট</button>
+      <button type="button" class="filter-chip" id="filter-saved" onclick="setFeedFilter('saved')">🔖 সেভ করা</button>
       <button type="button" class="filter-chip" id="filter-mine" onclick="setFeedFilter('mine')">👤 আমার পোস্ট</button>
     </div>
 
@@ -1273,7 +1367,7 @@
         👥 ফ্রেন্ডস
         <span class="tab-pill" id="reqTabPill" style="display:none;">0</span>
       </button>
-      <button class="tab-btn" id="tab-chat" onclick="openChatDrawer()">💬 চ্যাট</button>
+      <button class="tab-btn" id="tab-watch" onclick="switchTab('watch')">🎬 ওয়াচ</button>
       <button class="tab-btn" id="tab-profile" onclick="switchTab('profile')">👤 প্রোফাইল</button>
       <button class="tab-btn" id="tab-menu" onclick="switchTab('menu')">☰ মেনু</button>
     </nav>
@@ -1285,6 +1379,7 @@
   <input type="file" id="coverFileInput" accept="image/*" style="display:none;" onchange="handleProfileImageUpload(event, 'cover')" />
   <input type="file" id="restoreJsonInput" accept="application/json,.json" style="display:none;" onchange="importBackupJson(event)" />
 
+  <!-- Chat Drawer -->
   <div class="drawer-backdrop" id="chatDrawer" onclick="handleBackdropClick(event, 'chatDrawer', closeChatDrawer)">
     <div class="drawer-panel">
       <div class="drawer-header">
@@ -1303,6 +1398,7 @@
     </div>
   </div>
 
+  <!-- Notification Drawer -->
   <div class="drawer-backdrop" id="notifDrawer" onclick="handleBackdropClick(event, 'notifDrawer', closeNotifDrawer)">
     <div class="drawer-panel">
       <div class="drawer-header">
@@ -1319,6 +1415,7 @@
     </div>
   </div>
 
+  <!-- Create / Edit Post Modal -->
   <div class="modal-backdrop" id="postModal" onclick="handleBackdropClick(event, 'postModal', closePostModal)">
     <div class="modal-card">
       <div class="modal-header">
@@ -1328,12 +1425,30 @@
       <form class="form-grid" onsubmit="submitPostForm(event)">
         <textarea id="postTextInput" class="field-textarea" placeholder="আপনার মনে কী চলছে?"></textarea>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <select id="postFeelingSelect" class="field-select">
+            <option value="">😊 অনুভূতি / অ্যাক্টিভিটি</option>
+            <option value="😊 খুশি অনুভব করছেন">😊 খুশি অনুভব করছেন</option>
+            <option value="🥳 উদযাপন করছেন">🥳 উদযাপন করছেন</option>
+            <option value="😎 চিল মুডে আছেন">😎 চিল মুডে আছেন</option>
+            <option value="✈️ ভ্রমণ করছেন">✈️ ভ্রমণ করছেন</option>
+            <option value="☕ চা/কফি উপভোগ করছেন">☕ চা/কফি উপভোগ করছেন</option>
+            <option value="💼 কাজে ব্যস্ত আছেন">💼 কাজে ব্যস্ত আছেন</option>
+          </select>
+          <select id="postBgSelect" class="field-select">
+            <option value="">🎨 সাধারণ টেক্সট ব্যাকগ্রাউন্ড</option>
+            <option value="linear-gradient(135deg, #e0a32e 0%, #7a4906 100%)">রয়্যাল গোল্ড কার্ড</option>
+            <option value="linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%)">ফেসবুক ব্লু কার্ড</option>
+            <option value="linear-gradient(135deg, #be123c 0%, #881337 100%)">রোজ রেড কার্ড</option>
+            <option value="linear-gradient(135deg, #15803d 0%, #14532d 100%)">এমেরাল্ড গ্রিন কার্ড</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <select id="postPrivacySelect" class="field-select">
             <option value="পাবলিক">🌐 পাবলিক</option>
             <option value="ফ্রেন্ডস">👥 ফ্রেন্ডস</option>
             <option value="শুধু আমি">🔒 শুধু আমি</option>
           </select>
-          <input type="text" id="postLocationInput" class="field-input" placeholder="লোকেশন (ঐচ্ছিক)" />
+          <input type="text" id="postLocationInput" class="field-input" placeholder="লোকেশন (চেক-ইন)" />
         </div>
         <input type="url" id="postImageUrlInput" class="field-input" placeholder="ছবির লিংক (ঐচ্ছিক, https://...)" />
         <label style="font-size:12.5px;font-weight:600;color:var(--muted);">
@@ -1349,6 +1464,27 @@
     </div>
   </div>
 
+  <!-- Create Poll Modal -->
+  <div class="modal-backdrop" id="pollModal" onclick="handleBackdropClick(event, 'pollModal', closePollModal)">
+    <div class="modal-card">
+      <div class="modal-header">
+        <strong style="font-size:16px;">📊 পোল / ভোটিং তৈরি করুন</strong>
+        <button class="secondary-btn" onclick="closePollModal()">✕</button>
+      </div>
+      <form class="form-grid" onsubmit="submitNewPoll(event)">
+        <input type="text" id="pollQuestionInput" class="field-input" placeholder="আপনার প্রশ্ন লিখুন..." required />
+        <input type="text" id="pollOpt1Input" class="field-input" placeholder="অপশন ১" required />
+        <input type="text" id="pollOpt2Input" class="field-input" placeholder="অপশন ২" required />
+        <input type="text" id="pollOpt3Input" class="field-input" placeholder="অপশন ৩ (ঐচ্ছিক)" />
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+          <button type="button" class="secondary-btn" onclick="closePollModal()">বাতিল</button>
+          <button type="submit" class="primary-btn">পোল পোস্ট করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Story Modal -->
   <div class="modal-backdrop" id="storyModal" onclick="handleBackdropClick(event, 'storyModal', closeStoryModal)">
     <div class="modal-card">
       <div class="modal-header">
@@ -1377,10 +1513,12 @@
     </div>
   </div>
 
+  <!-- View Story Modal -->
   <div class="modal-backdrop" id="storyViewModal" onclick="handleBackdropClick(event, 'storyViewModal', closeStoryViewModal)">
     <div class="modal-card" id="storyViewCard"></div>
   </div>
 
+  <!-- Create Group Modal -->
   <div class="modal-backdrop" id="groupModal" onclick="handleBackdropClick(event, 'groupModal', closeGroupModal)">
     <div class="modal-card">
       <div class="modal-header">
@@ -1399,6 +1537,45 @@
     </div>
   </div>
 
+  <!-- Create Page Modal -->
+  <div class="modal-backdrop" id="pageModal" onclick="handleBackdropClick(event, 'pageModal', closePageModal)">
+    <div class="modal-card">
+      <div class="modal-header">
+        <strong style="font-size:16px;">📄 নতুন পেজ তৈরি করুন</strong>
+        <button class="secondary-btn" onclick="closePageModal()">✕</button>
+      </div>
+      <form class="form-grid" onsubmit="submitNewPage(event)">
+        <input type="text" id="pageNameInput" class="field-input" placeholder="পেজের নাম (যেমন: Dulu Vai Official)" required />
+        <input type="text" id="pageCategoryInput" class="field-input" placeholder="ক্যাটাগরি (যেমন: ডিজিটাল ক্রিয়েটর, ব্যবসা, ব্লগ)" required />
+        <textarea id="pageBioInput" class="field-textarea" placeholder="পেজের বিবরণ..."></textarea>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+          <button type="button" class="secondary-btn" onclick="closePageModal()">বাতিল</button>
+          <button type="submit" class="primary-btn">পেজ তৈরি করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create Event Modal -->
+  <div class="modal-backdrop" id="eventModal" onclick="handleBackdropClick(event, 'eventModal', closeEventModal)">
+    <div class="modal-card">
+      <div class="modal-header">
+        <strong style="font-size:16px;">📅 নতুন ইভেন্ট তৈরি করুন</strong>
+        <button class="secondary-btn" onclick="closeEventModal()">✕</button>
+      </div>
+      <form class="form-grid" onsubmit="submitNewEvent(event)">
+        <input type="text" id="eventTitleInput" class="field-input" placeholder="ইভেন্টের নাম" required />
+        <input type="text" id="eventDateInput" class="field-input" placeholder="তারিখ ও সময় (যেমন: ২০ ডিসেম্বর, বিকাল ৪টা)" required />
+        <input type="text" id="eventLocInput" class="field-input" placeholder="স্থান (যেমন: লালমনিরহাট সদর)" required />
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+          <button type="button" class="secondary-btn" onclick="closeEventModal()">বাতিল</button>
+          <button type="submit" class="primary-btn">ইভেন্ট প্রকাশ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create Market Modal -->
   <div class="modal-backdrop" id="marketModal" onclick="handleBackdropClick(event, 'marketModal', closeMarketModal)">
     <div class="modal-card">
       <div class="modal-header">
@@ -1422,17 +1599,14 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "DULUCONNECT_FB_STATE_V3";
+      const STORAGE_KEY = "DULUCONNECT_FB_STATE_V4";
       const LEGACY_KEYS = [
+        "DULUCONNECT_FB_STATE_V3",
         "DULUCONNECT_FB_STATE_V2",
         "DULUCONNECT_FB_STATE_V1",
         "DULUCONNECT_STATE_V7",
         "DULUCONNECT_STATE_V6",
-        "DULUCONNECT_STATE_V5",
-        "DULUCONNECT_STATE_V4",
-        "DULUCONNECT_STATE_V3",
-        "DULUCONNECT_STATE_V2",
-        "DULUCONNECT_STATE_V1"
+        "DULUCONNECT_STATE_V5"
       ];
       const IDB_NAME = "DuluConnectDB";
       const IDB_STORE = "app_state";
@@ -1456,16 +1630,20 @@
       const DEFAULT_STATE = {
         darkMode: false,
         profile: {
-          name: "DuluConnect",
+          name: "Dulu Vai",
           bio: "DuluConnect সোশ্যাল ফিড • লালমনিরহাট সদর",
+          work: "ডিজিটাল ক্রিয়েটর ও উদ্যোক্তা",
+          education: "লালমনিরহাট সরকারি কলেজ",
+          hometown: "আদিতমারী, লালমনিরহাট",
           location: "লালমনিরহাট সদর",
+          relationship: "সিঙ্গেল",
           avatarUrl: "",
           coverUrl: ""
         },
         stories: [
           {
             id: "st-1",
-            author: "DuluConnect",
+            author: "Dulu Vai",
             text: "লালমনিরহাট সদর",
             tag: "NEW",
             bg: "linear-gradient(160deg, #e0a32e 0%, #5c3708 100%)",
@@ -1507,19 +1685,16 @@
         suggestions: [
           {
             id: "sug-1",
-            name: "sumonmia",
+            name: "Dulu Mia",
             location: "লালমনিরহাট সদর",
-            quote: "Delete negative people
-Accept your mistake
-forget your past
-Restart your life",
+            quote: "Delete negative people\nAccept your mistake\nForget your past\nRestart your life",
             badge: "Restart"
           },
           {
             id: "sug-2",
-            name: "Md Lemon mia",
+            name: "Azjul Islam",
             location: "আদিতমারী",
-            quote: "M",
+            quote: "নতুন দিনের নতুন শুরু ✨",
             badge: "Connect"
           }
         ],
@@ -1534,11 +1709,69 @@ Restart your life",
           },
           {
             id: "grp-2",
-            name: "আদিতমারী ও আশেপাশ",
+            name: "আদিতমারী ও সারপুকুর আড্ডা",
             desc: "এলাকার পরিচিতজনদের সংযোগ ও আপডেট",
             location: "আদিতমারী",
             members: 84,
             joined: false
+          }
+        ],
+        pages: [
+          {
+            id: "pg-1",
+            name: "Dulu Vai Official",
+            category: "ডিজিটাল ক্রিয়েটর",
+            bio: "দৈনন্দিন ব্লগ, ফটোগ্রাফি ও স্থানীয় আপডেট",
+            followers: 540,
+            liked: true
+          },
+          {
+            id: "pg-2",
+            name: "লালমনিরহাট নিউজ ও আপডেট",
+            category: "মিডিয়া ও সংবাদ",
+            bio: "জেলার সব গুরুত্বপূর্ণ খবর সবার আগে",
+            followers: 1240,
+            liked: false
+          }
+        ],
+        events: [
+          {
+            id: "ev-1",
+            title: "লালমনিরহাট বন্ধু আড্ডা ও চা চক্র",
+            date: "শুক্রবার, বিকাল ৪:৩০",
+            location: "মিশন মোড়, লালমনিরহাট সদর",
+            goingCount: 24,
+            going: true
+          },
+          {
+            id: "ev-2",
+            title: "শীতকালীন পিঠা উৎসব ২০২৬",
+            date: "২৫ ডিসেম্বর, সন্ধ্যা ৬:০০",
+            location: "আদিতমারী বাজার মাঠ",
+            goingCount: 68,
+            going: false
+          }
+        ],
+        videos: [
+          {
+            id: "vid-1",
+            title: "লালমনিরহাটের সকালের প্রাকৃতিক দৃশ্য ও তিস্তা পাড়",
+            author: "Dulu Vai Official",
+            views: "১.২K ভিউ",
+            duration: "০২:৪৫",
+            bg: "linear-gradient(135deg, #e0a32e 0%, #6b3e07 100%)",
+            likes: 45,
+            liked: false
+          },
+          {
+            id: "vid-2",
+            title: "রিলস: বন্ধুদের সাথে বিকেলের আড্ডা",
+            author: "Md Lemon mia",
+            views: "৮৯০ ভিউ",
+            duration: "০০:৫৮",
+            bg: "linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%)",
+            likes: 32,
+            liked: false
           }
         ],
         marketItems: [
@@ -1548,7 +1781,7 @@ Restart your life",
             price: "৳৮৫০",
             location: "লালমনিরহাট সদর",
             desc: "ভালো কন্ডিশনে আছে, সরাসরি দেখা করে নেওয়া যাবে।",
-            seller: "DuluConnect"
+            seller: "Dulu Vai"
           },
           {
             id: "mkt-2",
@@ -1562,24 +1795,52 @@ Restart your life",
         posts: [
           {
             id: "p-1",
-            author: "DuluConnect",
+            author: "Dulu Vai",
+            feeling: "😊 খুশি অনুভব করছেন",
             location: "লালমনিরহাট সদর",
             privacy: "পাবলিক",
             time: "এইমাত্র",
-            text: "DuluConnect-এ স্বাগতম! নতুন রয়্যাল গোল্ড ডিজাইন, স্টোরি, পোস্ট এডিট/সেভ, রিঅ্যাকশন, কমেন্ট, ফ্রেন্ডস, গ্রুপস, মার্কেটপ্লেস, চ্যাট, ডার্ক মোড ও প্রোফাইল সব ফিচার এখন প্রস্তুত।",
+            text: "DuluConnect-এ স্বাগতম! ফেসবুকের মতো সব ফিচার—স্টোরি, অনুভূতি/চেক-ইন, কালার্ড পোস্ট, পোল ভোটিং, পেজ, ইভেন্ট, ওয়াচ/রিলস, গ্রুপস, মার্কেটপ্লেস, মেসেঞ্জার ও প্রোফাইল ডিটেইলস এখন এক অ্যাপেই।",
+            bgStyle: "",
             imageUrl: "",
-            likes: 3,
+            poll: null,
+            likes: 5,
             liked: false,
             reaction: "👍",
             saved: false,
             comments: [
-              { author: "sumonmia", text: "দারুণ হয়েছে!" }
+              { author: "sumonmia", text: "দারুণ হয়েছে ভাই!" }
             ]
+          },
+          {
+            id: "p-2",
+            author: "Dulu Vai",
+            feeling: "",
+            location: "আদিতমারী",
+            privacy: "পাবলিক",
+            time: "১ ঘণ্টা আগে",
+            text: "আজ বিকেলে কোথায় আড্ডা দেওয়া যায়? ভোট দিন!",
+            bgStyle: "",
+            imageUrl: "",
+            poll: {
+              question: "আজ বিকেলে কোথায় আড্ডা দেওয়া যায়?",
+              options: [
+                { text: "তিস্তা সেতু পাড়", votes: 6 },
+                { text: "মিশন মোড় চায়ের দোকান", votes: 9 },
+                { text: "আদিতমারী বাজার", votes: 3 }
+              ],
+              votedIndex: -1
+            },
+            likes: 8,
+            liked: true,
+            reaction: "❤️",
+            saved: false,
+            comments: []
           }
         ],
         chats: {
           "fr-1": [
-            { from: "them", text: "সালাম, কেমন আছেন?", time: "১০:১৫ AM" }
+            { from: "them", text: "সালাম ভাই, কেমন আছেন?", time: "১০:১৫ AM" }
           ],
           "fr-2": [
             { from: "them", text: "আজকে কি বের হবেন?", time: "১১:০৫ AM" }
@@ -1594,7 +1855,7 @@ Restart your life",
           },
           {
             id: "nt-2",
-            text: "sumonmia আপনার পোস্টে কমেন্ট করেছেন: 'দারুণ হয়েছে!'",
+            text: "sumonmia আপনার পোস্টে কমেন্ট করেছেন: 'দারুণ হয়েছে ভাই!'",
             time: "১০ মিনিট আগে",
             read: false
           }
@@ -1654,7 +1915,11 @@ Restart your life",
         const mergedProfile = {
           name: sanitizeString(p.name, base.profile.name).trim() || base.profile.name,
           bio: sanitizeString(p.bio, base.profile.bio),
+          work: sanitizeString(p.work, base.profile.work),
+          education: sanitizeString(p.education, base.profile.education),
+          hometown: sanitizeString(p.hometown, base.profile.hometown),
           location: sanitizeString(p.location, base.profile.location).trim() || base.profile.location,
+          relationship: sanitizeString(p.relationship, base.profile.relationship),
           avatarUrl: sanitizeUrl(p.avatarUrl),
           coverUrl: sanitizeUrl(p.coverUrl)
         };
@@ -1710,6 +1975,41 @@ Restart your life",
             }))
           : base.groups;
 
+        const mergedPages = Array.isArray(parsed.pages)
+          ? parsed.pages.filter((pg) => pg && typeof pg === "object").map((pg, idx) => ({
+              id: sanitizeString(pg.id, "pg-" + idx + "-" + Date.now()),
+              name: sanitizeString(pg.name, "পেজ"),
+              category: sanitizeString(pg.category, "কমিউনিটি"),
+              bio: sanitizeString(pg.bio, ""),
+              followers: typeof pg.followers === "number" ? pg.followers : 1,
+              liked: Boolean(pg.liked)
+            }))
+          : base.pages;
+
+        const mergedEvents = Array.isArray(parsed.events)
+          ? parsed.events.filter((ev) => ev && typeof ev === "object").map((ev, idx) => ({
+              id: sanitizeString(ev.id, "ev-" + idx + "-" + Date.now()),
+              title: sanitizeString(ev.title, "ইভেন্ট"),
+              date: sanitizeString(ev.date, "শীঘ্রই"),
+              location: sanitizeString(ev.location, mergedProfile.location),
+              goingCount: typeof ev.goingCount === "number" ? ev.goingCount : 1,
+              going: Boolean(ev.going)
+            }))
+          : base.events;
+
+        const mergedVideos = Array.isArray(parsed.videos)
+          ? parsed.videos.filter((v) => v && typeof v === "object").map((v, idx) => ({
+              id: sanitizeString(v.id, "vid-" + idx + "-" + Date.now()),
+              title: sanitizeString(v.title, "ভিডিও"),
+              author: sanitizeString(v.author, mergedProfile.name),
+              views: sanitizeString(v.views, "১০০ ভিউ"),
+              duration: sanitizeString(v.duration, "০১:০০"),
+              bg: sanitizeString(v.bg, "linear-gradient(135deg, #e0a32e 0%, #6b3e07 100%)"),
+              likes: typeof v.likes === "number" ? v.likes : 0,
+              liked: Boolean(v.liked)
+            }))
+          : base.videos;
+
         const mergedMarket = Array.isArray(parsed.marketItems)
           ? parsed.marketItems.filter((m) => m && typeof m === "object").map((m, idx) => ({
               id: sanitizeString(m.id, "mkt-" + idx + "-" + Date.now()),
@@ -1725,11 +2025,23 @@ Restart your life",
           ? parsed.posts.filter((post) => post && typeof post === "object").map((post, idx) => ({
               id: sanitizeString(post.id, "p-" + idx + "-" + Date.now()),
               author: sanitizeString(post.author, mergedProfile.name),
+              feeling: sanitizeString(post.feeling, ""),
               location: sanitizeString(post.location, mergedProfile.location),
               privacy: sanitizeString(post.privacy, "পাবলিক"),
               time: sanitizeString(post.time, "এইমাত্র"),
               text: sanitizeString(post.text, ""),
+              bgStyle: sanitizeString(post.bgStyle, ""),
               imageUrl: sanitizeUrl(post.imageUrl),
+              poll: post.poll && typeof post.poll === "object" && Array.isArray(post.poll.options)
+                ? {
+                    question: sanitizeString(post.poll.question, post.text || "পোল"),
+                    options: post.poll.options.map((o) => ({
+                      text: sanitizeString(o.text, "অপশন"),
+                      votes: typeof o.votes === "number" ? o.votes : 0
+                    })),
+                    votedIndex: typeof post.poll.votedIndex === "number" ? post.poll.votedIndex : -1
+                  }
+                : null,
               likes: typeof post.likes === "number" && post.likes >= 0 ? post.likes : 0,
               liked: Boolean(post.liked),
               reaction: sanitizeString(post.reaction, "👍"),
@@ -1777,6 +2089,9 @@ Restart your life",
           friends: mergedFriends,
           suggestions: mergedSuggestions,
           groups: mergedGroups,
+          pages: mergedPages,
+          events: mergedEvents,
+          videos: mergedVideos,
           marketItems: mergedMarket,
           posts: mergedPosts.length ? mergedPosts : base.posts,
           chats: mergedChats,
@@ -1869,7 +2184,6 @@ Restart your life",
                 ctx.drawImage(img, 0, 0, width, height);
 
                 let compressedDataUrl = canvas.toDataURL("image/jpeg", quality);
-
                 if (compressedDataUrl.length > 520000) {
                   const scale2 = 0.72;
                   canvas.width = Math.max(240, Math.round(width * scale2));
@@ -1991,7 +2305,7 @@ Restart your life",
         const savedIdb = await writeToIdb(state);
 
         if (badge) {
-          badge.textContent = savedIdb ? "Saved (IDB)" : savedLocal ? "Saved (Local)" : "Ready";
+          badge.textContent = savedIdb ? "Saved" : savedLocal ? "Local" : "Ready";
         }
 
         if (message) {
@@ -2011,7 +2325,7 @@ Restart your life",
           if (el.parentNode === host) {
             el.remove();
           }
-        }, 2400);
+        }, 2300);
       }
 
       function getInitials(name) {
@@ -2042,7 +2356,7 @@ Restart your life",
 
       function setFeedFilter(filterName) {
         currentFeedFilter = filterName || "all";
-        ["all", "photo", "saved", "mine"].forEach((key) => {
+        ["all", "photo", "poll", "saved", "mine"].forEach((key) => {
           const el = document.getElementById("filter-" + key);
           if (el) el.classList.toggle("active", key === currentFeedFilter);
         });
@@ -2060,14 +2374,7 @@ Restart your life",
           filterRow.style.display = currentTab === "home" ? "flex" : "none";
         }
         renderCurrentTab();
-        const labels = {
-          home: "হোম ট্যাব",
-          friends: "ফ্রেন্ডস ট্যাব",
-          groups: "গ্রুপস ট্যাব",
-          market: "মার্কেটপ্লেস ট্যাব",
-          profile: "প্রোফাইল ট্যাব"
-        };
-        showToast((labels[currentTab] || currentTab) + " খোলা হয়েছে");
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
       function renderCurrentTab() {
@@ -2084,8 +2391,14 @@ Restart your life",
             renderHome(container);
           } else if (currentTab === "friends") {
             renderFriends(container);
+          } else if (currentTab === "watch") {
+            renderWatch(container);
           } else if (currentTab === "groups") {
             renderGroups(container);
+          } else if (currentTab === "pages") {
+            renderPages(container);
+          } else if (currentTab === "events") {
+            renderEvents(container);
           } else if (currentTab === "market") {
             renderMarket(container);
           } else if (currentTab === "profile") {
@@ -2141,13 +2454,15 @@ Restart your life",
 
         const filteredPosts = (state.posts || []).filter((p) => {
           if (currentFeedFilter === "photo" && !p.imageUrl) return false;
+          if (currentFeedFilter === "poll" && !p.poll) return false;
           if (currentFeedFilter === "saved" && !p.saved) return false;
-          if (currentFeedFilter === "mine" && p.author !== state.profile.name && p.author !== "DuluConnect") return false;
+          if (currentFeedFilter === "mine" && p.author !== state.profile.name && p.author !== "DuluConnect" && p.author !== "Dulu Vai") return false;
           if (!q) return true;
           return (
             (p.text || "").toLowerCase().includes(q) ||
             (p.author || "").toLowerCase().includes(q) ||
-            (p.location || "").toLowerCase().includes(q)
+            (p.location || "").toLowerCase().includes(q) ||
+            (p.feeling || "").toLowerCase().includes(q)
           );
         });
 
@@ -2155,7 +2470,7 @@ Restart your life",
           <div class="card">
             <div class="section-title">
               <span>✨ স্টোরিজ (${(state.stories || []).length})</span>
-              <button class="secondary-btn" onclick="openStoryModal()">+ ছবি/স্টোরি দিন</button>
+              <button class="secondary-btn" onclick="openStoryModal()">+ স্টোরি দিন</button>
             </div>
             <div class="stories-row">
               <div class="story-card create-story" onclick="openStoryModal()">
@@ -2189,10 +2504,10 @@ Restart your life",
               </button>
             </div>
             <div class="composer-actions">
-              <button class="soft-btn" onclick="openPostModal()">🖼️ Photo</button>
+              <button class="soft-btn" onclick="openPostModal()">🖼️ ছবি / পোস্ট</button>
+              <button class="soft-btn" onclick="openPollModal()">📊 পোল / ভোট</button>
               <button class="soft-btn" onclick="openStoryModal()">✨ স্টোরি</button>
-              <button class="soft-btn" onclick="switchTab('friends')">👥 ফ্রেন্ডস</button>
-              <button class="soft-btn" onclick="openChatDrawer()">💬 চ্যাট</button>
+              <button class="soft-btn" onclick="openChatDrawer()">💬 মেসেঞ্জার</button>
             </div>
           </div>
         `;
@@ -2203,6 +2518,7 @@ Restart your life",
           <div class="card">
             <div class="section-title">
               <span>People you may know</span>
+              <button class="secondary-btn" onclick="switchTab('friends')">সব দেখুন</button>
             </div>
             <div class="friends-grid">
               ${state.suggestions
@@ -2210,7 +2526,7 @@ Restart your life",
                   (s) => `
                 <div class="person-card">
                   <div>
-                    <div style="background:var(--primary-soft);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;min-height:86px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12.5px;font-weight:600;white-space:pre-line;">
+                    <div style="background:var(--primary-soft);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;min-height:80px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12.5px;font-weight:600;white-space:pre-line;">
                       ${escapeHtml(s.quote || s.name)}
                     </div>
                     <div class="person-name">${escapeHtml(s.name)}</div>
@@ -2233,16 +2549,50 @@ Restart your life",
           filteredPosts.length > 0
             ? filteredPosts
                 .map((post) => {
-                  const isOwnPost = post.author === state.profile.name || post.author === "DuluConnect";
+                  const isOwnPost = post.author === state.profile.name || post.author === "DuluConnect" || post.author === "Dulu Vai";
                   const postAvatar = isOwnPost ? state.profile.avatarUrl : "";
                   const activeEmoji = post.reaction || "👍";
+
+                  let pollHtml = "";
+                  if (post.poll && Array.isArray(post.poll.options)) {
+                    const totalVotes = post.poll.options.reduce((acc, o) => acc + (o.votes || 0), 0);
+                    pollHtml = `
+                      <div class="poll-box">
+                        <div style="font-weight:800;font-size:13.5px;margin-bottom:4px;">📊 ${escapeHtml(post.poll.question || "পোল")}</div>
+                        ${post.poll.options
+                          .map((opt, oIdx) => {
+                            const pct = totalVotes > 0 ? Math.round(((opt.votes || 0) / totalVotes) * 100) : 0;
+                            const isVoted = post.poll.votedIndex === oIdx;
+                            return `
+                              <button type="button" class="poll-option-btn ${isVoted ? "voted" : ""}" onclick="votePoll('${escapeHtml(post.id)}', ${oIdx})">
+                                <span class="poll-fill" style="width:${pct}%;"></span>
+                                <span class="poll-label">${isVoted ? "✓ " : ""}${escapeHtml(opt.text)}</span>
+                                <span class="poll-label" style="font-size:12px;color:var(--muted);">${opt.votes || 0} (${pct}%)</span>
+                              </button>
+                            `;
+                          })
+                          .join("")}
+                        <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">মোট ভোট: ${totalVotes}</div>
+                      </div>
+                    `;
+                  }
+
+                  const textBlockHtml = post.text
+                    ? post.bgStyle && !post.imageUrl && !post.poll
+                      ? `<div class="post-bg-card" style="background:${escapeHtml(post.bgStyle)};">${escapeHtml(post.text)}</div>`
+                      : `<div class="post-text">${escapeHtml(post.text)}</div>`
+                    : "";
+
                   return `
             <div class="card">
               <div class="post-header">
                 <div class="post-author-wrap">
                   <div class="avatar">${renderAvatarInner(post.author, postAvatar, isOwnPost)}</div>
                   <div>
-                    <div class="post-author">${escapeHtml(post.author)}</div>
+                    <div class="post-author">
+                      ${escapeHtml(post.author)}
+                      ${post.feeling ? `<span class="feeling-tag"> — ${escapeHtml(post.feeling)}</span>` : ""}
+                    </div>
                     <div class="post-meta">
                       <span>${escapeHtml(post.time || "এইমাত্র")}</span>
                       ${post.location ? `<span>• 📍 ${escapeHtml(post.location)}</span>` : ""}
@@ -2256,14 +2606,15 @@ Restart your life",
                 </div>
               </div>
 
-              ${post.text ? `<div class="post-text">${escapeHtml(post.text)}</div>` : ""}
+              ${textBlockHtml}
+              ${pollHtml}
               ${post.imageUrl ? `<img src="${escapeHtml(post.imageUrl)}" class="post-media" alt="Post photo" onerror="this.style.display='none'" />` : ""}
 
               <div class="post-stats">
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                   <span>${escapeHtml(activeEmoji)} ${post.likes || 0} রিঅ্যাকশন</span>
                   <span class="reaction-picker">
-                    ${["👍", "❤️", "😂", "😮", "👏"]
+                    ${["👍", "❤️", "😂", "😮", "😢", "👏"]
                       .map(
                         (em) =>
                           `<button type="button" class="react-mini-btn" onclick="setPostReaction('${escapeHtml(post.id)}', '${em}')">${em}</button>`
@@ -2271,7 +2622,7 @@ Restart your life",
                       .join("")}
                   </span>
                 </div>
-                <span>💬 ${(post.comments || []).length} কমেন্ট • ${post.saved ? "🔖 সেভড" : "আনসেভড"}</span>
+                <span>💬 ${(post.comments || []).length} কমেন্ট • ${post.saved ? "🔖 সেভড" : ""}</span>
               </div>
 
               <div class="post-buttons">
@@ -2429,6 +2780,138 @@ Restart your life",
         `;
       }
 
+      function renderWatch(container) {
+        const searchEl = document.getElementById("searchInput");
+        const q = ((searchEl && searchEl.value) || "").trim().toLowerCase();
+        const videos = (state.videos || []).filter(
+          (v) =>
+            !q ||
+            (v.title || "").toLowerCase().includes(q) ||
+            (v.author || "").toLowerCase().includes(q)
+        );
+
+        container.innerHTML = `
+          <div class="card">
+            <div class="section-title">
+              <span>🎬 ওয়াচ ও রিলস (${videos.length})</span>
+              <span class="status-pill">Reels & Video</span>
+            </div>
+            ${
+              videos.length > 0
+                ? videos
+                    .map(
+                      (v) => `
+                  <div class="card" style="margin-bottom:12px;">
+                    <div style="font-weight:800;font-size:14.5px;margin-bottom:3px;">${escapeHtml(v.title)}</div>
+                    <div style="font-size:12px;color:var(--muted);margin-bottom:9px;">📺 ${escapeHtml(v.author)} • ${escapeHtml(v.views)}</div>
+                    <div onclick="playWatchVideo('${escapeHtml(v.id)}')" style="background:${escapeHtml(v.bg)};border-radius:12px;height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;cursor:pointer;position:relative;border:1px solid var(--border-strong);">
+                      <div style="width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;font-size:22px;">▶️</div>
+                      <div style="margin-top:8px;font-size:12.5px;font-weight:700;">ভিডিও প্লে করুন (${escapeHtml(v.duration)})</div>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+                      <button class="secondary-btn ${v.liked ? "liked" : ""}" onclick="toggleVideoLike('${escapeHtml(v.id)}')">
+                        ${v.liked ? "❤️ লাইকড" : "👍 লাইক"} (${v.likes || 0})
+                      </button>
+                      <button class="secondary-btn" onclick="shareWatchVideo('${escapeHtml(v.id)}')">↗️ ফিডে শেয়ার</button>
+                    </div>
+                  </div>
+                `
+                    )
+                    .join("")
+                : `<div class="empty-state">কোনো ভিডিও পাওয়া যায়নি।</div>`
+            }
+          </div>
+        `;
+      }
+
+      function renderPages(container) {
+        const searchEl = document.getElementById("searchInput");
+        const q = ((searchEl && searchEl.value) || "").trim().toLowerCase();
+        const pages = (state.pages || []).filter(
+          (pg) =>
+            !q ||
+            (pg.name || "").toLowerCase().includes(q) ||
+            (pg.category || "").toLowerCase().includes(q)
+        );
+
+        container.innerHTML = `
+          <div class="card">
+            <div class="section-title">
+              <span>📄 পেজসমূহ (${pages.length})</span>
+              <button class="primary-btn" onclick="openPageModal()">+ নতুন পেজ</button>
+            </div>
+            ${
+              pages.length > 0
+                ? `<div class="friends-grid">
+                    ${pages
+                      .map(
+                        (pg) => `
+                      <div class="person-card">
+                        <div>
+                          <div class="person-name">📄 ${escapeHtml(pg.name)}</div>
+                          <div class="person-sub">${escapeHtml(pg.category)} • ${pg.followers || 1} ফলোয়ার</div>
+                          <div style="font-size:13px;margin-top:6px;">${escapeHtml(pg.bio || "")}</div>
+                        </div>
+                        <div class="person-actions">
+                          <button class="${pg.liked ? "secondary-btn" : "primary-btn"}" onclick="toggleLikePage('${escapeHtml(pg.id)}')">
+                            ${pg.liked ? "✓ Following" : "👍 Like / Follow"}
+                          </button>
+                        </div>
+                      </div>
+                    `
+                      )
+                      .join("")}
+                  </div>`
+                : `<div class="empty-state">কোনো পেজ পাওয়া যায়নি।</div>`
+            }
+          </div>
+        `;
+      }
+
+      function renderEvents(container) {
+        const searchEl = document.getElementById("searchInput");
+        const q = ((searchEl && searchEl.value) || "").trim().toLowerCase();
+        const events = (state.events || []).filter(
+          (ev) =>
+            !q ||
+            (ev.title || "").toLowerCase().includes(q) ||
+            (ev.location || "").toLowerCase().includes(q)
+        );
+
+        container.innerHTML = `
+          <div class="card">
+            <div class="section-title">
+              <span>📅 ইভেন্টসমূহ (${events.length})</span>
+              <button class="primary-btn" onclick="openEventModal()">+ নতুন ইভেন্ট</button>
+            </div>
+            ${
+              events.length > 0
+                ? `<div class="friends-grid">
+                    ${events
+                      .map(
+                        (ev) => `
+                      <div class="person-card">
+                        <div>
+                          <div class="market-badge">🗓️ ${escapeHtml(ev.date)}</div>
+                          <div class="person-name" style="margin-top:6px;">${escapeHtml(ev.title)}</div>
+                          <div class="person-sub">📍 ${escapeHtml(ev.location)} • ${ev.goingCount || 1} জন যাচ্ছেন</div>
+                        </div>
+                        <div class="person-actions">
+                          <button class="${ev.going ? "secondary-btn" : "primary-btn"}" onclick="toggleEventGoing('${escapeHtml(ev.id)}')">
+                            ${ev.going ? "✓ Going" : "⭐ Interested / Going"}
+                          </button>
+                        </div>
+                      </div>
+                    `
+                      )
+                      .join("")}
+                  </div>`
+                : `<div class="empty-state">কোনো ইভেন্ট পাওয়া যায়নি।</div>`
+            }
+          </div>
+        `;
+      }
+
       function renderGroups(container) {
         const searchEl = document.getElementById("searchInput");
         const q = ((searchEl && searchEl.value) || "").trim().toLowerCase();
@@ -2521,7 +3004,7 @@ Restart your life",
 
       function renderMenu(container) {
         const savedCount = (state.posts || []).filter((p) => p.saved).length;
-        const myPostsCount = (state.posts || []).filter((p) => p.author === state.profile.name || p.author === "DuluConnect").length;
+        const myPostsCount = (state.posts || []).filter((p) => p.author === state.profile.name || p.author === "DuluConnect" || p.author === "Dulu Vai").length;
         const joinedGroups = (state.groups || []).filter((g) => g.joined).length;
         const unreadNotifs = (state.notifications || []).filter((n) => !n.read).length;
         const reqCount = (state.requests || []).length;
@@ -2551,27 +3034,37 @@ Restart your life",
               <button type="button" class="quick-tile" onclick="openPostModal()">
                 <div>✍️</div>
                 <strong>নতুন পোস্ট</strong>
-                <span>মনের কথা, লোকেশন বা ছবি শেয়ার করুন</span>
+                <span>অনুভূতি, লোকেশন বা ছবি শেয়ার করুন</span>
+              </button>
+              <button type="button" class="quick-tile" onclick="openPollModal()">
+                <div>📊</div>
+                <strong>পোল / ভোটিং তৈরি</strong>
+                <span>বন্ধুদের মতামত নিতে পোল দিন</span>
               </button>
               <button type="button" class="quick-tile" onclick="openStoryModal()">
                 <div>✨</div>
                 <strong>নতুন স্টোরি</strong>
-                <span>ছবি বা স্ট্যাটাস স্টোরি যুক্ত করুন</span>
+                <span>২৪ ঘণ্টার স্টোরি যুক্ত করুন</span>
+              </button>
+              <button type="button" class="quick-tile" onclick="openPageModal()">
+                <div>📄</div>
+                <strong>নতুন পেজ তৈরি</strong>
+                <span>ক্রিয়েটর বা বিজনেস পেজ খুলুন</span>
               </button>
               <button type="button" class="quick-tile" onclick="openGroupModal()">
                 <div>➕</div>
                 <strong>নতুন গ্রুপ তৈরি</strong>
                 <span>কমিউনিটি বা আড্ডার গ্রুপ খুলুন</span>
               </button>
-              <button type="button" class="quick-tile" onclick="openMarketModal()">
-                <div>🏷️</div>
-                <strong>পণ্য বিক্রি করুন</strong>
-                <span>মার্কেটপ্লেসে নতুন পণ্য লিস্ট করুন</span>
+              <button type="button" class="quick-tile" onclick="openEventModal()">
+                <div>📅</div>
+                <strong>নতুন ইভেন্ট তৈরি</strong>
+                <span>অনুষ্ঠান বা আড্ডার ইভেন্ট দিন</span>
               </button>
             </div>
 
             <div class="section-title" style="margin-top:8px;">
-              <span>🌐 কমিউনিটি ও অ্যাক্টিভিটি</span>
+              <span>🌐 ফেসবুক ফিচার ও কমিউনিটি</span>
             </div>
             <div class="quick-tiles">
               <button type="button" class="quick-tile" onclick="switchTab('friends')">
@@ -2584,15 +3077,30 @@ Restart your life",
                 <strong>চ্যাট / মেসেঞ্জার</strong>
                 <span>${state.unreadCount > 0 ? state.unreadCount + "টি অপঠিত মেসেজ" : "বন্ধুদের সাথে সরাসরি কথা বলুন"}</span>
               </button>
+              <button type="button" class="quick-tile" onclick="switchTab('watch')">
+                <div>🎬</div>
+                <strong>ওয়াচ ও রিলস (${(state.videos || []).length})</strong>
+                <span>ভিডিও ও রিলস দেখুন</span>
+              </button>
+              <button type="button" class="quick-tile" onclick="switchTab('pages')">
+                <div>📄</div>
+                <strong>পেজসমূহ (${(state.pages || []).length})</strong>
+                <span>জনপ্রিয় পেজ ফলো ও ম্যানেজ করুন</span>
+              </button>
               <button type="button" class="quick-tile" onclick="switchTab('groups')">
                 <div>👪</div>
                 <strong>গ্রুপস (${(state.groups || []).length})</strong>
                 <span>${joinedGroups}টি গ্রুপে যুক্ত আছেন</span>
               </button>
+              <button type="button" class="quick-tile" onclick="switchTab('events')">
+                <div>📅</div>
+                <strong>ইভেন্টস (${(state.events || []).length})</strong>
+                <span>স্থানীয় অনুষ্ঠান ও আড্ডা</span>
+              </button>
               <button type="button" class="quick-tile" onclick="switchTab('market')">
                 <div>🛍️</div>
                 <strong>মার্কেটপ্লেস (${(state.marketItems || []).length})</strong>
-                <span>স্থানীয় পণ্য দেখুন ও মেসেজ করুন</span>
+                <span>স্থানীয় পণ্য কেনাবেচা</span>
               </button>
               <button type="button" class="quick-tile" onclick="openNotifDrawer()">
                 <div>🔔</div>
@@ -2609,11 +3117,6 @@ Restart your life",
                 <strong>আমার পোস্ট (${myPostsCount})</strong>
                 <span>নিজের করা সব পোস্ট ফিল্টার করুন</span>
               </button>
-              <button type="button" class="quick-tile" onclick="switchTab('home'); const s=document.getElementById('searchInput'); if(s){s.focus();s.scrollIntoView({behavior:'smooth'});}">
-                <div>🔍</div>
-                <strong>সার্চ ও এক্সপ্লোর</strong>
-                <span>পোস্ট, বন্ধু, গ্রুপ বা এলাকা খুঁজুন</span>
-              </button>
             </div>
 
             <div class="section-title" style="margin-top:8px;">
@@ -2622,8 +3125,8 @@ Restart your life",
             <div class="quick-tiles">
               <button type="button" class="quick-tile" onclick="switchTab('profile')">
                 <div>🪪</div>
-                <strong>প্রোফাইল ও তথ্য এডিট</strong>
-                <span>নাম, বায়ো ও ঠিকানা পরিবর্তন করুন</span>
+                <strong>প্রোফাইল ও বায়ো এডিট</strong>
+                <span>কাজ, পড়াশোনা ও ঠিকানা পরিবর্তন</span>
               </button>
               <button type="button" class="quick-tile" onclick="triggerAvatarUpload()">
                 <div>🖼️</div>
@@ -2662,7 +3165,7 @@ Restart your life",
       }
 
       function renderProfile(container) {
-        const myPosts = (state.posts || []).filter((p) => p.author === state.profile.name || p.author === "DuluConnect");
+        const myPosts = (state.posts || []).filter((p) => p.author === state.profile.name || p.author === "DuluConnect" || p.author === "Dulu Vai");
         const savedCount = (state.posts || []).filter((p) => p.saved).length;
         const joinedGroups = (state.groups || []).filter((g) => g.joined).length;
 
@@ -2681,10 +3184,17 @@ Restart your life",
                 <div style="min-width:0;">
                   <div style="font-size:18px;font-weight:800;">${escapeHtml(state.profile.name)}</div>
                   <div style="font-size:13px;color:var(--muted);">${escapeHtml(state.profile.bio)}</div>
-                  <div style="font-size:12px;color:var(--muted);margin-top:3px;">📍 ${escapeHtml(state.profile.location)}</div>
                 </div>
               </div>
               <button type="button" class="secondary-btn" onclick="triggerAvatarUpload()">🖼️ প্রোফাইল পিক</button>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+              ${state.profile.work ? `<span class="info-chip">💼 ${escapeHtml(state.profile.work)}</span>` : ""}
+              ${state.profile.education ? `<span class="info-chip">🎓 ${escapeHtml(state.profile.education)}</span>` : ""}
+              ${state.profile.location ? `<span class="info-chip">📍 বর্তমান: ${escapeHtml(state.profile.location)}</span>` : ""}
+              ${state.profile.hometown ? `<span class="info-chip">🏡 স্থায়ী: ${escapeHtml(state.profile.hometown)}</span>` : ""}
+              ${state.profile.relationship ? `<span class="info-chip">❤️ ${escapeHtml(state.profile.relationship)}</span>` : ""}
             </div>
 
             <div class="stats-strip">
@@ -2706,36 +3216,37 @@ Restart your life",
               </div>
             </div>
 
-            <div class="quick-tiles">
-              <button type="button" class="quick-tile" onclick="triggerCoverUpload()">
-                <div>🖼️</div>
-                <strong>কভার ফটো</strong>
-                <span>বড় ছবি অটো রিসাইজ হয়ে সেভ হবে</span>
-              </button>
-              <button type="button" class="quick-tile" onclick="triggerAvatarUpload()">
-                <div>🪪</div>
-                <strong>প্রোফাইল পিক</strong>
-                <span>প্রোফাইল ছবি বদলান ও সেভ করুন</span>
-              </button>
-              <button type="button" class="quick-tile" onclick="exportBackupJson()">
-                <div>⬇️</div>
-                <strong>ব্যাকআপ ডাউনলোড</strong>
-                <span>JSON ফাইল সেভ করুন</span>
-              </button>
-              <button type="button" class="quick-tile" onclick="triggerRestoreJson()">
-                <div>📂</div>
-                <strong>রিস্টোর ব্যাকআপ</strong>
-                <span>JSON ফাইল লোড করুন</span>
-              </button>
-            </div>
-
             <form class="form-grid" onsubmit="saveProfileForm(event)">
               <label style="font-size:12.5px;font-weight:700;">নাম</label>
               <input type="text" id="profNameInput" class="field-input" value="${escapeHtml(state.profile.name)}" required />
               <label style="font-size:12.5px;font-weight:700;">বায়ো</label>
               <input type="text" id="profBioInput" class="field-input" value="${escapeHtml(state.profile.bio)}" />
-              <label style="font-size:12.5px;font-weight:700;">ঠিকানা / লোকেশন</label>
-              <input type="text" id="profLocInput" class="field-input" value="${escapeHtml(state.profile.location)}" />
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div>
+                  <label style="font-size:12px;font-weight:700;">পেশা / কাজ</label>
+                  <input type="text" id="profWorkInput" class="field-input" value="${escapeHtml(state.profile.work || "")}" />
+                </div>
+                <div>
+                  <label style="font-size:12px;font-weight:700;">পড়াশোনা</label>
+                  <input type="text" id="profEduInput" class="field-input" value="${escapeHtml(state.profile.education || "")}" />
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div>
+                  <label style="font-size:12px;font-weight:700;">বর্তমান ঠিকানা</label>
+                  <input type="text" id="profLocInput" class="field-input" value="${escapeHtml(state.profile.location)}" />
+                </div>
+                <div>
+                  <label style="font-size:12px;font-weight:700;">স্থায়ী ঠিকানা</label>
+                  <input type="text" id="profHomeInput" class="field-input" value="${escapeHtml(state.profile.hometown || "")}" />
+                </div>
+              </div>
+              <label style="font-size:12px;font-weight:700;">রিলেশনশিপ স্ট্যাটাস</label>
+              <select id="profRelSelect" class="field-select">
+                <option value="সিঙ্গেল" ${state.profile.relationship === "সিঙ্গেল" ? "selected" : ""}>সিঙ্গেল</option>
+                <option value="বিবাহিত" ${state.profile.relationship === "বিবাহিত" ? "selected" : ""}>বিবাহিত</option>
+                <option value="রিলেশনশিপে আছেন" ${state.profile.relationship === "রিলেশনশিপে আছেন" ? "selected" : ""}>রিলেশনশিপে আছেন</option>
+              </select>
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
                 <button type="submit" class="primary-btn">প্রোফাইল সেভ করুন</button>
                 <button type="button" class="secondary-btn" onclick="toggleDarkMode()">${state.darkMode ? "☀️ লাইট মোড" : "🌙 ডার্ক মোড"}</button>
@@ -2755,7 +3266,7 @@ Restart your life",
                       (p) => `
                   <div class="comment-item" style="border:1px solid var(--border);">
                     <div style="font-weight:700;font-size:12.5px;color:var(--muted);">${escapeHtml(p.time || "সম্প্রতি")} • ${escapeHtml(p.privacy || "পাবলিক")}</div>
-                    <div style="margin-top:4px;">${escapeHtml(p.text || "(ছবি পোস্ট)")}</div>
+                    <div style="margin-top:4px;">${escapeHtml(p.text || "(ছবি/পোল পোস্ট)")}</div>
                   </div>
                 `
                     )
@@ -2766,6 +3277,7 @@ Restart your life",
         `;
       }
 
+      /* Actions */
       function triggerAvatarUpload() {
         const input = document.getElementById("avatarFileInput");
         if (input) {
@@ -2911,6 +3423,130 @@ Restart your life",
         renderCurrentTab();
       }
 
+      /* Pages */
+      async function toggleLikePage(pageId) {
+        const pg = (state.pages || []).find((p) => p.id === pageId);
+        if (!pg) return;
+        pg.liked = !pg.liked;
+        pg.followers = Math.max(0, (pg.followers || 0) + (pg.liked ? 1 : -1));
+        await saveState(pg.liked ? pg.name + " ফলো করা হয়েছে" : pg.name + " আনফলো করা হয়েছে");
+        renderCurrentTab();
+      }
+
+      function openPageModal() {
+        document.getElementById("pageNameInput").value = "";
+        document.getElementById("pageCategoryInput").value = "";
+        document.getElementById("pageBioInput").value = "";
+        document.getElementById("pageModal").classList.add("open");
+      }
+
+      function closePageModal() {
+        document.getElementById("pageModal").classList.remove("open");
+      }
+
+      async function submitNewPage(event) {
+        event.preventDefault();
+        const name = document.getElementById("pageNameInput").value.trim();
+        const category = document.getElementById("pageCategoryInput").value.trim();
+        const bio = document.getElementById("pageBioInput").value.trim();
+        if (!name) return;
+        state.pages = state.pages || [];
+        state.pages.unshift({
+          id: "pg-" + Date.now(),
+          name,
+          category,
+          bio,
+          followers: 1,
+          liked: true
+        });
+        addNotification("নতুন পেজ তৈরি করেছেন: " + name);
+        closePageModal();
+        await saveState("নতুন পেজ তৈরি হয়েছে");
+        renderCurrentTab();
+      }
+
+      /* Events */
+      async function toggleEventGoing(eventId) {
+        const ev = (state.events || []).find((e) => e.id === eventId);
+        if (!ev) return;
+        ev.going = !ev.going;
+        ev.goingCount = Math.max(0, (ev.goingCount || 0) + (ev.going ? 1 : -1));
+        await saveState(ev.going ? "ইভেন্টে Going নিশ্চিত হয়েছে" : "Going বাতিল করা হয়েছে");
+        renderCurrentTab();
+      }
+
+      function openEventModal() {
+        document.getElementById("eventTitleInput").value = "";
+        document.getElementById("eventDateInput").value = "";
+        document.getElementById("eventLocInput").value = state.profile.location || "লালমনিরহাট সদর";
+        document.getElementById("eventModal").classList.add("open");
+      }
+
+      function closeEventModal() {
+        document.getElementById("eventModal").classList.remove("open");
+      }
+
+      async function submitNewEvent(event) {
+        event.preventDefault();
+        const title = document.getElementById("eventTitleInput").value.trim();
+        const date = document.getElementById("eventDateInput").value.trim();
+        const location = document.getElementById("eventLocInput").value.trim();
+        if (!title) return;
+        state.events = state.events || [];
+        state.events.unshift({
+          id: "ev-" + Date.now(),
+          title,
+          date,
+          location,
+          goingCount: 1,
+          going: true
+        });
+        addNotification("নতুন ইভেন্ট তৈরি করেছেন: " + title);
+        closeEventModal();
+        await saveState("ইভেন্ট প্রকাশ হয়েছে");
+        renderCurrentTab();
+      }
+
+      /* Watch Videos */
+      function playWatchVideo(vidId) {
+        const v = (state.videos || []).find((x) => x.id === vidId);
+        if (!v) return;
+        showToast("▶️ প্লে হচ্ছে: " + v.title);
+      }
+
+      async function toggleVideoLike(vidId) {
+        const v = (state.videos || []).find((x) => x.id === vidId);
+        if (!v) return;
+        v.liked = !v.liked;
+        v.likes = Math.max(0, (v.likes || 0) + (v.liked ? 1 : -1));
+        await saveState(v.liked ? "ভিডিওতে লাইক দেওয়া হয়েছে" : "লাইক সরানো হয়েছে");
+        renderCurrentTab();
+      }
+
+      async function shareWatchVideo(vidId) {
+        const v = (state.videos || []).find((x) => x.id === vidId);
+        if (!v) return;
+        state.posts.unshift({
+          id: "p-" + Date.now(),
+          author: state.profile.name,
+          feeling: "🎬 ভিডিও দেখছেন",
+          location: state.profile.location,
+          privacy: "পাবলিক",
+          time: "এইমাত্র",
+          text: "ওয়াচ ভিডিও শেয়ার (" + v.author + "): " + v.title + " (" + v.duration + ")",
+          bgStyle: v.bg,
+          imageUrl: "",
+          poll: null,
+          likes: 0,
+          liked: false,
+          reaction: "👍",
+          saved: false,
+          comments: []
+        });
+        await saveState("ভিডিওটি আপনার হোম ফিডে শেয়ার হয়েছে");
+      }
+
+      /* Market */
       function openMarketModal() {
         document.getElementById("marketTitleInput").value = "";
         document.getElementById("marketPriceInput").value = "";
@@ -2967,6 +3603,74 @@ Restart your life",
         });
         saveState();
         openChatDrawer(targetId);
+      }
+
+      /* Polls & Posts */
+      function openPollModal() {
+        document.getElementById("pollQuestionInput").value = "";
+        document.getElementById("pollOpt1Input").value = "";
+        document.getElementById("pollOpt2Input").value = "";
+        document.getElementById("pollOpt3Input").value = "";
+        document.getElementById("pollModal").classList.add("open");
+      }
+
+      function closePollModal() {
+        document.getElementById("pollModal").classList.remove("open");
+      }
+
+      async function submitNewPoll(event) {
+        event.preventDefault();
+        const question = document.getElementById("pollQuestionInput").value.trim();
+        const opt1 = document.getElementById("pollOpt1Input").value.trim();
+        const opt2 = document.getElementById("pollOpt2Input").value.trim();
+        const opt3 = document.getElementById("pollOpt3Input").value.trim();
+        if (!question || !opt1 || !opt2) return;
+
+        const options = [
+          { text: opt1, votes: 0 },
+          { text: opt2, votes: 0 }
+        ];
+        if (opt3) options.push({ text: opt3, votes: 0 });
+
+        state.posts.unshift({
+          id: "p-" + Date.now(),
+          author: state.profile.name,
+          feeling: "📊 পোল তৈরি করেছেন",
+          location: state.profile.location,
+          privacy: "পাবলিক",
+          time: "এইমাত্র",
+          text: "",
+          bgStyle: "",
+          imageUrl: "",
+          poll: {
+            question,
+            options,
+            votedIndex: -1
+          },
+          likes: 0,
+          liked: false,
+          reaction: "👍",
+          saved: false,
+          comments: []
+        });
+
+        addNotification("নতুন পোল প্রকাশ করেছেন: " + question);
+        closePollModal();
+        await saveState("পোল পোস্ট করা হয়েছে");
+        renderCurrentTab();
+      }
+
+      async function votePoll(postId, optIdx) {
+        const post = state.posts.find((p) => p.id === postId);
+        if (!post || !post.poll || !post.poll.options[optIdx]) return;
+
+        if (post.poll.votedIndex >= 0 && post.poll.options[post.poll.votedIndex]) {
+          post.poll.options[post.poll.votedIndex].votes = Math.max(0, (post.poll.options[post.poll.votedIndex].votes || 0) - 1);
+        }
+        post.poll.votedIndex = optIdx;
+        post.poll.options[optIdx].votes = (post.poll.options[optIdx].votes || 0) + 1;
+        await saveState("আপনার ভোট রেকর্ড হয়েছে");
+        renderCurrentTab();
       }
 
       async function setPostReaction(postId, emoji) {
@@ -3029,12 +3733,14 @@ Restart your life",
         const shared = {
           id: "p-" + Date.now(),
           author: state.profile.name,
+          feeling: "",
           location: state.profile.location,
           privacy: "পাবলিক",
           time: "এইমাত্র",
-          text: "শেয়ার করা পোস্ট (" + original.author + "):
-" + (original.text || ""),
+          text: "শেয়ার করা পোস্ট (" + original.author + "):\n" + (original.text || (original.poll ? original.poll.question : "")),
+          bgStyle: original.bgStyle || "",
           imageUrl: original.imageUrl || "",
+          poll: null,
           likes: 0,
           liked: false,
           reaction: "👍",
@@ -3059,6 +3765,8 @@ Restart your life",
         document.getElementById("postModalTitle").textContent = "পোস্ট তৈরি করুন";
         document.getElementById("postSubmitBtn").textContent = "পোস্ট করুন";
         document.getElementById("postTextInput").value = "";
+        document.getElementById("postFeelingSelect").value = "";
+        document.getElementById("postBgSelect").value = "";
         document.getElementById("postPrivacySelect").value = "পাবলিক";
         document.getElementById("postLocationInput").value = state.profile.location || "লালমনিরহাট সদর";
         document.getElementById("postImageUrlInput").value = "";
@@ -3077,6 +3785,8 @@ Restart your life",
         document.getElementById("postModalTitle").textContent = "পোস্ট এডিট করুন";
         document.getElementById("postSubmitBtn").textContent = "আপডেট করুন";
         document.getElementById("postTextInput").value = post.text || "";
+        document.getElementById("postFeelingSelect").value = post.feeling || "";
+        document.getElementById("postBgSelect").value = post.bgStyle || "";
         document.getElementById("postPrivacySelect").value = post.privacy || "পাবলিক";
         document.getElementById("postLocationInput").value = post.location || "";
         document.getElementById("postImageUrlInput").value = post.imageUrl && !post.imageUrl.startsWith("data:") ? post.imageUrl : "";
@@ -3119,6 +3829,8 @@ Restart your life",
       async function submitPostForm(event) {
         event.preventDefault();
         const text = document.getElementById("postTextInput").value.trim();
+        const feeling = document.getElementById("postFeelingSelect").value || "";
+        const bgStyle = document.getElementById("postBgSelect").value || "";
         const privacy = document.getElementById("postPrivacySelect").value || "পাবলিক";
         const location = document.getElementById("postLocationInput").value.trim();
         const url = sanitizeUrl(document.getElementById("postImageUrlInput").value.trim());
@@ -3127,11 +3839,13 @@ Restart your life",
           const existing = state.posts.find((p) => p.id === editingPostId);
           if (existing) {
             const finalImg = pendingPostImageData || url || existing.imageUrl || "";
-            if (!text && !finalImg) {
+            if (!text && !finalImg && !existing.poll) {
               showToast("পোস্ট খালি রাখা যাবে না");
               return;
             }
             existing.text = text;
+            existing.feeling = feeling;
+            existing.bgStyle = bgStyle;
             existing.privacy = privacy;
             existing.location = location;
             existing.imageUrl = finalImg;
@@ -3151,11 +3865,14 @@ Restart your life",
         state.posts.unshift({
           id: "p-" + Date.now(),
           author: state.profile.name,
+          feeling,
           location: location || state.profile.location,
           privacy,
           time: "এইমাত্র",
           text,
+          bgStyle: finalImg ? "" : bgStyle,
           imageUrl: finalImg,
+          poll: null,
           likes: 0,
           liked: false,
           reaction: "👍",
@@ -3168,6 +3885,7 @@ Restart your life",
         renderCurrentTab();
       }
 
+      /* Stories */
       function openStoryModal() {
         pendingStoryImageData = "";
         const textInput = document.getElementById("storyTextInput");
@@ -3272,6 +3990,7 @@ Restart your life",
         document.getElementById("storyViewModal").classList.remove("open");
       }
 
+      /* Notifications */
       function openNotifDrawer() {
         renderNotifList();
         document.getElementById("notifDrawer").classList.add("open");
@@ -3321,6 +4040,7 @@ Restart your life",
         await saveState("সব নোটিফিকেশন পঠিত হিসেবে চিহ্নিত হয়েছে");
       }
 
+      /* Chat Drawer */
       function openChatDrawer(friendId = null) {
         if (!state.friends.length) {
           showToast("আগে অন্তত একজন ফ্রেন্ড যুক্ত করুন");
@@ -3416,11 +4136,16 @@ Restart your life",
         }, 650);
       }
 
+      /* Profile & Backup */
       async function saveProfileForm(event) {
         event.preventDefault();
-        state.profile.name = document.getElementById("profNameInput").value.trim() || "DuluConnect";
+        state.profile.name = document.getElementById("profNameInput").value.trim() || "Dulu Vai";
         state.profile.bio = document.getElementById("profBioInput").value.trim();
+        state.profile.work = document.getElementById("profWorkInput").value.trim();
+        state.profile.education = document.getElementById("profEduInput").value.trim();
         state.profile.location = document.getElementById("profLocInput").value.trim() || "লালমনিরহাট সদর";
+        state.profile.hometown = document.getElementById("profHomeInput").value.trim();
+        state.profile.relationship = document.getElementById("profRelSelect").value;
         addNotification("প্রোফাইলের তথ্য আপডেট করা হয়েছে।");
         await saveState("প্রোফাইল সেভ হয়েছে");
         renderCurrentTab();
@@ -3500,6 +4225,10 @@ Restart your life",
       window.closePostModal = closePostModal;
       window.handlePostFilePreview = handlePostFilePreview;
       window.submitPostForm = submitPostForm;
+      window.openPollModal = openPollModal;
+      window.closePollModal = closePollModal;
+      window.submitNewPoll = submitNewPoll;
+      window.votePoll = votePoll;
       window.openStoryModal = openStoryModal;
       window.closeStoryModal = closeStoryModal;
       window.handleStoryFilePreview = handleStoryFilePreview;
@@ -3527,6 +4256,17 @@ Restart your life",
       window.openGroupModal = openGroupModal;
       window.closeGroupModal = closeGroupModal;
       window.submitNewGroup = submitNewGroup;
+      window.toggleLikePage = toggleLikePage;
+      window.openPageModal = openPageModal;
+      window.closePageModal = closePageModal;
+      window.submitNewPage = submitNewPage;
+      window.toggleEventGoing = toggleEventGoing;
+      window.openEventModal = openEventModal;
+      window.closeEventModal = closeEventModal;
+      window.submitNewEvent = submitNewEvent;
+      window.playWatchVideo = playWatchVideo;
+      window.toggleVideoLike = toggleVideoLike;
+      window.shareWatchVideo = shareWatchVideo;
       window.openMarketModal = openMarketModal;
       window.closeMarketModal = closeMarketModal;
       window.submitNewMarketItem = submitNewMarketItem;
