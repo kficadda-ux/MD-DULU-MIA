@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DuluConnect — ফেসবুকের মতো সম্পূর্ণ সোশ্যাল প্ল্যাটফর্ম</title>
+  <title>ইনডেক্স — DuluConnect সোশ্যাল প্ল্যাটফর্ম</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
@@ -47,24 +47,22 @@
 <body class="min-h-screen bg-[#f0f2f5] text-[#050505]">
 
   <!-- ===================================================================== -->
-  <!-- GATE / AUTHENTICATION SCREEN (Facebook-style Login & Create Account)   -->
+  <!-- AUTH GATE: LOGIN / CREATE ACCOUNT (Must complete before entering app)  -->
   <!-- ===================================================================== -->
   <div id="auth-gate-screen" class="min-h-screen bg-[#f0f2f5] flex flex-col justify-center items-center p-4">
     <div class="w-full max-w-[440px] space-y-4">
-      <!-- Brand Intro -->
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#1877f2] text-white font-black text-3xl shadow-sm">
           D
         </div>
         <h1 class="text-[30px] font-black tracking-[-0.8px] text-[#1877f2] leading-tight">DuluConnect</h1>
-        <p class="text-[14px] text-[#65676b]">
-          বন্ধুবান্ধব, পরিবার ও লালমনিরহাট কমিউনিটির সাথে যুক্ত থাকুন। আগে লগইন করুন বা নতুন অ্যাকাউন্ট খুলুন।
+        <p class="text-[13.5px] text-[#65676b]">
+          আগে লগইন করুন বা নতুন অ্যাকাউন্ট খুলুন। ফোন ও Gmail উভয়েই তাৎক্ষণিক OTP ভেরিফিকেশন কাজ করে।
         </p>
       </div>
 
-      <!-- Auth Card -->
       <div class="bg-white rounded-2xl border border-[#dadde1] shadow-sm p-4 space-y-4">
-        <!-- Top Mode Switcher: Login vs Create Account -->
+        <!-- Login vs Sign Up Mode Switch -->
         <div class="grid grid-cols-2 gap-1.5 bg-[#f0f2f5] p-1 rounded-xl">
           <button
             id="gate-tab-login"
@@ -84,29 +82,28 @@
           </button>
         </div>
 
-        <!-- 1. LOGIN PANEL (Gmail + Password, Quick Gmail, Phone + OTP) -->
+        <!-- LOGIN PANEL -->
         <div id="gate-login-panel" class="space-y-3.5">
-          <!-- Sub-method Switcher -->
-          <div class="flex gap-2 border-b border-[#e4e6eb] pb-2.5">
+          <div class="grid grid-cols-2 gap-1.5 bg-[#f0f2f5] p-1 rounded-xl">
             <button
               id="login-method-gmail"
               type="button"
               onclick="switchLoginMethod('gmail')"
-              class="flex-1 py-1.5 px-2.5 rounded-lg text-[12.5px] font-bold bg-[#e7f3ff] text-[#1877f2] cursor-pointer"
+              class="py-1.5 px-2 rounded-lg text-[12px] font-bold bg-[#e7f3ff] text-[#1877f2] cursor-pointer"
             >
-              ✉️ Gmail লগইন
+              ✉️ Gmail / OTP
             </button>
             <button
               id="login-method-phone"
               type="button"
               onclick="switchLoginMethod('phone')"
-              class="flex-1 py-1.5 px-2.5 rounded-lg text-[12.5px] font-bold bg-[#f0f2f5] text-[#65676b] hover:text-[#050505] cursor-pointer"
+              class="py-1.5 px-2 rounded-lg text-[12px] font-bold text-[#65676b] hover:text-[#050505] cursor-pointer"
             >
               📱 ফোন + OTP
             </button>
           </div>
 
-          <!-- Gmail Login Form -->
+          <!-- Gmail Login + Gmail OTP -->
           <div id="login-gmail-box" class="space-y-3">
             <div>
               <label for="login-email-input" class="block text-[12px] font-bold text-[#050505] mb-1">
@@ -124,7 +121,7 @@
 
             <div>
               <label for="login-password-input" class="block text-[12px] font-bold text-[#050505] mb-1">
-                পাসওয়ার্ড
+                পাসওয়ার্ড (অথবা নিচে Gmail OTP ব্যবহার করুন)
               </label>
               <input
                 id="login-password-input"
@@ -135,24 +132,63 @@
               />
             </div>
 
-            <button
-              type="button"
-              onclick="handleGmailLogin()"
-              class="w-full py-2.5 rounded-xl bg-[#1877f2] hover:bg-[#145dbf] text-white text-[14.5px] font-bold transition cursor-pointer"
-            >
-              লগইন করুন
-            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onclick="handleGmailLogin()"
+                class="py-2.5 rounded-xl bg-[#1877f2] hover:bg-[#145dbf] text-white text-[13.5px] font-bold transition cursor-pointer"
+              >
+                পাসওয়ার্ডে লগইন
+              </button>
+              <button
+                type="button"
+                onclick="sendGmailLoginOtp()"
+                class="py-2.5 rounded-xl bg-[#e7f3ff] hover:bg-[#dbeeff] text-[#1877f2] text-[13px] font-bold transition cursor-pointer"
+              >
+                ✉️ Gmail-এ OTP পাঠান
+              </button>
+            </div>
+
+            <!-- Gmail OTP Verification Panel -->
+            <div id="gmail-otp-panel" class="hidden pt-2 border-t border-[#f0f2f5] space-y-2.5">
+              <div class="rounded-xl bg-[#e7f3ff] border border-[#b6d8ff] px-3 py-2 text-[12px] text-[#0b3c78] flex items-center justify-between gap-2">
+                <span class="truncate">Gmail OTP: <strong id="gmail-demo-otp" class="font-extrabold tracking-widest">123456</strong></span>
+                <button
+                  type="button"
+                  onclick="fillDemoOtp('gmail')"
+                  class="text-[11px] font-bold underline text-[#1877f2] shrink-0 cursor-pointer"
+                >
+                  অটো-ফিল
+                </button>
+              </div>
+              <input
+                id="gmail-otp-input"
+                type="text"
+                inputmode="numeric"
+                maxlength="6"
+                placeholder="Gmail-এর ৬ সংখ্যার OTP লিখুন"
+                onkeydown="if(event.key==='Enter') verifyGmailLoginOtp()"
+                class="w-full rounded-xl border border-[#ccd0d5] px-3.5 py-2 text-[15px] font-bold tracking-[0.25em] text-center text-[#050505] focus:outline-none focus:border-[#1877f2]"
+              />
+              <button
+                type="button"
+                onclick="verifyGmailLoginOtp()"
+                class="w-full py-2.5 rounded-xl bg-[#1877f2] hover:bg-[#145dbf] text-white text-[13.5px] font-bold transition cursor-pointer"
+              >
+                Gmail OTP যাচাই ও প্রবেশ
+              </button>
+            </div>
 
             <button
               type="button"
               onclick="handleQuickGmailEntry()"
-              class="w-full py-2 rounded-xl bg-[#e7f3ff] hover:bg-[#dbeeff] text-[#1877f2] text-[13px] font-bold transition cursor-pointer"
+              class="w-full py-2 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#050505] text-[12.5px] font-bold transition cursor-pointer"
             >
-              ⚡ দ্রুত Gmail দিয়ে প্রবেশ করুন (Dulu Vai)
+              ⚡ দ্রুত Gmail ডেমো প্রবেশ (Dulu Vai)
             </button>
           </div>
 
-          <!-- Phone + OTP Login Form -->
+          <!-- Phone + OTP Login -->
           <div id="login-phone-box" class="hidden space-y-3">
             <div>
               <label for="login-phone-input" class="block text-[12px] font-bold text-[#050505] mb-1">
@@ -166,7 +202,7 @@
                   id="login-phone-input"
                   type="tel"
                   inputmode="numeric"
-                  maxlength="11"
+                  maxlength="13"
                   placeholder="01XXXXXXXXX"
                   onkeydown="if(event.key==='Enter') sendLoginOtp()"
                   class="w-full px-3 py-2.5 text-[14px] text-[#050505] placeholder-[#65676b] outline-none"
@@ -180,16 +216,16 @@
               onclick="sendLoginOtp()"
               class="w-full py-2.5 rounded-xl bg-[#1877f2] hover:bg-[#145dbf] text-white text-[14px] font-bold transition cursor-pointer"
             >
-              OTP কোড পাঠান
+              ফোনে OTP কোড পাঠান
             </button>
 
             <div id="login-otp-panel" class="hidden pt-2 border-t border-[#f0f2f5] space-y-2.5">
-              <div class="rounded-xl bg-[#e7f3ff] border border-[#b6d8ff] px-3 py-2 text-[12px] text-[#0b3c78] flex items-center justify-between">
-                <span>ডেমো OTP কোড: <strong id="login-demo-otp" class="font-extrabold tracking-widest">123456</strong></span>
+              <div class="rounded-xl bg-[#e7f3ff] border border-[#b6d8ff] px-3 py-2 text-[12px] text-[#0b3c78] flex items-center justify-between gap-2">
+                <span class="truncate">ফোন OTP কোড: <strong id="login-demo-otp" class="font-extrabold tracking-widest">123456</strong></span>
                 <button
                   type="button"
                   onclick="fillDemoOtp('login')"
-                  class="text-[11px] font-bold underline text-[#1877f2] cursor-pointer"
+                  class="text-[11px] font-bold underline text-[#1877f2] shrink-0 cursor-pointer"
                 >
                   অটো-ফিল
                 </button>
@@ -235,7 +271,7 @@
           </div>
         </div>
 
-        <!-- 2. CREATE NEW ACCOUNT (Sign Up) PANEL -->
+        <!-- SIGN UP PANEL -->
         <div id="gate-signup-panel" class="hidden space-y-3">
           <div class="grid grid-cols-2 gap-2">
             <div>
@@ -306,10 +342,10 @@
             </div>
           </div>
 
-          <!-- Optional OTP Verification on Signup -->
+          <!-- Signup OTP Box -->
           <div class="pt-1 space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-[11.5px] font-semibold text-[#65676b]">ফোন/Gmail ভেরিফিকেশন OTP (ঐচ্ছিক)</span>
+              <span class="text-[11.5px] font-semibold text-[#65676b]">ফোন/Gmail ভেরিফিকেশন OTP</span>
               <button
                 type="button"
                 onclick="sendSignupOtp()"
@@ -330,6 +366,13 @@
                 placeholder="৬ সংখ্যার OTP"
                 class="flex-1 rounded-xl border border-[#ccd0d5] px-3 py-1.5 text-[13px] font-bold text-center focus:outline-none focus:border-[#1877f2]"
               />
+              <button
+                type="button"
+                onclick="fillDemoOtp('signup')"
+                class="text-[11px] font-bold text-[#1877f2] shrink-0 cursor-pointer"
+              >
+                ফিল
+              </button>
             </div>
           </div>
 
@@ -358,28 +401,27 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MAIN FACEBOOK-STYLE APP SHELL (Visible ONLY after Login / Sign Up)     -->
+  <!-- MAIN APP SHELL (Visible ONLY after Login / Sign Up)                   -->
   <!-- ===================================================================== -->
   <div id="main-app-shell" class="hidden min-h-screen bg-[#f0f2f5]">
     <div class="w-full max-w-[460px] mx-auto min-h-screen bg-[#f0f2f5] border-x border-[#dadde1] flex flex-col">
 
-      <!-- 1. TOP HEADER BAR -->
+      <!-- TOP HEADER -->
       <header class="sticky top-0 z-30 bg-white border-b border-[#dadde1] px-3 pt-2.5 pb-1.5 shadow-2xs">
         <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <div class="w-9 h-9 rounded-full bg-[#1877f2] text-white font-black text-[18px] flex items-center justify-center">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-[#1877f2] text-white font-black text-[18px] flex items-center justify-center shrink-0">
               D
             </div>
-            <div>
+            <div class="min-w-0">
               <div class="text-[20px] font-black tracking-[-0.6px] text-[#1877f2] leading-none">DuluConnect</div>
-              <div id="header-user-subtitle" class="text-[10.5px] text-[#65676b] mt-0.5 truncate max-w-[165px]">
+              <div id="header-user-subtitle" class="text-[10.5px] text-[#65676b] mt-0.5 truncate">
                 স্বাগতম, Dulu Vai
               </div>
             </div>
           </div>
 
-          <!-- Action Circles: Create, Search, Messenger, Notifications, Logout/Profile -->
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1 shrink-0">
             <button
               type="button"
               onclick="openComposerModal('post')"
@@ -403,7 +445,7 @@
               class="relative w-8 h-8 rounded-full bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#050505] text-[14px] flex items-center justify-center cursor-pointer"
             >
               💬
-              <span id="msg-badge" class="hidden -top-0.5 -right-0.5 absolute w-4 h-4 rounded-full bg-[#e41e3f] text-white text-[9.5px] font-bold flex items-center justify-center">2</span>
+              <span id="msg-badge" class="-top-0.5 -right-0.5 absolute w-4 h-4 rounded-full bg-[#e41e3f] text-white text-[9.5px] font-bold flex items-center justify-center">2</span>
             </button>
             <button
               type="button"
@@ -425,18 +467,18 @@
           </div>
         </div>
 
-        <!-- Expandable Search Bar -->
+        <!-- Search Bar -->
         <div id="search-bar-container" class="hidden mt-2">
           <input
             id="global-search-input"
             type="search"
             oninput="renderFeed()"
-            placeholder="DuluConnect-এ পোস্ট, বন্ধু, গ্রুপ, মার্কেটপ্লেস বা ভিডিও খুঁজুন..."
+            placeholder="পোস্ট, বন্ধু, গ্রুপ, ইভেন্ট, মার্কেটপ্লেস বা ভিডিও খুঁজুন..."
             class="w-full rounded-full bg-[#f0f2f5] px-4 py-2 text-[13px] text-[#050505] placeholder-[#65676b] focus:outline-none focus:ring-2 focus:ring-[#1877f2]/40"
           />
         </div>
 
-        <!-- Facebook Primary Navigation Bar (Home, Friends, Watch, Marketplace, Notifications, Menu) -->
+        <!-- Primary Navigation Bar -->
         <nav class="grid grid-cols-6 gap-0.5 mt-2 border-t border-[#f0f2f5] pt-1 text-[11px] font-bold">
           <button
             id="nav-home"
@@ -495,7 +537,7 @@
         </nav>
       </header>
 
-      <!-- 2. FEED FILTER CHIPS (All, Photos, Reels/Video, Saved, Events) -->
+      <!-- FEED FILTER CHIPS -->
       <div class="bg-white border-b border-[#dadde1] px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
         <button id="chip-all" type="button" onclick="setFeedFilter('all')" class="px-3 py-1 rounded-full bg-[#e7f3ff] text-[#1877f2] text-[12px] font-bold shrink-0 cursor-pointer">
           সব পোস্ট
@@ -515,11 +557,10 @@
       </div>
 
       <!-- =================================================================== -->
-      <!-- VIEW A: HOME FEED (Composer + Stories + Posts + People You May Know) -->
+      <!-- VIEW A: HOME FEED                                                   -->
       <!-- =================================================================== -->
       <main id="view-home" class="flex-1 p-3 space-y-3">
-
-        <!-- Post Composer Card -->
+        <!-- Post Composer -->
         <section class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-2.5">
           <div class="flex items-center gap-2.5">
             <div id="home-user-avatar" class="w-9 h-9 rounded-full bg-[#1877f2] text-white font-extrabold text-[13px] flex items-center justify-center shrink-0">
@@ -550,7 +591,7 @@
           </div>
         </section>
 
-        <!-- Stories Row -->
+        <!-- Stories -->
         <section class="bg-white rounded-xl border border-[#dadde1] p-3">
           <div class="flex items-center justify-between mb-2.5">
             <h2 class="text-[14px] font-extrabold text-[#050505]">স্টোরিজ</h2>
@@ -562,11 +603,10 @@
               + স্টোরি দিন
             </button>
           </div>
-
           <div id="stories-container" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
         </section>
 
-        <!-- Dynamic Feed Posts -->
+        <!-- Feed Posts -->
         <section id="feed-posts-container" class="space-y-3"></section>
 
         <!-- People You May Know -->
@@ -586,7 +626,7 @@
       </main>
 
       <!-- =================================================================== -->
-      <!-- VIEW B: FRIENDS (Friend Requests, Suggestions, Friends List)        -->
+      <!-- VIEW B: FRIENDS (Requests, Suggestions, Friends List + Unfriend/Msg) -->
       <!-- =================================================================== -->
       <main id="view-friends" class="hidden flex-1 p-3 space-y-3">
         <section class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-3">
@@ -598,13 +638,21 @@
         </section>
 
         <section class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-[16px] font-extrabold text-[#050505]">আপনার বন্ধু তালিকা</h2>
+            <span id="friends-total-count" class="text-[12px] font-bold text-[#65676b]">3জন</span>
+          </div>
+          <div id="current-friends-list" class="space-y-2"></div>
+        </section>
+
+        <section class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-3">
           <h2 class="text-[16px] font-extrabold text-[#050505]">যাদের আপনি চিনতে পারেন</h2>
           <div id="all-suggestions-list" class="space-y-2.5"></div>
         </section>
       </main>
 
       <!-- =================================================================== -->
-      <!-- VIEW C: WATCH / REELS (Videos & Reels Feed)                         -->
+      <!-- VIEW C: WATCH / REELS                                               -->
       <!-- =================================================================== -->
       <main id="view-watch" class="hidden flex-1 p-3 space-y-3">
         <section class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-3">
@@ -623,7 +671,7 @@
       </main>
 
       <!-- =================================================================== -->
-      <!-- VIEW D: MARKETPLACE / SHOP                                          -->
+      <!-- VIEW D: MARKETPLACE                                                 -->
       <!-- =================================================================== -->
       <main id="view-marketplace" class="hidden flex-1 p-3 space-y-3">
         <section class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-3">
@@ -645,7 +693,7 @@
       </main>
 
       <!-- =================================================================== -->
-      <!-- VIEW E: MESSENGER / CHAT                                            -->
+      <!-- VIEW E: MESSENGER                                                   -->
       <!-- =================================================================== -->
       <main id="view-messages" class="hidden flex-1 p-3 space-y-3">
         <section class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-3">
@@ -698,32 +746,36 @@
       </main>
 
       <!-- =================================================================== -->
-      <!-- VIEW G: MENU / PROFILE / GROUPS / SAVED / SETTINGS / LOGOUT        -->
+      <!-- VIEW G: MENU (Profile, Groups, Events, Memories, Saved, Settings)  -->
       <!-- =================================================================== -->
       <main id="view-menu" class="hidden flex-1 p-3 space-y-3">
-        <!-- Profile Card -->
-        <section class="bg-white rounded-xl border border-[#dadde1] p-3.5 space-y-3">
-          <div class="flex items-center gap-3">
-            <div id="menu-profile-avatar" class="w-12 h-12 rounded-full bg-[#1877f2] text-white font-black text-[16px] flex items-center justify-center shrink-0">
-              DV
-            </div>
-            <div class="min-w-0 flex-1">
-              <div id="menu-profile-name" class="text-[16px] font-extrabold text-[#050505] truncate">Dulu Vai</div>
-              <div id="menu-profile-contact" class="text-[12px] text-[#65676b] truncate">dulu@gmail.com</div>
-              <div id="menu-profile-meta" class="text-[11px] font-semibold text-[#1877f2] mt-0.5">লালমনিরহাট সদর • ভেরিফায়েড</div>
-            </div>
+        <!-- Profile Card with Cover + Avatar + Bio + Post Count -->
+        <section class="bg-white rounded-xl border border-[#dadde1] overflow-hidden">
+          <div class="h-20 bg-gradient-to-r from-[#1877f2] to-[#0b3c78] px-3.5 py-2 flex justify-end items-start">
+            <button
+              type="button"
+              onclick="openEditProfileModal()"
+              class="px-2.5 py-1 rounded-lg bg-black/35 text-white text-[11px] font-bold cursor-pointer"
+            >
+              ✏️ প্রোফাইল এডিট
+            </button>
           </div>
-
-          <button
-            type="button"
-            onclick="openEditProfileModal()"
-            class="w-full py-2 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#050505] text-[13px] font-bold transition cursor-pointer"
-          >
-            ✏️ প্রোফাইল এডিট করুন
-          </button>
+          <div class="px-3.5 pb-3.5 -mt-6 space-y-2.5">
+            <div class="flex items-end gap-3">
+              <div id="menu-profile-avatar" class="w-14 h-14 rounded-full bg-[#1877f2] border-4 border-white text-white font-black text-[18px] flex items-center justify-center shrink-0 shadow-xs">
+                DV
+              </div>
+              <div class="min-w-0 flex-1 pt-6">
+                <div id="menu-profile-name" class="text-[17px] font-extrabold text-[#050505] truncate">Dulu Vai</div>
+                <div id="menu-profile-contact" class="text-[12px] text-[#65676b] truncate">dulu@gmail.com</div>
+              </div>
+            </div>
+            <p id="menu-profile-bio" class="text-[12.5px] text-[#050505]">লালমনিরহাট সদর • DuluConnect সদস্য</p>
+            <div id="menu-profile-meta" class="text-[11px] font-bold text-[#1877f2]">লালমনিরহাট সদর • ভেরিফায়েড</div>
+          </div>
         </section>
 
-        <!-- Menu Shortcuts Grid -->
+        <!-- All Facebook-style Menu Shortcuts -->
         <section class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-2.5">
           <h3 class="text-[14px] font-extrabold text-[#050505]">সব অপশন ও শর্টকাট</h3>
           <div class="grid grid-cols-2 gap-2 text-[12.5px] font-bold">
@@ -732,6 +784,12 @@
             </button>
             <button type="button" onclick="openGroupsModal()" class="p-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-left cursor-pointer">
               👪 গ্রুপস (3)
+            </button>
+            <button type="button" onclick="openEventsModal()" class="p-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-left cursor-pointer">
+              📅 ইভেন্টস (2)
+            </button>
+            <button type="button" onclick="openMemoriesModal()" class="p-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-left cursor-pointer">
+              🕰️ অন দিস ডে / মেমোরিজ
             </button>
             <button type="button" onclick="switchPrimaryNav('watch')" class="p-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-left cursor-pointer">
               🎬 ওয়াচ ও রিলস
@@ -770,10 +828,10 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODALS (Post Composer, Story, Profile Edit, Groups, Listing, Privacy) -->
+  <!-- MODALS                                                                -->
   <!-- ===================================================================== -->
 
-  <!-- 1. Post Composer Modal -->
+  <!-- 1. Composer Modal -->
   <div id="composer-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="w-full max-w-[420px] bg-white rounded-2xl border border-[#dadde1] shadow-xl overflow-hidden">
       <div class="px-4 py-3 border-b border-[#e4e6eb] flex items-center justify-between">
@@ -852,6 +910,10 @@
         <input id="edit-name-input" type="text" class="w-full rounded-xl border border-[#ccd0d5] px-3 py-2 text-[13.5px]" />
       </div>
       <div>
+        <label class="block text-[12px] font-bold mb-1">এলাকা / শহর</label>
+        <input id="edit-city-input" type="text" class="w-full rounded-xl border border-[#ccd0d5] px-3 py-2 text-[13.5px]" />
+      </div>
+      <div>
         <label class="block text-[12px] font-bold mb-1">বায়ো / পরিচয়</label>
         <input id="edit-bio-input" type="text" placeholder="যেমন: লালমনিরহাট সদর • DuluConnect" class="w-full rounded-xl border border-[#ccd0d5] px-3 py-2 text-[13.5px]" />
       </div>
@@ -894,7 +956,50 @@
     </div>
   </div>
 
-  <!-- 5. Marketplace Listing Modal -->
+  <!-- 5. Events Modal -->
+  <div id="events-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-[400px] bg-white rounded-2xl border border-[#dadde1] p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[15px] font-extrabold text-[#050505]">স্থানীয় ইভেন্টস</h3>
+        <button type="button" onclick="closeEventsModal()" class="w-8 h-8 rounded-full bg-[#f0f2f5] font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-2 text-[13px]">
+        <div class="p-3 rounded-xl bg-[#f0f2f5] flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold">লালমনিরহাট ডিজিটাল মিটআপ</div>
+            <div class="text-[11.5px] text-[#65676b]">শুক্রবার বিকাল ৪:০০ • লালমনিরহাট সদর</div>
+          </div>
+          <button type="button" onclick="showToast('Going স্ট্যাটাস সেট হয়েছে')" class="px-2.5 py-1 rounded-lg bg-[#e7f3ff] text-[#1877f2] text-[11.5px] font-bold cursor-pointer">Going</button>
+        </div>
+        <div class="p-3 rounded-xl bg-[#f0f2f5] flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold">আদিতমারী কমিউনিটি আড্ডা</div>
+            <div class="text-[11.5px] text-[#65676b]">শনিবার সকাল ১০:০০ • আদিতমারী</div>
+          </div>
+          <button type="button" onclick="showToast('Interested স্ট্যাটাস সেট হয়েছে')" class="px-2.5 py-1 rounded-lg bg-[#e4e6eb] text-[#050505] text-[11.5px] font-bold cursor-pointer">Interested</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Memories Modal -->
+  <div id="memories-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-[400px] bg-white rounded-2xl border border-[#dadde1] p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[15px] font-extrabold text-[#050505]">মেমোরিজ (On This Day)</h3>
+        <button type="button" onclick="closeMemoriesModal()" class="w-8 h-8 rounded-full bg-[#f0f2f5] font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-3.5 rounded-xl bg-[#e7f3ff] space-y-1.5">
+        <div class="text-[11.5px] font-bold text-[#1877f2]">১ বছর আগে • ১৬ ডিসেম্বর</div>
+        <div class="text-[13px] font-semibold text-[#050505]">লালমনিরহাট কমিউনিটির বন্ধুদের সাথে দারুণ সময় কাটিয়েছিলেন।</div>
+      </div>
+      <button type="button" onclick="closeMemoriesModal(); openComposerModal('post');" class="w-full py-2 rounded-xl bg-[#1877f2] text-white text-[13px] font-bold cursor-pointer">
+        মেমোরি শেয়ার করুন
+      </button>
+    </div>
+  </div>
+
+  <!-- 7. Marketplace Listing Modal -->
   <div id="listing-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="w-full max-w-[390px] bg-white rounded-2xl border border-[#dadde1] p-4 space-y-3">
       <div class="flex items-center justify-between">
@@ -909,7 +1014,7 @@
     </div>
   </div>
 
-  <!-- 6. Privacy Modal -->
+  <!-- 8. Privacy Modal -->
   <div id="privacy-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="w-full max-w-[390px] bg-white rounded-2xl border border-[#dadde1] p-4 space-y-3">
       <div class="flex items-center justify-between">
@@ -917,7 +1022,7 @@
         <button type="button" onclick="closePrivacyModal()" class="w-8 h-8 rounded-full bg-[#f0f2f5] font-bold cursor-pointer">✕</button>
       </div>
       <p class="text-[12.5px] text-[#65676b] leading-relaxed">
-        আপনার লগইন সেশন (Gmail অথবা Phone + OTP) ব্রাউজারে সংরক্ষিত থাকে। অন্য ডিভাইস ব্যবহার করলে বা অ্যাকাউন্ট বদলাতে চাইলে লগআউট বাটনে ক্লিক করে নতুনভাবে লগইন বা অ্যাকাউন্ট খুলতে পারবেন।
+        ফোন (+880) অথবা Gmail উভয়ের জন্যই তাৎক্ষণিক ৬ সংখ্যার OTP জেনারেট ও ভেরিফাই হয়। সেশন পরিবর্তন করতে চাইলে লগআউট বাটন ব্যবহার করুন।
       </p>
       <button type="button" onclick="closePrivacyModal()" class="w-full py-2 rounded-xl bg-[#1877f2] text-white text-[13px] font-bold cursor-pointer">
         ঠিক আছে
@@ -930,11 +1035,14 @@
   </div>
 
   <script>
-    const AUTH_SESSION_KEY = 'duluconnect_full_session_v1';
+    const AUTH_SESSION_KEY = 'duluconnect_full_session_v2';
 
     let currentSession = null;
     let currentPrimaryNav = 'home';
     let currentFeedFilter = 'all';
+
+    let gmailOtpCode = null;
+    let gmailOtpTarget = '';
     let loginOtpCode = null;
     let loginOtpPhone = '';
     let signupOtpCode = null;
@@ -954,7 +1062,7 @@
         location: 'লালমনিরহাট সদর',
         privacy: 'পাবলিক',
         category: 'photo',
-        text: 'DuluConnect-এ স্বাগতম! এখন লগইন বা নতুন অ্যাকাউন্ট খোলার পর মূল ফিডে প্রবেশ করা যাবে এবং ফেসবুকের মতো সব অপশন একসাথে পাবেন।',
+        text: 'DuluConnect-এ স্বাগতম! এখন ফোন ও Gmail উভয়েই OTP পাঠিয়ে লগইন করা যায় এবং বন্ধু তালিকা, ইভেন্টস, মেমোরিজ, শপ ও ওয়াচ সব একসাথে পাবেন।',
         bannerQuote: 'Delete negative people • Accept your mistake • Restart your life',
         likes: 18,
         liked: false,
@@ -995,9 +1103,15 @@
       }
     ];
 
+    let currentFriends = [
+      { id: 'f1', name: 'sumonmia', city: 'লালমনিরহাট সদর' },
+      { id: 'f2', name: 'Mamun Ahmed', city: 'লালমনিরহাট সদর' },
+      { id: 'f3', name: 'Azjul Islam', city: 'আদিতমারী উপজেলা' }
+    ];
+
     const friendRequests = [
-      { id: 'fr1', name: 'Mamun Ahmed', mutual: '১২টি মিউচুয়াল ফ্রেন্ড', location: 'লালমনিরহাট সদর' },
-      { id: 'fr2', name: 'Azjul Islam', mutual: '৮টি মিউচুয়াল ফ্রেন্ড', location: 'আদিতমারী উপজেলা' }
+      { id: 'fr1', name: 'Rashedul Karim', mutual: '১২টি মিউচুয়াল ফ্রেন্ড', location: 'লালমনিরহাট সদর' },
+      { id: 'fr2', name: 'Sohanur Rahman', mutual: '৫টি মিউচুয়াল ফ্রেন্ড', location: 'খুনিয়াগাছ ইউনিয়ন' }
     ];
 
     const suggestions = [
@@ -1040,7 +1154,7 @@ Restart your life',
 
     let notifications = [
       { id: 'n1', text: 'sumonmia আপনার পোস্টে লাইক ও কমেন্ট করেছেন।', time: '৫ মিনিট আগে', unread: true },
-      { id: 'n2', text: 'Mamun Ahmed আপনাকে ফ্রেন্ড রিকোয়েস্ট পাঠিয়েছেন।', time: '৩০ মিনিট আগে', unread: true },
+      { id: 'n2', text: 'Rashedul Karim আপনাকে ফ্রেন্ড রিকোয়েস্ট পাঠিয়েছেন।', time: '৩০ মিনিট আগে', unread: true },
       { id: 'n3', text: 'আপনার অ্যাকাউন্ট সিকিউরিটি চেক সম্পন্ন হয়েছে।', time: 'আজ', unread: true }
     ];
 
@@ -1065,7 +1179,7 @@ Restart your life',
       }
     }
 
-    /* ==================== AUTH GATE FUNCTIONS ==================== */
+    /* ==================== AUTH GATE & OTP FUNCTIONS ==================== */
     function switchGateTab(tab) {
       setGateError('');
       const isLogin = tab === 'login';
@@ -1084,14 +1198,56 @@ Restart your life',
       setGateError('');
       const isGmail = method === 'gmail';
       document.getElementById('login-method-gmail').className = isGmail
-        ? 'flex-1 py-1.5 px-2.5 rounded-lg text-[12.5px] font-bold bg-[#e7f3ff] text-[#1877f2] cursor-pointer'
-        : 'flex-1 py-1.5 px-2.5 rounded-lg text-[12.5px] font-bold bg-[#f0f2f5] text-[#65676b] hover:text-[#050505] cursor-pointer';
+        ? 'py-1.5 px-2 rounded-lg text-[12px] font-bold bg-[#e7f3ff] text-[#1877f2] cursor-pointer'
+        : 'py-1.5 px-2 rounded-lg text-[12px] font-bold text-[#65676b] hover:text-[#050505] cursor-pointer';
       document.getElementById('login-method-phone').className = !isGmail
-        ? 'flex-1 py-1.5 px-2.5 rounded-lg text-[12.5px] font-bold bg-[#e7f3ff] text-[#1877f2] cursor-pointer'
-        : 'flex-1 py-1.5 px-2.5 rounded-lg text-[12.5px] font-bold bg-[#f0f2f5] text-[#65676b] hover:text-[#050505] cursor-pointer';
+        ? 'py-1.5 px-2 rounded-lg text-[12px] font-bold bg-[#e7f3ff] text-[#1877f2] cursor-pointer'
+        : 'py-1.5 px-2 rounded-lg text-[12px] font-bold text-[#65676b] hover:text-[#050505] cursor-pointer';
 
       document.getElementById('login-gmail-box').classList.toggle('hidden', !isGmail);
       document.getElementById('login-phone-box').classList.toggle('hidden', isGmail);
+    }
+
+    function sendGmailLoginOtp() {
+      setGateError('');
+      const email = document.getElementById('login-email-input').value.trim().toLowerCase();
+      if (!email || !email.includes('@')) {
+        setGateError('আগে সঠিক Gmail ঠিকানা লিখুন (যেমন: name@gmail.com)।');
+        return;
+      }
+      gmailOtpTarget = email;
+      gmailOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById('gmail-demo-otp').textContent = gmailOtpCode;
+      document.getElementById('gmail-otp-panel').classList.remove('hidden');
+      document.getElementById('gmail-otp-input').value = '';
+      document.getElementById('gmail-otp-input').focus();
+      showToast(`${email} ঠিকানায় OTP পাঠানো হয়েছে`);
+    }
+
+    function verifyGmailLoginOtp() {
+      setGateError('');
+      const code = document.getElementById('gmail-otp-input').value.trim();
+      if (!gmailOtpTarget || !gmailOtpCode) {
+        setGateError('আগে Gmail ঠিকানা দিয়ে OTP পাঠান।');
+        return;
+      }
+      if (!/^\d{6}$/.test(code)) {
+        setGateError('সঠিক ৬ সংখ্যার Gmail OTP লিখুন।');
+        return;
+      }
+      if (code !== gmailOtpCode) {
+        setGateError(`ভুল OTP কোড। সঠিক OTP হলো ${gmailOtpCode}`);
+        return;
+      }
+
+      const derivedName = gmailOtpTarget.split('@')[0].replace(/[._]/g, ' ');
+      enterAppWithSession({
+        name: derivedName || 'Dulu Vai',
+        contact: gmailOtpTarget,
+        method: 'Gmail + OTP',
+        city: 'লালমনিরহাট সদর',
+        bio: 'Gmail ও OTP ভেরিফায়েড সদস্য'
+      });
     }
 
     function handleGmailLogin() {
@@ -1104,7 +1260,7 @@ Restart your life',
         return;
       }
       if (!password || password.length < 6) {
-        setGateError('অন্তত ৬ অক্ষরের পাসওয়ার্ড দিন।');
+        setGateError('অন্তত ৬ অক্ষরের পাসওয়ার্ড দিন অথবা "Gmail-এ OTP পাঠান" বাটন চাপুন।');
         return;
       }
 
@@ -1160,13 +1316,17 @@ Restart your life',
     function fillDemoOtp(mode) {
       if (mode === 'login' && loginOtpCode) {
         document.getElementById('login-otp-input').value = loginOtpCode;
+      } else if (mode === 'gmail' && gmailOtpCode) {
+        document.getElementById('gmail-otp-input').value = gmailOtpCode;
+      } else if (mode === 'signup' && signupOtpCode) {
+        document.getElementById('signup-otp-input').value = signupOtpCode;
       }
     }
 
     function verifyLoginOtp() {
       setGateError('');
       const code = document.getElementById('login-otp-input').value.trim();
-      if (!loginOtpPhone) {
+      if (!loginOtpPhone || !loginOtpCode) {
         setGateError('আগে ফোন নম্বর দিয়ে OTP পাঠান।');
         return;
       }
@@ -1174,8 +1334,8 @@ Restart your life',
         setGateError('সঠিক ৬ সংখ্যার OTP কোড লিখুন।');
         return;
       }
-      if (loginOtpCode && code !== loginOtpCode) {
-        setGateError(`ভুল OTP কোড। ডেমো OTP কোড ${loginOtpCode} ব্যবহার করুন।`);
+      if (code !== loginOtpCode) {
+        setGateError(`ভুল OTP কোড। সঠিক OTP হলো ${loginOtpCode}`);
         return;
       }
 
@@ -1190,10 +1350,19 @@ Restart your life',
 
     function sendSignupOtp() {
       setGateError('');
+      const contact = document.getElementById('signup-contact-input').value.trim();
+      const normalizedPhone = normalizeBdPhone(contact);
+      const isValidEmail = contact.includes('@') && contact.includes('.');
+      if (!normalizedPhone && !isValidEmail) {
+        setGateError('আগে সঠিক Gmail ঠিকানা অথবা ১১ সংখ্যার ফোন নম্বর লিখুন।');
+        return;
+      }
       signupOtpCode = String(Math.floor(100000 + Math.random() * 900000));
       document.getElementById('signup-demo-otp').textContent = signupOtpCode;
       document.getElementById('signup-otp-box').classList.remove('hidden');
-      showToast(`নতুন অ্যাকাউন্টের OTP: ${signupOtpCode}`);
+      document.getElementById('signup-otp-input').value = '';
+      document.getElementById('signup-otp-input').focus();
+      showToast(`${normalizedPhone || contact} ঠিকানায় OTP পাঠানো হয়েছে`);
     }
 
     function handleCreateAccount() {
@@ -1219,9 +1388,15 @@ Restart your life',
         setGateError('অন্তত ৬ অক্ষরের পাসওয়ার্ড দিন।');
         return;
       }
-      if (signupOtpCode && enteredOtp && enteredOtp !== signupOtpCode) {
-        setGateError(`OTP মিলছে না। সঠিক OTP হলো ${signupOtpCode}`);
-        return;
+      if (signupOtpCode) {
+        if (!/^\d{6}$/.test(enteredOtp)) {
+          setGateError('পাঠানো ৬ সংখ্যার OTP কোড লিখুন।');
+          return;
+        }
+        if (enteredOtp !== signupOtpCode) {
+          setGateError(`OTP মিলছে না। সঠিক OTP হলো ${signupOtpCode}`);
+          return;
+        }
       }
 
       const fullName = `${firstName} ${lastName}`.trim();
@@ -1257,8 +1432,11 @@ Restart your life',
 
     function handleLogout() {
       currentSession = null;
+      gmailOtpCode = null;
+      gmailOtpTarget = '';
       loginOtpCode = null;
       loginOtpPhone = '';
+      signupOtpCode = null;
       try {
         localStorage.removeItem(AUTH_SESSION_KEY);
       } catch (e) {}
@@ -1287,10 +1465,11 @@ Restart your life',
       document.getElementById('menu-profile-avatar').textContent = initials;
       document.getElementById('menu-profile-name').textContent = currentSession.name;
       document.getElementById('menu-profile-contact').textContent = currentSession.contact;
+      document.getElementById('menu-profile-bio').textContent = currentSession.bio || `${currentSession.city} • DuluConnect সদস্য`;
       document.getElementById('menu-profile-meta').textContent = `${currentSession.city} • ${currentSession.method}`;
     }
 
-    /* ==================== PRIMARY NAVIGATION & FILTERS ==================== */
+    /* ==================== NAVIGATION & FILTERS ==================== */
     function switchPrimaryNav(navKey) {
       currentPrimaryNav = navKey;
       const navs = ['home', 'friends', 'watch', 'marketplace', 'notifications', 'menu'];
@@ -1670,6 +1849,7 @@ Restart your life',
     /* ==================== FRIENDS, WATCH, SHOP, CHAT, NOTIFICATIONS ==================== */
     function renderFriendsSection() {
       const reqContainer = document.getElementById('friend-requests-list');
+      const friendsContainer = document.getElementById('current-friends-list');
       const sugAllContainer = document.getElementById('all-suggestions-list');
       const homeSugContainer = document.getElementById('home-suggestions-list');
 
@@ -1692,6 +1872,27 @@ Restart your life',
               )
               .join('')
           : `<div class="text-[12.5px] text-[#65676b] py-2">নতুন কোনো ফ্রেন্ড রিকোয়েস্ট নেই।</div>`;
+      }
+
+      if (friendsContainer) {
+        friendsContainer.innerHTML = currentFriends.length
+          ? currentFriends
+              .map(
+                (f) => `
+                <div class="p-2.5 rounded-xl bg-[#f0f2f5] flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-[13px] font-extrabold text-[#050505]">${f.name}</div>
+                    <div class="text-[11px] text-[#65676b]">📍 ${f.city}</div>
+                  </div>
+                  <div class="flex gap-1.5 shrink-0">
+                    <button type="button" onclick="openFriendChat('${f.name}')" class="px-2.5 py-1 rounded-lg bg-[#e7f3ff] text-[#1877f2] text-[11.5px] font-bold cursor-pointer">মেসেজ</button>
+                    <button type="button" onclick="unfriendMember('${f.id}')" class="px-2.5 py-1 rounded-lg bg-[#e4e6eb] text-[#050505] text-[11.5px] font-bold cursor-pointer">Unfriend</button>
+                  </div>
+                </div>
+              `
+              )
+              .join('')
+          : `<div class="text-[12.5px] text-[#65676b]">বন্ধু তালিকায় কেউ নেই।</div>`;
       }
 
       const activeSuggestions = suggestions.filter((s) => !s.dismissed);
@@ -1722,15 +1923,37 @@ Restart your life',
       if (sugAllContainer) sugAllContainer.innerHTML = sugHtml || '<div class="text-[12.5px] text-[#65676b]">কোনো সাজেশন নেই।</div>';
       if (homeSugContainer) homeSugContainer.innerHTML = sugHtml || '<div class="text-[12.5px] text-[#65676b] py-2">সাজেশন লুকানো হয়েছে।</div>';
       document.getElementById('friend-req-count').textContent = `${friendRequests.length}টি`;
+      document.getElementById('friends-total-count').textContent = `${currentFriends.length}জন`;
     }
 
     function respondRequest(id, accepted) {
       const idx = friendRequests.findIndex((r) => r.id === id);
       if (idx === -1) return;
-      const name = friendRequests[idx].name;
+      const reqItem = friendRequests[idx];
       friendRequests.splice(idx, 1);
+      if (accepted) {
+        currentFriends.unshift({ id: 'f-' + Date.now(), name: reqItem.name, city: reqItem.location });
+        showToast(`${reqItem.name} ফ্রেন্ড তালিকায় যুক্ত হয়েছেন`);
+      } else {
+        showToast(`${reqItem.name}-এর রিকোয়েস্ট বাতিল হয়েছে`);
+      }
       renderFriendsSection();
-      showToast(accepted ? `${name} ফ্রেন্ড তালিকায় যুক্ত হয়েছেন` : `${name}-এর রিকোয়েস্ট বাতিল হয়েছে`);
+    }
+
+    function unfriendMember(id) {
+      const target = currentFriends.find((f) => f.id === id);
+      currentFriends = currentFriends.filter((f) => f.id !== id);
+      renderFriendsSection();
+      if (target) showToast(`${target.name}-কে বন্ধু তালিকা থেকে সরানো হয়েছে`);
+    }
+
+    function openFriendChat(name) {
+      if (!chatMessages[name]) {
+        chatMessages[name] = [{ sender: name, text: 'হ্যালো! কেমন আছেন?' }];
+      }
+      activeChatPartner = name;
+      switchPrimaryNav('messages');
+      renderChatSection();
     }
 
     function toggleSuggestionAdd(id) {
@@ -1917,6 +2140,7 @@ Restart your life',
     function openEditProfileModal() {
       if (!currentSession) return;
       document.getElementById('edit-name-input').value = currentSession.name;
+      document.getElementById('edit-city-input').value = currentSession.city || 'লালমনিরহাট সদর';
       document.getElementById('edit-bio-input').value = currentSession.bio || '';
       document.getElementById('profile-modal').classList.remove('hidden');
     }
@@ -1928,8 +2152,10 @@ Restart your life',
     function saveProfileChanges() {
       if (!currentSession) return;
       const newName = document.getElementById('edit-name-input').value.trim();
+      const newCity = document.getElementById('edit-city-input').value.trim();
       const newBio = document.getElementById('edit-bio-input').value.trim();
       if (newName) currentSession.name = newName;
+      if (newCity) currentSession.city = newCity;
       if (newBio) currentSession.bio = newBio;
       try {
         localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentSession));
@@ -1945,6 +2171,22 @@ Restart your life',
 
     function closeGroupsModal() {
       document.getElementById('groups-modal').classList.add('hidden');
+    }
+
+    function openEventsModal() {
+      document.getElementById('events-modal').classList.remove('hidden');
+    }
+
+    function closeEventsModal() {
+      document.getElementById('events-modal').classList.add('hidden');
+    }
+
+    function openMemoriesModal() {
+      document.getElementById('memories-modal').classList.remove('hidden');
+    }
+
+    function closeMemoriesModal() {
+      document.getElementById('memories-modal').classList.add('hidden');
     }
 
     function openPrivacyModal() {
@@ -1968,7 +2210,6 @@ Restart your life',
         }
       } catch (e) {}
 
-      // Stay on Login / Create Account Gate until user logs in or creates an account
       document.getElementById('auth-gate-screen').classList.remove('hidden');
       document.getElementById('main-app-shell').classList.add('hidden');
     })();
