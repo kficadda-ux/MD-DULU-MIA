@@ -751,19 +751,32 @@
       <main id="view-menu" class="hidden flex-1 p-3 space-y-3">
         <!-- Profile Card with Cover + Avatar + Bio + Post Count -->
         <section class="bg-white rounded-xl border border-[#dadde1] overflow-hidden">
-          <div class="h-20 bg-gradient-to-r from-[#1877f2] to-[#0b3c78] px-3.5 py-2 flex justify-end items-start">
-            <button
-              type="button"
-              onclick="openEditProfileModal()"
-              class="px-2.5 py-1 rounded-lg bg-black/35 text-white text-[11px] font-bold cursor-pointer"
-            >
-              ✏️ প্রোফাইল এডিট
-            </button>
+          <div id="menu-cover-banner" class="relative h-28 bg-gradient-to-r from-[#1877f2] to-[#0b3c78] px-3.5 py-2 flex justify-end items-start bg-cover bg-center">
+            <img id="menu-cover-img" src="" alt="Cover Photo" class="hidden absolute inset-0 w-full h-full object-cover" />
+            <div class="relative z-10 flex gap-1.5">
+              <label class="px-2.5 py-1 rounded-lg bg-black/45 hover:bg-black/60 text-white text-[11px] font-bold cursor-pointer">
+                🖼️ কভার ফটো
+                <input id="cover-photo-input" type="file" accept="image/*" onchange="handleCoverPhotoUpload(event)" class="hidden" />
+              </label>
+              <button
+                type="button"
+                onclick="openEditProfileModal()"
+                class="px-2.5 py-1 rounded-lg bg-black/45 hover:bg-black/60 text-white text-[11px] font-bold cursor-pointer"
+              >
+                ✏️ এডিট
+              </button>
+            </div>
           </div>
-          <div class="px-3.5 pb-3.5 -mt-6 space-y-2.5">
+          <div class="px-3.5 pb-3.5 -mt-7 relative z-10 space-y-2.5">
             <div class="flex items-end gap-3">
-              <div id="menu-profile-avatar" class="w-14 h-14 rounded-full bg-[#1877f2] border-4 border-white text-white font-black text-[18px] flex items-center justify-center shrink-0 shadow-xs">
-                DV
+              <div class="relative shrink-0">
+                <div id="menu-profile-avatar" class="w-16 h-16 rounded-full bg-[#1877f2] border-4 border-white text-white font-black text-[18px] flex items-center justify-center overflow-hidden shadow-xs">
+                  DV
+                </div>
+                <label title="প্রোফাইল পিকচার পরিবর্তন করুন" class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] border-2 border-white text-[#050505] text-[11px] flex items-center justify-center cursor-pointer shadow-2xs">
+                  📷
+                  <input id="profile-photo-input" type="file" accept="image/*" onchange="handleProfilePhotoUpload(event)" class="hidden" />
+                </label>
               </div>
               <div class="min-w-0 flex-1 pt-6">
                 <div id="menu-profile-name" class="text-[17px] font-extrabold text-[#050505] truncate">Dulu Vai</div>
@@ -861,10 +874,32 @@
 
         <textarea
           id="composer-textarea"
-          rows="4"
+          rows="3"
           placeholder="আপনার মনে কী চলছে লিখুন..."
           class="w-full rounded-xl border border-[#ccd0d5] p-3 text-[13.5px] text-[#050505] focus:outline-none focus:border-[#1877f2]"
         ></textarea>
+
+        <!-- Media Upload Controls (Picture & Video) -->
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[12px] font-bold text-[#050505] cursor-pointer">
+            <span>🖼️ ছবি আপলোড</span>
+            <input id="composer-image-input" type="file" accept="image/*" onchange="handleComposerMediaChange(event, 'image')" class="hidden" />
+          </label>
+          <label class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[12px] font-bold text-[#050505] cursor-pointer">
+            <span>🎥 ভিডিও আপলোড</span>
+            <input id="composer-video-input" type="file" accept="video/*" onchange="handleComposerMediaChange(event, 'video')" class="hidden" />
+          </label>
+        </div>
+
+        <!-- Uploaded Media Preview Box -->
+        <div id="composer-media-preview" class="hidden relative rounded-xl border border-[#dadde1] bg-[#f7f8fa] p-2 space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] font-bold text-[#65676b]">
+            <span id="composer-media-label">মিডিয়া প্রিভিউ</span>
+            <button type="button" onclick="clearComposerMedia()" class="px-2 py-0.5 rounded bg-[#fce8e6] text-[#d93025] cursor-pointer">সরান ✕</button>
+          </div>
+          <img id="composer-img-preview" src="" alt="Preview" class="hidden w-full max-h-48 object-cover rounded-lg" />
+          <video id="composer-video-preview" src="" controls class="hidden w-full max-h-48 rounded-lg bg-black"></video>
+        </div>
 
         <div id="poll-options-box" class="hidden space-y-2 bg-[#f0f2f5] p-3 rounded-xl">
           <div class="text-[12px] font-bold text-[#050505]">পোলের অপশনসমূহ</div>
@@ -891,7 +926,12 @@
         <button type="button" onclick="closeStoryModal()" class="w-8 h-8 rounded-full bg-[#f0f2f5] font-bold cursor-pointer">✕</button>
       </div>
       <input id="story-title-input" type="text" placeholder="স্টোরির শিরোনাম (যেমন: লালমনিরহাট সদর)" class="w-full rounded-xl border border-[#ccd0d5] px-3 py-2 text-[13.5px]" />
-      <textarea id="story-text-input" rows="3" placeholder="স্টোরির লেখা লিখুন..." class="w-full rounded-xl border border-[#ccd0d5] p-3 text-[13.5px]"></textarea>
+      <textarea id="story-text-input" rows="2" placeholder="স্টোরির লেখা লিখুন..." class="w-full rounded-xl border border-[#ccd0d5] p-3 text-[13.5px]"></textarea>
+      <label class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[12px] font-bold text-[#050505] cursor-pointer">
+        <span>🖼️ স্টোরিতে ছবি দিন</span>
+        <input id="story-image-input" type="file" accept="image/*" onchange="handleStoryImageChange(event)" class="hidden" />
+      </label>
+      <img id="story-img-preview" src="" alt="Story preview" class="hidden w-full h-28 object-cover rounded-xl border border-[#dadde1]" />
       <button type="button" onclick="publishStory()" class="w-full py-2.5 rounded-xl bg-[#1877f2] text-white text-[13.5px] font-bold cursor-pointer">
         স্টোরি শেয়ার করুন
       </button>
@@ -1455,14 +1495,140 @@ Restart your life`,
       return (name || 'DV').trim().slice(0, 2).toUpperCase();
     }
 
+
+    let composerUploadedImage = '';
+    let composerUploadedVideo = '';
+    let storyUploadedImage = '';
+
+    function readFileAsDataUrl(file, callback) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (e && e.target && typeof e.target.result === 'string') {
+          callback(e.target.result);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderAvatarElement(elId, name, avatarUrl, extraClasses = '') {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      if (avatarUrl) {
+        el.innerHTML = `<img src="${avatarUrl}" alt="${name}" class="w-full h-full object-cover" />`;
+      } else {
+        el.textContent = getInitials(name);
+      }
+      if (extraClasses) el.className += ' ' + extraClasses;
+    }
+
+    function handleProfilePhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      readFileAsDataUrl(file, (dataUrl) => {
+        if (!currentSession) currentSession = { name: 'Dulu Vai', contact: 'dulu@gmail.com', method: 'Session', city: 'লালমনিরহাট সদর', bio: '' };
+        currentSession.avatarUrl = dataUrl;
+        try {
+          localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentSession));
+        } catch (e) {}
+        syncProfileAcrossApp();
+        showToast('প্রোফাইল পিকচার আপডেট হয়েছে');
+      });
+    }
+
+    function handleCoverPhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      readFileAsDataUrl(file, (dataUrl) => {
+        if (!currentSession) currentSession = { name: 'Dulu Vai', contact: 'dulu@gmail.com', method: 'Session', city: 'লালমনিরহাট সদর', bio: '' };
+        currentSession.coverUrl = dataUrl;
+        try {
+          localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentSession));
+        } catch (e) {}
+        syncProfileAcrossApp();
+        showToast('কভার ফটো আপডেট হয়েছে');
+      });
+    }
+
+    function handleComposerMediaChange(event, kind) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      readFileAsDataUrl(file, (dataUrl) => {
+        const previewBox = document.getElementById('composer-media-preview');
+        const imgEl = document.getElementById('composer-img-preview');
+        const vidEl = document.getElementById('composer-video-preview');
+        const labelEl = document.getElementById('composer-media-label');
+        const catSelect = document.getElementById('post-category-select');
+
+        previewBox.classList.remove('hidden');
+        if (kind === 'image') {
+          composerUploadedImage = dataUrl;
+          composerUploadedVideo = '';
+          imgEl.src = dataUrl;
+          imgEl.classList.remove('hidden');
+          vidEl.classList.add('hidden');
+          vidEl.removeAttribute('src');
+          labelEl.textContent = `ছবি যুক্ত হয়েছে: ${file.name}`;
+          if (catSelect) catSelect.value = 'photo';
+        } else {
+          composerUploadedVideo = dataUrl;
+          composerUploadedImage = '';
+          vidEl.src = dataUrl;
+          vidEl.classList.remove('hidden');
+          imgEl.classList.add('hidden');
+          imgEl.removeAttribute('src');
+          labelEl.textContent = `ভিডিও যুক্ত হয়েছে: ${file.name}`;
+          if (catSelect) catSelect.value = 'video';
+        }
+      });
+    }
+
+    function clearComposerMedia() {
+      composerUploadedImage = '';
+      composerUploadedVideo = '';
+      const imgInput = document.getElementById('composer-image-input');
+      const vidInput = document.getElementById('composer-video-input');
+      if (imgInput) imgInput.value = '';
+      if (vidInput) vidInput.value = '';
+      const imgEl = document.getElementById('composer-img-preview');
+      const vidEl = document.getElementById('composer-video-preview');
+      if (imgEl) { imgEl.src = ''; imgEl.classList.add('hidden'); }
+      if (vidEl) { vidEl.src = ''; vidEl.classList.add('hidden'); }
+      const box = document.getElementById('composer-media-preview');
+      if (box) box.classList.add('hidden');
+    }
+
+    function handleStoryImageChange(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      readFileAsDataUrl(file, (dataUrl) => {
+        storyUploadedImage = dataUrl;
+        const imgEl = document.getElementById('story-img-preview');
+        if (imgEl) {
+          imgEl.src = dataUrl;
+          imgEl.classList.remove('hidden');
+        }
+      });
+    }
+
     function syncProfileAcrossApp() {
       if (!currentSession) return;
       const initials = getInitials(currentSession.name);
       document.getElementById('header-user-subtitle').textContent = `${currentSession.name} • ${currentSession.city}`;
-      document.getElementById('home-user-avatar').textContent = initials;
-      document.getElementById('modal-composer-avatar').textContent = initials;
+      renderAvatarElement('home-user-avatar', currentSession.name, currentSession.avatarUrl);
+      renderAvatarElement('modal-composer-avatar', currentSession.name, currentSession.avatarUrl);
       document.getElementById('modal-composer-name').textContent = currentSession.name;
-      document.getElementById('menu-profile-avatar').textContent = initials;
+      renderAvatarElement('menu-profile-avatar', currentSession.name, currentSession.avatarUrl);
+      const coverImg = document.getElementById('menu-cover-img');
+      if (coverImg) {
+        if (currentSession.coverUrl) {
+          coverImg.src = currentSession.coverUrl;
+          coverImg.classList.remove('hidden');
+        } else {
+          coverImg.src = '';
+          coverImg.classList.add('hidden');
+        }
+      }
       document.getElementById('menu-profile-name').textContent = currentSession.name;
       document.getElementById('menu-profile-contact').textContent = currentSession.contact;
       document.getElementById('menu-profile-bio').textContent = currentSession.bio || `${currentSession.city} • DuluConnect সদস্য`;
@@ -1529,7 +1695,8 @@ Restart your life`,
       const storyCards = stories
         .map(
           (s) => `
-          <div class="w-28 h-36 rounded-xl bg-gradient-to-b ${s.gradient} text-white p-2.5 flex flex-col justify-between shrink-0">
+          <div class="relative overflow-hidden w-28 h-36 rounded-xl bg-gradient-to-b ${s.gradient} text-white p-2.5 flex flex-col justify-between shrink-0">
+            ${s.imageUrl ? `<img src="${s.imageUrl}" alt="${s.title}" class="absolute inset-0 w-full h-full object-cover" /><div class="absolute inset-0 bg-black/35"></div>` : ''}
             <span class="self-start text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-black/25">${s.badge}</span>
             <div>
               <div class="text-[11px] font-bold leading-snug line-clamp-2">${s.title}</div>
@@ -1555,19 +1722,25 @@ Restart your life`,
     function publishStory() {
       const title = document.getElementById('story-title-input').value.trim();
       const body = document.getElementById('story-text-input').value.trim();
-      if (!title && !body) {
-        showToast('স্টোরির শিরোনাম বা লেখা দিন');
+      if (!title && !body && !storyUploadedImage) {
+        showToast('স্টোরির শিরোনাম, লেখা বা ছবি দিন');
         return;
       }
       stories.unshift({
         id: Date.now(),
         badge: 'NEW',
-        title: title || body,
+        title: title || body || 'নতুন স্টোরি',
         author: currentSession ? currentSession.name : 'DuluConnect',
+        imageUrl: storyUploadedImage || '',
         gradient: 'from-[#1877f2] to-[#0b3c78]'
       });
+      storyUploadedImage = '';
       document.getElementById('story-title-input').value = '';
       document.getElementById('story-text-input').value = '';
+      const sInput = document.getElementById('story-image-input');
+      if (sInput) sInput.value = '';
+      const sPrev = document.getElementById('story-img-preview');
+      if (sPrev) { sPrev.src = ''; sPrev.classList.add('hidden'); }
       closeStoryModal();
       renderStories();
       showToast('নতুন স্টোরি যুক্ত হয়েছে');
@@ -1600,6 +1773,7 @@ Restart your life`,
     function closeComposerModal() {
       document.getElementById('composer-modal').classList.add('hidden');
       document.getElementById('composer-textarea').value = '';
+      clearComposerMedia();
     }
 
     function submitNewPost() {
@@ -1607,20 +1781,25 @@ Restart your life`,
       const privacy = document.getElementById('post-privacy-select').value;
       const category = document.getElementById('post-category-select').value;
 
-      if (!text) {
-        showToast('পোস্টের লেখা দিন');
+      if (!text && !composerUploadedImage && !composerUploadedVideo) {
+        showToast('পোস্টের লেখা, ছবি বা ভিডিও দিন');
         return;
       }
+
+      const finalCategory = composerUploadedVideo ? 'video' : composerUploadedImage ? 'photo' : category;
 
       const newPost = {
         id: Date.now(),
         author: currentSession ? currentSession.name : 'Dulu Vai',
+        authorAvatar: (currentSession && currentSession.avatarUrl) ? currentSession.avatarUrl : '',
         time: 'এইমাত্র',
         location: currentSession ? currentSession.city : 'লালমনিরহাট সদর',
         privacy,
-        category,
-        text,
-        bannerQuote: category === 'photo' ? '📷 ছবির পোস্ট • DuluConnect' : category === 'video' ? '🎬 ভিডিও / রিলস • DuluConnect' : '',
+        category: finalCategory,
+        text: text || (composerUploadedVideo ? 'নতুন ভিডিও পোস্ট করেছেন' : 'নতুন ছবি পোস্ট করেছেন'),
+        imageUrl: composerUploadedImage || '',
+        videoUrl: composerUploadedVideo || '',
+        bannerQuote: '',
         likes: 0,
         liked: false,
         saved: false,
@@ -1759,8 +1938,8 @@ Restart your life`,
             <article class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-2.5">
               <div class="flex items-start justify-between gap-2">
                 <div class="flex items-center gap-2.5">
-                  <div class="w-9 h-9 rounded-full bg-[#1877f2] text-white font-extrabold text-[13px] flex items-center justify-center shrink-0">
-                    ${getInitials(p.author)}
+                  <div class="w-9 h-9 rounded-full bg-[#1877f2] text-white font-extrabold text-[13px] flex items-center justify-center overflow-hidden shrink-0">
+                    ${p.authorAvatar ? `<img src="${p.authorAvatar}" alt="${p.author}" class="w-full h-full object-cover" />` : getInitials(p.author)}
                   </div>
                   <div>
                     <div class="text-[14px] font-extrabold text-[#050505] leading-tight">${p.author}</div>
@@ -1777,6 +1956,8 @@ Restart your life`,
               </div>
 
               <p class="text-[13.5px] text-[#050505] leading-relaxed">${p.text}</p>
+              ${p.imageUrl ? `<img src="${p.imageUrl}" alt="Post image" class="w-full max-h-80 object-cover rounded-xl border border-[#dadde1]" />` : ''}
+              ${p.videoUrl ? `<video src="${p.videoUrl}" controls playsinline class="w-full max-h-80 rounded-xl border border-[#dadde1] bg-black"></video>` : ''}
               ${bannerHtml}
               ${pollHtml}
 
@@ -1974,7 +2155,18 @@ Restart your life`,
     function renderWatchSection() {
       const container = document.getElementById('watch-videos-list');
       if (!container) return;
+      const userVideos = posts
+        .filter((item) => item.videoUrl)
+        .map((item) => ({
+          id: 'uv-' + item.id,
+          title: item.text,
+          views: 'আপলোডকৃত ভিডিও • ' + item.author,
+          duration: 'VIDEO',
+          videoUrl: item.videoUrl
+        }));
+
       const clips = [
+        ...userVideos,
         { id: 'v1', title: 'লালমনিরহাট সদর • সন্ধ্যা কমিউনিটি রিল', views: '৪.২K ভিউ', duration: '0:45' },
         { id: 'v2', title: 'DuluConnect ফিচার ওভারভিউ ও কুইক গাইড', views: '২.৮K ভিউ', duration: '1:20' }
       ];
@@ -1982,13 +2174,23 @@ Restart your life`,
         .map(
           (c) => `
           <div class="rounded-xl border border-[#dadde1] overflow-hidden bg-[#f7f8fa]">
-            <div class="h-36 bg-gradient-to-r from-[#0b3c78] to-[#1877f2] text-white p-4 flex flex-col justify-between">
-              <span class="self-end text-[11px] font-bold px-2 py-0.5 rounded bg-black/40">${c.duration}</span>
-              <div>
-                <div class="text-[14px] font-extrabold">${c.title}</div>
-                <div class="text-[11.5px] text-white/85">${c.views}</div>
-              </div>
-            </div>
+            ${
+              c.videoUrl
+                ? `<div class="bg-black p-2 space-y-1.5">
+                    <video src="${c.videoUrl}" controls playsinline class="w-full max-h-56 rounded-lg"></video>
+                    <div class="px-1 text-white">
+                      <div class="text-[13.5px] font-extrabold">${c.title}</div>
+                      <div class="text-[11px] text-white/80">${c.views}</div>
+                    </div>
+                   </div>`
+                : `<div class="h-36 bg-gradient-to-r from-[#0b3c78] to-[#1877f2] text-white p-4 flex flex-col justify-between">
+                    <span class="self-end text-[11px] font-bold px-2 py-0.5 rounded bg-black/40">${c.duration}</span>
+                    <div>
+                      <div class="text-[14px] font-extrabold">${c.title}</div>
+                      <div class="text-[11.5px] text-white/85">${c.views}</div>
+                    </div>
+                   </div>`
+            }
             <div class="p-2.5 flex items-center justify-between bg-white">
               <button type="button" onclick="showToast('ভিডিও প্লে হচ্ছে...')" class="px-3 py-1.5 rounded-lg bg-[#e7f3ff] text-[#1877f2] text-[12px] font-bold cursor-pointer">
                 ▶ প্লে করুন
