@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>স্বাগতম | Welcome</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background-color: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+    }
+
+    .nav-container {
+      max-width: 1024px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    nav a {
+      margin-left: 1.25rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    nav a:hover {
+      color: var(--text);
+    }
+
+    main {
+      flex: 1;
+      max-width: 1024px;
+      width: 100%;
+      margin: 2.5rem auto;
+      padding: 0 1.5rem;
+    }
+
+    .hero {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2.5rem;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .btn {
+      display: inline-block;
+      background-color: var(--accent);
+      color: #ffffff;
+      padding: 0.65rem 1.25rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin-top: 2rem;
+    }
+
+    .card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+      border-top: 1px solid var(--border);
+      background-color: var(--card);
+    }
+  
+    /* --- যুক্ত করা সেকশন ও ইউটিলিটি স্টাইল --- */
+    .merged-section {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      margin-top: 2rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .merged-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .merged-header h2 {
+      font-size: 1.35rem;
+      color: var(--text);
+    }
+
+    .badge {
+      display: inline-block;
+      background-color: #eff6ff;
+      color: var(--accent);
+      border: 1px solid #bfdbfe;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .note-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .note-input {
+      flex: 1 1 240px;
+      padding: 0.6rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background-color: var(--bg);
+    }
+
+    .note-input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .note-list {
+      list-style: none;
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .note-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.7rem 1rem;
+      font-size: 0.95rem;
+    }
+
+    .delete-btn {
+      background: transparent;
+      border: none;
+      color: #dc2626;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+    }
+
+    .delete-btn:hover {
+      background-color: #fee2e2;
+    }
+
+  
+    /* --- সোনালি কালার থিম (Golden Color Theme) --- */
+    :root {
+      --bg: #fdfaf2;
+      --surface: #fffdf8;
+      --surface-soft: #faf3e0;
+      --card: #fffdf8;
+      --text: #2b2106;
+      --muted: #6e5819;
+      --primary: #c88a1e;
+      --primary-hover: #a97112;
+      --primary-soft: #fef3c7;
+      --accent: #c88a1e;
+      --accent-hover: #a97112;
+      --border: #ead59b;
+      --gold-highlight: #eab308;
+      --gold-deep: #854d0e;
+      --shadow: 0 2px 8px rgba(180, 128, 20, 0.08);
+    }
+
+    body.dark-mode {
+      --bg: #171206;
+      --surface: #231b08;
+      --surface-soft: #2e240c;
+      --card: #231b08;
+      --text: #fef6d8;
+      --muted: #dec579;
+      --primary: #eab308;
+      --primary-hover: #facc15;
+      --primary-soft: rgba(234, 179, 8, 0.18);
+      --accent: #eab308;
+      --accent-hover: #facc15;
+      --border: #4d3b12;
+      --gold-highlight: #facc15;
+      --gold-deep: #fde68a;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .badge,
+    .status-pill,
+    .market-badge {
+      background-color: var(--primary-soft) !important;
+      color: var(--gold-deep) !important;
+      border-color: var(--border) !important;
+    }
+
+    body.dark-mode .badge,
+    body.dark-mode .status-pill,
+    body.dark-mode .market-badge {
+      color: #fde68a !important;
+    }
+
+    .primary-btn,
+    .btn {
+      background: linear-gradient(135deg, #d99b26 0%, #b57914 100%) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(133, 77, 14, 0.25);
+    }
+
+    .primary-btn:hover,
+    .btn:hover {
+      background: linear-gradient(135deg, #e5a932 0%, #c28318 100%) !important;
+    }
+
+    .cover-box {
+      background: linear-gradient(135deg, #d99b26 0%, #854d0e 100%) !important;
+    }
+
+    .story-card {
+      background: linear-gradient(160deg, #d99b26 0%, #5c3708 100%) !important;
+    }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="#" class="brand">MySite</a>
+      <nav>
+        <a href="#features">বৈশিষ্ট্য</a>
+        <a href="#about">পরিচিতি</a>
+        <a href="#contact">যোগাযোগ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>আপনাকে স্বাগতম</h1>
+      <p>এটি একটি পরিচ্ছন্ন ও রেসপন্সিভ starter `index.html` টেমপ্লেট। আপনার প্রয়োজন অনুযায়ী এর ডিজাইন ও কন্টেন্ট সহজেই পরিবর্তন করতে পারবেন।</p>
+      <button class="btn" id="actionBtn">ক্লিক করুন</button>
+      <p id="statusMsg" style="margin-top: 1rem; font-weight: 500;"></p>
+    </section>
+
+    <section class="grid" id="features">
+      <div class="card">
+        <h2>দ্রুত ও হালকা</h2>
+        <p>কোনো অতিরিক্ত ভারী লাইব্রেরি ছাড়াই দ্রুত লোড হওয়ার উপযোগী স্ট্রাকচার।</p>
+      </div>
+      <div class="card" id="about">
+        <h2>রেসপন্সিভ লেআউট</h2>
+        <p>মোবাইল, ট্যাবলেট এবং ডেস্কটপ—সব স্ক্রিনে মানানসই গ্রিড ও ফ্লেক্স লেআউট।</p>
+      </div>
+      <div class="card" id="contact">
+        <h2>সহজে কাস্টমাইজযোগ্য</h2>
+        <p>CSS ভেরিয়েবল ও স্পষ্ট সেকশন থাকায় রঙ, ফন্ট বা সেকশন বদলানো খুব সহজ।</p>
+      </div>
+    </section>
+  
+    <!-- আগের ফাইলের সাথে যুক্ত করা নতুন নোট/আপডেট সেকশন -->
+    <section class="merged-section" id="merged-notes">
+      <div class="merged-header">
+        <h2>দ্রুত নোট ও আপডেট যুক্ত করুন</h2>
+        <span class="badge">সংযুক্ত ভার্সন</span>
+      </div>
+      <form class="note-form" id="noteForm">
+        <input
+          type="text"
+          class="note-input"
+          id="noteInput"
+          placeholder="নতুন কোনো নোট বা তথ্য লিখুন..."
+          required
+        />
+        <button type="submit" class="btn">যুক্ত করুন</button>
+      </form>
+      <ul class="note-list" id="noteList">
+        <li class="note-item">
+          <span>প্রথম সংযুক্ত আইটেম: আগের টেমপ্লেটের সাথে নতুন নোট সেকশন যুক্ত করা হয়েছে।</span>
+          <button type="button" class="delete-btn" onclick="this.parentElement.remove()">মুছুন</button>
+        </li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>&copy; <span id="year"></span> MySite. সর্বস্বত্ব সংরক্ষিত।</p>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const btn = document.getElementById("actionBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    let count = 0;
+
+    btn.addEventListener("click", () => {
+      count += 1;
+      statusMsg.textContent = `বাটনটি ${count} বার ক্লিক করা হয়েছে।`;
+    });
+  
+    // যুক্ত করা সেকশনের ইন্টারঅ্যাক্টিভ লজিক
+    const noteForm = document.getElementById("noteForm");
+    const noteInput = document.getElementById("noteInput");
+    const noteList = document.getElementById("noteList");
+
+    if (noteForm && noteInput && noteList) {
+      noteForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = noteInput.value.trim();
+        if (!text) return;
+
+        const li = document.createElement("li");
+        li.className = "note-item";
+
+        const span = document.createElement("span");
+        span.textContent = text;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "delete-btn";
+        delBtn.textContent = "মুছুন";
+        delBtn.addEventListener("click", () => li.remove());
+
+        li.appendChild(span);
+        li.appendChild(delBtn);
+        noteList.prepend(li);
+
+        noteInput.value = "";
+        noteInput.focus();
+      });
+    }
+
+  </script>
+</body>
+</html>
