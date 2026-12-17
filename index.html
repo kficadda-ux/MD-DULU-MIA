@@ -991,6 +991,15 @@
           placeholder="আপনার মনে কী চলছে লিখুন..."
           class="w-full rounded-xl border border-[#ccd0d5] p-3 text-[13.5px] text-[#050505] focus:outline-none focus:border-[#1877f2]"
         ></textarea>
+        <div class="flex items-center gap-1.5 flex-wrap bg-[#f7f8fa] border border-[#e4e6eb] rounded-xl px-2.5 py-1.5">
+          <span class="text-[11px] font-bold text-[#65676b]">ইমোজি/ট্যাগ:</span>
+          <button type="button" onclick="insertIntoComposer('😊 ')" class="px-1.5 py-0.5 rounded hover:bg-[#e7f3ff] text-[13px] cursor-pointer">😊</button>
+          <button type="button" onclick="insertIntoComposer('❤️ ')" class="px-1.5 py-0.5 rounded hover:bg-[#e7f3ff] text-[13px] cursor-pointer">❤️</button>
+          <button type="button" onclick="insertIntoComposer('🔥 ')" class="px-1.5 py-0.5 rounded hover:bg-[#e7f3ff] text-[13px] cursor-pointer">🔥</button>
+          <button type="button" onclick="insertIntoComposer('🎉 ')" class="px-1.5 py-0.5 rounded hover:bg-[#e7f3ff] text-[13px] cursor-pointer">🎉</button>
+          <button type="button" onclick="insertIntoComposer(' #লালমনিরহাট')" class="px-2 py-0.5 rounded bg-[#e7f3ff] text-[#1877f2] text-[11px] font-bold cursor-pointer">#লালমনিরহাট</button>
+          <button type="button" onclick="insertIntoComposer(' #DuluConnect')" class="px-2 py-0.5 rounded bg-[#e7f3ff] text-[#1877f2] text-[11px] font-bold cursor-pointer">#DuluConnect</button>
+        </div>
 
         <!-- Media Upload Controls (Picture & Video) -->
         <div class="grid grid-cols-2 gap-2">
@@ -3026,13 +3035,32 @@ Restart your life`,
       showToast('পোস্ট আপডেট হয়েছে');
     }
 
+    function restoreHiddenPosts() {
+      let restored = 0;
+      posts.forEach((p) => {
+        if (p.hiddenByUser) {
+          p.hiddenByUser = false;
+          restored += 1;
+        }
+      });
+      saveUserWorkspaceState();
+      renderFeed();
+      openActivityLogModal();
+      showToast(restored ? `${restored}টি হাইড/রিপোর্ট করা পোস্ট ফিরিয়ে আনা হয়েছে` : 'কোনো হাইড করা পোস্ট নেই');
+    }
+
     function openActivityLogModal() {
       const box = document.getElementById('activity-log-content');
       if (!box) return;
+      const hiddenCount = posts.filter((p) => p.hiddenByUser).length;
       box.innerHTML = `
         <div class="rounded-xl bg-[#f0f2f5] p-3 space-y-1">
           <div class="font-extrabold text-[#050505]">ফলোয়িং তালিকা (${followedCreators.length}জন)</div>
           <div class="text-[#65676b]">${followedCreators.length ? followedCreators.join(', ') : 'কাউকে ফলো করা হয়নি'}</div>
+        </div>
+        <div class="rounded-xl bg-[#e7f3ff] p-3 flex items-center justify-between gap-2">
+          <span class="text-[12px] font-bold text-[#0b3c78]">হাইড/রিপোর্ট করা পোস্ট: ${hiddenCount}টি</span>
+          <button type="button" onclick="restoreHiddenPosts()" class="px-2.5 py-1 rounded-lg bg-[#1877f2] text-white text-[11.5px] font-bold cursor-pointer">সব ফিরিয়ে আনুন</button>
         </div>
         <div class="space-y-1.5">
           <div class="font-extrabold text-[#050505]">সাম্প্রতিক কার্যক্রম</div>
@@ -3167,6 +3195,16 @@ Restart your life`,
       if (countEl) countEl.textContent = String(watchLikeCounts[clipId]);
       recordActivity('একটি ওয়াচ ভিডিওতে লাইক দিয়েছেন');
       showToast('ভিডিওতে লাইক দেওয়া হয়েছে');
+    }
+
+
+    function insertIntoComposer(snippet) {
+      const ta = document.getElementById('composer-textarea');
+      if (!ta) return;
+      const start = ta.selectionStart || ta.value.length;
+      const end = ta.selectionEnd || ta.value.length;
+      ta.value = ta.value.slice(0, start) + snippet + ta.value.slice(end);
+      ta.focus();
     }
 
     /* ==================== BOOTSTRAP ==================== */
