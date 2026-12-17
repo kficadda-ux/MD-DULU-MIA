@@ -1050,47 +1050,50 @@
         <div class="px-3 space-y-2.5">
           <!-- Profile Card with Cover & Profile Photo Controls (Top Section) -->
           <div id="top-profile-card" class="relative rounded-xl overflow-hidden bg-white shadow-2xs border border-[#dadde1]">
-            <img id="top-profile-cover-bg" src="" alt="Cover" class="hidden absolute inset-0 w-full h-full object-cover" />
-            <div id="top-profile-cover-scrim" class="hidden absolute inset-0 bg-black/45"></div>
-            <div class="relative z-10 p-2.5 flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onclick="toggleMenuProfileEditor()"
-                class="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
-              >
-                <div id="menu-profile-avatar" class="w-11 h-11 rounded-full border-2 border-white bg-[#1877f2] text-white font-extrabold text-[14px] flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
-                  MR
-                </div>
-                <div class="min-w-0">
-                  <div id="menu-profile-name" class="top-profile-text text-[15px] font-extrabold text-[#050505] truncate leading-tight">Profile Style</div>
-                  <div class="top-profile-subtext text-[12px] text-[#65676b] truncate">View your profile</div>
-                </div>
-              </button>
-              <div class="flex items-center gap-1.5 shrink-0">
+            <div class="relative h-28 bg-gradient-to-r from-[#1877f2] via-[#1565c0] to-[#0b3c78] overflow-hidden">
+              <img id="top-profile-cover-bg" src="" alt="Cover" class="hidden absolute inset-0 w-full h-full object-cover" />
+              <div id="top-profile-cover-scrim" class="hidden absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent"></div>
+              <div class="relative z-10 p-2 flex items-center justify-end gap-1.5">
                 <label
                   title="প্রোফাইল ছবি দিন"
-                  class="px-2 py-1 rounded-lg bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-[11px] font-bold flex items-center gap-1 cursor-pointer shadow-2xs"
+                  class="px-2.5 py-1 rounded-lg bg-black/50 hover:bg-black/65 text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer backdrop-blur-2xs"
                 >
                   <span>📷</span>
-                  <span class="hidden sm:inline">প্রোফাইল</span>
+                  <span>প্রোফাইল ছবি</span>
                   <input id="profile-photo-input" type="file" accept="image/*" onchange="handleProfilePhotoUpload(event)" class="hidden" />
                 </label>
                 <label
                   title="কভার ফটো দিন"
-                  class="px-2 py-1 rounded-lg bg-[#1877f2] hover:bg-[#145dbf] text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer shadow-2xs"
+                  class="px-2.5 py-1 rounded-lg bg-[#1877f2]/95 hover:bg-[#145dbf] text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer shadow-2xs"
                 >
                   <span>🖼️</span>
-                  <span class="hidden sm:inline">কভার</span>
+                  <span>কভার ফটো</span>
                   <input id="cover-photo-input" type="file" accept="image/*" onchange="handleCoverPhotoUpload(event)" class="hidden" />
                 </label>
-                <button
-                  type="button"
-                  onclick="toggleMenuProfileEditor()"
-                  class="w-7 h-7 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-[12px] font-bold flex items-center justify-center cursor-pointer"
-                >
-                  ⌄
-                </button>
               </div>
+            </div>
+            <div class="relative z-10 px-3 pb-3 -mt-6 flex items-end justify-between gap-2">
+              <button
+                type="button"
+                onclick="toggleMenuProfileEditor()"
+                class="flex items-end gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
+              >
+                <div id="menu-profile-avatar" class="w-16 h-16 rounded-full border-4 border-white bg-[#1877f2] text-white font-extrabold text-[16px] flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
+                  MR
+                </div>
+                <div class="min-w-0 pb-0.5">
+                  <div id="menu-profile-name" class="top-profile-text text-[16px] font-extrabold text-[#050505] truncate leading-tight">Profile Style</div>
+                  <div class="top-profile-subtext text-[12px] text-[#65676b] truncate">View your profile</div>
+                </div>
+              </button>
+              <button
+                type="button"
+                onclick="toggleMenuProfileEditor()"
+                title="প্রোফাইল বিস্তারিত খুলুন"
+                class="w-8 h-8 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-[13px] font-bold flex items-center justify-center shrink-0 cursor-pointer"
+              >
+                ⌄
+              </button>
             </div>
           </div>
 
@@ -2524,15 +2527,13 @@ Restart your life`,
           topCovBg.src = currentSession.coverUrl;
           topCovBg.classList.remove('hidden');
           topCovScrim.classList.remove('hidden');
-          if (topNameEl) { topNameEl.classList.remove('text-[#050505]'); topNameEl.classList.add('text-white'); }
-          if (topSubEl) { topSubEl.classList.remove('text-[#65676b]'); topSubEl.classList.add('text-white/90'); }
         } else {
           topCovBg.src = '';
           topCovBg.classList.add('hidden');
           topCovScrim.classList.add('hidden');
-          if (topNameEl) { topNameEl.classList.remove('text-white'); topNameEl.classList.add('text-[#050505]'); }
-          if (topSubEl) { topSubEl.classList.remove('text-white/90'); topSubEl.classList.add('text-[#65676b]'); }
         }
+        if (topNameEl) { topNameEl.classList.remove('text-white'); topNameEl.classList.add('text-[#050505]'); }
+        if (topSubEl) { topSubEl.classList.remove('text-white/90'); topSubEl.classList.add('text-[#65676b]'); }
       }
 
       renderProfileTimeline();
