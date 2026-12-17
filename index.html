@@ -42,6 +42,38 @@
     .toast-animate {
       animation: toastSlideUp 0.2s ease-out forwards;
     }
+  
+    body.dark-mode {
+      background-color: #18191a !important;
+      color: #e4e6eb !important;
+    }
+    body.dark-mode .bg-white,
+    body.dark-mode header,
+    body.dark-mode section,
+    body.dark-mode article {
+      background-color: #242526 !important;
+      color: #e4e6eb !important;
+      border-color: #3a3b3c !important;
+    }
+    body.dark-mode .bg-\[\#f0f2f5\],
+    body.dark-mode .bg-\[\#f7f8fa\] {
+      background-color: #3a3b3c !important;
+      color: #e4e6eb !important;
+    }
+    body.dark-mode .text-\[\#050505\] {
+      color: #e4e6eb !important;
+    }
+    body.dark-mode .text-\[\#65676b\] {
+      color: #b0b3b8 !important;
+    }
+    body.dark-mode input,
+    body.dark-mode textarea,
+    body.dark-mode select {
+      background-color: #3a3b3c !important;
+      color: #e4e6eb !important;
+      border-color: #4e4f50 !important;
+    }
+
   </style>
 </head>
 <body class="min-h-screen bg-[#f0f2f5] text-[#050505]">
@@ -888,6 +920,14 @@
 
         <!-- Settings & Logout -->
         <section class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-2">
+          <button
+            type="button"
+            onclick="toggleDarkMode()"
+            id="dark-mode-toggle-btn"
+            class="w-full py-2.5 px-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-left text-[13px] font-bold text-[#050505] cursor-pointer"
+          >
+            🌙 ডার্ক মোড চালু করুন
+          </button>
           <button
             type="button"
             onclick="openPrivacyModal()"
@@ -2211,8 +2251,22 @@ Restart your life`,
                </div>`
             : '';
 
+          const activeReaction = p.reaction || { key: 'like', emoji: '👍', label: 'লাইক' };
+          const reactionPickerHtml = `
+            <div class="flex items-center gap-1 flex-wrap bg-[#f7f8fa] border border-[#e4e6eb] rounded-xl px-2 py-1">
+              ${REACTION_OPTIONS.map(r => `
+                <button
+                  type="button"
+                  onclick="setPostReaction(${p.id}, '${r.key}')"
+                  title="${r.label}"
+                  class="px-1.5 py-0.5 rounded-lg hover:bg-[#e7f3ff] text-[14px] transition cursor-pointer ${p.reaction && p.reaction.key === r.key ? 'bg-[#e7f3ff] scale-110' : ''}"
+                >${r.emoji}</button>
+              `).join('')}
+            </div>
+          `;
           return `
-            <article class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-2.5">
+            <article class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-2.5 ${p.pinned ? 'ring-2 ring-[#1877f2]/40' : ''}">
+              ${p.pinned ? `<div class="text-[11px] font-extrabold text-[#1877f2] bg-[#e7f3ff] px-2.5 py-1 rounded-lg inline-block">📌 পিন করা পোস্ট</div>` : ''}
               <div class="flex items-start justify-between gap-2">
                 <div class="flex items-center gap-2.5">
                   <div class="w-9 h-9 rounded-full bg-[#1877f2] text-white font-extrabold text-[13px] flex items-center justify-center overflow-hidden shrink-0">
@@ -2224,6 +2278,13 @@ Restart your life`,
                   </div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onclick="togglePinPost(${p.id})"
+                    class="px-2 py-1 rounded-lg ${p.pinned ? 'bg-[#1877f2] text-white' : 'bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#050505]'} text-[11px] font-bold cursor-pointer"
+                  >
+                    ${p.pinned ? '📌 পিনড' : '📌 পিন'}
+                  </button>
                   <button
                     type="button"
                     onclick="toggleFollowCreator('${p.author.replace(/'/g, "\'")}')"
@@ -2248,7 +2309,8 @@ Restart your life`,
                 </div>
               </div>
 
-              <p class="text-[13.5px] text-[#050505] leading-relaxed">${p.text}</p>
+              <p class="text-[13.5px] text-[#050505] leading-relaxed">${formatHashtags(p.text)}</p>
+              ${reactionPickerHtml}
               ${p.imageUrl ? `<img src="${p.imageUrl}" alt="Post image" class="w-full max-h-80 object-cover rounded-xl border border-[#dadde1]" />` : ''}
               ${p.videoUrl ? `<video src="${p.videoUrl}" controls playsinline class="w-full max-h-80 rounded-xl border border-[#dadde1] bg-black"></video>` : ''}
               ${bannerHtml}
@@ -2952,6 +3014,71 @@ Restart your life`,
     function closeActivityLogModal() {
       document.getElementById('activity-log-modal').classList.add('hidden');
     }
+
+
+    /* ==================== FB REACTIONS, DARK MODE, PIN & HASHTAGS ==================== */
+    const REACTION_OPTIONS = [
+      { key: 'like', emoji: '👍', label: 'লাইক' },
+      { key: 'love', emoji: '❤️', label: 'লাভ' },
+      { key: 'haha', emoji: '😂', label: 'হাহা' },
+      { key: 'wow', emoji: '😮', label: 'ওয়াও' },
+      { key: 'sad', emoji: '😢', label: 'স্যাড' },
+      { key: 'angry', emoji: '😡', label: 'অ্যাংরি' }
+    ];
+
+    function toggleDarkMode() {
+      const isDark = document.body.classList.toggle('dark-mode');
+      try {
+        localStorage.setItem('duluconnect_dark_mode', isDark ? '1' : '0');
+      } catch (e) {}
+      const btn = document.getElementById('dark-mode-toggle-btn');
+      if (btn) {
+        btn.textContent = isDark ? '☀️ লাইট মোডে ফিরুন' : '🌙 ডার্ক মোড চালু করুন';
+      }
+      showToast(isDark ? 'ডার্ক মোড চালু হয়েছে' : 'লাইট মোড চালু হয়েছে');
+    }
+
+    function applySavedTheme() {
+      try {
+        if (localStorage.getItem('duluconnect_dark_mode') === '1') {
+          document.body.classList.add('dark-mode');
+          const btn = document.getElementById('dark-mode-toggle-btn');
+          if (btn) btn.textContent = '☀️ লাইট মোডে ফিরুন';
+        }
+      } catch (e) {}
+    }
+
+    function setPostReaction(postId, reactionKey) {
+      const p = posts.find((item) => item.id === postId);
+      if (!p) return;
+      const found = REACTION_OPTIONS.find((r) => r.key === reactionKey);
+      if (!found) return;
+      if (!p.reaction) {
+        p.likes += 1;
+      }
+      p.liked = true;
+      p.reaction = found;
+      saveUserWorkspaceState();
+      renderFeed();
+      showToast(`${found.emoji} ${found.label} রিঅ্যাকশন দেওয়া হয়েছে`);
+    }
+
+    function togglePinPost(postId) {
+      const p = posts.find((item) => item.id === postId);
+      if (!p) return;
+      p.pinned = !p.pinned;
+      posts.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+      saveUserWorkspaceState();
+      renderFeed();
+      renderProfileTimeline();
+      showToast(p.pinned ? '📌 পোস্টটি সবার ওপরে পিন করা হয়েছে' : 'পোস্টটি আনপিন করা হয়েছে');
+    }
+
+    function formatHashtags(text) {
+      return (text || '').replace(/(#[\w\u0980-\u09FF]+)/g, '<span class="text-[#1877f2] font-semibold cursor-pointer">$1</span>');
+    }
+
+    applySavedTheme();
 
     /* ==================== BOOTSTRAP ==================== */
     (function bootstrapApp() {
