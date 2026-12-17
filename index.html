@@ -497,24 +497,6 @@
                 স্বাগতম, Dulu Vai
               </div>
             </div>
-            <div class="inline-flex items-center bg-[#f0f2f5] p-0.5 rounded-full border border-[#dadde1] shrink-0">
-              <button
-                id="mode-btn-duluconnect"
-                type="button"
-                onclick="setPlatformMode('duluconnect')"
-                class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#1877f2] text-white transition cursor-pointer"
-              >
-                DC
-              </button>
-              <button
-                id="mode-btn-facebook"
-                type="button"
-                onclick="setPlatformMode('facebook')"
-                class="px-2 py-0.5 rounded-full text-[10px] font-extrabold text-[#050505] hover:bg-[#e4e6eb] transition cursor-pointer"
-              >
-                FB
-              </button>
-            </div>
           </div>
 
           <div class="flex items-center gap-2 shrink-0">
@@ -1120,6 +1102,24 @@
               </button>
             </div>
           </div>
+
+          <!-- Posts Directly Below Profile -->
+          <section id="profile-below-posts-section" class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-2.5 shadow-2xs">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-[14.5px] font-extrabold text-[#050505]">আপনার প্রোফাইল পোস্টসমূহ</h3>
+                <p id="profile-below-posts-count" class="text-[11px] text-[#65676b]">পোস্ট করলে নিচে ও হোম পেজে দেখা যাবে</p>
+              </div>
+              <button
+                type="button"
+                onclick="openComposerModal('post')"
+                class="px-2.5 py-1 rounded-lg bg-[#e7f3ff] hover:bg-[#dbeeff] text-[#1877f2] text-[11.5px] font-bold cursor-pointer"
+              >
+                + নতুন পোস্ট
+              </button>
+            </div>
+            <div id="profile-below-posts-feed" class="space-y-2.5"></div>
+          </section>
 
           <!-- Switch account card -->
           <button
@@ -3040,6 +3040,7 @@ Restart your life`,
           `;
         })
         .join('');
+          renderProfileTimeline();
     }
 
     /* ==================== FRIENDS, WATCH, SHOP, CHAT, NOTIFICATIONS ==================== */
@@ -3631,15 +3632,16 @@ Restart your life`,
 
     function renderProfileTimeline() {
       const postsBox = document.getElementById('profile-tab-content-posts');
+      const belowPostsBox = document.getElementById('profile-below-posts-feed');
+      const belowPostsCount = document.getElementById('profile-below-posts-count');
       const statsEl = document.getElementById('profile-stats-line');
       const photosGrid = document.getElementById('profile-photos-grid');
-      if (!postsBox) return;
 
       const myName = (currentSession && currentSession.name) ? currentSession.name : 'Dulu Vai';
-      const myPosts = posts.filter((p) => p.author === myName || p.author === 'Dulu Vai' || p.author === 'DuluConnect');
+      const visiblePosts = posts.filter((p) => !p.hiddenByUser);
 
       if (statsEl) {
-        statsEl.textContent = `${myPosts.length}টি পোস্ট • ${currentFriends.length}জন বন্ধু • ১২৪ ফলোয়ার`;
+        statsEl.textContent = `${visiblePosts.length}টি পোস্ট • ${currentFriends.length}জন বন্ধু • ১২৪ ফলোয়ার`;
       }
 
       const aboutCity = document.getElementById('about-city-text');
@@ -3651,35 +3653,42 @@ Restart your life`,
         aboutPrivacy.textContent = (currentSession.privacySettings && currentSession.privacySettings.defaultPost) || 'পাবলিক';
       }
 
-      if (myPosts.length === 0) {
-        postsBox.innerHTML = `<div class="rounded-xl bg-[#f0f2f5] p-4 text-center text-[12.5px] text-[#65676b]">আপনার প্রোফাইলে এখনো কোনো পোস্ট নেই। "+ প্রোফাইলে পোস্ট" চাপুন।</div>`;
-      } else {
-        postsBox.innerHTML = myPosts
-          .map(
-            (p) => `
-            <div class="rounded-xl border border-[#e4e6eb] bg-[#f7f8fa] p-3 space-y-2">
-              <div class="flex items-center justify-between text-[11px] text-[#65676b]">
-                <span class="font-bold text-[#050505]">${p.author}</span>
-                <span>${p.time} • ${p.privacy}</span>
+      const renderedCardsHtml = visiblePosts.length === 0
+        ? `<div class="rounded-xl bg-[#f0f2f5] p-4 text-center text-[12.5px] text-[#65676b]">এখনো কোনো পোস্ট নেই। "+ নতুন পোস্ট" চাপলে নিচে ও হোম পেজে দেখা যাবে।</div>`
+        : visiblePosts
+            .map(
+              (p) => `
+              <div class="rounded-xl border border-[#e4e6eb] bg-[#f7f8fa] p-3 space-y-2">
+                <div class="flex items-center justify-between text-[11px] text-[#65676b]">
+                  <span class="font-bold text-[#050505]">${p.author || myName}</span>
+                  <span>${p.time || 'এইমাত্র'} • ${p.privacy || 'পাবলিক'}</span>
+                </div>
+                <p class="text-[13px] text-[#050505] leading-snug">${formatHashtags(p.text || '')}</p>
+                ${p.imageUrl ? `<img src="${p.imageUrl}" alt="Profile post photo" class="w-full max-h-52 object-cover rounded-lg border border-[#dadde1]" />` : ''}
+                ${p.videoUrl ? `<video src="${p.videoUrl}" controls playsinline class="w-full max-h-52 rounded-lg bg-black"></video>` : ''}
+                <div class="flex items-center justify-between text-[11.5px] text-[#65676b] pt-1 border-t border-[#e4e6eb]">
+                  <span>👍 ${p.likes || 0} • 💬 ${(p.comments || []).length}</span>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="switchPrimaryNav('home')" class="text-[#1877f2] font-bold cursor-pointer">হোম পেজে দেখুন</button>
+                    <button type="button" onclick="deletePostItem(${p.id})" class="text-[#d93025] font-bold cursor-pointer">মুছুন</button>
+                  </div>
+                </div>
               </div>
-              <p class="text-[13px] text-[#050505] leading-snug">${p.text}</p>
-              ${p.imageUrl ? `<img src="${p.imageUrl}" alt="Profile post photo" class="w-full max-h-52 object-cover rounded-lg border border-[#dadde1]" />` : ''}
-              ${p.videoUrl ? `<video src="${p.videoUrl}" controls playsinline class="w-full max-h-52 rounded-lg bg-black"></video>` : ''}
-              <div class="flex items-center justify-between text-[11.5px] text-[#65676b] pt-1 border-t border-[#e4e6eb]">
-                <span>👍 ${p.likes} • 💬 ${p.comments.length}</span>
-                <button type="button" onclick="deletePostItem(${p.id})" class="text-[#d93025] font-bold cursor-pointer">মুছুন</button>
-              </div>
-            </div>
-          `
-          )
-          .join('');
+            `
+            )
+            .join('');
+
+      if (postsBox) postsBox.innerHTML = renderedCardsHtml;
+      if (belowPostsBox) belowPostsBox.innerHTML = renderedCardsHtml;
+      if (belowPostsCount) {
+        belowPostsCount.textContent = `${visiblePosts.length}টি পোস্ট • হোম পেজ ও প্রোফাইলের নিচে দেখা যাচ্ছে`;
       }
 
       if (photosGrid) {
         const photoUrls = [];
         if (currentSession && currentSession.avatarUrl) photoUrls.push(currentSession.avatarUrl);
         if (currentSession && currentSession.coverUrl) photoUrls.push(currentSession.coverUrl);
-        myPosts.forEach((p) => {
+        visiblePosts.forEach((p) => {
           if (p.imageUrl) photoUrls.push(p.imageUrl);
         });
         if (photoUrls.length === 0) {
@@ -4150,63 +4159,28 @@ Restart your life`,
       document.getElementById('main-app-shell').classList.add('hidden');
     })();
 
-    let currentPlatformMode = 'duluconnect';
-
-    function setPlatformMode(mode) {
-      currentPlatformMode = mode === 'facebook' ? 'facebook' : 'duluconnect';
-      const isFb = currentPlatformMode === 'facebook';
-
+    function ensureDuluConnectOnly() {
       const brandEl = document.getElementById('app-brand-title');
-      const dcBtn = document.getElementById('mode-btn-duluconnect');
-      const fbBtn = document.getElementById('mode-btn-facebook');
       const chipsBar = document.getElementById('feed-filter-chips-bar');
       const msgBadge = document.getElementById('msg-badge');
       const notifBadge = document.getElementById('notif-badge');
       const subtitleEl = document.getElementById('header-user-subtitle');
 
       if (brandEl) {
-        brandEl.textContent = isFb ? 'facebook' : 'DuluConnect';
-        brandEl.className = isFb
-          ? 'text-[25px] font-black tracking-[-0.9px] text-[#1877f2] leading-none lowercase'
-          : 'text-[24px] font-black tracking-[-0.8px] text-[#1877f2] leading-none';
+        brandEl.textContent = 'DuluConnect';
+        brandEl.className = 'text-[24px] font-black tracking-[-0.8px] text-[#1877f2] leading-none';
       }
-
-      if (dcBtn && fbBtn) {
-        dcBtn.className = !isFb
-          ? 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#1877f2] text-white transition cursor-pointer'
-          : 'px-2 py-0.5 rounded-full text-[10px] font-extrabold text-[#050505] hover:bg-[#e4e6eb] transition cursor-pointer';
-        fbBtn.className = isFb
-          ? 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#1877f2] text-white transition cursor-pointer'
-          : 'px-2 py-0.5 rounded-full text-[10px] font-extrabold text-[#050505] hover:bg-[#e4e6eb] transition cursor-pointer';
-      }
-
-      // In Facebook mode, keep the top feed uncluttered like Facebook while still allowing filter switch if needed
-      if (chipsBar) {
-        chipsBar.classList.toggle('hidden', isFb);
-      }
-
-      // In Facebook mode, clean numeric red badges on top icons just like Facebook screenshot
-      if (msgBadge) msgBadge.classList.toggle('hidden', isFb);
-      if (notifBadge) notifBadge.classList.toggle('hidden', isFb);
-      if (subtitleEl) subtitleEl.classList.toggle('hidden', isFb);
-
-      document.body.classList.toggle('fb-classic-mode', isFb);
-
+      if (chipsBar) chipsBar.classList.remove('hidden');
+      if (msgBadge) msgBadge.classList.remove('hidden');
+      if (notifBadge) notifBadge.classList.remove('hidden');
+      if (subtitleEl) subtitleEl.classList.remove('hidden');
+      document.body.classList.remove('fb-classic-mode');
       try {
-        localStorage.setItem('duluconnect_platform_mode', currentPlatformMode);
+        localStorage.removeItem('duluconnect_platform_mode');
       } catch (e) {}
-
-      showToast(isFb ? 'Facebook মোড চালু হয়েছে (সব ফিচার সক্রিয়)' : 'DuluConnect মোড চালু হয়েছে (সব ফিচার সক্রিয়)');
     }
 
-    (function restorePlatformMode() {
-      try {
-        const savedMode = localStorage.getItem('duluconnect_platform_mode');
-        if (savedMode === 'facebook' || savedMode === 'duluconnect') {
-          setTimeout(() => setPlatformMode(savedMode), 0);
-        }
-      } catch (e) {}
-    })();
+    ensureDuluConnectOnly();
 
   </script>
 
