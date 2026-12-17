@@ -863,263 +863,304 @@
       </main>
 
       <!-- =================================================================== -->
-      <!-- VIEW G: MENU (Profile, Groups, Events, Memories, Saved, Settings)  -->
+      <!-- VIEW G: MENU (Facebook Menu Layout from 39764.jpg)                  -->
       <!-- =================================================================== -->
-      <main id="view-menu" class="hidden flex-1 p-3 space-y-3">
-        <!-- Profile Card with Cover + Avatar + Bio + Post Count -->
-        <section class="bg-white rounded-xl border border-[#dadde1] overflow-hidden">
-          <div id="menu-cover-banner" class="relative h-28 bg-gradient-to-r from-[#1877f2] to-[#0b3c78] px-3.5 py-2 flex justify-end items-start bg-cover bg-center">
-            <img id="menu-cover-img" src="" alt="Cover Photo" class="hidden absolute inset-0 w-full h-full object-cover" />
-            <div class="relative z-10 flex gap-1.5">
-              <label class="px-2.5 py-1 rounded-lg bg-black/45 hover:bg-black/60 text-white text-[11px] font-bold cursor-pointer">
-                🖼️ কভার ফটো
-                <input id="cover-photo-input" type="file" accept="image/*" onchange="handleCoverPhotoUpload(event)" class="hidden" />
+      <main id="view-menu" class="hidden flex-1 bg-[#f0f2f5] pb-16">
+        <!-- Top Menu Header -->
+        <div class="bg-[#f0f2f5] px-3.5 py-2.5 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <button
+              type="button"
+              onclick="switchPrimaryNav('home')"
+              class="text-[22px] font-bold text-[#050505] leading-none pr-1 cursor-pointer"
+              title="ফিরে যান"
+            >
+              ‹
+            </button>
+            <h2 class="text-[22px] font-black tracking-[-0.4px] text-[#050505]">Menu</h2>
+          </div>
+
+          <div class="flex items-center gap-3 text-[#050505]">
+            <button
+              type="button"
+              onclick="toggleMenuProfileEditor()"
+              title="প্রোফাইল ও টাইমলাইন এডিট"
+              class="w-8 h-8 rounded-full hover:bg-[#e4e6eb] flex items-center justify-center text-[15px] font-bold cursor-pointer"
+            >
+              ⇅
+            </button>
+            <button
+              type="button"
+              onclick="toggleMenuSearch()"
+              title="মেনু খুঁজুন"
+              class="w-8 h-8 rounded-full hover:bg-[#e4e6eb] flex items-center justify-center text-[16px] cursor-pointer"
+            >
+              🔍
+            </button>
+          </div>
+        </div>
+
+        <!-- Optional Menu Search Box -->
+        <div id="menu-search-box" class="hidden px-3 pb-2">
+          <input
+            id="menu-filter-input"
+            type="search"
+            oninput="filterMenuGrid()"
+            placeholder="Menu অপশন খুঁজুন..."
+            class="w-full rounded-xl bg-white border border-[#ccd0d5] px-3.5 py-2 text-[13px] text-[#050505] focus:outline-none focus:border-[#1877f2]"
+          />
+        </div>
+
+        <div class="px-3 space-y-2.5">
+          <!-- Profile Card: Maruf Rana Dulu / View your profile -->
+          <div class="bg-white rounded-xl p-2.5 shadow-2xs flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onclick="toggleMenuProfileEditor()"
+              class="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
+            >
+              <div id="menu-profile-avatar" class="w-10 h-10 rounded-full bg-[#1877f2] text-white font-extrabold text-[14px] flex items-center justify-center overflow-hidden shrink-0">
+                MR
+              </div>
+              <div class="min-w-0">
+                <div id="menu-profile-name" class="text-[15px] font-bold text-[#050505] truncate leading-tight">Maruf Rana Dulu</div>
+                <div class="text-[12px] text-[#65676b] truncate">View your profile</div>
+              </div>
+            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <label
+                title="প্রোফাইল ছবি বদলান"
+                class="w-7 h-7 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-[12px] flex items-center justify-center cursor-pointer"
+              >
+                ⟳
+                <input id="profile-photo-input" type="file" accept="image/*" onchange="handleProfilePhotoUpload(event)" class="hidden" />
               </label>
               <button
                 type="button"
-                onclick="openEditProfileModal()"
-                class="px-2.5 py-1 rounded-lg bg-black/45 hover:bg-black/60 text-white text-[11px] font-bold cursor-pointer"
+                onclick="toggleMenuProfileEditor()"
+                class="w-7 h-7 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-[12px] font-bold flex items-center justify-center cursor-pointer"
               >
-                ✏️ এডিট
+                ⌄
               </button>
             </div>
           </div>
-          <div class="px-3.5 pb-3.5 -mt-7 relative z-10 space-y-2.5">
-            <div class="flex items-end gap-3">
-              <div class="relative shrink-0">
-                <div id="menu-profile-avatar" class="w-16 h-16 rounded-full bg-[#1877f2] border-4 border-white text-white font-black text-[18px] flex items-center justify-center overflow-hidden shadow-xs">
-                  DV
-                </div>
-                <label title="প্রোফাইল পিকচার পরিবর্তন করুন" class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] border-2 border-white text-[#050505] text-[11px] flex items-center justify-center cursor-pointer shadow-2xs">
-                  📷
-                  <input id="profile-photo-input" type="file" accept="image/*" onchange="handleProfilePhotoUpload(event)" class="hidden" />
-                </label>
-              </div>
-              <div class="min-w-0 flex-1 pt-6">
-                <div id="menu-profile-name" class="text-[17px] font-extrabold text-[#050505] truncate">Dulu Vai</div>
-                <div id="menu-profile-contact" class="text-[12px] text-[#65676b] truncate">dulu@gmail.com</div>
-              </div>
-            </div>
-            <p id="menu-profile-bio" class="text-[12.5px] text-[#050505]">লালমনিরহাট সদর • DuluConnect সদস্য</p>
-            <div id="menu-profile-meta" class="text-[11px] font-bold text-[#1877f2]">লালমনিরহাট সদর • ভেরিফায়েড</div>
-          </div>
-        </section>
 
-        <!-- Facebook-Style Profile Timeline & Posts Section -->
-        <section id="profile-timeline-section" class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-3">
-          <div class="flex items-center justify-between border-b border-[#f0f2f5] pb-2">
-            <div>
-              <h3 class="text-[14.5px] font-extrabold text-[#050505]">আমার প্রোফাইল পোস্ট ও টাইমলাইন</h3>
-              <p id="profile-stats-line" class="text-[11px] text-[#65676b]">০টি পোস্ট • ৩জন বন্ধু • ১২৪ ফলোয়ার</p>
-            </div>
-            <button
-              type="button"
-              onclick="openComposerModal('post')"
-              class="px-3 py-1.5 rounded-xl bg-[#1877f2] hover:bg-[#145dbf] text-white text-[12px] font-bold cursor-pointer"
-            >
-              + প্রোফাইলে পোস্ট
-            </button>
-          </div>
-
-          <!-- Profile Sub-tabs (Posts / About / Photos) -->
-          <div class="grid grid-cols-3 gap-1.5 bg-[#f0f2f5] p-1 rounded-xl text-[12px] font-bold">
-            <button
-              id="profile-subtab-posts"
-              type="button"
-              onclick="switchProfileSubtab('posts')"
-              class="py-1.5 rounded-lg bg-white text-[#1877f2] shadow-2xs cursor-pointer"
-            >
-              📝 পোস্টসমূহ
-            </button>
-            <button
-              id="profile-subtab-about"
-              type="button"
-              onclick="switchProfileSubtab('about')"
-              class="py-1.5 rounded-lg text-[#65676b] hover:text-[#050505] cursor-pointer"
-            >
-              ℹ️ পরিচিতি (About)
-            </button>
-            <button
-              id="profile-subtab-photos"
-              type="button"
-              onclick="switchProfileSubtab('photos')"
-              class="py-1.5 rounded-lg text-[#65676b] hover:text-[#050505] cursor-pointer"
-            >
-              🖼️ ফটোজ
-            </button>
-          </div>
-
-          <!-- Subtab 1: My Profile Posts -->
-          <div id="profile-tab-content-posts" class="space-y-2.5"></div>
-
-          <!-- Subtab 2: Facebook-style About Details -->
-          <div id="profile-tab-content-about" class="hidden space-y-2 rounded-xl bg-[#f7f8fa] p-3 text-[12.5px]">
-            <div class="font-bold text-[#050505]">🏠 থাকেন: <span id="about-city-text" class="font-normal text-[#65676b]">লালমনিরহাট সদর</span></div>
-            <div class="font-bold text-[#050505]">📱 যোগাযোগ: <span id="about-contact-text" class="font-normal text-[#65676b]">dulu@gmail.com</span></div>
-            <div class="font-bold text-[#050505]">🔒 ডিফল্ট প্রাইভেসি: <span id="about-privacy-text" class="font-normal text-[#65676b]">পাবলিক</span></div>
-            <div class="font-bold text-[#050505]">👥 ফলোয়ার ও ফলোয়িং: <span class="font-normal text-[#65676b]">১২৪ ফলোয়ার • ৮৫ ফলোয়িং</span></div>
-          </div>
-
-          <!-- Subtab 3: Profile Photo Gallery -->
-          <div id="profile-tab-content-photos" class="hidden">
-            <div id="profile-photos-grid" class="grid grid-cols-3 gap-1.5"></div>
-          </div>
-        </section>
-
-        <!-- All Facebook-style Menu Shortcuts -->
-        <section class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-2.5">
-          <h3 class="text-[14px] font-extrabold text-[#050505]">সব অপশন ও শর্টকাট</h3>
-          <div class="grid grid-cols-2 gap-2 text-[12.5px] font-bold">
-            <button type="button" onclick="switchPrimaryNav('friends')" class="p-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-left cursor-pointer">
-              👥 ফ্রেন্ডস ও রিকোয়েস্ট
-            </button>
-            <button type="button" onclick="openGroupsModal()" class="p-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-left cursor-pointer">
-              👪 গ্রুপস (3)
-            </button>
-            <button type="button" onclick="openEventsModal()" class="p-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-left cursor-pointer">
-              📅 ইভেন্টস (2)
-            </button>
-            <button type="button" onclick="openMemoriesModal()" class="p-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-left cursor-pointer">
-              🕰️ অন দিস ডে / মেমোরিজ
-            </button>
-            <button type="button" onclick="switchPrimaryNav('watch')" class="p-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-left cursor-pointer">
-              🎬 ওয়াচ ও রিলস
-            </button>
-            <button type="button" onclick="switchPrimaryNav('marketplace')" class="p-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-left cursor-pointer">
-              🛍️ মার্কেটপ্লেস
-            </button>
-            <button type="button" onclick="switchPrimaryNav('home'); setFeedFilter('saved');" class="p-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-left cursor-pointer">
-              🔖 সেভ করা পোস্ট
-            </button>
-            <button type="button" onclick="switchPrimaryNav('messages')" class="p-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-left cursor-pointer">
-              💬 মেসেঞ্জার চ্যাট
-            </button>
-            <button type="button" onclick="openActivityLogModal()" class="p-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-left cursor-pointer">
-              📋 অ্যাক্টিভিটি লগ
-            </button>
-            <button type="button" onclick="openComposerModal('photo')" class="p-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-left cursor-pointer">
-              📷 ছবি / রিলস দিন
-            </button>
-          </div>
-        </section>
-
-        <!-- Facebook-style Settings & privacy accordion -->
-        <section id="fb-settings-privacy-card" class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-2">
+          <!-- Switch account card -->
           <button
             type="button"
-            onclick="toggleFbSettingsAccordion()"
-            class="w-full py-1.5 flex items-center justify-between text-left cursor-pointer"
+            onclick="handleLogout()"
+            class="w-full bg-white hover:bg-[#f7f8fa] rounded-xl p-2.5 shadow-2xs flex items-center justify-between cursor-pointer"
           >
-            <span class="text-[14.5px] font-extrabold text-[#050505]">⚙️ Settings &amp; privacy</span>
-            <span id="fb-sp-chevron" class="text-[13px] font-extrabold text-[#65676b]">⌃</span>
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-full bg-[#e4e6eb] text-[#050505] text-[12px] font-bold flex items-center justify-center">👥</span>
+              <span class="text-[14px] font-semibold text-[#050505]">Switch account</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-6 h-6 rounded-full bg-[#1877f2] text-white text-[10px] font-bold flex items-center justify-center">DV</span>
+              <span class="w-7 h-7 rounded-full bg-[#e4e6eb] text-[#050505] text-[12px] font-bold flex items-center justify-center">⌄</span>
+            </div>
           </button>
 
-          <div id="fb-sp-body" class="space-y-2 pt-1">
-            <button
-              type="button"
-              onclick="openPrivacyModal()"
-              class="w-full py-2.5 px-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] flex items-center justify-between text-left text-[13px] font-bold text-[#050505] cursor-pointer"
-            >
-              <span>👤 Settings (প্রোফাইল ও প্রাইভেসি)</span>
-              <span class="text-[11px] text-[#1877f2]">খুলুন ›</span>
+          <!-- Invite friends card -->
+          <button
+            type="button"
+            onclick="showToast('বন্ধুদের আমন্ত্রণ লিংক কপি করা হয়েছে')"
+            class="w-full bg-white hover:bg-[#f7f8fa] rounded-xl px-3 py-2.5 shadow-2xs flex items-center gap-2.5 cursor-pointer"
+          >
+            <span class="text-[17px] text-[#e41e3f]">♥</span>
+            <span class="text-[14px] font-semibold text-[#050505]">Invite friends</span>
+          </button>
+
+          <!-- 2-Column Menu Grid (Exact items from 39764.jpg) -->
+          <div id="fb-menu-2col-grid" class="grid grid-cols-2 gap-2">
+            <button data-menu-title="Creator Dashboard" type="button" onclick="openActivityLogModal()" class="fb-menu-card bg-white hover:bg-[#f7f8fa] rounded-xl p-3 shadow-2xs flex flex-col items-start gap-1.5 text-left cursor-pointer">
+              <span class="text-[20px]">📊</span>
+              <span class="text-[14px] font-semibold text-[#050505] truncate w-full">Creator Dashbo...</span>
             </button>
 
-            <button
-              type="button"
-              onclick="openOrdersPaymentsModal()"
-              class="w-full py-2.5 px-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] flex items-center justify-between text-left text-[13px] font-bold text-[#050505] cursor-pointer"
-            >
-              <span>💳 Orders and payments</span>
-              <span id="orders-count-badge" class="text-[11px] text-[#65676b]">২টি</span>
+            <button data-menu-title="Messages" type="button" onclick="switchPrimaryNav('messages')" class="fb-menu-card bg-white hover:bg-[#f7f8fa] rounded-xl p-3 shadow-2xs flex flex-col items-start gap-1.5 text-left cursor-pointer">
+              <span class="text-[20px]">💬</span>
+              <span class="text-[14px] font-semibold text-[#050505]">Messages</span>
             </button>
 
-            <div class="w-full py-2 px-3 rounded-xl bg-[#f0f2f5] flex items-center justify-between text-[13px] font-bold text-[#050505]">
-              <span>🌙 Dark mode</span>
-              <button
-                id="fb-dark-switch-btn"
-                type="button"
-                role="switch"
-                aria-checked="false"
-                onclick="toggleDarkMode()"
-                class="w-11 h-6 rounded-full bg-[#bcc0c4] p-0.5 transition flex items-center cursor-pointer"
-              >
-                <span id="fb-dark-switch-knob" class="w-5 h-5 rounded-full bg-white shadow-xs transition-transform"></span>
-              </button>
+            <button data-menu-title="Groups" type="button" onclick="openGroupsModal()" class="fb-menu-card bg-white hover:bg-[#f7f8fa] rounded-xl p-3 shadow-2xs flex flex-col items-start gap-1.5 text-left cursor-pointer">
+              <span class="text-[20px]">🌐</span>
+              <span class="text-[14px] font-semibold text-[#050505]">Groups</span>
+            </button>
+
+            <button data-menu-title="Marketplace" type="button" onclick="switchPrimaryNav('marketplace')" class="fb-menu-card bg-white hover:bg-[#f7f8fa] rounded-xl p-3 shadow-2xs flex flex-col items-start gap-1.5 text-left cursor-pointer">
+              <span class="text-[20px]">🏪</span>
+              <span class="text-[14px] font-semibold text-[#050505]">Marketplace</span>
+            </button>
+
+            <button data-menu-title="Friends" type="button" onclick="switchPrimaryNav('friends')" class="fb-menu-card bg-white hover:bg-[#f7f8fa] rounded-xl p-3 shadow-2xs flex flex-col items-start gap-1.5 text-left cursor-pointer">
+              <span class="text-[20px]">👥</span>
+              <span class="text-[14px] font-semibold text-[#050505]">Friends</span>
+            </button>
+
+            <button data-menu-title="Reels" type="button" onclick="switchPrimaryNav('watch')" class="fb-menu-card bg-white hover:bg-[#f7f8fa] rounded-xl p-3 shadow-2xs flex flex-col items-start gap-1.5 text-left cursor-pointer">
+              <span class="text-[20px]">🎬</span>
+              <span class="text-[14px] font-semibold text-[#050505]">Reels</span>
+            </button>
+
+            <button data-menu-title="Meta AI" type="button" onclick="showToast('DuluConnect AI সহকারী প্রস্তুত')" class="fb-menu-card bg-white hover:bg-[#f7f8fa] rounded-xl p-3 shadow-2xs flex flex-col items-start gap-1.5 text-left cursor-pointer">
+              <span class="text-[20px]">🌀</span>
+              <span class="text-[14px] font-semibold text-[#050505]">Meta AI</span>
+            </button>
+
+            <button data-menu-title="Pages" type="button" onclick="openGroupsModal()" class="fb-menu-card bg-white hover:bg-[#f7f8fa] rounded-xl p-3 shadow-2xs flex flex-col items-start gap-1.5 text-left cursor-pointer">
+              <span class="text-[20px]">🚩</span>
+              <span class="text-[14px] font-semibold text-[#050505]">Pages</span>
+            </button>
+
+            <button data-menu-title="Saved" type="button" onclick="switchPrimaryNav('home'); setFeedFilter('saved');" class="fb-menu-card bg-white hover:bg-[#f7f8fa] rounded-xl p-3 shadow-2xs flex flex-col items-start gap-1.5 text-left cursor-pointer">
+              <span class="text-[20px]">🔖</span>
+              <span class="text-[14px] font-semibold text-[#050505]">Saved</span>
+            </button>
+
+            <button data-menu-title="Memories" type="button" onclick="openMemoriesModal()" class="fb-menu-card bg-white hover:bg-[#f7f8fa] rounded-xl p-3 shadow-2xs flex flex-col items-start gap-1.5 text-left cursor-pointer">
+              <span class="text-[20px]">🕒</span>
+              <span class="text-[14px] font-semibold text-[#050505]">Memories</span>
+            </button>
+
+            <button data-menu-title="Birthdays" type="button" onclick="openEventsModal()" class="fb-menu-card bg-white hover:bg-[#f7f8fa] rounded-xl p-3 shadow-2xs flex flex-col items-start gap-1.5 text-left cursor-pointer">
+              <span class="text-[20px]">🎁</span>
+              <span class="text-[14px] font-semibold text-[#050505]">Birthdays</span>
+            </button>
+
+            <button data-menu-title="Events" type="button" onclick="openEventsModal()" class="fb-menu-card bg-white hover:bg-[#f7f8fa] rounded-xl p-3 shadow-2xs flex flex-col items-start gap-1.5 text-left cursor-pointer">
+              <span class="text-[20px]">📅</span>
+              <span class="text-[14px] font-semibold text-[#050505]">Events</span>
+            </button>
+
+            <button data-menu-title="Ad Center" type="button" onclick="openOrdersPaymentsModal()" class="fb-menu-card bg-white hover:bg-[#f7f8fa] rounded-xl p-3 shadow-2xs flex flex-col items-start gap-1.5 text-left cursor-pointer">
+              <span class="text-[20px]">📢</span>
+              <span class="text-[14px] font-semibold text-[#050505]">Ad Center</span>
+            </button>
+
+            <button data-menu-title="Suggest edits" type="button" onclick="openEditProfileModal()" class="fb-menu-card bg-white hover:bg-[#f7f8fa] rounded-xl p-3 shadow-2xs flex flex-col items-start gap-1.5 text-left cursor-pointer">
+              <span class="text-[20px]">✏️</span>
+              <span class="text-[14px] font-semibold text-[#050505]">Suggest edits</span>
+            </button>
+
+            <button data-menu-title="Feeds" type="button" onclick="switchPrimaryNav('home'); setFeedFilter('all');" class="fb-menu-card bg-white hover:bg-[#f7f8fa] rounded-xl p-3 shadow-2xs flex flex-col items-start gap-1.5 text-left cursor-pointer">
+              <span class="text-[20px]">📰</span>
+              <span class="text-[14px] font-semibold text-[#050505]">Feeds</span>
+            </button>
+
+            <button data-menu-title="Instagram Lite" type="button" onclick="showToast('Instagram Lite শর্টকাট খোলা হয়েছে')" class="fb-menu-card bg-white hover:bg-[#f7f8fa] rounded-xl p-3 shadow-2xs flex flex-col items-start gap-1.5 text-left cursor-pointer">
+              <span class="text-[20px]">📷</span>
+              <span class="text-[14px] font-semibold text-[#050505]">Instagram Lite</span>
+            </button>
+          </div>
+
+          <!-- Collapsible Profile & Timeline Drawer (opens when tapping profile card) -->
+          <div id="menu-profile-drawer" class="hidden bg-white rounded-xl border border-[#dadde1] p-3 space-y-3">
+            <div class="relative h-24 rounded-xl bg-gradient-to-r from-[#1877f2] to-[#0b3c78] overflow-hidden p-2 flex justify-end items-start">
+              <img id="menu-cover-img" src="" alt="Cover Photo" class="hidden absolute inset-0 w-full h-full object-cover" />
+              <div class="relative z-10 flex gap-1.5">
+                <label class="px-2 py-1 rounded-lg bg-black/50 text-white text-[10.5px] font-bold cursor-pointer">
+                  🖼️ কভার
+                  <input id="cover-photo-input" type="file" accept="image/*" onchange="handleCoverPhotoUpload(event)" class="hidden" />
+                </label>
+                <button type="button" onclick="openEditProfileModal()" class="px-2 py-1 rounded-lg bg-black/50 text-white text-[10.5px] font-bold cursor-pointer">
+                  ✏️ এডিট
+                </button>
+              </div>
             </div>
-
-            <button
-              type="button"
-              onclick="toggleAppLanguage()"
-              id="fb-language-btn"
-              class="w-full py-2.5 px-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] flex items-center justify-between text-left text-[13px] font-bold text-[#050505] cursor-pointer"
-            >
-              <span>Aa Language</span>
-              <span id="fb-language-label" class="text-[11.5px] text-[#1877f2]">বাংলা (BN)</span>
-            </button>
-
-            <div class="w-full py-2 px-3 rounded-xl bg-[#f0f2f5] flex items-center justify-between text-[13px] font-bold text-[#050505]">
-              <span>⇅ Data saver</span>
-              <button
-                id="fb-datasaver-switch-btn"
-                type="button"
-                role="switch"
-                aria-checked="false"
-                onclick="toggleDataSaver()"
-                class="w-11 h-6 rounded-full bg-[#bcc0c4] p-0.5 transition flex items-center cursor-pointer"
-              >
-                <span id="fb-datasaver-switch-knob" class="w-5 h-5 rounded-full bg-white shadow-xs transition-transform"></span>
-              </button>
+            <div id="menu-profile-contact" class="text-[12px] text-[#65676b]"></div>
+            <p id="menu-profile-bio" class="text-[12.5px] text-[#050505]"></p>
+            <div id="menu-profile-meta" class="text-[11px] font-bold text-[#1877f2]"></div>
+            <p id="profile-stats-line" class="text-[11px] text-[#65676b]"></p>
+            <div class="grid grid-cols-3 gap-1.5 bg-[#f0f2f5] p-1 rounded-xl text-[11.5px] font-bold">
+              <button id="profile-subtab-posts" type="button" onclick="switchProfileSubtab('posts')" class="py-1 rounded-lg bg-white text-[#1877f2] cursor-pointer">পোস্টসমূহ</button>
+              <button id="profile-subtab-about" type="button" onclick="switchProfileSubtab('about')" class="py-1 rounded-lg text-[#65676b] cursor-pointer">পরিচিতি</button>
+              <button id="profile-subtab-photos" type="button" onclick="switchProfileSubtab('photos')" class="py-1 rounded-lg text-[#65676b] cursor-pointer">ফটোজ</button>
             </div>
-
-            <button
-              type="button"
-              onclick="clearAppCacheSpace()"
-              class="w-full py-2.5 px-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] flex items-center justify-between text-left text-[13px] font-bold text-[#050505] cursor-pointer"
-            >
-              <span>🧹 Clear space</span>
-              <span class="text-[11px] text-[#65676b]">ক্যাশ পরিষ্কার</span>
-            </button>
-
-            <button
-              type="button"
-              onclick="toggleEarlyAccess()"
-              class="w-full py-2.5 px-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] flex items-center justify-between text-left text-[13px] font-bold text-[#050505] cursor-pointer"
-            >
-              <span>🧪 Early access</span>
-              <span id="fb-early-access-badge" class="text-[11px] font-bold text-[#65676b]">অফ</span>
-            </button>
-
-            <div class="pt-1 border-t border-[#e4e6eb] space-y-1.5">
-              <button
-                type="button"
-                onclick="openHelpSupportModal()"
-                class="w-full py-2.5 px-3 rounded-xl hover:bg-[#f0f2f5] flex items-center justify-between text-left text-[13px] font-bold text-[#050505] cursor-pointer"
-              >
-                <span>❓ Help &amp; support</span>
-                <span class="text-[12px] text-[#65676b]">⌄</span>
-              </button>
-
-              <button
-                type="button"
-                onclick="handleLogout()"
-                class="w-full py-2.5 px-3 rounded-xl hover:bg-[#f0f2f5] flex items-center gap-2.5 text-left text-[13px] font-bold text-[#050505] cursor-pointer"
-              >
-                <span>👤+</span>
-                <span>Add account</span>
-              </button>
-
-              <button
-                type="button"
-                onclick="handleLogout()"
-                class="w-full py-2.5 px-3 rounded-xl bg-[#fce8e6] hover:bg-[#fad2cf] flex items-center justify-center gap-2 text-[13px] font-bold text-[#d93025] cursor-pointer"
-              >
-                <span>⇥</span>
-                <span>Log out</span>
-              </button>
+            <div id="profile-tab-content-posts" class="space-y-2"></div>
+            <div id="profile-tab-content-about" class="hidden space-y-1.5 rounded-xl bg-[#f7f8fa] p-2.5 text-[12px]">
+              <div>🏠 থাকেন: <span id="about-city-text">লালমনিরহাট সদর</span></div>
+              <div>📱 যোগাযোগ: <span id="about-contact-text"></span></div>
+              <div>🔒 ডিফল্ট প্রাইভেসি: <span id="about-privacy-text">পাবলিক</span></div>
+            </div>
+            <div id="profile-tab-content-photos" class="hidden">
+              <div id="profile-photos-grid" class="grid grid-cols-3 gap-1.5"></div>
             </div>
           </div>
-        </section>
+
+          <!-- Footer List matching 39764.jpg -->
+          <div class="pt-1 border-t border-[#dadde1] space-y-1">
+            <button
+              type="button"
+              onclick="toggleFbSettingsAccordion()"
+              class="w-full py-2.5 px-1 flex items-center justify-between text-left text-[15px] font-semibold text-[#050505] cursor-pointer"
+            >
+              <span class="flex items-center gap-2.5"><span>⚙️</span><span>Settings &amp; privacy</span></span>
+              <span id="fb-sp-chevron" class="text-[14px] text-[#65676b]">⌄</span>
+            </button>
+
+            <div id="fb-sp-body" class="hidden space-y-1.5 pl-2 pr-1 pb-2">
+              <button type="button" onclick="openPrivacyModal()" class="w-full py-2 px-3 rounded-xl bg-white text-left text-[13px] font-semibold text-[#050505] cursor-pointer">
+                🔒 প্রাইভেসি সেটিংস
+              </button>
+              <button type="button" onclick="openOrdersPaymentsModal()" class="w-full py-2 px-3 rounded-xl bg-white text-left text-[13px] font-semibold text-[#050505] cursor-pointer">
+                💳 Orders and payments
+              </button>
+              <div class="w-full py-2 px-3 rounded-xl bg-white flex items-center justify-between text-[13px] font-semibold text-[#050505]">
+                <span>🌙 Dark mode</span>
+                <button id="fb-dark-switch-btn" type="button" role="switch" aria-checked="false" onclick="toggleDarkMode()" class="w-10 h-5 rounded-full bg-[#bcc0c4] p-0.5 transition flex items-center cursor-pointer">
+                  <span id="fb-dark-switch-knob" class="w-4 h-4 rounded-full bg-white shadow-2xs transition-transform"></span>
+                </button>
+              </div>
+              <button type="button" onclick="toggleAppLanguage()" class="w-full py-2 px-3 rounded-xl bg-white flex items-center justify-between text-[13px] font-semibold text-[#050505] cursor-pointer">
+                <span>Aa Language</span>
+                <span id="fb-language-label" class="text-[11.5px] text-[#1877f2]">বাংলা (BN)</span>
+              </button>
+              <div class="w-full py-2 px-3 rounded-xl bg-white flex items-center justify-between text-[13px] font-semibold text-[#050505]">
+                <span>⇅ Data saver</span>
+                <button id="fb-datasaver-switch-btn" type="button" role="switch" aria-checked="false" onclick="toggleDataSaver()" class="w-10 h-5 rounded-full bg-[#bcc0c4] p-0.5 transition flex items-center cursor-pointer">
+                  <span id="fb-datasaver-switch-knob" class="w-4 h-4 rounded-full bg-white shadow-2xs transition-transform"></span>
+                </button>
+              </div>
+              <button type="button" onclick="clearAppCacheSpace()" class="w-full py-2 px-3 rounded-xl bg-white text-left text-[13px] font-semibold text-[#050505] cursor-pointer">
+                🧹 Clear space
+              </button>
+              <button type="button" onclick="toggleEarlyAccess()" class="w-full py-2 px-3 rounded-xl bg-white flex items-center justify-between text-[13px] font-semibold text-[#050505] cursor-pointer">
+                <span>🧪 Early access</span>
+                <span id="fb-early-access-badge" class="text-[11px] text-[#65676b]">অফ</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onclick="openHelpSupportModal()"
+              class="w-full py-2.5 px-1 flex items-center justify-between text-left text-[15px] font-semibold text-[#050505] cursor-pointer"
+            >
+              <span class="flex items-center gap-2.5"><span>❓</span><span>Help &amp; support</span></span>
+              <span class="text-[14px] text-[#65676b]">⌄</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="handleLogout()"
+              class="w-full py-2.5 px-1 flex items-center gap-2.5 text-left text-[15px] font-semibold text-[#050505] cursor-pointer"
+            >
+              <span>👤+</span>
+              <span>Add account</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="handleLogout()"
+              class="w-full py-2.5 px-1 flex items-center gap-2.5 text-left text-[15px] font-semibold text-[#050505] cursor-pointer"
+            >
+              <span>⇥</span>
+              <span>Log out</span>
+            </button>
+          </div>
+        </div>
       </main>
+
     </div>
   </div>
 
@@ -3550,6 +3591,31 @@ Restart your life`,
     let dataSaverEnabled = false;
     let earlyAccessEnabled = false;
     let currentLangBn = true;
+
+
+    function toggleMenuSearch() {
+      const box = document.getElementById('menu-search-box');
+      if (!box) return;
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        document.getElementById('menu-filter-input').focus();
+      }
+    }
+
+    function filterMenuGrid() {
+      const q = ((document.getElementById('menu-filter-input') && document.getElementById('menu-filter-input').value) || '').trim().toLowerCase();
+      document.querySelectorAll('.fb-menu-card').forEach((btn) => {
+        const title = (btn.getAttribute('data-menu-title') || '').toLowerCase();
+        btn.classList.toggle('hidden', Boolean(q && !title.includes(q)));
+      });
+    }
+
+    function toggleMenuProfileEditor() {
+      const drawer = document.getElementById('menu-profile-drawer');
+      if (!drawer) return;
+      drawer.classList.toggle('hidden');
+      renderProfileTimeline();
+    }
 
     function toggleFbSettingsAccordion() {
       fbSettingsOpen = !fbSettingsOpen;
