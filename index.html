@@ -638,6 +638,12 @@
           <div id="stories-container" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
         </section>
 
+        <!-- Active Hashtag Filter Banner -->
+        <div id="hashtag-filter-banner" class="hidden bg-[#e7f3ff] border border-[#b6d8ff] rounded-xl px-3 py-2 flex items-center justify-between text-[12px]">
+          <span>হ্যাশট্যাগ ফিল্টার: <strong id="hashtag-filter-label" class="text-[#1877f2]"></strong></span>
+          <button type="button" onclick="clearHashtagFilter()" class="font-bold text-[#d93025] cursor-pointer">ফিল্টার সরান ✕</button>
+        </div>
+
         <!-- Feed Posts -->
         <section id="feed-posts-container" class="space-y-3"></section>
 
@@ -2197,12 +2203,15 @@ Restart your life`,
       if (!container) return;
 
       const query = (document.getElementById('global-search-input').value || '').trim().toLowerCase();
+      const activeHashtag = (window.activeHashtagFilter || '').toLowerCase();
 
       const filtered = posts.filter((p) => {
         if (currentFeedFilter === 'saved' && !p.saved) return false;
         if (currentFeedFilter === 'photo' && p.category !== 'photo') return false;
         if (currentFeedFilter === 'video' && p.category !== 'video') return false;
         if (currentFeedFilter === 'poll' && p.category !== 'poll') return false;
+        if (p.hiddenByUser) return false;
+        if (activeHashtag && !(p.text || '').toLowerCase().includes(activeHashtag)) return false;
         if (!query) return true;
         return (
           p.text.toLowerCase().includes(query) ||
@@ -2301,6 +2310,22 @@ Restart your life`,
                   </button>
                   <button
                     type="button"
+                    onclick="hidePostItem(${p.id})"
+                    title="হাইড করুন"
+                    class="px-2 py-1 rounded-lg bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#65676b] text-[11px] font-bold cursor-pointer"
+                  >
+                    হাইড
+                  </button>
+                  <button
+                    type="button"
+                    onclick="reportPostItem(${p.id})"
+                    title="রিপোর্ট করুন"
+                    class="px-2 py-1 rounded-lg bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#b06000] text-[11px] font-bold cursor-pointer"
+                  >
+                    রিপোর্ট
+                  </button>
+                  <button
+                    type="button"
                     onclick="deletePostItem(${p.id})"
                     class="px-2 py-1 rounded-lg bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#d93025] text-[11px] font-bold cursor-pointer"
                   >
@@ -2317,7 +2342,7 @@ Restart your life`,
               ${pollHtml}
 
               <div class="flex items-center justify-between text-[12px] text-[#65676b] pt-1 border-t border-[#f0f2f5]">
-                <span>👍 ${p.likes} রিঅ্যাকশন</span>
+                <span>${activeReaction.emoji} ${p.likes} রিঅ্যাকশন (${activeReaction.label})</span>
                 <span>💬 ${p.comments.length} কমেন্ট</span>
               </div>
 
@@ -2546,11 +2571,17 @@ Restart your life`,
                     </div>
                    </div>`
             }
-            <div class="p-2.5 flex items-center justify-between bg-white">
-              <button type="button" onclick="showToast('ভিডিও প্লে হচ্ছে...')" class="px-3 py-1.5 rounded-lg bg-[#e7f3ff] text-[#1877f2] text-[12px] font-bold cursor-pointer">
-                ▶ প্লে করুন
+            <div class="p-2.5 flex items-center justify-between gap-1.5 bg-white">
+              <button type="button" onclick="likeWatchClip('${c.id}')" id="watch-like-btn-${c.id}" class="px-2.5 py-1.5 rounded-lg bg-[#e7f3ff] text-[#1877f2] text-[11.5px] font-bold cursor-pointer">
+                👍 লাইক (<span id="watch-like-count-${c.id}">${c.likes || 12}</span>)
               </button>
-              <button type="button" onclick="showToast('ভিডিও সেভ করা হয়েছে')" class="px-3 py-1.5 rounded-lg bg-[#f0f2f5] text-[#050505] text-[12px] font-bold cursor-pointer">
+              <button type="button" onclick="showToast('ভিডিও প্লে হচ্ছে...')" class="px-2.5 py-1.5 rounded-lg bg-[#f0f2f5] text-[#050505] text-[11.5px] font-bold cursor-pointer">
+                ▶ প্লে
+              </button>
+              <button type="button" onclick="showToast('ভিডিও লিংক শেয়ার হয়েছে')" class="px-2.5 py-1.5 rounded-lg bg-[#f0f2f5] text-[#050505] text-[11.5px] font-bold cursor-pointer">
+                ↗ শেয়ার
+              </button>
+              <button type="button" onclick="showToast('ভিডিও সেভ করা হয়েছে')" class="px-2.5 py-1.5 rounded-lg bg-[#f0f2f5] text-[#050505] text-[11.5px] font-bold cursor-pointer">
                 🔖 সেভ
               </button>
             </div>
@@ -3075,10 +3106,68 @@ Restart your life`,
     }
 
     function formatHashtags(text) {
-      return (text || '').replace(/(#[\w\u0980-\u09FF]+)/g, '<span class="text-[#1877f2] font-semibold cursor-pointer">$1</span>');
+      return (text || '').replace(/(#[\w\u0980-\u09FF]+)/g, '<button type="button" onclick="filterByHashtag(\x27$1\x27)" class="text-[#1877f2] font-semibold hover:underline cursor-pointer inline">$1</button>');
     }
 
     applySavedTheme();
+
+
+    /* ==================== EXTRA FB FEATURES: HASHTAG FILTER, HIDE/REPORT & WATCH LIKE ==================== */
+    window.activeHashtagFilter = '';
+    const watchLikeCounts = { v1: 48, v2: 31 };
+
+    function filterByHashtag(tag) {
+      window.activeHashtagFilter = (tag || '').trim();
+      const banner = document.getElementById('hashtag-filter-banner');
+      const label = document.getElementById('hashtag-filter-label');
+      if (banner && label) {
+        if (window.activeHashtagFilter) {
+          label.textContent = window.activeHashtagFilter;
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+      renderFeed();
+      if (window.activeHashtagFilter) {
+        showToast(`${window.activeHashtagFilter} ফিল্টার চালু হয়েছে`);
+      }
+    }
+
+    function clearHashtagFilter() {
+      filterByHashtag('');
+    }
+
+    function hidePostItem(postId) {
+      const p = posts.find((item) => item.id === postId);
+      if (!p) return;
+      p.hiddenByUser = true;
+      saveUserWorkspaceState();
+      renderFeed();
+      recordActivity('একটি পোস্ট ফিড থেকে হাইড করেছেন');
+      showToast('পোস্টটি আপনার ফিড থেকে হাইড করা হয়েছে');
+    }
+
+    function reportPostItem(postId) {
+      const p = posts.find((item) => item.id === postId);
+      if (!p) return;
+      p.hiddenByUser = true;
+      saveUserWorkspaceState();
+      renderFeed();
+      recordActivity(`${p.author}-এর একটি পোস্ট রিপোর্ট করেছেন`);
+      showToast('পোস্টটি রিপোর্ট করা হয়েছে ও ফিড থেকে সরানো হয়েছে');
+    }
+
+    function likeWatchClip(clipId) {
+      if (typeof watchLikeCounts[clipId] !== 'number') {
+        watchLikeCounts[clipId] = 1;
+      }
+      watchLikeCounts[clipId] += 1;
+      const countEl = document.getElementById('watch-like-count-' + clipId);
+      if (countEl) countEl.textContent = String(watchLikeCounts[clipId]);
+      recordActivity('একটি ওয়াচ ভিডিওতে লাইক দিয়েছেন');
+      showToast('ভিডিওতে লাইক দেওয়া হয়েছে');
+    }
 
     /* ==================== BOOTSTRAP ==================== */
     (function bootstrapApp() {
