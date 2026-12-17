@@ -492,10 +492,28 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <div class="min-w-0">
-              <div class="text-[24px] font-black tracking-[-0.8px] text-[#1877f2] leading-none">DuluConnect</div>
+              <div id="app-brand-title" class="text-[24px] font-black tracking-[-0.8px] text-[#1877f2] leading-none">DuluConnect</div>
               <div id="header-user-subtitle" class="text-[10.5px] font-semibold text-[#65676b] mt-0.5 truncate">
                 স্বাগতম, Dulu Vai
               </div>
+            </div>
+            <div class="inline-flex items-center bg-[#f0f2f5] p-0.5 rounded-full border border-[#dadde1] shrink-0">
+              <button
+                id="mode-btn-duluconnect"
+                type="button"
+                onclick="setPlatformMode('duluconnect')"
+                class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#1877f2] text-white transition cursor-pointer"
+              >
+                DC
+              </button>
+              <button
+                id="mode-btn-facebook"
+                type="button"
+                onclick="setPlatformMode('facebook')"
+                class="px-2 py-0.5 rounded-full text-[10px] font-extrabold text-[#050505] hover:bg-[#e4e6eb] transition cursor-pointer"
+              >
+                FB
+              </button>
             </div>
           </div>
 
@@ -624,7 +642,7 @@
       </header>
 
       <!-- FEED FILTER CHIPS -->
-      <div class="bg-white border-b border-[#dadde1] px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <div id="feed-filter-chips-bar" class="bg-white border-b border-[#dadde1] px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
         <button id="chip-all" type="button" onclick="setFeedFilter('all')" class="px-3 py-1 rounded-full bg-[#e7f3ff] text-[#1877f2] text-[12px] font-bold shrink-0 cursor-pointer">
           সব পোস্ট
         </button>
@@ -4131,6 +4149,65 @@ Restart your life`,
       document.getElementById('auth-gate-screen').classList.remove('hidden');
       document.getElementById('main-app-shell').classList.add('hidden');
     })();
+
+    let currentPlatformMode = 'duluconnect';
+
+    function setPlatformMode(mode) {
+      currentPlatformMode = mode === 'facebook' ? 'facebook' : 'duluconnect';
+      const isFb = currentPlatformMode === 'facebook';
+
+      const brandEl = document.getElementById('app-brand-title');
+      const dcBtn = document.getElementById('mode-btn-duluconnect');
+      const fbBtn = document.getElementById('mode-btn-facebook');
+      const chipsBar = document.getElementById('feed-filter-chips-bar');
+      const msgBadge = document.getElementById('msg-badge');
+      const notifBadge = document.getElementById('notif-badge');
+      const subtitleEl = document.getElementById('header-user-subtitle');
+
+      if (brandEl) {
+        brandEl.textContent = isFb ? 'facebook' : 'DuluConnect';
+        brandEl.className = isFb
+          ? 'text-[25px] font-black tracking-[-0.9px] text-[#1877f2] leading-none lowercase'
+          : 'text-[24px] font-black tracking-[-0.8px] text-[#1877f2] leading-none';
+      }
+
+      if (dcBtn && fbBtn) {
+        dcBtn.className = !isFb
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#1877f2] text-white transition cursor-pointer'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-extrabold text-[#050505] hover:bg-[#e4e6eb] transition cursor-pointer';
+        fbBtn.className = isFb
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#1877f2] text-white transition cursor-pointer'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-extrabold text-[#050505] hover:bg-[#e4e6eb] transition cursor-pointer';
+      }
+
+      // In Facebook mode, keep the top feed uncluttered like Facebook while still allowing filter switch if needed
+      if (chipsBar) {
+        chipsBar.classList.toggle('hidden', isFb);
+      }
+
+      // In Facebook mode, clean numeric red badges on top icons just like Facebook screenshot
+      if (msgBadge) msgBadge.classList.toggle('hidden', isFb);
+      if (notifBadge) notifBadge.classList.toggle('hidden', isFb);
+      if (subtitleEl) subtitleEl.classList.toggle('hidden', isFb);
+
+      document.body.classList.toggle('fb-classic-mode', isFb);
+
+      try {
+        localStorage.setItem('duluconnect_platform_mode', currentPlatformMode);
+      } catch (e) {}
+
+      showToast(isFb ? 'Facebook মোড চালু হয়েছে (সব ফিচার সক্রিয়)' : 'DuluConnect মোড চালু হয়েছে (সব ফিচার সক্রিয়)');
+    }
+
+    (function restorePlatformMode() {
+      try {
+        const savedMode = localStorage.getItem('duluconnect_platform_mode');
+        if (savedMode === 'facebook' || savedMode === 'duluconnect') {
+          setTimeout(() => setPlatformMode(savedMode), 0);
+        }
+      } catch (e) {}
+    })();
+
   </script>
 
   <!-- Floating Scroll-to-Top Button -->
