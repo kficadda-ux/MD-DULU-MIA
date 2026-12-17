@@ -1068,24 +1068,30 @@
                 >
                   <span>🖼️</span>
                   <span>কভার ফটো</span>
-                  <input id="cover-photo-input" type="file" accept="image/*" onchange="handleCoverPhotoUpload(event)" class="hidden" />
+                  <input id="cover-photo-input-drawer" type="file" accept="image/*" onchange="handleCoverPhotoUpload(event)" class="hidden" />
                 </label>
               </div>
             </div>
             <div class="relative z-10 px-3 pb-3 -mt-6 flex items-end justify-between gap-2">
-              <button
-                type="button"
-                onclick="toggleMenuProfileEditor()"
-                class="flex items-end gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
-              >
-                <div id="menu-profile-avatar" class="w-16 h-16 rounded-full border-4 border-white bg-[#1877f2] text-white font-extrabold text-[16px] flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
-                  MR
-                </div>
-                <div class="min-w-0 pb-0.5">
+              <div class="flex items-end gap-2.5 min-w-0 flex-1">
+                <button
+                  type="button"
+                  title="প্রোফাইল ছবি পরিবর্তন করুন"
+                  onclick="document.getElementById('profile-photo-input').click()"
+                  class="relative w-16 h-16 rounded-full border-4 border-white bg-[#1877f2] text-white font-extrabold text-[16px] flex items-center justify-center overflow-hidden shrink-0 shadow-sm cursor-pointer group"
+                >
+                  <span id="menu-profile-avatar" class="w-full h-full flex items-center justify-center">MR</span>
+                  <span class="absolute inset-x-0 bottom-0 bg-black/60 text-white text-[9px] font-bold py-0.5 text-center">📷 ছবি</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="toggleMenuProfileEditor()"
+                  class="min-w-0 pb-0.5 text-left cursor-pointer"
+                >
                   <div id="menu-profile-name" class="top-profile-text text-[16px] font-extrabold text-[#050505] truncate leading-tight">Profile Style</div>
                   <div class="top-profile-subtext text-[12px] text-[#65676b] truncate">View your profile</div>
-                </div>
-              </button>
+                </button>
+              </div>
               <button
                 type="button"
                 onclick="toggleMenuProfileEditor()"
@@ -2403,18 +2409,23 @@ Restart your life`,
     }
 
     function handleProfilePhotoUpload(event) {
-      const file = event.target.files && event.target.files[0];
+      const file = event.target && event.target.files && event.target.files[0];
       if (!file) return;
       readFileAsDataUrl(file, (dataUrl) => {
-        if (!currentSession) currentSession = { name: 'Dulu Vai', contact: 'dulu@gmail.com', method: 'Session', city: 'লালমনিরহাট সদর', bio: '' };
+        if (!currentSession) {
+          currentSession = { name: 'Dulu Vai', contact: 'dulu@gmail.com', method: 'Session', city: 'লালমনিরহাট সদর', bio: '' };
+        }
         currentSession.avatarUrl = dataUrl;
         try {
           localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentSession));
           localStorage.setItem(getUserStorageKey('session'), JSON.stringify(currentSession));
         } catch (e) {}
         syncProfileAcrossApp();
-        publishAutoActivityPost(`${currentSession.name} নতুন প্রোফাইল পিকচার আপডেট করেছেন।`, dataUrl, 'photo');
-        event.target.value = ""; showToast('প্রোফাইল পিকচার আপডেট ও হোমপেজে পোস্ট হয়েছে');
+        try {
+          publishAutoActivityPost(`${currentSession.name} নতুন প্রোফাইল পিকচার আপডেট করেছেন।`, dataUrl, 'photo');
+        } catch (e) {}
+        if (event && event.target) event.target.value = "";
+        showToast('প্রোফাইল ছবি সফলভাবে আপডেট হয়েছে');
       });
     }
 
