@@ -731,37 +731,116 @@
       </main>
 
       <!-- =================================================================== -->
-      <!-- VIEW E: MESSENGER                                                   -->
+      <!-- VIEW E: MESSENGER (Facebook Messages Layout)                        -->
       <!-- =================================================================== -->
-      <main id="view-messages" class="hidden flex-1 p-3 space-y-3">
-        <section class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-3">
-          <h2 class="text-[16px] font-extrabold text-[#050505]">মেসেঞ্জার</h2>
-          <div id="chat-threads-list" class="space-y-2"></div>
-
-          <div id="active-chat-box" class="pt-3 border-t border-[#e4e6eb] space-y-2.5">
-            <div class="flex items-center justify-between">
-              <div id="chat-partner-title" class="text-[13.5px] font-extrabold text-[#050505]">sumonmia</div>
-              <span class="text-[11px] text-[#1e8e3e] font-bold">● অনলাইন</span>
-            </div>
-            <div id="chat-messages-log" class="bg-[#f0f2f5] rounded-xl p-3 max-h-48 overflow-y-auto space-y-2 text-[12.5px]"></div>
-            <div class="flex gap-2">
-              <input
-                id="chat-message-input"
-                type="text"
-                onkeydown="if(event.key==='Enter') sendChatMessage()"
-                placeholder="মেসেজ লিখুন..."
-                class="flex-1 rounded-full bg-[#f0f2f5] px-3.5 py-2 text-[13px] text-[#050505] focus:outline-none focus:ring-1 focus:ring-[#1877f2]"
-              />
-              <button
-                type="button"
-                onclick="sendChatMessage()"
-                class="px-4 py-2 rounded-full bg-[#1877f2] hover:bg-[#145dbf] text-white text-[12.5px] font-bold cursor-pointer"
-              >
-                পাঠান
-              </button>
-            </div>
+      <main id="view-messages" class="hidden flex-1 bg-white relative pb-16">
+        <!-- Top Messages Bar -->
+        <div class="px-3.5 py-2.5 flex items-center justify-between border-b border-[#f0f2f5]">
+          <div class="flex items-center gap-2.5">
+            <button
+              type="button"
+              onclick="switchPrimaryNav('home')"
+              class="text-[22px] font-bold text-[#050505] leading-none pr-1 cursor-pointer"
+              title="ফিরে যান"
+            >
+              ‹
+            </button>
+            <h2 class="text-[22px] font-black tracking-[-0.4px] text-[#050505]">Messages</h2>
           </div>
-        </section>
+
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              onclick="openPrivacyModal()"
+              title="Message settings"
+              class="relative w-8 h-8 rounded-full hover:bg-[#f0f2f5] flex items-center justify-center text-[#050505] text-[18px] cursor-pointer"
+            >
+              ⚙️
+              <span class=" -top-0.5 -right-0.5 absolute w-4 h-4 rounded-full bg-[#e41e3f] text-white text-[10px] font-bold flex items-center justify-center">1</span>
+            </button>
+            <button
+              type="button"
+              onclick="toggleMsgSearch()"
+              title="Search messages"
+              class="w-8 h-8 rounded-full hover:bg-[#f0f2f5] flex items-center justify-center text-[#050505] text-[18px] cursor-pointer"
+            >
+              🔍
+            </button>
+          </div>
+        </div>
+
+        <!-- Optional Message Search Input -->
+        <div id="msg-search-box" class="hidden px-3.5 py-2 bg-[#f7f8fa] border-b border-[#f0f2f5]">
+          <input
+            id="msg-filter-input"
+            type="search"
+            oninput="renderFbMessengerList()"
+            placeholder="Messages-এ নাম বা চ্যাট খুঁজুন..."
+            class="w-full rounded-full bg-[#f0f2f5] px-3.5 py-1.5 text-[12.5px] text-[#050505] focus:outline-none"
+          />
+        </div>
+
+        <!-- Active Friends / Notes Strip -->
+        <div class="px-3 py-3 border-b border-[#f0f2f5] flex gap-3 overflow-x-auto no-scrollbar">
+          <!-- You / Add status -->
+          <button
+            type="button"
+            onclick="openStoryModal()"
+            class="flex flex-col items-center w-16 shrink-0 cursor-pointer group"
+          >
+            <div class="relative mb-1">
+              <div class="px-2 py-1 rounded-xl bg-[#f0f2f5] border border-[#e4e6eb] text-[10.5px] font-semibold text-[#65676b] leading-tight shadow-2xs mb-1">
+                add status...
+              </div>
+            </div>
+            <div class="relative w-14 h-14 rounded-full bg-[#1877f2] text-white font-extrabold text-[15px] flex items-center justify-center overflow-hidden">
+              <span id="msg-you-avatar">DV</span>
+              <span class="w-3.5 h-3.5 rounded-full bg-[#31a24c] border-2 border-white absolute bottom-0.5 right-0.5"></span>
+            </div>
+            <span class="text-[11.5px] text-[#65676b] mt-1 truncate w-full text-center">You</span>
+          </button>
+
+          <!-- Online Contacts Strip -->
+          <div id="msg-active-strip" class="flex gap-3"></div>
+        </div>
+
+        <!-- Conversation Thread List -->
+        <div id="msg-threads-container" class="divide-y divide-[#f7f8fa]"></div>
+
+        <!-- Active Chat Drawer / Box -->
+        <div id="active-chat-box" class="mx-3 my-3 p-3 rounded-2xl bg-[#f7f8fa] border border-[#dadde1] space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div id="chat-partner-title" class="text-[13.5px] font-extrabold text-[#050505]">Rumi Islam</div>
+            <span class="text-[11px] text-[#31a24c] font-bold">● Active now</span>
+          </div>
+          <div id="chat-messages-log" class="bg-white rounded-xl border border-[#e4e6eb] p-2.5 max-h-40 overflow-y-auto space-y-2 text-[12.5px]"></div>
+          <div class="flex gap-2">
+            <input
+              id="chat-message-input"
+              type="text"
+              onkeydown="if(event.key==='Enter') sendChatMessage()"
+              placeholder="Write a message..."
+              class="flex-1 rounded-full bg-[#f0f2f5] px-3.5 py-2 text-[13px] text-[#050505] focus:outline-none focus:ring-1 focus:ring-[#1877f2]"
+            />
+            <button
+              type="button"
+              onclick="sendChatMessage()"
+              class="px-4 py-2 rounded-full bg-[#1877f2] hover:bg-[#145dbf] text-white text-[12.5px] font-bold cursor-pointer"
+            >
+              Send
+            </button>
+          </div>
+        </div>
+
+        <!-- Floating Blue '+' Compose Message Button -->
+        <button
+          type="button"
+          onclick="focusNewMessageInput()"
+          title="নতুন মেসেজ"
+          class="fixed bottom-16 right-6 z-30 w-12 h-12 rounded-full bg-[#1877f2] hover:bg-[#145dbf] text-white text-[24px] font-bold shadow-lg flex items-center justify-center cursor-pointer"
+        >
+          +
+        </button>
       </main>
 
       <!-- =================================================================== -->
@@ -2844,42 +2923,210 @@ Restart your life`,
       showToast('নতুন পণ্য যুক্ত হয়েছে');
     }
 
+    const fbActiveNotes = [
+      { name: 'Fatema', note: '', online: true, badge: '🎂' },
+      { name: 'Mst Ko...', fullName: 'Mst Kobita', note: '', online: true },
+      { name: 'MD', fullName: 'Maya Nahidul...', note: 'Maya Nahidul...', online: true },
+      { name: 'Md Le...', fullName: 'Md Lemon', note: '', online: true },
+      { name: 'Má Rūf', fullName: 'Má Rūf Khâń', note: '', online: true }
+    ];
+
+    const fbThreadsData = [
+      {
+        name: 'Rumi Islam',
+        preview: 'You: https://kficadda-ux.github.io/MD-...',
+        onlineDot: true,
+        statusType: 'mini-avatar'
+      },
+      {
+        name: 'অবুঝ মন',
+        preview: 'You: আপনার যেটা মনে হয়',
+        onlineDot: false,
+        statusType: 'ring-check'
+      },
+      {
+        name: 'Sonali Akter',
+        preview: 'You: আপনি',
+        timeTag: '1h',
+        onlineDot: false,
+        statusType: 'filled-check'
+      },
+      {
+        name: 'Má Rūf Khâń',
+        preview: 'তোর মার ছবি কই রে',
+        onlineDot: true,
+        statusType: 'none'
+      },
+      {
+        name: 'Rowson LifeStyle',
+        preview: 'Hi Maruf Rana, thanks for contacting us. If...',
+        onlineDot: false,
+        statusType: 'none'
+      },
+      {
+        name: 'Automas Technologies Ltd.',
+        preview: 'You sent an attachment.',
+        onlineDot: false,
+        statusType: 'mini-avatar'
+      },
+      {
+        name: 'S Ai F',
+        preview: '3 S deleted a message.',
+        onlineDot: false,
+        statusType: 'none'
+      },
+      {
+        name: 'মোঃদুলাল মিয়া',
+        preview: 'মোঃদুলাল missed your call.',
+        onlineDot: false,
+        statusType: 'none'
+      },
+      {
+        name: 'Jannat Akhter',
+        preview: '👍',
+        onlineDot: false,
+        statusType: 'none'
+      },
+      {
+        name: 'মোঃ বেলাল সরকার',
+        preview: 'You: https://kficadda-ux.github.io/MD-...',
+        onlineDot: false,
+        statusType: 'none'
+      }
+    ];
+
+    function toggleMsgSearch() {
+      const box = document.getElementById('msg-search-box');
+      if (!box) return;
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        document.getElementById('msg-filter-input').focus();
+      }
+    }
+
+    function focusNewMessageInput() {
+      const inp = document.getElementById('chat-message-input');
+      if (inp) {
+        inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        inp.focus();
+      }
+    }
+
+    function renderFbMessengerList() {
+      const stripEl = document.getElementById('msg-active-strip');
+      const threadsEl = document.getElementById('msg-threads-container');
+      if (!threadsEl) return;
+
+      const youAv = document.getElementById('msg-you-avatar');
+      if (youAv && currentSession) {
+        youAv.textContent = getInitials(currentSession.name);
+      }
+
+      if (stripEl) {
+        stripEl.innerHTML = fbActiveNotes
+          .map((item) => {
+            const targetName = item.fullName || item.name;
+            return `
+              <button
+                type="button"
+                onclick="selectChatPartner('${targetName.replace(/'/g, "'")}')"
+                class="flex flex-col items-center w-16 shrink-0 cursor-pointer"
+              >
+                <div class="h-6 flex items-end justify-center mb-1">
+                  ${item.note ? `<span class="px-1.5 py-0.5 rounded-lg bg-[#f0f2f5] text-[10px] font-semibold text-[#050505] truncate max-w-[64px]">${item.note}</span>` : ''}
+                </div>
+                <div class="relative w-14 h-14 rounded-full bg-gradient-to-br from-[#1877f2] to-[#0b3c78] text-white font-extrabold text-[14px] flex items-center justify-center">
+                  ${getInitials(targetName)}
+                  ${item.badge ? `<span class="-top-1 -right-1 absolute w-5 h-5 rounded-full bg-white text-[11px] flex items-center justify-center shadow-xs">${item.badge}</span>` : ''}
+                  ${item.online ? `<span class="w-3.5 h-3.5 rounded-full bg-[#31a24c] border-2 border-white absolute bottom-0.5 right-0.5"></span>` : ''}
+                </div>
+                <span class="text-[11.5px] text-[#050505] mt-1 truncate w-full text-center">${item.name}</span>
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      const q = ((document.getElementById('msg-filter-input') && document.getElementById('msg-filter-input').value) || '').trim().toLowerCase();
+      const dynamicPartners = Object.keys(chatMessages).filter(
+        (k) => !fbThreadsData.some((t) => t.name === k)
+      );
+      const allThreads = [
+        ...fbThreadsData,
+        ...dynamicPartners.map((k) => {
+          const arr = chatMessages[k] || [];
+          const last = arr[arr.length - 1];
+          return {
+            name: k,
+            preview: last ? (last.sender === 'me' ? `You: ${last.text}` : last.text) : 'চ্যাট শুরু করুন',
+            onlineDot: false,
+            statusType: 'filled-check'
+          };
+        })
+      ].filter((t) => !q || t.name.toLowerCase().includes(q) || t.preview.toLowerCase().includes(q));
+
+      threadsEl.innerHTML = allThreads
+        .map((t) => {
+          const isSelected = t.name === activeChatPartner;
+          let rightBadge = '';
+          if (t.statusType === 'mini-avatar') {
+            rightBadge = `<span class="w-4 h-4 rounded-full bg-[#1877f2] text-white text-[8px] font-bold flex items-center justify-center shrink-0">${getInitials(t.name)[0]}</span>`;
+          } else if (t.statusType === 'ring-check') {
+            rightBadge = `<span class="w-4 h-4 rounded-full border-2 border-[#1877f2] text-[#1877f2] text-[9px] font-black flex items-center justify-center shrink-0">✓</span>`;
+          } else if (t.statusType === 'filled-check') {
+            rightBadge = `<span class="w-4 h-4 rounded-full bg-[#1877f2] text-white text-[9px] font-black flex items-center justify-center shrink-0">✓</span>`;
+          }
+
+          return `
+            <button
+              type="button"
+              onclick="selectChatPartner('${t.name.replace(/'/g, "'")}')"
+              class="w-full px-3.5 py-2.5 flex items-center justify-between gap-3 text-left transition cursor-pointer ${
+                isSelected ? 'bg-[#e7f3ff]/65' : 'hover:bg-[#f7f8fa]'
+              }"
+            >
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-12 h-12 rounded-full bg-gradient-to-br from-[#1877f2] to-[#0b3c78] text-white font-extrabold text-[14px] flex items-center justify-center shrink-0">
+                  ${getInitials(t.name)}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-[14.5px] font-bold text-[#050505] truncate">${t.name}</div>
+                  <div class="flex items-center gap-1.5 text-[12px] text-[#65676b] truncate mt-0.5">
+                    ${t.onlineDot ? `<span class="w-2 h-2 rounded-full bg-[#31a24c] inline-block shrink-0"></span>` : ''}
+                    ${t.timeTag ? `<span class="text-[#31a24c] font-bold shrink-0">${t.timeTag}</span>` : ''}
+                    <span class="truncate">${t.preview}</span>
+                  </div>
+                </div>
+              </div>
+              ${rightBadge}
+            </button>
+          `;
+        })
+        .join('');
+    }
+
     function renderChatSection() {
-      const threadsEl = document.getElementById('chat-threads-list');
       const logEl = document.getElementById('chat-messages-log');
-      if (!threadsEl || !logEl) return;
+      renderFbMessengerList();
+      if (!logEl) return;
 
-      const partners = Object.keys(chatMessages);
-      threadsEl.innerHTML = partners
-        .map(
-          (p) => `
-          <button
-            type="button"
-            onclick="selectChatPartner('${p}')"
-            class="w-full p-2.5 rounded-xl text-left flex items-center justify-between cursor-pointer ${
-              p === activeChatPartner ? 'bg-[#e7f3ff] text-[#1877f2]' : 'bg-[#f0f2f5] text-[#050505]'
-            }"
-          >
-            <span class="text-[13px] font-bold">${p}</span>
-            <span class="text-[11px]">চ্যাট খুলুন</span>
-          </button>
-        `
-        )
-        .join('');
+      const titleEl = document.getElementById('chat-partner-title');
+      if (titleEl) titleEl.textContent = activeChatPartner;
 
-      document.getElementById('chat-partner-title').textContent = activeChatPartner;
       const msgs = chatMessages[activeChatPartner] || [];
-      logEl.innerHTML = msgs
-        .map(
-          (m) => `
-          <div class="${m.sender === 'me' ? 'text-right' : 'text-left'}">
-            <span class="inline-block px-3 py-1.5 rounded-2xl ${
-              m.sender === 'me' ? 'bg-[#1877f2] text-white' : 'bg-white text-[#050505] border border-[#dadde1]'
-            }">${m.text}</span>
-          </div>
-        `
-        )
-        .join('');
+      logEl.innerHTML = msgs.length
+        ? msgs
+            .map(
+              (m) => `
+              <div class="${m.sender === 'me' ? 'text-right' : 'text-left'}">
+                <span class="inline-block px-3 py-1.5 rounded-2xl ${
+                  m.sender === 'me' ? 'bg-[#1877f2] text-white' : 'bg-[#f0f2f5] text-[#050505]'
+                }">${m.text}</span>
+              </div>
+            `
+            )
+            .join('')
+        : `<div class="text-[12px] text-[#65676b] text-center py-2">${activeChatPartner}-এর সাথে চ্যাট শুরু করুন।</div>`;
     }
 
     function selectChatPartner(partner) {
