@@ -1229,9 +1229,14 @@
         </div>
       </div>
 
-      <button type="button" onclick="savePrivacySettings()" class="w-full py-2.5 rounded-xl bg-[#1877f2] hover:bg-[#145dbf] text-white text-[13.5px] font-bold cursor-pointer">
-        প্রাইভেসি সেটিংস সেভ করুন
-      </button>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="savePrivacySettings()" class="py-2.5 rounded-xl bg-[#1877f2] hover:bg-[#145dbf] text-white text-[13px] font-bold cursor-pointer">
+          সেটিংস সেভ করুন
+        </button>
+        <button type="button" onclick="exportWorkspaceBackup()" class="py-2.5 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#050505] text-[13px] font-bold cursor-pointer">
+          📥 ডেটা ব্যাকআপ
+        </button>
+      </div>
     </div>
   </div>
 
@@ -2355,7 +2360,7 @@ Restart your life`,
                 <span>💬 ${p.comments.length} কমেন্ট</span>
               </div>
 
-              <div class="grid grid-cols-4 gap-1 pt-1 border-t border-[#f0f2f5] text-[12px] font-bold">
+              <div class="grid grid-cols-5 gap-1 pt-1 border-t border-[#f0f2f5] text-[12px] font-bold">
                 <button
                   type="button"
                   onclick="togglePostLike(${p.id})"
@@ -2383,6 +2388,13 @@ Restart your life`,
                   class="py-1.5 rounded-lg hover:bg-[#f0f2f5] transition cursor-pointer ${p.saved ? 'text-[#1877f2]' : 'text-[#65676b]'}"
                 >
                   ${p.saved ? '🔖 সেভড' : '🔖 সেভ'}
+                </button>
+                <button
+                  type="button"
+                  onclick="copyPostLink(${p.id})"
+                  class="py-1.5 rounded-lg hover:bg-[#f0f2f5] text-[#65676b] transition cursor-pointer"
+                >
+                  🔗 লিংক
                 </button>
               </div>
 
@@ -3224,5 +3236,48 @@ Restart your life`,
       document.getElementById('main-app-shell').classList.add('hidden');
     })();
   </script>
+
+  <!-- Floating Scroll-to-Top Button -->
+  <button
+    type="button"
+    onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+    title="উপরে যান"
+    class="fixed bottom-5 right-5 z-40 w-10 h-10 rounded-full bg-[#1877f2] hover:bg-[#145dbf] text-white font-extrabold text-[15px] shadow-lg flex items-center justify-center cursor-pointer"
+  >
+    ↑
+  </button>
+
+  <script>
+    function copyPostLink(postId) {
+      const shareUrl = `${window.location.origin}${window.location.pathname}?post=${postId}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).catch(() => {});
+      }
+      recordActivity(`পোস্ট #${postId}-এর লিংক কপি করেছেন`);
+      showToast('পোস্ট লিংক কপি করা হয়েছে');
+    }
+
+    function exportWorkspaceBackup() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        session: currentSession,
+        posts,
+        stories,
+        friends: currentFriends,
+        listings,
+        activityLogs
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'duluconnect-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      recordActivity('ডেটা ব্যাকআপ (JSON) ডাউনলোড করেছেন');
+      showToast('ব্যাকআপ ফাইল ডাউনলোড হয়েছে');
+    }
+  </script>
+
 </body>
 </html>
