@@ -734,14 +734,6 @@
       <!-- VIEW E: MESSENGER                                                   -->
       <!-- =================================================================== -->
       <main id="view-messages" class="hidden flex-1 p-3 space-y-3">
-        <section class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <h2 class="text-[15px] font-extrabold text-[#050505]">📩 এসএমএস লিস্ট (SMS & Inbox)</h2>
-            <button type="button" onclick="sendQuickSmsAlert()" class="px-2.5 py-1 rounded-lg bg-[#e7f3ff] text-[#1877f2] text-[11px] font-bold cursor-pointer">+ নতুন SMS লগ</button>
-          </div>
-          <div id="sms-list-container" class="space-y-1.5"></div>
-        </section>
-
         <section class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-3">
           <h2 class="text-[16px] font-extrabold text-[#050505]">মেসেঞ্জার</h2>
           <div id="chat-threads-list" class="space-y-2"></div>
@@ -795,35 +787,6 @@
       <!-- VIEW G: MENU (Profile, Groups, Events, Memories, Saved, Settings)  -->
       <!-- =================================================================== -->
       <main id="view-menu" class="hidden flex-1 p-3 space-y-3">
-        <!-- FB Dashboard Profile Overview Card -->
-        <section id="fb-dashboard-profile-card" class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-[15px] font-extrabold text-[#050505]">📊 ড্যাশবোর্ড প্রোফাইল ও FB ওভারভিউ</h2>
-              <p class="text-[11px] text-[#65676b]">আপনার অ্যাকাউন্ট, পোস্ট, ফ্রেন্ড ও স্টোরির সারসংক্ষেপ</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-full bg-[#e7f3ff] text-[#1877f2] text-[11px] font-extrabold">FB Active</span>
-          </div>
-          <div class="grid grid-cols-4 gap-1.5 text-center">
-            <div class="rounded-xl bg-[#f0f2f5] p-2">
-              <div id="dash-stat-posts" class="text-[15px] font-black text-[#1877f2]">0</div>
-              <div class="text-[10.5px] font-bold text-[#65676b]">পোস্ট</div>
-            </div>
-            <div class="rounded-xl bg-[#f0f2f5] p-2">
-              <div id="dash-stat-friends" class="text-[15px] font-black text-[#1877f2]">3</div>
-              <div class="text-[10.5px] font-bold text-[#65676b]">ফ্রেন্ডস</div>
-            </div>
-            <div class="rounded-xl bg-[#f0f2f5] p-2">
-              <div id="dash-stat-stories" class="text-[15px] font-black text-[#1877f2]">3</div>
-              <div class="text-[10.5px] font-bold text-[#65676b]">স্টোরি</div>
-            </div>
-            <div class="rounded-xl bg-[#f0f2f5] p-2">
-              <div id="dash-stat-sms" class="text-[15px] font-black text-[#1877f2]">2</div>
-              <div class="text-[10.5px] font-bold text-[#65676b]">SMS চ্যাট</div>
-            </div>
-          </div>
-        </section>
-
         <!-- Profile Card with Cover + Avatar + Bio + Post Count -->
         <section class="bg-white rounded-xl border border-[#dadde1] overflow-hidden">
           <div id="menu-cover-banner" class="relative h-28 bg-gradient-to-r from-[#1877f2] to-[#0b3c78] px-3.5 py-2 flex justify-end items-start bg-cover bg-center">
@@ -1079,25 +1042,19 @@
 
   <!-- 2. Story Modal -->
   <div id="story-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-    <div class="w-full max-w-[390px] bg-white rounded-2xl border border-[#dadde1] p-4 space-y-3">
+    <div class="w-full max-w-[380px] bg-white rounded-2xl border border-[#dadde1] p-4 space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="text-[15px] font-extrabold text-[#050505]">📖 নতুন স্টোরি দিন (FB Story)</h3>
+        <h3 class="text-[15px] font-extrabold text-[#050505]">নতুন স্টোরি দিন</h3>
         <button type="button" onclick="closeStoryModal()" class="w-8 h-8 rounded-full bg-[#f0f2f5] font-bold cursor-pointer">✕</button>
       </div>
       <input id="story-title-input" type="text" placeholder="স্টোরির শিরোনাম (যেমন: লালমনিরহাট সদর)" class="w-full rounded-xl border border-[#ccd0d5] px-3 py-2 text-[13.5px]" />
       <textarea id="story-text-input" rows="2" placeholder="স্টোরির লেখা লিখুন..." class="w-full rounded-xl border border-[#ccd0d5] p-3 text-[13.5px]"></textarea>
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <span class="text-[11px] font-bold text-[#65676b]">থিম:</span>
-        <button type="button" onclick="setStoryTheme('from-[#1877f2] to-[#0b3c78]')" class="px-2 py-1 rounded-lg bg-[#1877f2] text-white text-[11px] font-bold cursor-pointer">FB ব্লু</button>
-        <button type="button" onclick="setStoryTheme('from-[#e41e3f] to-[#9b1128]')" class="px-2 py-1 rounded-lg bg-[#e41e3f] text-white text-[11px] font-bold cursor-pointer">রেড লাইভ</button>
-        <button type="button" onclick="setStoryTheme('from-[#1e8e3e] to-[#0f5132]')" class="px-2 py-1 rounded-lg bg-[#1e8e3e] text-white text-[11px] font-bold cursor-pointer">গ্রিন নেচার</button>
-      </div>
       <label class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[12px] font-bold text-[#050505] cursor-pointer">
         <span>🖼️ স্টোরিতে ছবি দিন</span>
         <input id="story-image-input" type="file" accept="image/*" onchange="handleStoryImageChange(event)" class="hidden" />
       </label>
       <img id="story-img-preview" src="" alt="Story preview" class="hidden w-full h-28 object-cover rounded-xl border border-[#dadde1]" />
-      <button type="button" onclick="publishStory()" class="w-full py-2.5 rounded-xl bg-[#1877f2] hover:bg-[#145dbf] text-white text-[13.5px] font-bold cursor-pointer">
+      <button type="button" onclick="publishStory()" class="w-full py-2.5 rounded-xl bg-[#1877f2] text-white text-[13.5px] font-bold cursor-pointer">
         স্টোরি শেয়ার করুন
       </button>
     </div>
@@ -1731,6 +1688,19 @@ Restart your life`,
 
     function loadUserWorkspaceState() {
       try {
+        const savedFriends = localStorage.getItem(getUserStorageKey('friends'));
+        if (savedFriends) {
+          const parsedF = JSON.parse(savedFriends);
+          if (Array.isArray(parsedF)) currentFriends = parsedF;
+        }
+        const savedReq = localStorage.getItem(getUserStorageKey('friendRequests'));
+        if (savedReq) {
+          const parsedR = JSON.parse(savedReq);
+          if (Array.isArray(parsedR)) {
+            friendRequests.length = 0;
+            parsedR.forEach((item) => friendRequests.push(item));
+          }
+        }
         const savedPosts = localStorage.getItem(getUserStorageKey('posts'));
         if (savedPosts) {
           const parsed = JSON.parse(savedPosts);
@@ -1765,6 +1735,8 @@ Restart your life`,
     function saveUserWorkspaceState() {
       try {
         localStorage.setItem(getUserStorageKey('posts'), JSON.stringify(posts));
+        localStorage.setItem(getUserStorageKey('friends'), JSON.stringify(currentFriends));
+        localStorage.setItem(getUserStorageKey('friendRequests'), JSON.stringify(friendRequests));
         localStorage.setItem(getUserStorageKey('stories'), JSON.stringify(stories));
         localStorage.setItem('duluconnect_global_stories_v2', JSON.stringify(stories));
         if (currentSession) {
@@ -2554,7 +2526,8 @@ Restart your life`,
     function respondRequest(id, accepted) {
       const idx = friendRequests.findIndex((r) => String(r.id) === String(id));
       if (idx === -1) {
-        showToast('রিকোয়েস্ট পাওয়া যায়নি');
+        showToast('রিকোয়েস্টটি ইতিমধ্যে প্রসেস হয়েছে');
+        renderFriendsSection();
         return;
       }
       const reqItem = friendRequests[idx];
@@ -2562,20 +2535,30 @@ Restart your life`,
       if (accepted) {
         const alreadyFriend = currentFriends.some((f) => f.name === reqItem.name);
         if (!alreadyFriend) {
-          currentFriends.unshift({ id: 'f-' + Date.now(), name: reqItem.name, city: reqItem.location || 'লালমনিরহাট সদর' });
+          currentFriends.unshift({
+            id: 'f-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+            name: reqItem.name,
+            city: reqItem.location || 'লালমনিরহাট সদর'
+          });
         }
         if (!chatMessages[reqItem.name]) {
-          chatMessages[reqItem.name] = [{ sender: reqItem.name, text: 'হ্যালো! ফ্রেন্ড রিকোয়েস্ট কনফার্ম করার জন্য ধন্যবাদ।' }];
+          chatMessages[reqItem.name] = [
+            { sender: reqItem.name, text: 'হ্যালো! ফ্রেন্ড রিকোয়েস্ট একসেপ্ট করার জন্য ধন্যবাদ।' }
+          ];
         }
-        saveUserWorkspaceState();
-        recordActivity(`${reqItem.name}-এর ফ্রেন্ড রিকোয়েস্ট কনফার্ম করেছেন`);
-        showToast(`✅ ${reqItem.name} ফ্রেন্ড তালিকায় যুক্ত হয়েছেন`);
+        if (typeof recordActivity === 'function') {
+          recordActivity(`${reqItem.name}-এর ফ্রেন্ড রিকোয়েস্ট কনফার্ম করেছেন`);
+        }
+        showToast(`${reqItem.name} ফ্রেন্ড তালিকায় যুক্ত হয়েছেন`);
       } else {
-        saveUserWorkspaceState();
-        recordActivity(`${reqItem.name}-এর ফ্রেন্ড রিকোয়েস্ট বাতিল করেছেন`);
+        if (typeof recordActivity === 'function') {
+          recordActivity(`${reqItem.name}-এর ফ্রেন্ড রিকোয়েস্ট বাদ দিয়েছেন`);
+        }
         showToast(`${reqItem.name}-এর রিকোয়েস্ট বাতিল হয়েছে`);
       }
+      saveUserWorkspaceState();
       renderFriendsSection();
+      renderProfileTimeline();
       renderChatSection();
     }
 
@@ -3334,111 +3317,6 @@ Restart your life`,
       recordActivity('ডেটা ব্যাকআপ (JSON) ডাউনলোড করেছেন');
       showToast('ব্যাকআপ ফাইল ডাউনলোড হয়েছে');
     }
-  </script>
-
-
-  <script>
-    let selectedStoryGradient = 'from-[#1877f2] to-[#0b3c78]';
-    let smsInboxList = [
-      { id: 'sms1', sender: '+88017XXXXXXXX', body: 'DuluConnect OTP ও অ্যাকাউন্ট অ্যালার্ট সক্রিয় রয়েছে।', time: 'আজ' },
-      { id: 'sms2', sender: 'DuluConnect FB', body: 'আপনার প্রোফাইল ও ফ্রেন্ড লিস্ট আপডেট প্রস্তুত।', time: 'এইমাত্র' }
-    ];
-
-    function setStoryTheme(grad) {
-      selectedStoryGradient = grad;
-      showToast('স্টোরি থিম সিলেক্ট করা হয়েছে');
-    }
-
-    function renderSmsList() {
-      const el = document.getElementById('sms-list-container');
-      if (!el) return;
-      el.innerHTML = smsInboxList.map(s => `
-        <div class="p-2.5 rounded-xl bg-[#f0f2f5] flex items-start justify-between gap-2 text-[12px]">
-          <div class="min-w-0">
-            <div class="font-extrabold text-[#050505] truncate">${s.sender}</div>
-            <div class="text-[#65676b] leading-snug">${s.body}</div>
-          </div>
-          <span class="text-[10.5px] font-bold text-[#1877f2] shrink-0">${s.time}</span>
-        </div>
-      `).join('');
-    }
-
-    function sendQuickSmsAlert() {
-      const target = (currentSession && currentSession.contact) ? currentSession.contact : 'Dulu Vai';
-      smsInboxList.unshift({
-        id: 'sms-' + Date.now(),
-        sender: target,
-        body: 'নতুন SMS অ্যালার্ট ও বার্তা তালিকা আপডেট করা হয়েছে।',
-        time: 'এইমাত্র'
-      });
-      renderSmsList();
-      updateDashboardProfileStats();
-      showToast('নতুন SMS লিস্টে যুক্ত হয়েছে');
-    }
-
-    function updateDashboardProfileStats() {
-      const pEl = document.getElementById('dash-stat-posts');
-      const fEl = document.getElementById('dash-stat-friends');
-      const sEl = document.getElementById('dash-stat-stories');
-      const mEl = document.getElementById('dash-stat-sms');
-      if (pEl) pEl.textContent = String(posts.length);
-      if (fEl) fEl.textContent = String(currentFriends.length);
-      if (sEl) sEl.textContent = String(stories.length);
-      if (mEl) mEl.textContent = String(smsInboxList.length);
-    }
-
-    // Hook into existing render routines automatically
-    const _origRenderFeed = renderFeed;
-    renderFeed = function() {
-      _origRenderFeed();
-      updateDashboardProfileStats();
-    };
-
-    const _origRenderFriendsSection = renderFriendsSection;
-    renderFriendsSection = function() {
-      _origRenderFriendsSection();
-      updateDashboardProfileStats();
-    };
-
-    const _origRenderStories = renderStories;
-    renderStories = function() {
-      _origRenderStories();
-      updateDashboardProfileStats();
-    };
-
-    const _origPublishStory = publishStory;
-    publishStory = function() {
-      const title = document.getElementById('story-title-input').value.trim();
-      const body = document.getElementById('story-text-input').value.trim();
-      if (!title && !body && !storyUploadedImage) {
-        showToast('স্টোরির শিরোনাম, লেখা বা ছবি দিন');
-        return;
-      }
-      stories.unshift({
-        id: Date.now(),
-        badge: 'NEW',
-        title: title || body || 'নতুন স্টোরি',
-        body: body || title || '',
-        author: currentSession ? currentSession.name : 'DuluConnect',
-        imageUrl: storyUploadedImage || '',
-        gradient: selectedStoryGradient || 'from-[#1877f2] to-[#0b3c78]'
-      });
-      storyUploadedImage = '';
-      document.getElementById('story-title-input').value = '';
-      document.getElementById('story-text-input').value = '';
-      const sInput = document.getElementById('story-image-input');
-      if (sInput) sInput.value = '';
-      const sPrev = document.getElementById('story-img-preview');
-      if (sPrev) { sPrev.src = ''; sPrev.classList.add('hidden'); }
-      closeStoryModal();
-      saveUserWorkspaceState();
-      renderStories();
-      recordActivity('নতুন FB স্টোরি প্রকাশ করেছেন');
-      showToast('✅ নতুন স্টোরি প্রকাশিত হয়েছে');
-    };
-
-    renderSmsList();
-    updateDashboardProfileStats();
   </script>
 
 </body>
