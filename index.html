@@ -924,30 +924,121 @@
           </div>
         </section>
 
-        <!-- Settings & Logout -->
-        <section class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-2">
+        <!-- Facebook-style Settings & privacy accordion -->
+        <section id="fb-settings-privacy-card" class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-2">
           <button
             type="button"
-            onclick="toggleDarkMode()"
-            id="dark-mode-toggle-btn"
-            class="w-full py-2.5 px-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-left text-[13px] font-bold text-[#050505] cursor-pointer"
+            onclick="toggleFbSettingsAccordion()"
+            class="w-full py-1.5 flex items-center justify-between text-left cursor-pointer"
           >
-            🌙 ডার্ক মোড চালু করুন
+            <span class="text-[14.5px] font-extrabold text-[#050505]">⚙️ Settings &amp; privacy</span>
+            <span id="fb-sp-chevron" class="text-[13px] font-extrabold text-[#65676b]">⌃</span>
           </button>
-          <button
-            type="button"
-            onclick="openPrivacyModal()"
-            class="w-full py-2.5 px-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-left text-[13px] font-bold text-[#050505] cursor-pointer"
-          >
-            🔒 প্রাইভেসি ও অ্যাকাউন্ট সেটিংস
-          </button>
-          <button
-            type="button"
-            onclick="handleLogout()"
-            class="w-full py-2.5 px-3 rounded-xl bg-[#fce8e6] hover:bg-[#fad2cf] text-center text-[13px] font-bold text-[#d93025] cursor-pointer"
-          >
-            লগআউট করুন
-          </button>
+
+          <div id="fb-sp-body" class="space-y-2 pt-1">
+            <button
+              type="button"
+              onclick="openPrivacyModal()"
+              class="w-full py-2.5 px-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] flex items-center justify-between text-left text-[13px] font-bold text-[#050505] cursor-pointer"
+            >
+              <span>👤 Settings (প্রোফাইল ও প্রাইভেসি)</span>
+              <span class="text-[11px] text-[#1877f2]">খুলুন ›</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="openOrdersPaymentsModal()"
+              class="w-full py-2.5 px-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] flex items-center justify-between text-left text-[13px] font-bold text-[#050505] cursor-pointer"
+            >
+              <span>💳 Orders and payments</span>
+              <span id="orders-count-badge" class="text-[11px] text-[#65676b]">২টি</span>
+            </button>
+
+            <div class="w-full py-2 px-3 rounded-xl bg-[#f0f2f5] flex items-center justify-between text-[13px] font-bold text-[#050505]">
+              <span>🌙 Dark mode</span>
+              <button
+                id="fb-dark-switch-btn"
+                type="button"
+                role="switch"
+                aria-checked="false"
+                onclick="toggleDarkMode()"
+                class="w-11 h-6 rounded-full bg-[#bcc0c4] p-0.5 transition flex items-center cursor-pointer"
+              >
+                <span id="fb-dark-switch-knob" class="w-5 h-5 rounded-full bg-white shadow-xs transition-transform"></span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onclick="toggleAppLanguage()"
+              id="fb-language-btn"
+              class="w-full py-2.5 px-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] flex items-center justify-between text-left text-[13px] font-bold text-[#050505] cursor-pointer"
+            >
+              <span>Aa Language</span>
+              <span id="fb-language-label" class="text-[11.5px] text-[#1877f2]">বাংলা (BN)</span>
+            </button>
+
+            <div class="w-full py-2 px-3 rounded-xl bg-[#f0f2f5] flex items-center justify-between text-[13px] font-bold text-[#050505]">
+              <span>⇅ Data saver</span>
+              <button
+                id="fb-datasaver-switch-btn"
+                type="button"
+                role="switch"
+                aria-checked="false"
+                onclick="toggleDataSaver()"
+                class="w-11 h-6 rounded-full bg-[#bcc0c4] p-0.5 transition flex items-center cursor-pointer"
+              >
+                <span id="fb-datasaver-switch-knob" class="w-5 h-5 rounded-full bg-white shadow-xs transition-transform"></span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onclick="clearAppCacheSpace()"
+              class="w-full py-2.5 px-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] flex items-center justify-between text-left text-[13px] font-bold text-[#050505] cursor-pointer"
+            >
+              <span>🧹 Clear space</span>
+              <span class="text-[11px] text-[#65676b]">ক্যাশ পরিষ্কার</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="toggleEarlyAccess()"
+              class="w-full py-2.5 px-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] flex items-center justify-between text-left text-[13px] font-bold text-[#050505] cursor-pointer"
+            >
+              <span>🧪 Early access</span>
+              <span id="fb-early-access-badge" class="text-[11px] font-bold text-[#65676b]">অফ</span>
+            </button>
+
+            <div class="pt-1 border-t border-[#e4e6eb] space-y-1.5">
+              <button
+                type="button"
+                onclick="openHelpSupportModal()"
+                class="w-full py-2.5 px-3 rounded-xl hover:bg-[#f0f2f5] flex items-center justify-between text-left text-[13px] font-bold text-[#050505] cursor-pointer"
+              >
+                <span>❓ Help &amp; support</span>
+                <span class="text-[12px] text-[#65676b]">⌄</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="handleLogout()"
+                class="w-full py-2.5 px-3 rounded-xl hover:bg-[#f0f2f5] flex items-center gap-2.5 text-left text-[13px] font-bold text-[#050505] cursor-pointer"
+              >
+                <span>👤+</span>
+                <span>Add account</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="handleLogout()"
+                class="w-full py-2.5 px-3 rounded-xl bg-[#fce8e6] hover:bg-[#fad2cf] flex items-center justify-center gap-2 text-[13px] font-bold text-[#d93025] cursor-pointer"
+              >
+                <span>⇥</span>
+                <span>Log out</span>
+              </button>
+            </div>
+          </div>
         </section>
       </main>
     </div>
@@ -1299,6 +1390,54 @@
         <button type="button" onclick="closeActivityLogModal()" class="w-8 h-8 rounded-full bg-[#f0f2f5] font-bold cursor-pointer">✕</button>
       </div>
       <div id="activity-log-content" class="space-y-2 text-[12.5px]"></div>
+    </div>
+  </div>
+
+
+  <!-- 12. Orders and Payments Modal -->
+  <div id="orders-payments-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-[400px] bg-white rounded-2xl border border-[#dadde1] p-4 space-y-3">
+      <div class="flex items-center justify-between border-b border-[#f0f2f5] pb-2">
+        <h3 class="text-[15px] font-extrabold text-[#050505]">💳 Orders and payments</h3>
+        <button type="button" onclick="closeOrdersPaymentsModal()" class="w-8 h-8 rounded-full bg-[#f0f2f5] font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-2 text-[12.5px]">
+        <div class="p-3 rounded-xl bg-[#f0f2f5] flex items-center justify-between">
+          <div>
+            <div class="font-bold text-[#050505]">DuluConnect Star Boost</div>
+            <div class="text-[11px] text-[#65676b]">লালমনিরহাট সদর • সম্পন্ন হয়েছে</div>
+          </div>
+          <span class="font-extrabold text-[#1877f2]">৳৯৯</span>
+        </div>
+        <div class="p-3 rounded-xl bg-[#f0f2f5] flex items-center justify-between">
+          <div>
+            <div class="font-bold text-[#050505]">মার্কেটপ্লেস বুস্ট লিস্টিং</div>
+            <div class="text-[11px] text-[#65676b]">আদিতমারী • সক্রিয়</div>
+          </div>
+          <span class="font-extrabold text-[#1877f2]">৳১৪৯</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 13. Help & Support Modal -->
+  <div id="help-support-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-[400px] bg-white rounded-2xl border border-[#dadde1] p-4 space-y-3">
+      <div class="flex items-center justify-between border-b border-[#f0f2f5] pb-2">
+        <h3 class="text-[15px] font-extrabold text-[#050505]">❓ Help &amp; support</h3>
+        <button type="button" onclick="closeHelpSupportModal()" class="w-8 h-8 rounded-full bg-[#f0f2f5] font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-2 text-[12.5px]">
+        <button type="button" onclick="closeHelpSupportModal(); openPrivacyModal();" class="w-full p-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-left font-bold text-[#050505] cursor-pointer">
+          🛡️ Support Inbox ও প্রাইভেসি চেক
+        </button>
+        <button type="button" onclick="closeHelpSupportModal(); showToast('রিপোর্ট পাঠানো হয়েছে। ধন্যবাদ!');" class="w-full p-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-left font-bold text-[#050505] cursor-pointer">
+          ⚠️ Report a problem
+        </button>
+        <div class="p-3 rounded-xl bg-[#e7f3ff] text-[#0b3c78] text-[12px]">
+          DuluConnect v2.6 • লালমনিরহাট কমিউনিটি সাপোর্ট
+        </div>
+      </div>
     </div>
   </div>
 
@@ -3137,24 +3276,99 @@ Restart your life`,
       { key: 'angry', emoji: '😡', label: 'অ্যাংরি' }
     ];
 
+    function syncDarkSwitchUI(isDark) {
+      const swBtn = document.getElementById('fb-dark-switch-btn');
+      const swKnob = document.getElementById('fb-dark-switch-knob');
+      if (swBtn) {
+        swBtn.setAttribute('aria-checked', isDark ? 'true' : 'false');
+        swBtn.className = isDark
+          ? 'w-11 h-6 rounded-full bg-[#1877f2] p-0.5 transition flex items-center cursor-pointer'
+          : 'w-11 h-6 rounded-full bg-[#bcc0c4] p-0.5 transition flex items-center cursor-pointer';
+      }
+      if (swKnob) {
+        swKnob.style.transform = isDark ? 'translateX(20px)' : 'translateX(0px)';
+      }
+    }
+
     function toggleDarkMode() {
       const isDark = document.body.classList.toggle('dark-mode');
       try {
         localStorage.setItem('duluconnect_dark_mode', isDark ? '1' : '0');
       } catch (e) {}
-      const btn = document.getElementById('dark-mode-toggle-btn');
-      if (btn) {
-        btn.textContent = isDark ? '☀️ লাইট মোডে ফিরুন' : '🌙 ডার্ক মোড চালু করুন';
+      syncDarkSwitchUI(isDark);
+      showToast(isDark ? 'Dark mode চালু হয়েছে' : 'Dark mode বন্ধ হয়েছে');
+    }
+
+    let fbSettingsOpen = true;
+    let dataSaverEnabled = false;
+    let earlyAccessEnabled = false;
+    let currentLangBn = true;
+
+    function toggleFbSettingsAccordion() {
+      fbSettingsOpen = !fbSettingsOpen;
+      const body = document.getElementById('fb-sp-body');
+      const chev = document.getElementById('fb-sp-chevron');
+      if (body) body.classList.toggle('hidden', !fbSettingsOpen);
+      if (chev) chev.textContent = fbSettingsOpen ? '⌃' : '⌄';
+    }
+
+    function toggleDataSaver() {
+      dataSaverEnabled = !dataSaverEnabled;
+      const swBtn = document.getElementById('fb-datasaver-switch-btn');
+      const swKnob = document.getElementById('fb-datasaver-switch-knob');
+      if (swBtn) {
+        swBtn.setAttribute('aria-checked', dataSaverEnabled ? 'true' : 'false');
+        swBtn.className = dataSaverEnabled
+          ? 'w-11 h-6 rounded-full bg-[#1877f2] p-0.5 transition flex items-center cursor-pointer'
+          : 'w-11 h-6 rounded-full bg-[#bcc0c4] p-0.5 transition flex items-center cursor-pointer';
       }
-      showToast(isDark ? 'ডার্ক মোড চালু হয়েছে' : 'লাইট মোড চালু হয়েছে');
+      if (swKnob) {
+        swKnob.style.transform = dataSaverEnabled ? 'translateX(20px)' : 'translateX(0px)';
+      }
+      showToast(dataSaverEnabled ? 'Data saver চালু হয়েছে' : 'Data saver বন্ধ হয়েছে');
+    }
+
+    function toggleAppLanguage() {
+      currentLangBn = !currentLangBn;
+      const lbl = document.getElementById('fb-language-label');
+      if (lbl) lbl.textContent = currentLangBn ? 'বাংলা (BN)' : 'English (EN)';
+      showToast(currentLangBn ? 'ভাষা বাংলায় সেট করা হয়েছে' : 'Language switched to English');
+    }
+
+    function clearAppCacheSpace() {
+      activityLogs = ['ক্যাশ ও টেম্পোরারি ডেটা পরিষ্কার করা হয়েছে'];
+      renderFeed();
+      showToast('Clear space সম্পন্ন হয়েছে');
+    }
+
+    function toggleEarlyAccess() {
+      earlyAccessEnabled = !earlyAccessEnabled;
+      const badge = document.getElementById('fb-early-access-badge');
+      if (badge) {
+        badge.textContent = earlyAccessEnabled ? 'চালু (Beta)' : 'অফ';
+        badge.className = earlyAccessEnabled ? 'text-[11px] font-extrabold text-[#1877f2]' : 'text-[11px] font-bold text-[#65676b]';
+      }
+      showToast(earlyAccessEnabled ? 'Early access বিটা ফিচার চালু হয়েছে' : 'Early access বন্ধ করা হয়েছে');
+    }
+
+    function openOrdersPaymentsModal() {
+      document.getElementById('orders-payments-modal').classList.remove('hidden');
+    }
+    function closeOrdersPaymentsModal() {
+      document.getElementById('orders-payments-modal').classList.add('hidden');
+    }
+    function openHelpSupportModal() {
+      document.getElementById('help-support-modal').classList.remove('hidden');
+    }
+    function closeHelpSupportModal() {
+      document.getElementById('help-support-modal').classList.add('hidden');
     }
 
     function applySavedTheme() {
       try {
         if (localStorage.getItem('duluconnect_dark_mode') === '1') {
           document.body.classList.add('dark-mode');
-          const btn = document.getElementById('dark-mode-toggle-btn');
-          if (btn) btn.textContent = '☀️ লাইট মোডে ফিরুন';
+          syncDarkSwitchUI(true);
         }
       } catch (e) {}
     }
