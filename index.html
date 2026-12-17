@@ -1180,6 +1180,39 @@
             </button>
           </div>
 
+          
+          <!-- Direct Profile Cover & Photo Upload Box -->
+          <div id="direct-profile-media-card" class="bg-white rounded-xl border border-[#dadde1] overflow-hidden shadow-2xs">
+            <div class="relative h-28 bg-gradient-to-r from-[#1877f2] to-[#0b3c78] flex items-end justify-between p-2.5">
+              <img id="direct-cover-preview" src="" alt="Cover" class="hidden absolute inset-0 w-full h-full object-cover" />
+              <div class="relative z-10 flex items-center gap-2.5">
+                <div class="relative w-16 h-16 rounded-full border-2 border-white bg-[#1877f2] text-white font-black text-[18px] flex items-center justify-center overflow-hidden shadow-md">
+                  <span id="direct-avatar-inner">DV</span>
+                </div>
+                <div class="text-white drop-shadow-xs">
+                  <div id="direct-profile-name-label" class="text-[14px] font-extrabold leading-tight">Dulu Vai</div>
+                  <div class="text-[11px] text-white/90">প্রোফাইল ও কভার ছবি</div>
+                </div>
+              </div>
+              <div class="relative z-10 flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onclick="document.getElementById('profile-photo-input').click()"
+                  class="px-2.5 py-1.5 rounded-lg bg-white text-[#050505] hover:bg-[#f0f2f5] text-[11px] font-bold shadow-xs cursor-pointer"
+                >
+                  📷 প্রোফাইল ছবি
+                </button>
+                <button
+                  type="button"
+                  onclick="document.getElementById('cover-photo-input').click()"
+                  class="px-2.5 py-1.5 rounded-lg bg-[#1877f2] text-white hover:bg-[#145dbf] text-[11px] font-bold shadow-xs cursor-pointer"
+                >
+                  🖼️ কভার ফটো
+                </button>
+              </div>
+            </div>
+          </div>
+
           <!-- Collapsible Profile & Timeline Drawer (opens when tapping profile card) -->
           <div id="menu-profile-drawer" class="hidden bg-white rounded-xl border border-[#dadde1] p-3 space-y-3">
             <div class="relative h-24 rounded-xl bg-gradient-to-r from-[#1877f2] to-[#0b3c78] overflow-hidden p-2 flex justify-end items-start">
@@ -2397,7 +2430,7 @@ Restart your life`,
         } catch (e) {}
         syncProfileAcrossApp();
         publishAutoActivityPost(`${currentSession.name} নতুন প্রোফাইল পিকচার আপডেট করেছেন।`, dataUrl, 'photo');
-        showToast('প্রোফাইল পিকচার আপডেট ও হোমপেজে পোস্ট হয়েছে');
+        event.target.value = ""; showToast('প্রোফাইল পিকচার আপডেট ও হোমপেজে পোস্ট হয়েছে');
       });
     }
 
@@ -2413,7 +2446,7 @@ Restart your life`,
         } catch (e) {}
         syncProfileAcrossApp();
         publishAutoActivityPost(`${currentSession.name} নতুন কভার ফটো আপডেট করেছেন।`, dataUrl, 'photo');
-        showToast('কভার ফটো আপডেট ও হোমপেজে পোস্ট হয়েছে');
+        event.target.value = ""; showToast('কভার ফটো আপডেট ও হোমপেজে পোস্ট হয়েছে');
       });
     }
 
@@ -2500,6 +2533,28 @@ Restart your life`,
       document.getElementById('menu-profile-contact').textContent = currentSession.contact;
       document.getElementById('menu-profile-bio').textContent = currentSession.bio || `${currentSession.city} • DuluConnect সদস্য`;
       const privLabel = (currentSession.privacySettings && currentSession.privacySettings.defaultPost) || 'পাবলিক'; document.getElementById('menu-profile-meta').textContent = `${currentSession.city} • ${currentSession.method} • পোস্ট প্রাইভেসি: ${privLabel}`;
+
+      const directName = document.getElementById('direct-profile-name-label');
+      if (directName) directName.textContent = currentSession.name || 'Dulu Vai';
+      const directAv = document.getElementById('direct-avatar-inner');
+      if (directAv) {
+        if (currentSession.avatarUrl) {
+          directAv.innerHTML = `<img src="${currentSession.avatarUrl}" alt="Profile" class="w-full h-full object-cover" />`;
+        } else {
+          directAv.textContent = getInitials(currentSession.name);
+        }
+      }
+      const directCov = document.getElementById('direct-cover-preview');
+      if (directCov) {
+        if (currentSession.coverUrl) {
+          directCov.src = currentSession.coverUrl;
+          directCov.classList.remove('hidden');
+        } else {
+          directCov.src = '';
+          directCov.classList.add('hidden');
+        }
+      }
+
       renderProfileTimeline();
     }
 
