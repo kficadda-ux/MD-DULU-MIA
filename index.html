@@ -525,24 +525,7 @@
               💬
               <span id="msg-badge" class="-top-0.5 -right-0.5 absolute w-4 h-4 rounded-full bg-[#e41e3f] text-white text-[9.5px] font-bold flex items-center justify-center">2</span>
             </button>
-            <button
-              type="button"
-              onclick="switchPrimaryNav('notifications')"
-              title="নোটিফিকেশন"
-              class="relative w-9 h-9 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-[15px] flex items-center justify-center cursor-pointer"
-            >
-              🔔
-              <span id="notif-badge" class="-top-0.5 -right-0.5 absolute w-4 h-4 rounded-full bg-[#e41e3f] text-white text-[9.5px] font-bold flex items-center justify-center">3</span>
-            </button>
-            <button
-              id="top-header-menu-btn"
-              type="button"
-              onclick="openTopMenuModal()"
-              title="মেনু ও প্রোফাইল"
-              class="w-9 h-9 rounded-full bg-[#1877f2] hover:bg-[#145dbf] text-white font-bold text-[17px] flex items-center justify-center cursor-pointer shadow-2xs"
-            >
-              ☰
-            </button>
+
             <button
               type="button"
               onclick="handleLogout()"
@@ -565,8 +548,8 @@
           />
         </div>
 
-        <!-- Primary Navigation Bar -->
-        <nav class="grid grid-cols-6 gap-0.5 mt-2 border-t border-[#f0f2f5] pt-1 text-[11px] font-bold">
+        <!-- Primary Navigation Bar (অ্যালার্ট & মেনু removed from bottom nav) -->
+        <nav class="grid grid-cols-4 gap-0.5 mt-2 border-t border-[#f0f2f5] pt-1 text-[11px] font-bold">
           <button
             id="nav-home"
             type="button"
@@ -603,26 +586,32 @@
             <span>🛍️</span>
             <span class="mt-0.5">শপ</span>
           </button>
-          <button
-            id="nav-notifications"
-            type="button"
-            onclick="switchPrimaryNav('notifications')"
-            class="py-1.5 flex flex-col items-center justify-center text-[#65676b] hover:text-[#050505] cursor-pointer"
-          >
-            <span>🔔</span>
-            <span class="mt-0.5">অ্যালার্ট</span>
-          </button>
-          <button
-            id="nav-menu"
-            type="button"
-            onclick="switchPrimaryNav('menu')"
-            class="py-1.5 flex flex-col items-center justify-center text-[#65676b] hover:text-[#050505] cursor-pointer"
-          >
-            <span>☰</span>
-            <span class="mt-0.5">মেনু</span>
-          </button>
         </nav>
       </header>
+
+      <!-- Moved Top Bar: Notifications (🔔) & Menu (☰) -->
+      <div id="moved-notif-menu-bar" class="bg-white border-b border-[#dadde1] px-3.5 py-1.5 flex items-center justify-end gap-2">
+        <button
+          type="button"
+          onclick="switchPrimaryNav('notifications')"
+          title="নোটিফিকেশন"
+          class="relative px-3 h-9 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-[13px] font-bold flex items-center gap-1.5 cursor-pointer"
+        >
+          <span>🔔</span>
+          <span>অ্যালার্ট</span>
+          <span id="notif-badge" class="-top-0.5 -right-0.5 absolute w-4 h-4 rounded-full bg-[#e41e3f] text-white text-[9.5px] font-bold flex items-center justify-center">3</span>
+        </button>
+        <button
+          id="top-header-menu-btn"
+          type="button"
+          onclick="openTopMenuModal()"
+          title="মেনু ও প্রোফাইল"
+          class="px-3.5 h-9 rounded-full bg-[#1877f2] hover:bg-[#145dbf] text-white text-[13px] font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs"
+        >
+          <span>☰</span>
+          <span>মেনু</span>
+        </button>
+      </div>
 
       <!-- FEED FILTER CHIPS -->
       <div id="feed-filter-chips-bar" class="bg-white border-b border-[#dadde1] px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
@@ -2568,7 +2557,7 @@ Restart your life`,
 
     function switchPrimaryNav(navKey) {
       currentPrimaryNav = navKey;
-      const navs = ['home', 'friends', 'watch', 'marketplace', 'notifications', 'menu'];
+      const navs = ['home', 'friends', 'watch', 'marketplace'];
       navs.forEach((k) => {
         const btn = document.getElementById('nav-' + k);
         if (!btn) return;
