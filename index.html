@@ -179,6 +179,22 @@
     }
 
   </style>
+
+  <style id="dc-offline-fallback">
+    .dc-offline-banner { display:none; }
+    html.dc-cdn-failed .dc-offline-banner {
+      display:block; background:#fff4e5; color:#663c00; border-bottom:1px solid #ffd599;
+      padding:6px 12px; font-size:12px; font-weight:700; text-align:center;
+    }
+  </style>
+  <script>
+    window.addEventListener('error', function(ev) {
+      if (ev && ev.target && ev.target.tagName === 'SCRIPT' && (ev.target.src || '').includes('tailwindcss')) {
+        document.documentElement.classList.add('dc-cdn-failed');
+      }
+    }, true);
+  </script>
+
 </head>
 <body class="min-h-screen bg-[#f0f2f5] text-[#050505]">
 
@@ -1781,6 +1797,10 @@
         <h3 class="text-[15px] font-extrabold text-[#050505]">📌 সেভ করা ও বুকমার্ক পোস্ট</h3>
         <button type="button" onclick="closeBookmarksModal()" class="w-8 h-8 rounded-full bg-[#f0f2f5] font-bold cursor-pointer">✕</button>
       </div>
+      <div class="flex gap-2">
+        <input id="bookmarks-search-input" type="search" oninput="openBookmarksModal()" placeholder="বুকমার্ক খুঁজুন..." class="flex-1 rounded-xl border border-[#ccd0d5] px-3 py-1.5 text-[12px] focus:outline-none focus:border-[#1877f2]" />
+        <button type="button" onclick="resetWorkspaceToDefault()" class="px-2.5 py-1.5 rounded-xl bg-[#fce8e6] text-[#d93025] text-[11.5px] font-bold cursor-pointer">রিসেট</button>
+      </div>
       <div id="bookmarks-modal-list" class="space-y-2 text-[12.5px]"></div>
       <div class="flex justify-between gap-2 pt-2 border-t border-[#f0f2f5]">
         <div class="flex items-center gap-1.5">
@@ -2488,7 +2508,10 @@ Restart your life`,
         if (kind === 'image') {
           composerUploadedImage = dataUrl;
           composerUploadedVideo = '';
-          imgEl.src = dataUrl;
+          compressImageDataUrl(dataUrl, 1080, 0.78, (compressed) => {
+            composerUploadedImage = compressed;
+            imgEl.src = compressed;
+          });
           imgEl.classList.remove('hidden');
           vidEl.classList.add('hidden');
           vidEl.removeAttribute('src');
@@ -2822,7 +2845,9 @@ Restart your life`,
       const p = posts.find((item) => item.id === postId);
       if (!p) return;
       const who = currentSession ? currentSession.name : 'Dulu Vai';
-      p.comments.push(`${who}: ${val}`);
+      const list = ensurePostCommentsStructured(p);
+      list.push({ id: 'c-' + Date.now(), author: who, text: val, replies: [] });
+      p.comments = list.map(x => `${x.author}: ${x.text}`);
       input.value = '';
       saveUserWorkspaceState();
       renderFeed();
@@ -3024,9 +3049,21 @@ Restart your life`,
               </div>
 
               ${
-                p.comments.length > 0
-                  ? `<div class="space-y-1 bg-[#f0f2f5] rounded-xl p-2.5">
-                      ${p.comments.map((c) => `<div class="text-[12.5px] text-[#050505]">${c}</div>`).join('')}
+                ensurePostCommentsStructured(p).length > 0
+                  ? `<div class="space-y-1.5 bg-[#f0f2f5] rounded-xl p-2.5">
+                      ${ensurePostCommentsStructured(p).map((c) => `
+                        <div class="text-[12.5px] text-[#050505] bg-white/80 rounded-lg p-2 space-y-1">
+                          <div class="flex items-start justify-between gap-2">
+                            <div><strong>${c.author}:</strong> ${c.text}</div>
+                            <div class="flex items-center gap-1 shrink-0 text-[10.5px] font-bold">
+                              <button type="button" onclick="replyPostComment(${p.id}, '${c.id}')" class="text-[#1877f2] cursor-pointer">রিপ্লাই</button>
+                              <button type="button" onclick="editPostComment(${p.id}, '${c.id}')" class="text-[#65676b] cursor-pointer">এডিট</button>
+                              <button type="button" onclick="deletePostComment(${p.id}, '${c.id}')" class="text-[#d93025] cursor-pointer">মুছুন</button>
+                            </div>
+                          </div>
+                          ${(c.replies || []).map(r => `<div class="ml-3 pl-2 border-l-2 border-[#1877f2]/40 text-[11.5px] text-[#65676b]"><strong>${r.author}:</strong> ${r.text}</div>`).join('')}
+                        </div>
+                      `).join('')}
                      </div>`
                   : ''
               }
@@ -4217,7 +4254,8 @@ Restart your life`,
       const box = document.getElementById('bookmarks-modal-list');
       const modal = document.getElementById('bookmarks-modal');
       if (!box || !modal) return;
-      const savedPosts = (posts || []).filter(p => p.saved);
+      const bmQuery = ((document.getElementById('bookmarks-search-input') && document.getElementById('bookmarks-search-input').value) || '').trim().toLowerCase();
+      const savedPosts = (posts || []).filter(p => p.saved && (!bmQuery || (p.text || '').toLowerCase().includes(bmQuery) || (p.author || '').toLowerCase().includes(bmQuery)));
       if (!savedPosts.length) {
         box.innerHTML = '<div class="rounded-xl bg-[#f0f2f5] p-4 text-center text-[#65676b]">এখনো কোনো পোস্ট বুকমার্ক করা হয়নি। ফিডের "সেভ" বাটনে চাপলে এখানে দেখা যাবে।</div>';
       } else {
@@ -4264,6 +4302,101 @@ Restart your life`,
   </button>
 
   <script>
+    
+    let commentThreads = {};
+    try {
+      const savedCT = localStorage.getItem('duluconnect_comment_threads_v1');
+      if (savedCT) commentThreads = JSON.parse(savedCT) || {};
+    } catch (e) {}
+
+    function saveCommentThreads() {
+      try { localStorage.setItem('duluconnect_comment_threads_v1', JSON.stringify(commentThreads)); } catch (e) {}
+    }
+
+    function compressImageDataUrl(dataUrl, maxWidth = 1080, quality = 0.78, cb) {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round((img.width || maxWidth) * scale));
+        canvas.height = Math.max(1, Math.round((img.height || maxWidth) * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        cb(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => cb(dataUrl);
+      img.src = dataUrl;
+    }
+
+    function resetWorkspaceToDefault() {
+      if (!confirm('আপনার লোকাল পোস্ট, স্টোরি ও বুকমার্ক রিসেট করতে চান?')) return;
+      try {
+        localStorage.removeItem(getUserStorageKey('posts'));
+        localStorage.removeItem(getUserStorageKey('stories'));
+        localStorage.removeItem('duluconnect_global_stories_v2');
+        localStorage.removeItem('duluconnect_comment_threads_v1');
+      } catch (e) {}
+      commentThreads = {};
+      saveUserWorkspaceState();
+      renderFeed();
+      renderStories();
+      openBookmarksModal();
+      showToast('ওয়ার্কস্পেস রিসেট হয়েছে');
+    }
+
+    function ensurePostCommentsStructured(p) {
+      if (!Array.isArray(p.commentsStructured)) {
+        p.commentsStructured = (p.comments || []).map((c, i) => {
+          const parts = String(c).split(':');
+          const author = parts.length > 1 ? parts[0].trim() : 'সদস্য';
+          const text = parts.length > 1 ? parts.slice(1).join(':').trim() : String(c);
+          return { id: 'c-' + p.id + '-' + i, author, text, replies: [] };
+        });
+      }
+      return p.commentsStructured;
+    }
+
+    function editPostComment(postId, commentId) {
+      const p = posts.find(x => x.id === postId);
+      if (!p) return;
+      const list = ensurePostCommentsStructured(p);
+      const c = list.find(x => x.id === commentId);
+      if (!c) return;
+      const next = prompt('কমেন্ট এডিট করুন:', c.text);
+      if (next === null || !next.trim()) return;
+      c.text = next.trim();
+      p.comments = list.map(x => `${x.author}: ${x.text}`);
+      saveUserWorkspaceState();
+      renderFeed();
+      showToast('কমেন্ট আপডেট হয়েছে');
+    }
+
+    function deletePostComment(postId, commentId) {
+      const p = posts.find(x => x.id === postId);
+      if (!p) return;
+      const list = ensurePostCommentsStructured(p).filter(x => x.id !== commentId);
+      p.commentsStructured = list;
+      p.comments = list.map(x => `${x.author}: ${x.text}`);
+      saveUserWorkspaceState();
+      renderFeed();
+      showToast('কমেন্ট মুছে ফেলা হয়েছে');
+    }
+
+    function replyPostComment(postId, commentId) {
+      const p = posts.find(x => x.id === postId);
+      if (!p) return;
+      const list = ensurePostCommentsStructured(p);
+      const c = list.find(x => x.id === commentId);
+      if (!c) return;
+      const replyText = prompt(`${c.author}-এর কমেন্টে রিপ্লাই লিখুন:`);
+      if (!replyText || !replyText.trim()) return;
+      c.replies = c.replies || [];
+      c.replies.push({ author: currentSession ? currentSession.name : 'Dulu Vai', text: replyText.trim() });
+      saveUserWorkspaceState();
+      renderFeed();
+      showToast('রিপ্লাই যুক্ত হয়েছে');
+    }
+
     function copyPostLink(postId) {
       const shareUrl = `${window.location.origin}${window.location.pathname}?post=${postId}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
