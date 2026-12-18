@@ -548,13 +548,13 @@
           />
         </div>
 
-        <!-- Primary Navigation Bar (অ্যালার্ট & মেনু removed from bottom nav) -->
-        <nav class="grid grid-cols-4 gap-0.5 mt-2 border-t border-[#f0f2f5] pt-1 text-[11px] font-bold">
+        <!-- Primary Navigation Bar + Alerts & Menu all in ONE single line -->
+        <nav class="flex items-center justify-between gap-1 mt-2 border-t border-[#f0f2f5] pt-1 text-[10.5px] font-bold">
           <button
             id="nav-home"
             type="button"
             onclick="switchPrimaryNav('home')"
-            class="py-1.5 flex flex-col items-center justify-center text-[#1877f2] border-b-2 border-[#1877f2] cursor-pointer"
+            class="flex-1 py-1.5 flex flex-col items-center justify-center text-[#1877f2] border-b-2 border-[#1877f2] cursor-pointer whitespace-nowrap"
           >
             <span>🏠</span>
             <span class="mt-0.5">হোম</span>
@@ -563,7 +563,7 @@
             id="nav-friends"
             type="button"
             onclick="switchPrimaryNav('friends')"
-            class="py-1.5 flex flex-col items-center justify-center text-[#65676b] hover:text-[#050505] cursor-pointer"
+            class="flex-1 py-1.5 flex flex-col items-center justify-center text-[#65676b] hover:text-[#050505] cursor-pointer whitespace-nowrap"
           >
             <span>👥</span>
             <span class="mt-0.5">ফ্রেন্ডস</span>
@@ -572,7 +572,7 @@
             id="nav-watch"
             type="button"
             onclick="switchPrimaryNav('watch')"
-            class="py-1.5 flex flex-col items-center justify-center text-[#65676b] hover:text-[#050505] cursor-pointer"
+            class="flex-1 py-1.5 flex flex-col items-center justify-center text-[#65676b] hover:text-[#050505] cursor-pointer whitespace-nowrap"
           >
             <span>🎬</span>
             <span class="mt-0.5">ওয়াচ</span>
@@ -581,37 +581,33 @@
             id="nav-marketplace"
             type="button"
             onclick="switchPrimaryNav('marketplace')"
-            class="py-1.5 flex flex-col items-center justify-center text-[#65676b] hover:text-[#050505] cursor-pointer"
+            class="flex-1 py-1.5 flex flex-col items-center justify-center text-[#65676b] hover:text-[#050505] cursor-pointer whitespace-nowrap"
           >
             <span>🛍️</span>
             <span class="mt-0.5">শপ</span>
           </button>
+          <button
+            type="button"
+            onclick="switchPrimaryNav('notifications')"
+            title="নোটিফিকেশন"
+            class="relative shrink-0 px-2 h-8 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-[11px] font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap"
+          >
+            <span>🔔</span>
+            <span>অ্যালার্ট</span>
+            <span id="notif-badge" class="-top-1 -right-1 absolute w-4 h-4 rounded-full bg-[#e41e3f] text-white text-[9px] font-bold flex items-center justify-center">3</span>
+          </button>
+          <button
+            id="top-header-menu-btn"
+            type="button"
+            onclick="openTopMenuModal()"
+            title="মেনু ও প্রোফাইল"
+            class="shrink-0 px-2.5 h-8 rounded-full bg-[#1877f2] hover:bg-[#145dbf] text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap"
+          >
+            <span>☰</span>
+            <span>মেনু</span>
+          </button>
         </nav>
       </header>
-
-      <!-- Moved Top Bar: Notifications (🔔) & Menu (☰) -->
-      <div id="moved-notif-menu-bar" class="bg-white border-b border-[#dadde1] px-3.5 py-1.5 flex items-center justify-end gap-2">
-        <button
-          type="button"
-          onclick="switchPrimaryNav('notifications')"
-          title="নোটিফিকেশন"
-          class="relative px-3 h-9 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-[13px] font-bold flex items-center gap-1.5 cursor-pointer"
-        >
-          <span>🔔</span>
-          <span>অ্যালার্ট</span>
-          <span id="notif-badge" class="-top-0.5 -right-0.5 absolute w-4 h-4 rounded-full bg-[#e41e3f] text-white text-[9.5px] font-bold flex items-center justify-center">3</span>
-        </button>
-        <button
-          id="top-header-menu-btn"
-          type="button"
-          onclick="openTopMenuModal()"
-          title="মেনু ও প্রোফাইল"
-          class="px-3.5 h-9 rounded-full bg-[#1877f2] hover:bg-[#145dbf] text-white text-[13px] font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs"
-        >
-          <span>☰</span>
-          <span>মেনু</span>
-        </button>
-      </div>
 
       <!-- FEED FILTER CHIPS -->
       <div id="feed-filter-chips-bar" class="bg-white border-b border-[#dadde1] px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
@@ -2563,8 +2559,8 @@ Restart your life`,
         if (!btn) return;
         const isActive = k === navKey;
         btn.className = isActive
-          ? 'py-1.5 flex flex-col items-center justify-center text-[#1877f2] border-b-2 border-[#1877f2] cursor-pointer'
-          : 'py-1.5 flex flex-col items-center justify-center text-[#65676b] hover:text-[#050505] cursor-pointer';
+          ? 'flex-1 py-1.5 flex flex-col items-center justify-center text-[#1877f2] border-b-2 border-[#1877f2] cursor-pointer whitespace-nowrap'
+          : 'flex-1 py-1.5 flex flex-col items-center justify-center text-[#65676b] hover:text-[#050505] cursor-pointer whitespace-nowrap';
       });
 
       const views = ['home', 'friends', 'watch', 'marketplace', 'messages', 'notifications', 'menu'];
