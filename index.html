@@ -1783,7 +1783,13 @@
       </div>
       <div id="bookmarks-modal-list" class="space-y-2 text-[12.5px]"></div>
       <div class="flex justify-between gap-2 pt-2 border-t border-[#f0f2f5]">
-        <button type="button" onclick="exportWorkspaceBackup()" class="px-3 py-2 rounded-xl bg-[#e7f3ff] text-[#1877f2] text-[12px] font-bold cursor-pointer">📥 JSON ব্যাকআপ</button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="exportWorkspaceBackup()" class="px-2.5 py-2 rounded-xl bg-[#e7f3ff] text-[#1877f2] text-[12px] font-bold cursor-pointer">📥 ব্যাকআপ</button>
+          <label class="px-2.5 py-2 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#050505] text-[12px] font-bold cursor-pointer">
+            📤 ইমপোর্ট
+            <input type="file" accept=".json" onchange="importWorkspaceBackup(event)" class="hidden" />
+          </label>
+        </div>
         <button type="button" onclick="closeBookmarksModal()" class="px-4 py-2 rounded-xl bg-[#1877f2] text-white text-[12px] font-bold cursor-pointer">ঠিক আছে</button>
       </div>
     </div>
@@ -2305,7 +2311,7 @@ Restart your life`,
 
     function saveUserWorkspaceState() {
       try {
-        localStorage.setItem(getUserStorageKey('posts'), JSON.stringify(posts));
+        try { localStorage.setItem(getUserStorageKey('posts'), JSON.stringify(posts)); } catch (qe) { showToast('মিডিয়া সাইজ বড় হওয়ায় লোকাল স্টোরেজ সীমায় পৌঁছেছে'); }
         localStorage.setItem(getUserStorageKey('friends'), JSON.stringify(currentFriends));
         localStorage.setItem(getUserStorageKey('friendRequests'), JSON.stringify(friendRequests));
         localStorage.setItem(getUserStorageKey('stories'), JSON.stringify(stories));
