@@ -1670,7 +1670,13 @@
       </div>
 
       <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="savePrivacySettings()" class="py-2.5 rounded-xl bg-[#1877f2] hover:bg-[#145dbf] text-white text-[13px] font-bold cursor-pointer">
+        <div class="rounded-xl bg-[#f7f8fa] border border-[#e4e6eb] p-3 space-y-2 text-[12px]">
+        <div class="font-extrabold text-[#050505]">☁️ রিয়েল ব্যাকএন্ড / Firebase সংযোগ (ঐচ্ছিক)</div>
+        <input id="firebase-api-key-input" type="text" placeholder="Firebase API Key (ঐচ্ছিক)" class="w-full rounded-lg border border-[#ccd0d5] bg-white px-2.5 py-1.5 text-[11.5px]" />
+        <input id="firebase-project-id-input" type="text" placeholder="Project ID (যেমন: duluconnect-app)" class="w-full rounded-lg border border-[#ccd0d5] bg-white px-2.5 py-1.5 text-[11.5px]" />
+        <button type="button" onclick="saveFirebaseConfig()" class="w-full py-1.5 rounded-lg bg-[#e7f3ff] text-[#1877f2] font-bold cursor-pointer">কনফিগ সেভ করুন</button>
+      </div>
+      <button type="button" onclick="savePrivacySettings()" class="py-2.5 rounded-xl bg-[#1877f2] hover:bg-[#145dbf] text-white text-[13px] font-bold cursor-pointer">
           সেটিংস সেভ করুন
         </button>
         <button type="button" onclick="exportWorkspaceBackup()" class="py-2.5 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#050505] text-[13px] font-bold cursor-pointer">
@@ -1782,6 +1788,9 @@
         </button>
         <button type="button" onclick="closeHelpSupportModal(); showToast('রিপোর্ট পাঠানো হয়েছে। ধন্যবাদ!');" class="w-full p-3 rounded-xl bg-[#f0f2f5] hover:bg-[#e4e6eb] text-left font-bold text-[#050505] cursor-pointer">
           ⚠️ Report a problem
+        </button>
+        <button type="button" onclick="toggleNotificationSound()" class="w-full p-3 rounded-xl bg-[#e7f3ff] hover:bg-[#dbeeff] text-[#0b3c78] text-left font-bold cursor-pointer">
+          🔊 নোটিফিকেশন সাউন্ড চালু/বন্ধ করুন
         </button>
         <div class="p-3 rounded-xl bg-[#e7f3ff] text-[#0b3c78] text-[12px]">
           DuluConnect v2.6 • লালমনিরহাট কমিউনিটি সাপোর্ট
@@ -1949,6 +1958,7 @@ Restart your life`,
       box.textContent = msg;
       box.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
+      playNotificationSound('info');
       toastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
     }
 
@@ -2830,6 +2840,7 @@ Restart your life`,
     }
 
     function sharePost(postId) {
+      nativeSharePost(postId);
       const p = posts.find((item) => item.id === postId);
       if (!p) return;
       p.likes += 1;
@@ -4397,6 +4408,70 @@ Restart your life`,
       showToast('রিপ্লাই যুক্ত হয়েছে');
     }
 
+    
+    let notifSoundEnabled = true;
+    try {
+      const s = localStorage.getItem('duluconnect_sound_enabled');
+      if (s === '0') notifSoundEnabled = false;
+    } catch (e) {}
+
+    function playNotificationSound(kind = 'info') {
+      if (!notifSoundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = kind === 'alert' ? 'triangle' : 'sine';
+        const now = ctx.currentTime;
+        const baseFreq = kind === 'message' ? 660 : kind === 'alert' ? 520 : 587;
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.25, now + 0.12);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      } catch (e) {}
+    }
+
+    function toggleNotificationSound() {
+      notifSoundEnabled = !notifSoundEnabled;
+      try { localStorage.setItem('duluconnect_sound_enabled', notifSoundEnabled ? '1' : '0'); } catch (e) {}
+      showToast(notifSoundEnabled ? '🔊 নোটিফিকেশন সাউন্ড চালু হয়েছে' : '🔇 নোটিফিকেশন সাউন্ড বন্ধ হয়েছে');
+      if (notifSoundEnabled) playNotificationSound('info');
+    }
+
+
+    async function nativeSharePost(postId) {
+      const p = posts.find(x => x.id === postId);
+      const url = `${window.location.origin}${window.location.pathname}?post=${postId}`;
+      const title = 'DuluConnect Post';
+      const text = p ? `${p.author}: ${p.text || ''}` : 'DuluConnect';
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, text, url });
+          recordActivity(`পোস্ট #${postId} নেটিভ শেয়ার করেছেন`);
+          playNotificationSound('info');
+          return;
+        } catch (e) {}
+      }
+      copyPostLink(postId);
+    }
+
+    function pushLiveNotification(text, kind = 'info') {
+      notifications.unshift({
+        id: 'n-' + Date.now(),
+        text,
+        time: 'এইমাত্র',
+        unread: true
+      });
+      renderNotifications();
+      playNotificationSound(kind);
+    }
+
     function copyPostLink(postId) {
       const shareUrl = `${window.location.origin}${window.location.pathname}?post=${postId}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -4406,6 +4481,21 @@ Restart your life`,
       showToast('পোস্ট লিংক কপি করা হয়েছে');
     }
 
+    
+    function saveFirebaseConfig() {
+      const apiKey = (document.getElementById('firebase-api-key-input') && document.getElementById('firebase-api-key-input').value || '').trim();
+      const projectId = (document.getElementById('firebase-project-id-input') && document.getElementById('firebase-project-id-input').value || '').trim();
+      if (!apiKey || !projectId) {
+        showToast('Firebase API Key ও Project ID দিন');
+        return;
+      }
+      try {
+        localStorage.setItem('duluconnect_firebase_cfg', JSON.stringify({ apiKey, projectId }));
+      } catch (e) {}
+      playNotificationSound('info');
+      showToast('Firebase কনফিগ সংরক্ষিত হয়েছে');
+    }
+    
     function exportWorkspaceBackup() {
       const payload = {
         exportedAt: new Date().toISOString(),
