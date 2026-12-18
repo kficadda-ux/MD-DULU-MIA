@@ -178,6 +178,15 @@
       border-color: #2b4c7e;
     }
 
+  
+    /* DuluConnect FB-Suite V3.2 */
+    .dc-post-bg-blue { background: linear-gradient(135deg, #1877f2, #00c6ff); color: #fff !important; padding: 28px 18px; border-radius: 12px; text-align: center; font-size: 18px; font-weight: 800; }
+    .dc-post-bg-sunset { background: linear-gradient(135deg, #ff512f, #dd2476); color: #fff !important; padding: 28px 18px; border-radius: 12px; text-align: center; font-size: 18px; font-weight: 800; }
+    .dc-post-bg-emerald { background: linear-gradient(135deg, #11998e, #38ef7d); color: #fff !important; padding: 28px 18px; border-radius: 12px; text-align: center; font-size: 18px; font-weight: 800; }
+    .dc-story-progress-track { display:flex; gap:4px; padding:8px 10px 4px; background:rgba(0,0,0,0.45); }
+    .dc-story-progress-seg { flex:1; height:3px; border-radius:999px; background:rgba(255,255,255,0.35); overflow:hidden; }
+    .dc-story-progress-fill { height:100%; width:100%; background:#fff; }
+
   </style>
 
   <style id="dc-offline-fallback">
@@ -1117,6 +1126,13 @@
           </div>
         </div>
 
+        
+        <div class="grid grid-cols-3 gap-1.5 bg-white rounded-xl border border-[#dadde1] p-2 text-[11.5px] font-bold">
+          <button type="button" onclick="closeTopMenuModal(); openComposerModal('post');" class="py-1.5 rounded-lg bg-[#1877f2] text-white cursor-pointer">+ Add to story</button>
+          <button type="button" onclick="closeTopMenuModal(); openEditProfileModal();" class="py-1.5 rounded-lg bg-[#e4e6eb] text-[#050505] cursor-pointer">✏️ Edit profile</button>
+          <button type="button" onclick="openArchiveDrawer()" class="py-1.5 rounded-lg bg-[#e7f3ff] text-[#1877f2] cursor-pointer">🗄️ Archive (<span id="dc-archive-count">0</span>)</button>
+        </div>
+
         <!-- Posts Directly Below Profile -->
         <section id="profile-below-posts-section" class="bg-white rounded-xl border border-[#dadde1] p-3 space-y-2.5 shadow-2xs">
           <div class="flex items-center justify-between">
@@ -1425,7 +1441,18 @@
           </select>
         </div>
 
-        <textarea
+        
+        <div class="flex items-center justify-between gap-2 bg-[#f7f8fa] border border-[#e4e6eb] rounded-xl px-2.5 py-1.5 text-[11.5px]">
+          <span class="font-bold text-[#65676b]">ব্যাকগ্রাউন্ড:</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="setComposerBg('')" class="px-2 py-0.5 rounded bg-white border text-[#050505] font-bold cursor-pointer">সাধারণ</button>
+            <button type="button" onclick="setComposerBg('dc-post-bg-blue')" class="w-5 h-5 rounded-full bg-gradient-to-br from-[#1877f2] to-[#00c6ff] cursor-pointer" title="নীল"></button>
+            <button type="button" onclick="setComposerBg('dc-post-bg-sunset')" class="w-5 h-5 rounded-full bg-gradient-to-br from-[#ff512f] to-[#dd2476] cursor-pointer" title="সানসেট"></button>
+            <button type="button" onclick="setComposerBg('dc-post-bg-emerald')" class="w-5 h-5 rounded-full bg-gradient-to-br from-[#11998e] to-[#38ef7d] cursor-pointer" title="সবুজ"></button>
+          </div>
+          <button type="button" onclick="saveComposerDraft()" class="px-2 py-0.5 rounded bg-[#e7f3ff] text-[#1877f2] font-bold cursor-pointer">ড্রাফট</button>
+        </div>
+<textarea
           id="composer-textarea"
           rows="3"
           placeholder="আপনার মনে কী চলছে লিখুন..."
@@ -1699,6 +1726,7 @@
           <button type="button" onclick="closeStoryViewer()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold cursor-pointer">✕</button>
         </div>
       </div>
+      <div id="dc-sv-progress" class="dc-story-progress-track"><div class="dc-story-progress-seg"><div class="dc-story-progress-fill"></div></div></div>
       <div id="sv-stage" class="relative h-72 bg-gradient-to-b from-[#1877f2] to-[#0b3c78] flex flex-col justify-end p-4">
         <img id="sv-image" src="" alt="Story" class="hidden absolute inset-0 w-full h-full object-cover" />
         <div class="relative z-10 bg-black/45 backdrop-blur-xs rounded-xl p-3 space-y-1">
@@ -1821,6 +1849,18 @@
         </div>
         <button type="button" onclick="closeBookmarksModal()" class="px-4 py-2 rounded-xl bg-[#1877f2] text-white text-[12px] font-bold cursor-pointer">ঠিক আছে</button>
       </div>
+    </div>
+  </div>
+
+  
+  <!-- 15. FB Archive & Drafts Modal -->
+  <div id="archive-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-[410px] bg-white rounded-2xl border border-[#dadde1] p-4 space-y-3 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[#f0f2f5] pb-2">
+        <h3 class="text-[15px] font-extrabold text-[#050505]">🗄️ পোস্ট আর্কাইভ ও ড্রাফট</h3>
+        <button type="button" onclick="document.getElementById('archive-modal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-[#f0f2f5] font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="dc-archive-list" class="space-y-2 text-[12.5px]"></div>
     </div>
   </div>
 
@@ -4518,5 +4558,129 @@ Restart your life`,
     }
   </script>
 
+<script>
+
+    let composerBgClass = '';
+    let archivedPosts = [];
+    let composerDrafts = [];
+    try {
+      archivedPosts = JSON.parse(localStorage.getItem('duluconnect_archived_posts_v1') || '[]') || [];
+      composerDrafts = JSON.parse(localStorage.getItem('duluconnect_drafts_v1') || '[]') || [];
+    } catch (e) {}
+
+    function setComposerBg(cls) {
+      composerBgClass = cls || '';
+      const ta = document.getElementById('composer-textarea');
+      if (ta) {
+        ta.classList.remove('dc-post-bg-blue', 'dc-post-bg-sunset', 'dc-post-bg-emerald');
+        if (composerBgClass) ta.classList.add(composerBgClass);
+      }
+      showToast(composerBgClass ? 'পোস্ট ব্যাকগ্রাউন্ড সেট হয়েছে' : 'সাধারণ ব্যাকগ্রাউন্ড');
+    }
+
+    function saveComposerDraft() {
+      const ta = document.getElementById('composer-textarea');
+      const txt = (ta && ta.value || '').trim();
+      if (!txt) { showToast('ড্রাফট করার মতো লেখা দিন'); return; }
+      composerDrafts.unshift({ id: Date.now(), text: txt, bg: composerBgClass, time: 'এইমাত্র' });
+      try { localStorage.setItem('duluconnect_drafts_v1', JSON.stringify(composerDrafts)); } catch (e) {}
+      showToast('ড্রাফট সেভ হয়েছে');
+    }
+
+    function archivePostItem(postId) {
+      const idx = posts.findIndex(p => p.id === postId);
+      if (idx === -1) return;
+      const [item] = posts.splice(idx, 1);
+      archivedPosts.unshift({ ...item, archivedAt: 'এইমাত্র' });
+      try { localStorage.setItem('duluconnect_archived_posts_v1', JSON.stringify(archivedPosts)); } catch (e) {}
+      saveUserWorkspaceState();
+      renderFeed();
+      updateArchiveCount();
+      showToast('পোস্ট আর্কাইভে পাঠানো হয়েছে');
+    }
+
+    function restoreArchivedPost(index) {
+      const item = archivedPosts[index];
+      if (!item) return;
+      archivedPosts.splice(index, 1);
+      posts.unshift(item);
+      try { localStorage.setItem('duluconnect_archived_posts_v1', JSON.stringify(archivedPosts)); } catch (e) {}
+      saveUserWorkspaceState();
+      renderFeed();
+      openArchiveDrawer();
+      showToast('পোস্ট ফিডে ফিরিয়ে আনা হয়েছে');
+    }
+
+    function updateArchiveCount() {
+      const el = document.getElementById('dc-archive-count');
+      if (el) el.textContent = String(archivedPosts.length + composerDrafts.length);
+    }
+
+    function openArchiveDrawer() {
+      updateArchiveCount();
+      const box = document.getElementById('dc-archive-list');
+      const modal = document.getElementById('archive-modal');
+      if (!box || !modal) return;
+      let htmlOut = '';
+      if (composerDrafts.length) {
+        htmlOut += '<div class="font-extrabold text-[#050505]">📝 ড্রাফট (' + composerDrafts.length + ')</div>';
+        htmlOut += composerDrafts.map((d, i) => `
+          <div class="p-2.5 rounded-xl bg-[#e7f3ff] flex items-center justify-between gap-2">
+            <span class="truncate">${d.text}</span>
+            <button type="button" onclick="loadDraftToComposer(${i})" class="px-2 py-1 rounded bg-[#1877f2] text-white text-[11px] font-bold shrink-0 cursor-pointer">ব্যবহার</button>
+          </div>
+        `).join('');
+      }
+      if (archivedPosts.length) {
+        htmlOut += '<div class="font-extrabold text-[#050505] pt-1">🗄️ আর্কাইভ (' + archivedPosts.length + ')</div>';
+        htmlOut += archivedPosts.map((p, i) => `
+          <div class="p-2.5 rounded-xl bg-[#f7f8fa] border border-[#e4e6eb] flex items-center justify-between gap-2">
+            <span class="truncate">${p.text || 'মিডিয়া পোস্ট'}</span>
+            <button type="button" onclick="restoreArchivedPost(${i})" class="px-2 py-1 rounded bg-[#e4e6eb] text-[#050505] text-[11px] font-bold shrink-0 cursor-pointer">ফিরিয়ে আনুন</button>
+          </div>
+        `).join('');
+      }
+      box.innerHTML = htmlOut || '<div class="p-4 text-center text-[#65676b]">কোনো আর্কাইভ বা ড্রাফট নেই।</div>';
+      modal.classList.remove('hidden');
+    }
+
+    function loadDraftToComposer(i) {
+      const d = composerDrafts[i];
+      if (!d) return;
+      document.getElementById('archive-modal').classList.add('hidden');
+      openComposerModal('post');
+      const ta = document.getElementById('composer-textarea');
+      if (ta) ta.value = d.text;
+      setComposerBg(d.bg || '');
+    }
+
+    // Hook background into submitNewPost via wrapper
+    const __origSubmitNewPost = submitNewPost;
+    submitNewPost = function() {
+      const chosenBg = composerBgClass;
+      __origSubmitNewPost();
+      if (chosenBg && posts.length) {
+        posts[0].bgClass = chosenBg;
+        saveUserWorkspaceState();
+        renderFeed();
+      }
+      setComposerBg('');
+    };
+
+    const __origRenderFeedV32 = renderFeed;
+    renderFeed = function() {
+      __origRenderFeedV32();
+      updateArchiveCount();
+      // Apply post background classes if present
+      document.querySelectorAll('#feed-posts-container article').forEach((art, idx) => {
+        const p = posts[idx];
+        const para = art.querySelector('p');
+        if (p && p.bgClass && para) {
+          para.classList.add(p.bgClass);
+        }
+      });
+    };
+
+  </script>
 </body>
 </html>
