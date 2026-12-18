@@ -187,6 +187,69 @@
     .dc-story-progress-seg { flex:1; height:3px; border-radius:999px; background:rgba(255,255,255,0.35); overflow:hidden; }
     .dc-story-progress-fill { height:100%; width:100%; background:#fff; }
 
+  
+    /* ==================== DuluConnect FB-Suite V3.3 ==================== */
+    .dc-reel-card {
+      background: linear-gradient(160deg, #111827, #1e3a8a, #0f172a);
+      color: #fff;
+      border-radius: 14px;
+      position: relative;
+      overflow: hidden;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+    }
+    .dc-note-bubble {
+      position: relative;
+      background: #fff;
+      border: 1px solid #dadde1;
+      border-radius: 14px;
+      padding: 4px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #050505;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      max-width: 78px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    body.dark-mode .dc-note-bubble {
+      background: #3a3b3c !important;
+      color: #e4e6eb !important;
+      border-color: #4e4f50 !important;
+    }
+    .dc-typing-dot {
+      display: inline-block;
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #65676b;
+      animation: dcTyping 1.2s infinite ease-in-out;
+    }
+    .dc-typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .dc-typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes dcTyping {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+    .dc-page-avatar {
+      background: linear-gradient(135deg, #1877f2, #00c6ff);
+    }
+    .dc-verified-tick {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px; height: 15px;
+      border-radius: 999px;
+      background: #1877f2;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 900;
+      margin-left: 3px;
+      vertical-align: middle;
+    }
+
   </style>
 
   <style id="dc-offline-fallback">
@@ -668,6 +731,17 @@
         <button id="chip-bookmarks-modal" type="button" onclick="openBookmarksModal()" class="px-3 py-1 rounded-full bg-[#e7f3ff] text-[#1877f2] hover:bg-[#dbeeff] text-[12px] font-bold shrink-0 cursor-pointer">
           📌 বুকমার্ক (<span id="bookmark-count-chip">0</span>)
         </button>
+
+        <button id="chip-reels-studio" type="button" onclick="openReelsStudioModal()" class="px-3 py-1 rounded-full bg-[#fce8e6] text-[#e41e3f] hover:bg-[#fadbd8] text-[12px] font-bold shrink-0 cursor-pointer">
+          🎬 রিলস স্টুডিও
+        </button>
+        <button id="chip-pages-hub" type="button" onclick="openPagesHubModal()" class="px-3 py-1 rounded-full bg-[#e6f4ea] text-[#137333] hover:bg-[#d2ebd9] text-[12px] font-bold shrink-0 cursor-pointer">
+          🚩 পেজ (<span id="dc-pages-count">2</span>)
+        </button>
+        <button id="chip-live-now" type="button" onclick="openLiveRoomModal()" class="px-3 py-1 rounded-full bg-[#ffeef0] text-[#d93025] hover:bg-[#ffd6db] text-[12px] font-bold shrink-0 cursor-pointer">
+          🔴 লাইভ
+        </button>
+
       </div>
 
       <!-- =================================================================== -->
@@ -1452,6 +1526,23 @@
           </div>
           <button type="button" onclick="saveComposerDraft()" class="px-2 py-0.5 rounded bg-[#e7f3ff] text-[#1877f2] font-bold cursor-pointer">ড্রাফট</button>
         </div>
+
+        <!-- V3.3: Feeling, Check-in & Schedule -->
+        <div class="grid grid-cols-2 gap-2 text-[11.5px]">
+          <select id="composer-feeling-select" class="rounded-xl border border-[#ccd0d5] bg-[#f7f8fa] px-2.5 py-1.5 font-semibold text-[#050505]">
+            <option value="">😊 অনুভূতি (ঐচ্ছিক)</option>
+            <option value="feeling 😊 খুশি">😊 খুশি (Happy)</option>
+            <option value="feeling ❤️ ভালোবাসায়">❤️ ভালোবাসায় (Loved)</option>
+            <option value="feeling 🎉 উদযাপনে">🎉 উদযাপনে (Celebrating)</option>
+            <option value="feeling 💪 অনুপ্রাণিত">💪 অনুপ্রাণিত (Motivated)</option>
+            <option value="feeling 😎 দারুণ">😎 দারুণ (Cool)</option>
+          </select>
+          <input id="composer-checkin-input" type="text" placeholder="📍 চেক-ইন (যেমন: লালমনিরহাট)" class="rounded-xl border border-[#ccd0d5] bg-[#f7f8fa] px-2.5 py-1.5 font-semibold text-[#050505]" />
+        </div>
+        <div class="flex items-center justify-between gap-2 bg-[#f0f2f5] rounded-xl px-2.5 py-1.5 text-[11.5px]">
+          <span class="font-bold text-[#050505]">⏰ শিডিউল পোস্ট:</span>
+          <input id="composer-schedule-input" type="datetime-local" class="rounded-lg border border-[#ccd0d5] bg-white px-2 py-1 text-[11px]" />
+        </div>
 <textarea
           id="composer-textarea"
           rows="3"
@@ -1861,6 +1952,81 @@
         <button type="button" onclick="document.getElementById('archive-modal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-[#f0f2f5] font-bold cursor-pointer">✕</button>
       </div>
       <div id="dc-archive-list" class="space-y-2 text-[12.5px]"></div>
+    </div>
+  </div>
+
+  
+  <!-- 16. V3.3 Reels Studio Modal -->
+  <div id="reels-studio-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="w-full max-w-[410px] bg-white rounded-2xl border border-[#dadde1] p-4 space-y-3 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[#f0f2f5] pb-2">
+        <h3 class="text-[15px] font-extrabold text-[#050505]">🎬 রিলস স্টুডিও ও শর্ট ভিডিও</h3>
+        <button type="button" onclick="document.getElementById('reels-studio-modal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-[#f0f2f5] font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-2 bg-[#f7f8fa] p-3 rounded-xl border border-[#e4e6eb]">
+        <input id="reel-caption-input" type="text" placeholder="রিলসের ক্যাপশন লিখুন..." class="w-full rounded-xl border border-[#ccd0d5] bg-white px-3 py-2 text-[12.5px]" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="reel-audio-input" type="text" placeholder="🎵 অডিও/গানের নাম" class="rounded-xl border border-[#ccd0d5] bg-white px-2.5 py-1.5 text-[12px]" />
+          <label class="flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl bg-[#e7f3ff] text-[#1877f2] text-[12px] font-bold cursor-pointer">
+            🎥 ভিডিও নিন
+            <input id="reel-file-input" type="file" accept="video/*" onchange="handleReelFileSelect(event)" class="hidden" />
+          </label>
+        </div>
+        <button type="button" onclick="publishNewReel()" class="w-full py-2 rounded-xl bg-[#e41e3f] hover:bg-[#c81936] text-white text-[13px] font-bold cursor-pointer">
+          🚀 রিলস প্রকাশ করুন
+        </button>
+      </div>
+      <div id="reels-feed-list" class="space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- 17. V3.3 Pages Hub Modal -->
+  <div id="pages-hub-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-[410px] bg-white rounded-2xl border border-[#dadde1] p-4 space-y-3 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[#f0f2f5] pb-2">
+        <h3 class="text-[15px] font-extrabold text-[#050505]">🚩 আপনার পেজসমূহ (Create & Manage)</h3>
+        <button type="button" onclick="document.getElementById('pages-hub-modal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-[#f0f2f5] font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-2 bg-[#f7f8fa] p-3 rounded-xl border border-[#e4e6eb]">
+        <div class="text-[12px] font-bold text-[#050505]">+ নতুন ফেসবুক পেজ তৈরি করুন</div>
+        <input id="new-page-name" type="text" placeholder="পেজের নাম (যেমন: লালমনিরহাট বাজার)" class="w-full rounded-xl border border-[#ccd0d5] bg-white px-3 py-1.5 text-[12.5px]" />
+        <input id="new-page-cat" type="text" placeholder="ক্যাটাগরি (যেমন: কমিউনিটি / শপ)" class="w-full rounded-xl border border-[#ccd0d5] bg-white px-3 py-1.5 text-[12.5px]" />
+        <button type="button" onclick="createNewPage()" class="w-full py-2 rounded-xl bg-[#1877f2] text-white text-[12.5px] font-bold cursor-pointer">
+          পেজ তৈরি করুন
+        </button>
+      </div>
+      <div id="pages-list-container" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- 18. V3.3 Live Room Modal -->
+  <div id="live-room-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+    <div class="w-full max-w-[400px] bg-[#18191a] text-white rounded-2xl border border-white/15 overflow-hidden shadow-2xl">
+      <div class="p-3 flex items-center justify-between bg-black/40">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-[#e41e3f] text-[10.5px] font-black tracking-wide animate-pulse">● LIVE</span>
+          <span class="text-[13px] font-bold" id="live-host-name">DuluConnect Live</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] bg-white/15 px-2 py-0.5 rounded-full">👁️ <span id="live-viewer-count">42</span></span>
+          <button type="button" onclick="document.getElementById('live-room-modal').classList.add('hidden')" class="w-7 h-7 rounded-full bg-white/15 font-bold cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div class="h-48 bg-gradient-to-br from-[#0b3c78] via-[#1877f2] to-[#e41e3f] p-4 flex flex-col justify-end relative">
+        <div class="text-[16px] font-black">লালমনিরহাট কমিউনিটি লাইভ আড্ডা</div>
+        <div class="text-[11.5px] text-white/85">রিয়েল-টাইম কমেন্ট ও রিঅ্যাকশন দিন</div>
+      </div>
+      <div class="p-3 space-y-2.5">
+        <div id="live-comments-box" class="max-h-28 overflow-y-auto space-y-1 text-[12px]">
+          <div class="bg-white/10 px-2.5 py-1 rounded-lg"><strong>sumonmia:</strong> সাউন্ড একদম ক্লিয়ার ভাই!</div>
+          <div class="bg-white/10 px-2.5 py-1 rounded-lg"><strong>Mamun:</strong> অসাধারণ উদ্যোগ!</div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <input id="live-comment-input" type="text" onkeydown="if(event.key==='Enter') sendLiveComment()" placeholder="লাইভে কমেন্ট লিখুন..." class="flex-1 rounded-full bg-[#3a3b3c] px-3 py-1.5 text-[12px] text-white placeholder-white/60 focus:outline-none" />
+          <button type="button" onclick="sendLiveComment()" class="px-3 py-1.5 rounded-full bg-[#1877f2] text-white text-[12px] font-bold cursor-pointer">পাঠান</button>
+          <button type="button" onclick="sendLiveHeart()" class="w-8 h-8 rounded-full bg-[#e41e3f] text-white text-[13px] flex items-center justify-center cursor-pointer">❤️</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -4679,6 +4845,182 @@ Restart your life`,
           para.classList.add(p.bgClass);
         }
       });
+    };
+
+  </script>
+<script>
+
+    /* ==================== DuluConnect FB-Suite V3.3 JS ==================== */
+    let dcReels = [
+      { id: 'r1', author: 'DuluConnect', caption: 'লালমনিরহাটের সকালের দৃশ্য 🌅', audio: 'Original Audio • DuluConnect', likes: 34, videoUrl: '' },
+      { id: 'r2', author: 'Mamun Ahmed', caption: 'বন্ধুদের সাথে বিকেলের আড্ডা 🔥', audio: 'Trending Beat • 2026', likes: 21, videoUrl: '' }
+    ];
+    let pendingReelVideoUrl = '';
+
+    let dcPages = [
+      { id: 'pg1', name: 'লালমনিরহাট কমিউনিটি', category: 'কমিউনিটি', followers: 1420, followed: true },
+      { id: 'pg2', name: 'DuluConnect অফিশিয়াল', category: 'ডিজিটাল ক্রিয়েটর', followers: 3250, followed: true }
+    ];
+
+    try {
+      const sp = localStorage.getItem('duluconnect_pages_v33');
+      if (sp) dcPages = JSON.parse(sp) || dcPages;
+      const sr = localStorage.getItem('duluconnect_reels_v33');
+      if (sr) dcReels = JSON.parse(sr) || dcReels;
+    } catch (e) {}
+
+    function handleReelFileSelect(ev) {
+      const file = ev.target && ev.target.files && ev.target.files[0];
+      if (!file) return;
+      readFileAsDataUrl(file, (url) => {
+        pendingReelVideoUrl = url;
+        showToast('রিলস ভিডিও যুক্ত হয়েছে: ' + file.name);
+      });
+    }
+
+    function openReelsStudioModal() {
+      renderReelsList();
+      document.getElementById('reels-studio-modal').classList.remove('hidden');
+    }
+
+    function renderReelsList() {
+      const box = document.getElementById('reels-feed-list');
+      if (!box) return;
+      box.innerHTML = dcReels.map(r => `
+        <div class="dc-reel-card">
+          ${r.videoUrl ? `<video src="${r.videoUrl}" controls playsinline class="w-full max-h-44 rounded-lg mb-2 bg-black"></video>` : ''}
+          <div class="flex items-center justify-between text-[11px] opacity-90">
+            <span class="font-bold">${r.author} <span class="dc-verified-tick">✓</span></span>
+            <span>🎵 ${r.audio}</span>
+          </div>
+          <div class="my-2 text-[14px] font-extrabold">${r.caption}</div>
+          <div class="flex items-center justify-between text-[12px]">
+            <button type="button" onclick="likeReel('${r.id}')" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 font-bold cursor-pointer">❤️ ${r.likes}</button>
+            <button type="button" onclick="showToast('রিলস লিংক কপি হয়েছে')" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 font-bold cursor-pointer">↗ শেয়ার</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function publishNewReel() {
+      const cap = (document.getElementById('reel-caption-input').value || '').trim();
+      const aud = (document.getElementById('reel-audio-input').value || '').trim() || 'Original Audio';
+      if (!cap && !pendingReelVideoUrl) { showToast('ক্যাপশন বা ভিডিও দিন'); return; }
+      dcReels.unshift({
+        id: 'r-' + Date.now(),
+        author: currentSession ? currentSession.name : 'Dulu Vai',
+        caption: cap || 'নতুন রিলস',
+        audio: aud,
+        likes: 0,
+        videoUrl: pendingReelVideoUrl
+      });
+      pendingReelVideoUrl = '';
+      document.getElementById('reel-caption-input').value = '';
+      document.getElementById('reel-audio-input').value = '';
+      try { localStorage.setItem('duluconnect_reels_v33', JSON.stringify(dcReels)); } catch (e) {}
+      renderReelsList();
+      showToast('নতুন রিলস প্রকাশিত হয়েছে!');
+    }
+
+    function likeReel(id) {
+      const r = dcReels.find(x => x.id === id);
+      if (!r) return;
+      r.likes += 1;
+      try { localStorage.setItem('duluconnect_reels_v33', JSON.stringify(dcReels)); } catch (e) {}
+      renderReelsList();
+    }
+
+    function openPagesHubModal() {
+      renderPagesHub();
+      document.getElementById('pages-hub-modal').classList.remove('hidden');
+    }
+
+    function renderPagesHub() {
+      const cnt = document.getElementById('dc-pages-count');
+      if (cnt) cnt.textContent = String(dcPages.length);
+      const box = document.getElementById('pages-list-container');
+      if (!box) return;
+      box.innerHTML = dcPages.map(pg => `
+        <div class="p-3 rounded-xl bg-[#f7f8fa] border border-[#e4e6eb] flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-10 h-10 rounded-full dc-page-avatar text-white font-black text-[13px] flex items-center justify-center shrink-0">${(pg.name || 'P').slice(0,2)}</div>
+            <div class="min-w-0">
+              <div class="text-[13.5px] font-extrabold text-[#050505] truncate">${pg.name} <span class="dc-verified-tick">✓</span></div>
+              <div class="text-[11px] text-[#65676b]">${pg.category} • ${pg.followers} ফলোয়ার</div>
+            </div>
+          </div>
+          <button type="button" onclick="toggleFollowPage('${pg.id}')" class="px-3 py-1.5 rounded-lg text-[11.5px] font-bold shrink-0 cursor-pointer ${pg.followed ? 'bg-[#e4e6eb] text-[#050505]' : 'bg-[#1877f2] text-white'}">
+            ${pg.followed ? '✓ Following' : '+ Follow'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function createNewPage() {
+      const name = (document.getElementById('new-page-name').value || '').trim();
+      const cat = (document.getElementById('new-page-cat').value || '').trim() || 'কমিউনিটি';
+      if (!name) { showToast('পেজের নাম লিখুন'); return; }
+      dcPages.unshift({ id: 'pg-' + Date.now(), name, category: cat, followers: 1, followed: true });
+      document.getElementById('new-page-name').value = '';
+      document.getElementById('new-page-cat').value = '';
+      try { localStorage.setItem('duluconnect_pages_v33', JSON.stringify(dcPages)); } catch (e) {}
+      renderPagesHub();
+      showToast(`"${name}" পেজ তৈরি হয়েছে!`);
+    }
+
+    function toggleFollowPage(id) {
+      const pg = dcPages.find(x => x.id === id);
+      if (!pg) return;
+      pg.followed = !pg.followed;
+      pg.followers += pg.followed ? 1 : -1;
+      try { localStorage.setItem('duluconnect_pages_v33', JSON.stringify(dcPages)); } catch (e) {}
+      renderPagesHub();
+    }
+
+    function openLiveRoomModal() {
+      const hostEl = document.getElementById('live-host-name');
+      if (hostEl && currentSession) hostEl.textContent = currentSession.name + ' (Live)';
+      document.getElementById('live-room-modal').classList.remove('hidden');
+    }
+
+    function sendLiveComment() {
+      const inp = document.getElementById('live-comment-input');
+      const box = document.getElementById('live-comments-box');
+      const txt = (inp && inp.value || '').trim();
+      if (!txt || !box) return;
+      const who = currentSession ? currentSession.name : 'Dulu Vai';
+      const div = document.createElement('div');
+      div.className = 'bg-white/10 px-2.5 py-1 rounded-lg';
+      div.innerHTML = `<strong>${who}:</strong> ${txt}`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      inp.value = '';
+    }
+
+    function sendLiveHeart() {
+      const cnt = document.getElementById('live-viewer-count');
+      if (cnt) cnt.textContent = String(Number(cnt.textContent || 42) + 1);
+      showToast('❤️ লাইভে রিঅ্যাকশন পাঠানো হয়েছে');
+    }
+
+    // Wrap submitNewPost to attach Feeling, Check-in & Schedule
+    const __origSubmitV33 = submitNewPost;
+    submitNewPost = function() {
+      const feel = (document.getElementById('composer-feeling-select') && document.getElementById('composer-feeling-select').value) || '';
+      const checkin = (document.getElementById('composer-checkin-input') && document.getElementById('composer-checkin-input').value.trim()) || '';
+      const sched = (document.getElementById('composer-schedule-input') && document.getElementById('composer-schedule-input').value) || '';
+      __origSubmitV33();
+      if (posts.length) {
+        const p = posts[0];
+        if (feel && !p.author.includes(feel)) p.text = `[${feel}] ` + p.text;
+        if (checkin) p.location = checkin;
+        if (sched) p.time = `⏰ শিডিউল: ${sched.replace('T', ' ')}`;
+        saveUserWorkspaceState();
+        renderFeed();
+      }
+      if (document.getElementById('composer-feeling-select')) document.getElementById('composer-feeling-select').value = '';
+      if (document.getElementById('composer-checkin-input')) document.getElementById('composer-checkin-input').value = '';
+      if (document.getElementById('composer-schedule-input')) document.getElementById('composer-schedule-input').value = '';
     };
 
   </script>
