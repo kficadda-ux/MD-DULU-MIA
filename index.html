@@ -66,6 +66,7 @@
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
           <span id="notif-badge" class="hidden -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#e41e3f] text-white text-[10px] font-extrabold flex items-center justify-center absolute">0</span>
         </button>
+        <button id="auth-header-btn" type="button" onclick="openAuthModal('login')" class="px-2.5 h-8 rounded-full bg-[#1877f2] hover:bg-[#166fe5] text-white text-[11.5px] font-bold transition cursor-pointer shrink-0">লগ ইন</button>
         <button id="settings-btn" type="button" onclick="openSettingsModal()" aria-label="Settings" title="Settings" class="w-9 h-9 rounded-full bg-[#f0f2f5] hover:bg-[#e4e6eb] active:scale-95 text-[#050505] flex items-center justify-center transition cursor-pointer">⚙️</button>
         <button id="menu-btn" type="button" onclick="switchNavTab('profile')" aria-label="Menu" class="w-9 h-9 rounded-full bg-[#f0f2f5] hover:bg-[#e4e6eb] active:scale-95 text-[#050505] flex items-center justify-center transition cursor-pointer">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
@@ -503,9 +504,131 @@
               <input type="file" accept="application/json" class="hidden" onchange="importDuluBackup(event)" />
             </label>
           </div>
+          
+          <div class="bg-[#e7f3ff] rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-[#050505]">👤 অ্যাকাউন্ট স্ট্যাটাস</div>
+              <div id="settings-auth-user" class="text-[11.5px] text-[#65676b]">Dulu Vai</div>
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="closeSettingsModal(); openAuthModal('login');" class="px-2.5 py-1 rounded-lg bg-[#1877f2] text-white text-[11.5px] font-bold cursor-pointer">লগ ইন / সাইন আপ</button>
+              <button type="button" onclick="handleFbLogout()" class="px-2.5 py-1 rounded-lg bg-[#fce8e6] text-[#d93025] text-[11.5px] font-bold cursor-pointer">লগ আউট</button>
+            </div>
+          </div>
+
           <div class="pt-2 border-t border-[#e4e6eb] flex items-center justify-between gap-2">
             <button type="button" onclick="resetAllDuluData()" class="flex-1 py-2 rounded-xl bg-[#fce8e6] text-[#d93025] text-[12.5px] font-bold cursor-pointer">সব ডেটা রিসেট করুন</button>
             <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl bg-[#1877f2] text-white text-[12.5px] font-bold cursor-pointer">Done</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+    <!-- Facebook-style Auth Modal (Login / Forgot Password / Create New Account) -->
+    <div id="fb-auth-modal" class="hidden fixed inset-0 z-50 bg-[#f0f2f5]/95 backdrop-blur-xs flex items-center justify-center p-4" onclick="event.stopPropagation()">
+      <div class="w-full max-w-[400px] bg-white rounded-2xl shadow-2xl border border-[#dddfe2] p-5 popover-animate">
+        <!-- Brand Header -->
+        <div class="text-center mb-4">
+          <div class="text-[34px] font-black tracking-[-1px] text-[#1877f2] leading-none">DuluConnect</div>
+          <p id="auth-subtitle" class="text-[13.5px] text-[#606770] mt-1.5 font-medium">বন্ধু ও পরিবারের সাথে যুক্ত থাকুন</p>
+        </div>
+
+        <!-- 1. LOGIN VIEW -->
+        <div id="auth-login-view" class="space-y-3">
+          <input id="login-identifier" type="text" placeholder="মোবাইল নম্বর বা ইমেইল ঠিকানা" class="w-full h-12 px-3.5 rounded-xl border border-[#ccd0d5] text-[15px] text-[#1c1e21] placeholder-[#8d949e] focus:outline-none focus:border-[#1877f2] focus:ring-2 focus:ring-[#1877f2]/20" onkeydown="if(event.key==='Enter') handleFbLogin()" />
+          <div class="relative">
+            <input id="login-password" type="password" placeholder="পাসওয়ার্ড" class="w-full h-12 px-3.5 pr-12 rounded-xl border border-[#ccd0d5] text-[15px] text-[#1c1e21] placeholder-[#8d949e] focus:outline-none focus:border-[#1877f2] focus:ring-2 focus:ring-[#1877f2]/20" onkeydown="if(event.key==='Enter') handleFbLogin()" />
+            <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#606770] hover:text-[#1877f2] cursor-pointer">শো</button>
+          </div>
+          <p id="login-error-msg" class="hidden text-[12.5px] text-[#d93025] font-semibold bg-[#fce8e6] px-3 py-2 rounded-lg"></p>
+          <button type="button" onclick="handleFbLogin()" class="w-full h-12 rounded-xl bg-[#1877f2] hover:bg-[#166fe5] active:scale-[0.99] text-white text-[17px] font-extrabold transition cursor-pointer shadow-sm">লগ ইন করুন</button>
+          <div class="text-center pt-1">
+            <button type="button" onclick="switchAuthView('forgot')" class="text-[14px] font-semibold text-[#1877f2] hover:underline cursor-pointer">পাসওয়ার্ড ভুলে গেছেন?</button>
+          </div>
+          <div class="border-t border-[#dadde1] my-3"></div>
+          <div class="flex flex-col items-center gap-2 pt-1">
+            <button type="button" onclick="switchAuthView('signup')" class="px-5 h-11 rounded-xl bg-[#42b72a] hover:bg-[#36a420] active:scale-[0.99] text-white text-[15px] font-extrabold transition cursor-pointer shadow-sm">নতুন অ্যাকাউন্ট খুলুন</button>
+            <button type="button" onclick="closeAuthModal()" class="text-[12.5px] text-[#606770] hover:text-[#1c1e21] mt-1 cursor-pointer">এখনই নয়, ফিডে ফিরে যান</button>
+          </div>
+        </div>
+
+        <!-- 2. FORGOT PASSWORD VIEW -->
+        <div id="auth-forgot-view" class="hidden space-y-3">
+          <div class="border-b border-[#dadde1] pb-2">
+            <h3 class="text-[18px] font-extrabold text-[#1c1e21]">আপনার অ্যাকাউন্ট খুঁজুন</h3>
+            <p class="text-[12.5px] text-[#606770] mt-0.5">রিসেট কোড পেতে আপনার মোবাইল নম্বর বা ইমেইল দিন।</p>
+          </div>
+          <div id="forgot-step-1" class="space-y-3">
+            <input id="forgot-identifier" type="text" placeholder="মোবাইল নম্বর বা ইমেইল" class="w-full h-11 px-3.5 rounded-xl border border-[#ccd0d5] text-[14.5px] focus:outline-none focus:border-[#1877f2]" />
+            <p id="forgot-error-msg" class="hidden text-[12.5px] text-[#d93025] font-semibold bg-[#fce8e6] px-3 py-2 rounded-lg"></p>
+            <div class="flex justify-end gap-2 pt-1">
+              <button type="button" onclick="switchAuthView('login')" class="px-4 h-10 rounded-lg bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#4b4f56] text-[14px] font-bold cursor-pointer">বাতিল</button>
+              <button type="button" onclick="sendForgotCode()" class="px-4 h-10 rounded-lg bg-[#1877f2] hover:bg-[#166fe5] text-white text-[14px] font-bold cursor-pointer">খুঁজুন</button>
+            </div>
+          </div>
+          <div id="forgot-step-2" class="hidden space-y-2.5">
+            <div class="bg-[#e7f3ff] border border-[#bcd9ff] rounded-xl p-3 text-[12.5px] text-[#0b57d0]">
+              ডেমো রিসেট কোড পাঠানো হয়েছে: <strong id="forgot-demo-code">123456</strong>
+            </div>
+            <input id="forgot-code-input" type="text" maxlength="6" placeholder="৬ সংখ্যার কোড লিখুন" class="w-full h-11 px-3.5 rounded-xl border border-[#ccd0d5] text-[14.5px] focus:outline-none focus:border-[#1877f2]" />
+            <input id="forgot-new-password" type="password" placeholder="নতুন পাসওয়ার্ড লিখুন" class="w-full h-11 px-3.5 rounded-xl border border-[#ccd0d5] text-[14.5px] focus:outline-none focus:border-[#1877f2]" />
+            <div class="flex justify-end gap-2 pt-1">
+              <button type="button" onclick="switchAuthView('login')" class="px-4 h-10 rounded-lg bg-[#e4e6eb] text-[#4b4f56] text-[14px] font-bold cursor-pointer">লগ ইনে ফিরুন</button>
+              <button type="button" onclick="resetForgotPassword()" class="px-4 h-10 rounded-lg bg-[#42b72a] hover:bg-[#36a420] text-white text-[14px] font-bold cursor-pointer">পাসওয়ার্ড রিসেট</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. CREATE NEW ACCOUNT (SIGN UP) VIEW -->
+        <div id="auth-signup-view" class="hidden space-y-2.5">
+          <div class="flex items-start justify-between border-b border-[#dadde1] pb-2">
+            <div>
+              <h3 class="text-[20px] font-extrabold text-[#1c1e21] leading-tight">নতুন অ্যাকাউন্ট খুলুন</h3>
+              <p class="text-[12.5px] text-[#606770]">এটি দ্রুত এবং সহজ।</p>
+            </div>
+            <button type="button" onclick="switchAuthView('login')" class="w-8 h-8 rounded-full bg-[#f0f2f5] text-sm font-bold flex items-center justify-center cursor-pointer">✕</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="signup-first-name" type="text" placeholder="নামের প্রথম অংশ" class="h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px] focus:outline-none focus:border-[#1877f2]" />
+            <input id="signup-last-name" type="text" placeholder="নামের শেষ অংশ" class="h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px] focus:outline-none focus:border-[#1877f2]" />
+          </div>
+          <div class="space-y-1">
+            <label class="text-[11.5px] font-semibold text-[#606770]">জন্মতারিখ</label>
+            <div class="grid grid-cols-3 gap-1.5">
+              <select id="signup-day" class="h-9 px-2 rounded-lg border border-[#ccd0d5] text-[13px] bg-white"></select>
+              <select id="signup-month" class="h-9 px-2 rounded-lg border border-[#ccd0d5] text-[13px] bg-white">
+                <option value="01">জানুয়ারি</option><option value="02">ফেব্রুয়ারি</option><option value="03">মার্চ</option>
+                <option value="04">এপ্রিল</option><option value="05">মে</option><option value="06">জুন</option>
+                <option value="07">জুলাই</option><option value="08">আগস্ট</option><option value="09">সেপ্টেম্বর</option>
+                <option value="10">অক্টোবর</option><option value="11">নভেম্বর</option><option value="12" selected>ডিসেম্বর</option>
+              </select>
+              <select id="signup-year" class="h-9 px-2 rounded-lg border border-[#ccd0d5] text-[13px] bg-white"></select>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <label class="text-[11.5px] font-semibold text-[#606770]">লিঙ্গ</label>
+            <div class="grid grid-cols-3 gap-1.5 text-[13px]">
+              <label class="flex items-center justify-between px-2.5 h-9 rounded-lg border border-[#ccd0d5] cursor-pointer">
+                <span>মহিলা</span><input type="radio" name="signup-gender" value="Female" class="accent-[#1877f2]" />
+              </label>
+              <label class="flex items-center justify-between px-2.5 h-9 rounded-lg border border-[#ccd0d5] cursor-pointer">
+                <span>পুরুষ</span><input type="radio" name="signup-gender" value="Male" checked class="accent-[#1877f2]" />
+              </label>
+              <label class="flex items-center justify-between px-2.5 h-9 rounded-lg border border-[#ccd0d5] cursor-pointer">
+                <span>অন্যান্য</span><input type="radio" name="signup-gender" value="Custom" class="accent-[#1877f2]" />
+              </label>
+            </div>
+          </div>
+          <input id="signup-contact" type="text" placeholder="মোবাইল নম্বর বা ইমেইল ঠিকানা" class="w-full h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px] focus:outline-none focus:border-[#1877f2]" />
+          <input id="signup-password" type="password" placeholder="নতুন পাসওয়ার্ড" class="w-full h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px] focus:outline-none focus:border-[#1877f2]" />
+          <p id="signup-error-msg" class="hidden text-[12px] text-[#d93025] font-semibold bg-[#fce8e6] px-3 py-1.5 rounded-lg"></p>
+          <p class="text-[11px] text-[#777] leading-snug">সাইন আপ করার মাধ্যমে আপনি DuluConnect-এর শর্তাবলি, প্রাইভেসি নীতি ও কুকি নীতির সাথে সম্মত হচ্ছেন।</p>
+          <div class="text-center pt-1">
+            <button type="button" onclick="handleFbSignup()" class="px-8 h-10 rounded-xl bg-[#42b72a] hover:bg-[#36a420] text-white text-[15px] font-extrabold transition cursor-pointer shadow-sm">সাইন আপ করুন</button>
+          </div>
+          <div class="text-center pt-1">
+            <button type="button" onclick="switchAuthView('login')" class="text-[13.5px] font-bold text-[#1877f2] hover:underline cursor-pointer">ইতিমধ্যে অ্যাকাউন্ট আছে?</button>
           </div>
         </div>
       </div>
@@ -1288,6 +1411,194 @@
     const _origPushNotif = pushNotification;
     pushNotification = function(text) { if (appSettings.muteNotifs) return; _origPushNotif(text); };
     setTimeout(() => { renderMediaAssets(); applySettings(); }, 0);
+
+    
+    const AUTH_USERS_KEY = 'duluconnect_users_v1';
+    const AUTH_SESSION_KEY = 'duluconnect_session_v1';
+    let pendingResetUserIndex = -1;
+    let pendingResetCode = '';
+
+    function populateDobSelects() {
+      const daySel = document.getElementById('signup-day');
+      const yearSel = document.getElementById('signup-year');
+      if (daySel && daySel.options.length === 0) {
+        for (let d = 1; d <= 31; d++) {
+          const val = String(d).padStart(2, '0');
+          const opt = document.createElement('option');
+          opt.value = val; opt.textContent = String(d);
+          if (d === 10) opt.selected = true;
+          daySel.appendChild(opt);
+        }
+      }
+      if (yearSel && yearSel.options.length === 0) {
+        for (let y = 2026; y >= 1950; y--) {
+          const opt = document.createElement('option');
+          opt.value = String(y); opt.textContent = String(y);
+          if (y === 1998) opt.selected = true;
+          yearSel.appendChild(opt);
+        }
+      }
+    }
+    function loadAuthUsers() {
+      try {
+        const raw = localStorage.getItem(AUTH_USERS_KEY);
+        const list = raw ? JSON.parse(raw) : null;
+        if (Array.isArray(list) && list.length > 0) return list;
+      } catch (_) {}
+      const seed = [{ id: 'u_dulu', firstName: 'Dulu', lastName: 'Vai', fullName: 'Dulu Vai', contact: 'dulu@duluconnect.local', password: 'password123', dob: '1998-12-10', gender: 'Male' }];
+      try { localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(seed)); } catch (_) {}
+      return seed;
+    }
+    function persistAuthUsers(list) { try { localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(list)); } catch (_) {} }
+    function getAuthSession() {
+      try { const raw = localStorage.getItem(AUTH_SESSION_KEY); return raw ? JSON.parse(raw) : null; } catch (_) { return null; }
+    }
+    function setAuthSession(session) {
+      try {
+        if (session) localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session));
+        else localStorage.removeItem(AUTH_SESSION_KEY);
+      } catch (_) {}
+      updateAuthHeaderUI();
+    }
+    function updateAuthHeaderUI() {
+      const session = getAuthSession();
+      const btn = document.getElementById('auth-header-btn');
+      const settingsUser = document.getElementById('settings-auth-user');
+      if (session && session.fullName) {
+        currentProfile.name = session.fullName;
+        if (btn) { btn.textContent = session.fullName.split(' ')[0]; btn.title = 'অ্যাকাউন্ট / লগ আউট'; }
+        if (settingsUser) settingsUser.textContent = `${session.fullName} (${session.contact})`;
+      } else {
+        if (btn) { btn.textContent = 'লগ ইন'; btn.title = 'লগ ইন বা নতুন অ্যাকাউন্ট'; }
+        if (settingsUser) settingsUser.textContent = 'লগ ইন করা নেই';
+      }
+    }
+    function openAuthModal(view = 'login') {
+      populateDobSelects();
+      switchAuthView(view);
+      const modal = document.getElementById('fb-auth-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+    function closeAuthModal() {
+      const modal = document.getElementById('fb-auth-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+    function switchAuthView(view) {
+      const loginV = document.getElementById('auth-login-view');
+      const forgotV = document.getElementById('auth-forgot-view');
+      const signupV = document.getElementById('auth-signup-view');
+      const sub = document.getElementById('auth-subtitle');
+      if (loginV) loginV.classList.toggle('hidden', view !== 'login');
+      if (forgotV) forgotV.classList.toggle('hidden', view !== 'forgot');
+      if (signupV) signupV.classList.toggle('hidden', view !== 'signup');
+      if (sub) {
+        if (view === 'login') sub.textContent = 'বন্ধু ও পরিবারের সাথে যুক্ত থাকুন';
+        else if (view === 'forgot') sub.textContent = 'অ্যাকাউন্ট পুনরুদ্ধার করুন';
+        else sub.textContent = 'নতুন DuluConnect প্রোফাইল তৈরি করুন';
+      }
+      if (view === 'forgot') {
+        const s1 = document.getElementById('forgot-step-1');
+        const s2 = document.getElementById('forgot-step-2');
+        if (s1) s1.classList.remove('hidden');
+        if (s2) s2.classList.add('hidden');
+        const err = document.getElementById('forgot-error-msg');
+        if (err) err.classList.add('hidden');
+      }
+      const lErr = document.getElementById('login-error-msg');
+      const sErr = document.getElementById('signup-error-msg');
+      if (lErr) lErr.classList.add('hidden');
+      if (sErr) sErr.classList.add('hidden');
+    }
+    function togglePasswordVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      if (btn) btn.textContent = show ? 'লুকান' : 'শো';
+    }
+    function handleFbLogin() {
+      const idVal = (document.getElementById('login-identifier')?.value || '').trim().toLowerCase();
+      const pwVal = (document.getElementById('login-password')?.value || '');
+      const errEl = document.getElementById('login-error-msg');
+      const users = loadAuthUsers();
+      const found = users.find((u) => (u.contact || '').toLowerCase() === idVal && u.password === pwVal);
+      if (!found) {
+        if (errEl) { errEl.textContent = 'মোবাইল নম্বর/ইমেইল অথবা পাসওয়ার্ড সঠিক নয়। (ডেমো: dulu@duluconnect.local / password123)'; errEl.classList.remove('hidden'); }
+        return;
+      }
+      setAuthSession({ id: found.id, fullName: found.fullName, contact: found.contact });
+      closeAuthModal();
+      showToast(`স্বাগতম, ${found.fullName}!`);
+      if (typeof renderFeed === 'function') renderFeed();
+      if (typeof updateProfileStats === 'function') updateProfileStats();
+    }
+    function handleFbSignup() {
+      const first = (document.getElementById('signup-first-name')?.value || '').trim();
+      const last = (document.getElementById('signup-last-name')?.value || '').trim();
+      const contact = (document.getElementById('signup-contact')?.value || '').trim();
+      const pw = (document.getElementById('signup-password')?.value || '');
+      const day = document.getElementById('signup-day')?.value || '10';
+      const month = document.getElementById('signup-month')?.value || '12';
+      const year = document.getElementById('signup-year')?.value || '1998';
+      const gender = document.querySelector('input[name="signup-gender"]:checked')?.value || 'Male';
+      const errEl = document.getElementById('signup-error-msg');
+      if (!first || !contact || pw.length < 4) {
+        if (errEl) { errEl.textContent = 'নাম, মোবাইল/ইমেইল এবং অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন।'; errEl.classList.remove('hidden'); }
+        return;
+      }
+      const users = loadAuthUsers();
+      const fullName = `${first} ${last}`.trim();
+      const newUser = { id: 'u_' + Date.now(), firstName: first, lastName: last, fullName, contact, password: pw, dob: `${year}-${month}-${day}`, gender };
+      users.unshift(newUser);
+      persistAuthUsers(users);
+      setAuthSession({ id: newUser.id, fullName: newUser.fullName, contact: newUser.contact });
+      closeAuthModal();
+      showToast(`নতুন অ্যাকাউন্ট তৈরি হয়েছে! স্বাগতম, ${fullName}`);
+      if (typeof renderFeed === 'function') renderFeed();
+      if (typeof updateProfileStats === 'function') updateProfileStats();
+    }
+    function sendForgotCode() {
+      const idVal = (document.getElementById('forgot-identifier')?.value || '').trim().toLowerCase();
+      const errEl = document.getElementById('forgot-error-msg');
+      const users = loadAuthUsers();
+      const idx = users.findIndex((u) => (u.contact || '').toLowerCase() === idVal);
+      if (idx === -1) {
+        if (errEl) { errEl.textContent = 'এই নম্বর বা ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।'; errEl.classList.remove('hidden'); }
+        return;
+      }
+      pendingResetUserIndex = idx;
+      pendingResetCode = String(Math.floor(100000 + Math.random() * 900000));
+      const codeEl = document.getElementById('forgot-demo-code');
+      if (codeEl) codeEl.textContent = pendingResetCode;
+      document.getElementById('forgot-step-1')?.classList.add('hidden');
+      document.getElementById('forgot-step-2')?.classList.remove('hidden');
+      showToast('রিসেট কোড পাঠানো হয়েছে');
+    }
+    function resetForgotPassword() {
+      const codeInput = (document.getElementById('forgot-code-input')?.value || '').trim();
+      const newPw = (document.getElementById('forgot-new-password')?.value || '');
+      if (codeInput !== pendingResetCode || pendingResetUserIndex < 0 || newPw.length < 4) {
+        showToast('সঠিক কোড এবং অন্তত ৪ অক্ষরের নতুন পাসওয়ার্ড দিন');
+        return;
+      }
+      const users = loadAuthUsers();
+      users[pendingResetUserIndex].password = newPw;
+      persistAuthUsers(users);
+      pendingResetUserIndex = -1;
+      pendingResetCode = '';
+      switchAuthView('login');
+      showToast('পাসওয়ার্ড সফলভাবে রিসেট হয়েছে — এখন লগ ইন করুন');
+    }
+    function handleFbLogout() {
+      setAuthSession(null);
+      closeSettingsModal?.();
+      openAuthModal('login');
+      showToast('লগ আউট সম্পন্ন হয়েছে');
+    }
+    setTimeout(() => {
+      populateDobSelects();
+      updateAuthHeaderUI();
+    }, 0);
 
     (function initDuluConnect() {
       currentProfile = ensureProfilePrivacy({ ...currentProfile, privacy: loadSavedPrivacy() });
