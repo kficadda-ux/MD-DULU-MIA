@@ -333,7 +333,7 @@
             <span class="w-8 h-8 rounded-full bg-[#1877f2] text-white font-extrabold text-sm flex items-center justify-center">M</span>
             <span class="font-extrabold text-[15px] text-[#050505]">Md Lemon mia</span>
           </div>
-          <button type="button" onclick="closeChatDrawer()" class="w-8 h-8 rounded-full bg-[#f0f2f5] text-sm font-bold flex items-center justify-center cursor-pointer">✕</button>
+          <div class="flex items-center gap-1.5"><button type="button" onclick="clearChatHistory()" class="px-2.5 py-1 rounded-full bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[11px] font-bold text-[#65676b] cursor-pointer">Clear</button><button type="button" onclick="closeChatDrawer()" class="w-8 h-8 rounded-full bg-[#f0f2f5] text-sm font-bold flex items-center justify-center cursor-pointer">✕</button></div>
         </div>
         <div id="chat-messages-box" class="my-3 space-y-2 max-h-48 overflow-y-auto text-[13px]"></div>
         <div class="flex gap-2">
@@ -388,7 +388,7 @@
     function persistPendingQueue(queue) { try { localStorage.setItem(PENDING_QUEUE_STORAGE_KEY, JSON.stringify(queue)); } catch (_) {} }
     function loadPosts() {
       try { const raw = localStorage.getItem(POSTS_STORAGE_KEY); const parsed = raw ? JSON.parse(raw) : null; if (Array.isArray(parsed) && parsed.length > 0) return parsed; } catch (_) {}
-      return [{ id: 'post_welcome_1', author: 'DuluConnect User', badge: 'Post', text: 'DuluConnect-এ স্বাগতম! এখন ছবি আপলোড, লাইক-কমেন্ট, ভিউ মোড (Owner/Friend/Public), সেভড চ্যাট ও নোটিফিকেশন বেল সবই সক্রিয় আছে।', imageDataUrl: '', createdAt: 'Just now', likes: 2, likedByMe: false, comments: [] }];
+      return [{ id: 'post_welcome_1', author: 'DuluConnect User', badge: 'Post', text: 'DuluConnect-এ স্বাগতম! এখন ছবি আপলোড, লাইক-কমেন্ট, ভিউ মোড (Owner/Friend/Public), সেভড চ্যাট, নোটিফিকেশন বেল, রিয়েকশন পিকার, পোস্ট ডিলিট ও চ্যাট ক্লিয়ার সবই সক্রিয় আছে।', imageDataUrl: '', createdAt: 'Just now', likes: 2, likedByMe: false, reaction: '👍', comments: [] }];
     }
     function persistPosts(list) { try { localStorage.setItem(POSTS_STORAGE_KEY, JSON.stringify(list)); } catch (_) {} }
     function loadChatMessages() {
@@ -620,7 +620,7 @@
     function closeCreateModal() { const modal = document.getElementById('create-action-modal'); if (modal) modal.classList.add('hidden'); }
     function escapeHTML(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;'); }
     function createAndSavePost(authorName, badgeLabel, text, imageDataUrl) {
-      postsList.unshift({ id: 'post_' + Date.now(), author: authorName, badge: badgeLabel, text: text || '', imageDataUrl: imageDataUrl || '', createdAt: 'Just now', likes: 0, likedByMe: false, comments: [] });
+      postsList.unshift({ id: 'post_' + Date.now(), author: authorName, badge: badgeLabel, text: text || '', imageDataUrl: imageDataUrl || '', createdAt: 'Just now', likes: 0, likedByMe: false, reaction: '👍', comments: [] });
       persistPosts(postsList); renderFeed();
     }
     function submitCreateModal() {
@@ -635,12 +635,30 @@
         showToast(`${activeCreateType} পাবলিশ হয়েছে!`);
       } else showToast(`${activeCreateType} প্রস্তুত`);
     }
+    function setPostReaction(postId, emoji) {
+      const post = postsList.find((p) => p.id === postId);
+      if (!post) return;
+      if (post.likedByMe && post.reaction === emoji) {
+        post.likedByMe = false;
+        post.likes = Math.max(0, (post.likes || 0) - 1);
+      } else {
+        if (!post.likedByMe) post.likes = (post.likes || 0) + 1;
+        post.likedByMe = true;
+        post.reaction = emoji;
+      }
+      persistPosts(postsList); renderFeed();
+    }
     function toggleLikePost(postId) {
       const post = postsList.find((p) => p.id === postId);
       if (!post) return;
       post.likedByMe = !post.likedByMe;
       post.likes = Math.max(0, (post.likes || 0) + (post.likedByMe ? 1 : -1));
       persistPosts(postsList); renderFeed();
+    }
+    function deletePost(postId) {
+      postsList = postsList.filter((p) => p.id !== postId);
+      persistPosts(postsList); renderFeed();
+      showToast('পোস্ট মুছে ফেলা হয়েছে');
     }
     function toggleCommentSection(postId) {
       const box = document.getElementById(`comments-box-${postId}`);
@@ -678,8 +696,10 @@
         return;
       }
       const visLabel = currentProfile.privacy.isProfileLocked ? 'Locked • Friends' : currentProfile.privacy.postVisibility;
+      const emojis = ['👍', '❤️', '😂', '😮', '😢'];
       postsArea.innerHTML = postsList.map((post) => {
         const comments = Array.isArray(post.comments) ? post.comments : [];
+        const activeEmoji = post.reaction || '👍';
         return `
           <article class="bg-white px-3.5 py-3 shadow-2xs border-t border-[#e4e6eb]">
             <div class="flex items-center justify-between mb-1.5">
@@ -690,17 +710,24 @@
                   <div class="text-[11px] text-[#65676b]">${escapeHTML(post.badge)} • ${escapeHTML(visLabel)} • ${escapeHTML(post.createdAt)}</div>
                 </div>
               </div>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#e7f3ff] text-[#1877f2]">${escapeHTML(post.badge)}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#e7f3ff] text-[#1877f2]">${escapeHTML(post.badge)}</span>
+                ${activeViewerMode === 'owner' ? `<button type="button" onclick="deletePost('${post.id}')" title="Delete post" class="w-6 h-6 rounded-full hover:bg-[#fce8e6] text-[#65676b] hover:text-[#d93025] text-xs font-bold flex items-center justify-center cursor-pointer">✕</button>` : ''}
+              </div>
             </div>
             ${post.text ? `<p class="text-[14px] text-[#050505] whitespace-pre-wrap mb-2">${escapeHTML(post.text)}</p>` : ''}
             ${post.imageDataUrl ? `<div class="mb-2 rounded-xl overflow-hidden border border-[#e4e6eb]"><img src="${post.imageDataUrl}" alt="Post Photo" class="w-full max-h-80 object-cover block" /></div>` : ''}
             <div class="flex items-center justify-between text-[12px] text-[#65676b] py-1 border-b border-[#f0f2f5]">
-              <span>👍 ${post.likes || 0} Likes</span><span>${comments.length} Comments</span>
+              <span>${escapeHTML(activeEmoji)} ${post.likes || 0} Reactions</span><span>${comments.length} Comments</span>
             </div>
-            <div class="grid grid-cols-3 gap-1 pt-1.5">
-              <button type="button" onclick="toggleLikePost('${post.id}')" class="py-1.5 rounded-lg text-[13px] font-bold flex items-center justify-center gap-1 hover:bg-[#f0f2f5] transition cursor-pointer ${post.likedByMe ? 'text-[#1877f2]' : 'text-[#65676b]'}"><span>👍</span><span>Like</span></button>
-              <button type="button" onclick="toggleCommentSection('${post.id}')" class="py-1.5 rounded-lg text-[13px] font-bold text-[#65676b] flex items-center justify-center gap-1 hover:bg-[#f0f2f5] transition cursor-pointer"><span>💬</span><span>Comment</span></button>
-              <button type="button" onclick="sharePost('${post.id}')" class="py-1.5 rounded-lg text-[13px] font-bold text-[#65676b] flex items-center justify-center gap-1 hover:bg-[#f0f2f5] transition cursor-pointer"><span>↗️</span><span>Share</span></button>
+            <div class="flex items-center justify-between gap-1 pt-1.5 flex-wrap">
+              <div class="flex items-center gap-0.5 bg-[#f0f2f5] rounded-full px-1.5 py-0.5">
+                ${emojis.map((em) => `<button type="button" onclick="setPostReaction('${post.id}', '${em}')" class="px-1.5 py-0.5 rounded-full text-sm hover:bg-white transition cursor-pointer ${post.likedByMe && activeEmoji === em ? 'bg-white shadow-2xs scale-110' : ''}">${em}</button>`).join('')}
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="toggleCommentSection('${post.id}')" class="px-2.5 py-1 rounded-lg text-[12.5px] font-bold text-[#65676b] hover:bg-[#f0f2f5] transition cursor-pointer">💬 Comment</button>
+                <button type="button" onclick="sharePost('${post.id}')" class="px-2.5 py-1 rounded-lg text-[12.5px] font-bold text-[#65676b] hover:bg-[#f0f2f5] transition cursor-pointer">↗️ Share</button>
+              </div>
             </div>
             <div id="comments-box-${post.id}" class="hidden mt-2 pt-2 border-t border-[#f0f2f5] space-y-2">
               <div class="space-y-1.5 max-h-40 overflow-y-auto">
@@ -737,6 +764,12 @@
     }
     function openChatDrawer() { renderChatMessages(); const modal = document.getElementById('chat-drawer-modal'); if (modal) modal.classList.remove('hidden'); }
     function closeChatDrawer() { const modal = document.getElementById('chat-drawer-modal'); if (modal) modal.classList.add('hidden'); }
+    function clearChatHistory() {
+      chatMessages = [{ id: 'm1', sender: 'incoming', text: 'হাই! DuluConnect কেমন চলছে?' }];
+      persistChatMessages(chatMessages);
+      renderChatMessages();
+      showToast('চ্যাট হিস্ট্রি ক্লিয়ার করা হয়েছে');
+    }
     function sendChatReply() {
       const input = document.getElementById('chat-reply-input');
       if (!input) return;
