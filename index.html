@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -40,7 +40,7 @@
 </head>
 <body class="min-h-screen flex justify-center items-start sm:py-4 auth-locked">
   <div id="mobile-app-shell" class="hidden w-full max-w-[430px] min-h-screen sm:min-h-[850px] bg-[#c9ccd1] sm:rounded-3xl sm:shadow-2xl relative flex flex-col overflow-x-hidden border border-[#b0b3b8]/40">
-    <!-- Top Facebook-Style Header -->
+    <!-- Top Header -->
     <header class="sticky top-0 z-30 bg-white px-3 py-2 flex items-center justify-between gap-2">
       <button type="button" onclick="switchNavTab('home')" class="flex items-center gap-1 leading-none focus:outline-none cursor-pointer min-w-0 shrink" aria-label="DuluConnect Home">
         <span class="text-[26px] font-black tracking-[-1.1px] text-[#0866ff] truncate">duluconnect</span>
@@ -52,10 +52,10 @@
             <svg id="plus-icon-svg" class="w-5 h-5 text-[#050505] transition-transform duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
           </button>
           <div id="plus-dropdown-menu" class="hidden popover-animate absolute right-0 top-[42px] w-48 bg-white rounded-2xl shadow-xl border border-[#e4e6eb] py-1.5 z-50">
-            <button type="button" onclick="selectCreateOption('Post')" class="w-full px-3 py-2 flex items-center gap-2.5 text-left text-[13.5px] font-semibold hover:bg-[#f0f2f5] cursor-pointer"><span>✏️</span><span>Post</span></button>
-            <button type="button" onclick="selectCreateOption('Story')" class="w-full px-3 py-2 flex items-center gap-2.5 text-left text-[13.5px] font-semibold hover:bg-[#f0f2f5] cursor-pointer"><span>📖</span><span>Story</span></button>
-            <button type="button" onclick="selectCreateOption('Reel')" class="w-full px-3 py-2 flex items-center gap-2.5 text-left text-[13.5px] font-semibold hover:bg-[#f0f2f5] cursor-pointer"><span>🎬</span><span>Reel</span></button>
-            <button type="button" onclick="openPollComposer()" class="w-full px-3 py-2 flex items-center gap-2.5 text-left text-[13.5px] font-semibold hover:bg-[#f0f2f5] cursor-pointer"><span>📊</span><span>New Poll</span></button>
+            <button type="button" onclick="selectCreateOption('Post')" class="w-full px-3 py-2 flex items-center gap-2.5 text-left text-[13.5px] font-semibold hover:bg-[#f0f2f5] cursor-pointer"><span>Post</span></button>
+            <button type="button" onclick="selectCreateOption('Story')" class="w-full px-3 py-2 flex items-center gap-2.5 text-left text-[13.5px] font-semibold hover:bg-[#f0f2f5] cursor-pointer"><span>Story</span></button>
+            <button type="button" onclick="selectCreateOption('Reel')" class="w-full px-3 py-2 flex items-center gap-2.5 text-left text-[13.5px] font-semibold hover:bg-[#f0f2f5] cursor-pointer"><span>Reel</span></button>
+            <button type="button" onclick="openPollComposer()" class="w-full px-3 py-2 flex items-center gap-2.5 text-left text-[13.5px] font-semibold hover:bg-[#f0f2f5] cursor-pointer"><span>New Poll</span></button>
           </div>
         </div>
         <button type="button" onclick="toggleSearchBar()" aria-label="Search" class="w-9 h-9 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] flex items-center justify-center cursor-pointer transition-colors">
@@ -70,7 +70,7 @@
     <!-- Notifications Popover -->
     <div id="notif-popover" class="hidden popover-animate fixed top-[56px] right-3 w-72 max-w-[90vw] bg-white rounded-2xl shadow-2xl border border-[#e4e6eb] p-3 z-50">
       <div class="flex items-center justify-between pb-2 border-b border-[#f0f2f5]">
-        <span class="text-[14px] font-extrabold">নোটিফিকেশন</span>
+        <span class="text-[14px] font-extrabold">Notifications</span>
         <div class="flex gap-2">
           <button type="button" onclick="markAllNotifsRead()" class="text-[11px] font-bold text-[#0866ff] cursor-pointer">Mark read</button>
           <button type="button" onclick="clearNotifications()" class="text-[11px] font-bold text-[#65676b] cursor-pointer">Clear</button>
@@ -83,17 +83,17 @@
     <div id="collapsible-search-box" class="hidden bg-white px-3 py-2 border-b border-[#e4e6eb]">
       <div class="flex items-center gap-2 bg-[#f0f2f5] rounded-full px-3 py-1.5">
         <svg class="w-4 h-4 text-[#65676b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>
-        <input id="search-input" type="text" placeholder="পোস্ট, রিল বা বন্ধু খুঁজুন..." oninput="handleGlobalSearch(this.value)" class="bg-transparent border-none outline-none text-[14px] w-full" />
-        <button type="button" onclick="toggleSearchBar()" class="text-xs font-bold text-[#65676b] cursor-pointer">✕</button>
+        <input id="search-input" type="text" placeholder="Search posts, reels, friends..." oninput="handleGlobalSearch(this.value)" class="bg-transparent border-none outline-none text-[14px] w-full" />
+        <button type="button" onclick="toggleSearchBar()" class="text-xs font-bold text-[#65676b] cursor-pointer">X</button>
       </div>
     </div>
 
-    <!-- 6-Tab Facebook Mobile Navigation Bar -->
+    <!-- 6-Tab Navigation -->
     <nav class="bg-white border-b border-[#dadde1] grid grid-cols-6 sticky top-[52px] z-20 h-[44px]">
       <button id="tab-home" type="button" onclick="switchNavTab('home')" class="nav-tab-btn relative flex items-center justify-center border-b-[3px] border-[#0866ff] text-[#0866ff] cursor-pointer" title="Home">
         <svg class="w-[24px] h-[24px]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.1L1 10.6h2.7V21h6.3v-6.5h4V21h6.3V10.6H23L12 2.1z"/></svg>
       </button>
-      <button id="tab-reels" type="button" onclick="switchNavTab('reels')" class="nav-tab-btn relative flex items-center justify-center border-b-[3px] border-transparent text-[#65676b] cursor-pointer" title="Video / Reels">
+      <button id="tab-reels" type="button" onclick="switchNavTab('reels')" class="nav-tab-btn relative flex items-center justify-center border-b-[3px] border-transparent text-[#65676b] cursor-pointer" title="Reels">
         <svg class="w-[24px] h-[24px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="15" rx="3"></rect><polygon points="10 8.5 15.5 11.5 10 14.5 10 8.5" fill="currentColor" stroke="none"></polygon></svg>
       </button>
       <button id="tab-friends" type="button" onclick="switchNavTab('friends')" class="nav-tab-btn relative flex items-center justify-center border-b-[3px] border-transparent text-[#65676b] cursor-pointer" title="Friends">
@@ -113,7 +113,7 @@
 
     <!-- Main Content -->
     <main id="feed-container" class="flex-1 pb-24">
-      <!-- Composer (Exact Facebook Style) -->
+      <!-- Composer -->
       <section class="bg-white px-3 py-3 flex items-center gap-2.5 mb-2">
         <div class="relative w-10 h-10 shrink-0 cursor-pointer" onclick="switchNavTab('profile')">
           <div class="w-10 h-10 rounded-full bg-[#0866ff] text-white font-extrabold text-sm flex items-center justify-center overflow-hidden border border-[#dadde1]">
@@ -128,7 +128,7 @@
         </button>
       </section>
 
-      <!-- Stories Row (Exact Facebook Style) -->
+      <!-- Stories Row -->
       <section class="bg-white px-3 py-3 mb-2">
         <div id="stories-row" class="flex gap-2 overflow-x-auto no-scrollbar">
           <div onclick="openStoryComposer()" class="w-[106px] h-[186px] rounded-[14px] overflow-hidden border border-[#dadde1] bg-white shrink-0 flex flex-col cursor-pointer fb-story-shadow">
@@ -156,28 +156,28 @@
       <!-- Reels Section -->
       <section id="reels-hub-section" class="hidden bg-white px-3.5 py-3 mb-2">
         <div class="flex items-center justify-between mb-2.5">
-          <h2 class="text-[16px] font-extrabold">🎬 Reels</h2>
+          <h2 class="text-[16px] font-extrabold">Reels</h2>
           <button type="button" onclick="openReelComposer()" class="px-3 py-1 rounded-full bg-[#0866ff] text-white text-[12px] font-bold cursor-pointer">+ Create Reel</button>
         </div>
         <div id="reels-list" class="space-y-3"></div>
       </section>
 
-      <!-- Feed Filters (Compact & Clean) -->
+      <!-- Feed Filters -->
       <div class="bg-white px-3 py-2 mb-2">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            <button id="filter-all" type="button" onclick="setFeedFilter('all')" class="px-3 py-1.5 rounded-full text-[12px] font-bold bg-[#ebf5ff] text-[#0866ff] cursor-pointer shrink-0">সব পোস্ট</button>
-            <button id="filter-photo" type="button" onclick="setFeedFilter('photo')" class="px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#e4e6eb] text-[#050505] cursor-pointer shrink-0">ছবি</button>
-            <button id="filter-pinned" type="button" onclick="setFeedFilter('pinned')" class="px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#e4e6eb] text-[#050505] cursor-pointer shrink-0">📌 পিন্ড</button>
-            <button id="filter-saved" type="button" onclick="setFeedFilter('saved')" class="px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#e4e6eb] text-[#050505] cursor-pointer shrink-0">সেভড</button>
-            <button id="filter-ride" type="button" onclick="setFeedFilter('Ride')" class="px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#e4e6eb] text-[#050505] cursor-pointer shrink-0">🏍️ Ride</button>
-            <button id="filter-farming" type="button" onclick="setFeedFilter('Farming')" class="px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#e4e6eb] text-[#050505] cursor-pointer shrink-0">🌾 Farming</button>
+            <button id="filter-all" type="button" onclick="setFeedFilter('all')" class="px-3 py-1.5 rounded-full text-[12px] font-bold bg-[#ebf5ff] text-[#0866ff] cursor-pointer shrink-0">All</button>
+            <button id="filter-photo" type="button" onclick="setFeedFilter('photo')" class="px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#e4e6eb] text-[#050505] cursor-pointer shrink-0">Photos</button>
+            <button id="filter-pinned" type="button" onclick="setFeedFilter('pinned')" class="px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#e4e6eb] text-[#050505] cursor-pointer shrink-0">Pinned</button>
+            <button id="filter-saved" type="button" onclick="setFeedFilter('saved')" class="px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#e4e6eb] text-[#050505] cursor-pointer shrink-0">Saved</button>
+            <button id="filter-ride" type="button" onclick="setFeedFilter('Ride')" class="px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#e4e6eb] text-[#050505] cursor-pointer shrink-0">Ride</button>
+            <button id="filter-farming" type="button" onclick="setFeedFilter('Farming')" class="px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#e4e6eb] text-[#050505] cursor-pointer shrink-0">Farming</button>
             <button id="filter-family" type="button" onclick="setFeedFilter('Family')" class="px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#e4e6eb] text-[#050505] cursor-pointer shrink-0">Family</button>
           </div>
-          <button type="button" onclick="openSavedModal()" class="px-2.5 py-1.5 rounded-full bg-[#e4e6eb] text-[#050505] text-[12px] font-semibold cursor-pointer shrink-0">🔖</button>
+          <button type="button" onclick="openSavedModal()" class="px-2.5 py-1.5 rounded-full bg-[#e4e6eb] text-[#050505] text-[12px] font-semibold cursor-pointer shrink-0">Saved</button>
         </div>
         <div class="mt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
-          <input id="tag-location-filter" type="text" placeholder="#ট্যাগ বা লোকেশন..." oninput="tagLocationQuery=this.value.trim().toLowerCase(); renderFeed();" class="bg-[#f0f2f5] rounded-full px-3 py-1 text-[11.5px] outline-none w-36 shrink-0" />
+          <input id="tag-location-filter" type="text" placeholder="#tag or location..." oninput="tagLocationQuery=this.value.trim().toLowerCase(); renderFeed();" class="bg-[#f0f2f5] rounded-full px-3 py-1 text-[11.5px] outline-none w-36 shrink-0" />
           <button type="button" onclick="applyQuickTag('#Lalmonirhat')" class="px-2.5 py-1 rounded-full bg-[#ebf5ff] text-[#0866ff] font-bold cursor-pointer shrink-0">#Lalmonirhat</button>
           <button type="button" onclick="applyQuickTag('#Ride')" class="px-2.5 py-1 rounded-full bg-[#f0f2f5] font-semibold cursor-pointer shrink-0">#Ride</button>
           <button type="button" onclick="applyQuickTag('#Farming')" class="px-2.5 py-1 rounded-full bg-[#f0f2f5] font-semibold cursor-pointer shrink-0">#Farming</button>
@@ -188,77 +188,30 @@
       <!-- Scheduled Posts Strip -->
       <section id="scheduled-posts-card" class="hidden bg-white px-3.5 py-2.5 mb-2">
         <div class="flex items-center justify-between mb-1">
-          <span class="text-[13px] font-extrabold">⏰ শিডিউল করা পোস্ট</span>
+          <span class="text-[13px] font-extrabold">Scheduled Posts</span>
           <span id="scheduled-count-badge" class="text-[11px] font-bold text-[#0866ff]">0</span>
         </div>
         <div id="scheduled-posts-list" class="space-y-1.5 text-[12px]"></div>
       </section>
 
-      <!-- Privacy Panel -->
-      <section id="duluconnect-privacy-panel" class="hidden bg-white px-3.5 py-3 mb-2">
-        <div class="flex items-center justify-between gap-2 mb-2.5">
-          <div class="font-extrabold text-[15px]">🔒 প্রোফাইল লক ও প্রাইভেসি</div>
-          <span id="profile-lock-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#f0f2f5] text-[#65676b]">Unlocked</span>
-        </div>
-        <div class="space-y-2 text-[13px]">
-          <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
-            <span class="font-semibold">Profile Lock</span>
-            <input type="checkbox" id="lockProfileToggle" class="w-4 h-4 accent-[#0866ff]" />
-          </label>
-          <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
-            <span class="font-semibold">পোস্ট কে দেখবে</span>
-            <select id="postVisibilitySelect" class="bg-white border border-[#ccd0d5] rounded-lg px-2 py-1 text-[12px] font-semibold">
-              <option value="friends">Friends</option>
-              <option value="public">Public</option>
-              <option value="only_me">Only me</option>
-            </select>
-          </label>
-          <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
-            <span class="font-semibold">ফ্রেন্ড রিকোয়েস্ট নীতি</span>
-            <select id="friendRequestPolicySelect" class="bg-white border border-[#ccd0d5] rounded-lg px-2 py-1 text-[12px] font-semibold">
-              <option value="everyone">Everyone</option>
-              <option value="friends_of_friends">Friends of friends</option>
-            </select>
-          </label>
-          <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
-            <span class="font-semibold">অ্যাড/ট্যাগ অনুমোদন</span>
-            <input type="checkbox" id="tagApprovalToggle" checked class="w-4 h-4 accent-[#0866ff]" />
-          </label>
-          <div class="bg-[#ebf5ff] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-            <span class="text-[12px] font-bold text-[#0866ff]">👁️ ভিউ মোড</span>
-            <select id="viewerModeSelect" onchange="changeViewerMode(this.value)" class="bg-white border border-[#bcd9ff] rounded-lg px-2 py-1 text-[12px] font-bold">
-              <option value="owner">Owner</option>
-              <option value="friend">Friend</option>
-              <option value="public">Public</option>
-            </select>
-          </div>
-        </div>
-        <div class="mt-2.5 flex gap-2">
-          <button type="button" onclick="savePrivacySettingsFromUI()" class="flex-1 py-2 rounded-lg bg-[#0866ff] text-white text-[13px] font-bold cursor-pointer">সেভ করুন</button>
-          <button type="button" onclick="openAddApprovalModal()" class="py-2 px-3 rounded-lg bg-[#e4e6eb] text-[13px] font-bold cursor-pointer">+ অ্যাড/ট্যাগ</button>
-        </div>
-        <p id="privacyStatus" class="mt-2 text-[12px] text-[#65676b]"></p>
-        <div id="pending-add-queue" class="mt-2 space-y-1.5"></div>
-      </section>
-
       <!-- Poll Card -->
       <section id="poll-card" class="bg-white px-3.5 py-3 mb-2">
         <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[14.5px] font-extrabold">📊 কমিউনিটি পোল</span>
+          <span class="text-[14.5px] font-extrabold">Community Poll</span>
           <div class="flex items-center gap-2">
             <span id="poll-total-votes" class="text-[11.5px] text-[#65676b] font-semibold">0 votes</span>
-            <button type="button" onclick="openPollComposer()" class="text-[12px] font-bold text-[#0866ff] cursor-pointer">+ নতুন</button>
+            <button type="button" onclick="openPollComposer()" class="text-[12px] font-bold text-[#0866ff] cursor-pointer">+ New</button>
           </div>
         </div>
-        <p id="poll-question" class="text-[13.5px] mb-2">DuluConnect-এর পরের কোন ফিচারটি সবচেয়ে বেশি দরকার?</p>
+        <p id="poll-question" class="text-[13.5px] mb-2">Which feature should DuluConnect build next?</p>
         <div id="poll-options" class="space-y-1.5"></div>
       </section>
 
-      <!-- People You May Know (Exact Facebook Card Style) -->
+      <!-- People You May Know -->
       <section id="pymk-section" class="bg-white px-3.5 py-3 mb-2">
         <div class="flex items-center justify-between mb-2.5">
           <h2 class="text-[16px] font-bold text-[#050505]">People you may know</h2>
-          <button type="button" onclick="document.getElementById('pymk-section').classList.toggle('hidden')" class="text-sm font-bold text-[#65676b] cursor-pointer">✕</button>
+          <button type="button" onclick="document.getElementById('pymk-section').classList.toggle('hidden')" class="text-sm font-bold text-[#65676b] cursor-pointer">X</button>
         </div>
         <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
           <div class="pymk-card w-[195px] shrink-0 rounded-xl border border-[#dadde1] bg-white overflow-hidden fb-shadow-card">
@@ -290,14 +243,14 @@
         <div id="friends-hub-list" class="space-y-2 text-[13px]"></div>
       </section>
 
-      <!-- Profile Hub (Facebook Mobile Style) -->
+      <!-- Profile Hub -->
       <section id="profile-hub-section" class="hidden bg-white mb-2 overflow-hidden">
         <div class="relative w-full h-44 bg-gradient-to-r from-[#0866ff] via-[#0a58ca] to-[#0b57d0]">
           <img id="profile-cover-img" src="" alt="Cover" class="hidden w-full h-full object-cover" />
-          <div id="profile-cover-placeholder" class="w-full h-full flex items-center justify-center text-white/90 text-xs font-bold">কভার ফটো যোগ করুন</div>
+          <div id="profile-cover-placeholder" class="w-full h-full flex items-center justify-center text-white/90 text-xs font-bold">Add cover photo</div>
           <div class="absolute bottom-2.5 right-2.5 flex gap-1.5">
-            <label class="px-2.5 py-1.5 rounded-lg bg-white/95 text-[#050505] text-[12px] font-bold cursor-pointer shadow">📷 Edit cover photo <input type="file" accept="image/*" class="hidden" onchange="handleCoverUpload(event)" /></label>
-            <button type="button" onclick="removeCoverPhoto()" class="px-2 py-1.5 rounded-lg bg-black/60 text-white text-[12px] font-bold cursor-pointer">✕</button>
+            <label class="px-2.5 py-1.5 rounded-lg bg-white/95 text-[#050505] text-[12px] font-bold cursor-pointer shadow">Edit cover <input type="file" accept="image/*" class="hidden" onchange="handleCoverUpload(event)" /></label>
+            <button type="button" onclick="removeCoverPhoto()" class="px-2 py-1.5 rounded-lg bg-black/60 text-white text-[12px] font-bold cursor-pointer">X</button>
           </div>
         </div>
         <div class="px-3.5 pb-3">
@@ -305,41 +258,37 @@
             <div class="relative w-32 h-32 rounded-full border-4 border-white bg-[#0866ff] text-white font-black text-3xl flex items-center justify-center overflow-hidden shadow-md">
               <img id="profile-avatar-img" src="" alt="Avatar" class="hidden w-full h-full object-cover" />
               <span id="profile-avatar-fallback">DC</span>
-              <label class="absolute bottom-1 right-1 w-9 h-9 rounded-full bg-[#e4e6eb] border-2 border-white text-[#050505] flex items-center justify-center text-sm cursor-pointer shadow" title="Change profile picture">📷<input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" /></label>
+              <label class="absolute bottom-1 right-1 w-9 h-9 rounded-full bg-[#e4e6eb] border-2 border-white text-[#050505] flex items-center justify-center text-sm cursor-pointer shadow" title="Change profile picture">+<input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" /></label>
             </div>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
             <h2 id="profile-display-name" class="text-[24px] font-black leading-tight tracking-tight">Dulu Vai</h2>
-            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#0866ff] text-white text-[11px] font-bold">✓</span>
+            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#0866ff] text-white text-[11px] font-bold">OK</span>
           </div>
           <div id="profile-friends-summary" class="text-[13.5px] font-semibold text-[#65676b] mt-0.5">2 friends</div>
           <p id="profile-bio-display" class="text-[14px] text-[#050505] mt-1.5 leading-snug"></p>
 
-          <!-- Facebook Action Buttons Row -->
           <div class="grid grid-cols-12 gap-1.5 mt-3">
             <button type="button" onclick="selectCreateOption('Post')" class="col-span-5 h-9 rounded-lg bg-[#0866ff] text-white text-[13.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">+ Add to story</button>
-            <button type="button" onclick="openEditProfileModal()" class="col-span-5 h-9 rounded-lg bg-[#e4e6eb] text-[#050505] text-[13.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">✎ Edit profile</button>
-            <button type="button" onclick="openSettingsModal()" class="col-span-2 h-9 rounded-lg bg-[#e4e6eb] text-[#050505] text-[14px] font-bold flex items-center justify-center cursor-pointer" title="Settings">•••</button>
+            <button type="button" onclick="openEditProfileModal()" class="col-span-5 h-9 rounded-lg bg-[#e4e6eb] text-[#050505] text-[13.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">Edit profile</button>
+            <button type="button" onclick="openSettingsModal()" class="col-span-2 h-9 rounded-lg bg-[#e4e6eb] text-[#050505] text-[14px] font-bold flex items-center justify-center cursor-pointer" title="Settings">...</button>
           </div>
 
-          <!-- Collapsible Bio Editor -->
           <div id="profile-bio-editor" class="hidden flex gap-2 mt-2.5">
-            <input id="profile-bio-input" type="text" placeholder="বায়ো লিখুন..." class="flex-1 bg-[#f0f2f5] rounded-xl px-3 py-1.5 text-[13px] outline-none" />
+            <input id="profile-bio-input" type="text" placeholder="Write bio..." class="flex-1 bg-[#f0f2f5] rounded-xl px-3 py-1.5 text-[13px] outline-none" />
             <button type="button" onclick="saveProfileBio()" class="px-3 py-1.5 rounded-xl bg-[#0866ff] text-white text-[12px] font-bold cursor-pointer">Save</button>
           </div>
 
-          <!-- Facebook Profile Sub-tabs -->
           <div class="flex items-center gap-1 border-t border-b border-[#e4e6eb] mt-3 py-1.5 text-[13.5px] font-bold overflow-x-auto no-scrollbar">
             <button id="profile-subtab-posts" type="button" onclick="switchProfileSubtab('posts')" class="px-3 py-1.5 rounded-full bg-[#ebf5ff] text-[#0866ff] cursor-pointer shrink-0">Posts</button>
             <button id="profile-subtab-about" type="button" onclick="switchProfileSubtab('about')" class="px-3 py-1.5 rounded-full text-[#65676b] hover:bg-[#f0f2f5] cursor-pointer shrink-0">About</button>
             <button id="profile-subtab-photos" type="button" onclick="switchProfileSubtab('photos')" class="px-3 py-1.5 rounded-full text-[#65676b] hover:bg-[#f0f2f5] cursor-pointer shrink-0">Photos</button>
           </div>
 
-          <!-- Details / About Card -->
           <div id="profile-details-card" class="mt-3 space-y-2 text-[13.5px] text-[#050505]">
             <div class="font-extrabold text-[15px]">Details</div>
-            <div class="flex items-center gap-2 text-[#65676b]"><span>📍</span><span>Lives in <b id="profile-city-label" class="text-[#050505]">Lalmonirhat, Bangladesh</b></span></div>
-            <div class="flex items-center gap-2 text-[#65676b]"><span>🔒</span><span>Privacy: <b id="profile-privacy-label" class="text-[#050505]">Friends</b></span></div>
+            <div class="flex items-center gap-2 text-[#65676b]"><span>Lives in <b id="profile-city-label" class="text-[#050505]">Lalmonirhat, Bangladesh</b></span></div>
+            <div class="flex items-center gap-2 text-[#65676b]"><span>Privacy: <b id="profile-privacy-label" class="text-[#050505]">friends</b></span></div>
             <div class="grid grid-cols-4 gap-1.5 text-center text-[11.5px] pt-1">
               <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="stat-posts" class="font-extrabold">0</div><div class="text-[#65676b]">Posts</div></div>
               <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="stat-reels" class="font-extrabold">0</div><div class="text-[#65676b]">Reels</div></div>
@@ -348,13 +297,9 @@
             </div>
           </div>
 
-          <!-- Photos Grid (Hidden until Photos tab) -->
           <div id="profile-photos-grid" class="hidden mt-3 grid grid-cols-3 gap-1.5"></div>
-
-          <!-- Profile Posts List (Posts tab) -->
           <div id="profile-posts-feed" class="mt-3 space-y-2 border-t border-[#e4e6eb] pt-3"></div>
 
-          <!-- Friends 3-Column Grid inside Profile -->
           <div class="mt-3 border-t border-[#e4e6eb] pt-3">
             <div class="flex items-center justify-between mb-2">
               <div>
@@ -373,18 +318,18 @@
         <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl space-y-2.5" onclick="event.stopPropagation()">
           <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
             <h3 class="text-[16px] font-extrabold">Edit Profile</h3>
-            <button type="button" onclick="closeEditProfileModal()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">✕</button>
+            <button type="button" onclick="closeEditProfileModal()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">X</button>
           </div>
           <div>
-            <label class="text-[12px] font-bold text-[#65676b]">নাম</label>
+            <label class="text-[12px] font-bold text-[#65676b]">Name</label>
             <input id="edit-profile-name" type="text" class="w-full mt-1 bg-[#f0f2f5] rounded-xl px-3 py-2 text-[13.5px] outline-none" />
           </div>
           <div>
-            <label class="text-[12px] font-bold text-[#65676b]">বায়ো</label>
+            <label class="text-[12px] font-bold text-[#65676b]">Bio</label>
             <textarea id="edit-profile-bio" rows="2" class="w-full mt-1 bg-[#f0f2f5] rounded-xl px-3 py-2 text-[13.5px] outline-none"></textarea>
           </div>
           <div>
-            <label class="text-[12px] font-bold text-[#65676b]">লোকেশন / শহর</label>
+            <label class="text-[12px] font-bold text-[#65676b]">City / Location</label>
             <input id="edit-profile-city" type="text" class="w-full mt-1 bg-[#f0f2f5] rounded-xl px-3 py-2 text-[13.5px] outline-none" />
           </div>
           <div class="flex justify-end gap-2 pt-1">
@@ -397,8 +342,8 @@
       <!-- Events Reminder Strip -->
       <section id="events-reminder-card" class="bg-white px-3.5 py-2.5 mb-2">
         <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[14px] font-bold">📅 কমিউনিটি ইভেন্ট</span>
-          <button type="button" onclick="addQuickEvent()" class="text-[12px] font-bold text-[#0866ff] cursor-pointer">+ যোগ করুন</button>
+          <span class="text-[14px] font-bold">Community Events</span>
+          <button type="button" onclick="addQuickEvent()" class="text-[12px] font-bold text-[#0866ff] cursor-pointer">+ Add</button>
         </div>
         <div id="events-list" class="flex gap-2 overflow-x-auto no-scrollbar text-[12px]"></div>
       </section>
@@ -413,7 +358,7 @@
         <div class="w-9 h-9 rounded-full bg-[#0866ff] text-white font-extrabold text-sm flex items-center justify-center shrink-0">M</div>
         <div class="min-w-0">
           <div id="chat-bar-name" class="text-[13.5px] font-bold truncate">Md Lemon mia</div>
-          <div class="text-[11px] text-[#31a24c] font-semibold">● Online • Messenger</div>
+          <div class="text-[11px] text-[#31a24c] font-semibold">Online • Messenger</div>
         </div>
       </div>
       <button type="button" onclick="openChatDrawer()" class="px-3 py-1 rounded-full bg-[#e4e6eb] text-[12px] font-bold cursor-pointer">Chat</button>
@@ -424,66 +369,58 @@
       <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl max-h-[92vh] overflow-y-auto" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
           <h3 id="create-modal-title" class="text-[16px] font-extrabold">Create Post</h3>
-          <button type="button" onclick="closeCreateModal()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">✕</button>
+          <button type="button" onclick="closeCreateModal()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">X</button>
         </div>
-        <textarea id="create-modal-input" rows="3" placeholder="আপনার মনের কথা লিখুন (#ট্যাগ সহ)..." class="w-full mt-3 rounded-xl border border-[#ccd0d5] p-3 text-[14px] outline-none"></textarea>
-        <div class="mt-2 flex gap-1.5 overflow-x-auto no-scrollbar">
-          <button type="button" onclick="insertEmoji('create-modal-input','😊')" class="px-2 py-1 rounded-lg bg-[#f0f2f5] text-sm cursor-pointer">😊</button>
-          <button type="button" onclick="insertEmoji('create-modal-input','❤️')" class="px-2 py-1 rounded-lg bg-[#f0f2f5] text-sm cursor-pointer">❤️</button>
-          <button type="button" onclick="insertEmoji('create-modal-input','🔥')" class="px-2 py-1 rounded-lg bg-[#f0f2f5] text-sm cursor-pointer">🔥</button>
-          <button type="button" onclick="insertEmoji('create-modal-input','🎉')" class="px-2 py-1 rounded-lg bg-[#f0f2f5] text-sm cursor-pointer">🎉</button>
-          <button type="button" onclick="insertEmoji('create-modal-input','🌾')" class="px-2 py-1 rounded-lg bg-[#f0f2f5] text-sm cursor-pointer">🌾</button>
-          <button type="button" onclick="insertEmoji('create-modal-input','🏍️')" class="px-2 py-1 rounded-lg bg-[#f0f2f5] text-sm cursor-pointer">🏍️</button>
-        </div>
+        <textarea id="create-modal-input" rows="3" placeholder="Write something (#tags)..." class="w-full mt-3 rounded-xl border border-[#ccd0d5] p-3 text-[14px] outline-none"></textarea>
         <div class="mt-2 grid grid-cols-2 gap-2">
-          <input id="create-location-input" type="text" placeholder="📍 লোকেশন (ঐচ্ছিক)" class="rounded-xl border border-[#ccd0d5] px-2.5 py-1.5 text-[12.5px]" />
+          <input id="create-location-input" type="text" placeholder="Location (optional)" class="rounded-xl border border-[#ccd0d5] px-2.5 py-1.5 text-[12.5px]" />
           <select id="create-filter-select" onchange="applyPreviewFilter()" class="rounded-xl border border-[#ccd0d5] px-2 py-1.5 text-[12.5px] bg-white">
-            <option value="">ছবির ফিল্টার: Normal</option>
+            <option value="">Filter: Normal</option>
             <option value="contrast(1.15) saturate(1.25)">Vivid</option>
             <option value="sepia(0.35)">Warm</option>
             <option value="grayscale(1)">B&amp;W</option>
           </select>
         </div>
         <div class="mt-2 flex gap-2">
-          <input id="create-overlay-input" type="text" placeholder="🖼️ ছবির ওপর টেক্সট (ঐচ্ছিক)" class="flex-1 rounded-xl border border-[#ccd0d5] px-2.5 py-1.5 text-[12.5px]" />
+          <input id="create-overlay-input" type="text" placeholder="Overlay text (optional)" class="flex-1 rounded-xl border border-[#ccd0d5] px-2.5 py-1.5 text-[12.5px]" />
           <select id="create-category-select" class="rounded-xl border border-[#ccd0d5] px-2 py-1.5 text-[12.5px] bg-white">
             <option value="General">General</option>
-            <option value="Ride">🏍️ Ride</option>
-            <option value="Farming">🌾 Farming</option>
-            <option value="Family">👨‍👩‍👦 Family</option>
+            <option value="Ride">Ride</option>
+            <option value="Farming">Farming</option>
+            <option value="Family">Family</option>
           </select>
         </div>
         <div class="mt-2 grid grid-cols-2 gap-2">
           <select id="create-overlay-pos" class="rounded-xl border border-[#ccd0d5] px-2 py-1.5 text-[12.5px] bg-white">
-            <option value="bottom">টেক্সট: নিচে</option>
-            <option value="center">টেক্সট: মাঝখানে</option>
-            <option value="top">টেক্সট: উপরে</option>
+            <option value="bottom">Text: Bottom</option>
+            <option value="center">Text: Center</option>
+            <option value="top">Text: Top</option>
           </select>
           <select id="create-rotate-select" onchange="applyPreviewFilter()" class="rounded-xl border border-[#ccd0d5] px-2 py-1.5 text-[12.5px] bg-white">
-            <option value="0">রোটেট: 0°</option>
-            <option value="90">রোটেট: 90°</option>
-            <option value="180">রোটেট: 180°</option>
-            <option value="270">রোটেট: 270°</option>
+            <option value="0">Rotate: 0 deg</option>
+            <option value="90">Rotate: 90 deg</option>
+            <option value="180">Rotate: 180 deg</option>
+            <option value="270">Rotate: 270 deg</option>
           </select>
         </div>
         <div class="mt-2 grid grid-cols-2 gap-2">
           <select id="create-aspect-select" onchange="applyPreviewFilter()" class="rounded-xl border border-[#ccd0d5] px-2 py-1.5 text-[12.5px] bg-white">
-            <option value="auto">ফ্রেম: Auto</option>
-            <option value="1/1">ফ্রেম: 1:1</option>
-            <option value="4/5">ফ্রেম: 4:5</option>
-            <option value="16/9">ফ্রেম: 16:9</option>
+            <option value="auto">Frame: Auto</option>
+            <option value="1/1">Frame: 1:1</option>
+            <option value="4/5">Frame: 4:5</option>
+            <option value="16/9">Frame: 16:9</option>
           </select>
-          <button type="button" onclick="saveCurrentPostAsDraft()" class="rounded-xl bg-[#f0f2f5] px-2.5 py-1.5 text-[12.5px] font-bold cursor-pointer">📝 ড্রাফটে রাখুন</button>
+          <button type="button" onclick="saveCurrentPostAsDraft()" class="rounded-xl bg-[#f0f2f5] px-2.5 py-1.5 text-[12.5px] font-bold cursor-pointer">Save Draft</button>
         </div>
         <div class="mt-2 flex gap-2">
-          <input id="create-schedule-label" type="text" placeholder="⏰ শিডিউল সময় (যেমন: আজ রাত ৯টা)" class="flex-1 rounded-xl border border-[#ccd0d5] px-2.5 py-1.5 text-[12px]" />
-          <button type="button" onclick="scheduleCurrentPost()" class="rounded-xl bg-[#ebf5ff] text-[#0866ff] px-2.5 py-1.5 text-[12px] font-bold cursor-pointer shrink-0">শিডিউল</button>
+          <input id="create-schedule-label" type="text" placeholder="Schedule time (e.g. Tonight 9 PM)" class="flex-1 rounded-xl border border-[#ccd0d5] px-2.5 py-1.5 text-[12px]" />
+          <button type="button" onclick="scheduleCurrentPost()" class="rounded-xl bg-[#ebf5ff] text-[#0866ff] px-2.5 py-1.5 text-[12px] font-bold cursor-pointer shrink-0">Schedule</button>
         </div>
         <div id="drafts-bar" class="mt-2 space-y-1"></div>
         <div class="mt-2 flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
-          <label for="create-image-input" class="text-[13px] font-bold cursor-pointer">📷 ছবি যোগ করুন</label>
+          <label for="create-image-input" class="text-[13px] font-bold cursor-pointer">Add Photo</label>
           <input id="create-image-input" type="file" accept="image/*" class="hidden" onchange="handleCreateImageChange(event)" />
-          <button id="clear-image-btn" type="button" onclick="clearSelectedImage()" class="hidden text-[11px] font-bold text-[#d93025] cursor-pointer">মুছুন</button>
+          <button id="clear-image-btn" type="button" onclick="clearSelectedImage()" class="hidden text-[11px] font-bold text-[#d93025] cursor-pointer">Remove</button>
         </div>
         <div id="create-image-preview-wrap" class="hidden mt-2 rounded-xl overflow-hidden border border-[#e4e6eb]">
           <img id="create-image-preview" src="" alt="Preview" class="w-full max-h-48 object-cover" />
@@ -499,8 +436,8 @@
     <div id="edit-post-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3" onclick="closeEditPostModal()">
       <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
-          <h3 class="text-[16px] font-extrabold">পোস্ট এডিট করুন</h3>
-          <button type="button" onclick="closeEditPostModal()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">✕</button>
+          <h3 class="text-[16px] font-extrabold">Edit Post</h3>
+          <button type="button" onclick="closeEditPostModal()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">X</button>
         </div>
         <textarea id="edit-post-textarea" rows="3" class="w-full mt-3 rounded-xl border border-[#ccd0d5] p-3 text-[14px] outline-none"></textarea>
         <div class="mt-3 flex justify-end gap-2">
@@ -514,12 +451,12 @@
     <div id="reel-composer-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3" onclick="closeReelComposer()">
       <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
-          <h3 class="text-[16px] font-extrabold">নতুন Reel</h3>
-          <button type="button" onclick="closeReelComposer()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">✕</button>
+          <h3 class="text-[16px] font-extrabold">New Reel</h3>
+          <button type="button" onclick="closeReelComposer()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">X</button>
         </div>
-        <input id="reel-title-input" type="text" placeholder="রিলের ক্যাপশন..." class="w-full mt-3 rounded-xl border border-[#ccd0d5] px-3 py-2 text-[14px]" />
+        <input id="reel-title-input" type="text" placeholder="Reel caption..." class="w-full mt-3 rounded-xl border border-[#ccd0d5] px-3 py-2 text-[14px]" />
         <label class="mt-2 flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2 text-[13px] font-bold cursor-pointer">
-          <span>🎥 ভিডিও/ছবি নির্বাচন</span>
+          <span>Select Video / Photo</span>
           <input id="reel-file-input" type="file" accept="video/*,image/*" class="hidden" onchange="handleReelFileChange(event)" />
         </label>
         <div class="mt-3 flex justify-end gap-2">
@@ -533,13 +470,13 @@
     <div id="poll-composer-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3" onclick="closePollComposer()">
       <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
-          <h3 class="text-[16px] font-extrabold">নতুন পোল তৈরি করুন</h3>
-          <button type="button" onclick="closePollComposer()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">✕</button>
+          <h3 class="text-[16px] font-extrabold">Create Poll</h3>
+          <button type="button" onclick="closePollComposer()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">X</button>
         </div>
-        <input id="poll-q-input" type="text" placeholder="প্রশ্ন লিখুন..." class="w-full mt-3 rounded-xl border border-[#ccd0d5] px-3 py-2 text-[14px]" />
-        <input id="poll-opt1-input" type="text" placeholder="অপশন ১" class="w-full mt-2 rounded-xl border border-[#ccd0d5] px-3 py-2 text-[13.5px]" />
-        <input id="poll-opt2-input" type="text" placeholder="অপশন ২" class="w-full mt-2 rounded-xl border border-[#ccd0d5] px-3 py-2 text-[13.5px]" />
-        <input id="poll-opt3-input" type="text" placeholder="অপশন ৩ (ঐচ্ছিক)" class="w-full mt-2 rounded-xl border border-[#ccd0d5] px-3 py-2 text-[13.5px]" />
+        <input id="poll-q-input" type="text" placeholder="Question..." class="w-full mt-3 rounded-xl border border-[#ccd0d5] px-3 py-2 text-[14px]" />
+        <input id="poll-opt1-input" type="text" placeholder="Option 1" class="w-full mt-2 rounded-xl border border-[#ccd0d5] px-3 py-2 text-[13.5px]" />
+        <input id="poll-opt2-input" type="text" placeholder="Option 2" class="w-full mt-2 rounded-xl border border-[#ccd0d5] px-3 py-2 text-[13.5px]" />
+        <input id="poll-opt3-input" type="text" placeholder="Option 3 (optional)" class="w-full mt-2 rounded-xl border border-[#ccd0d5] px-3 py-2 text-[13.5px]" />
         <div class="mt-3 flex justify-end gap-2">
           <button type="button" onclick="closePollComposer()" class="px-4 py-2 rounded-lg bg-[#e4e6eb] text-[13px] font-bold cursor-pointer">Cancel</button>
           <button type="button" onclick="createNewPoll()" class="px-4 py-2 rounded-lg bg-[#0866ff] text-white text-[13px] font-bold cursor-pointer">Create</button>
@@ -551,11 +488,11 @@
     <div id="add-approval-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3" onclick="closeAddApprovalModal()">
       <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
-          <h3 class="text-[16px] font-extrabold">অ্যাড বা ট্যাগ পাঠান</h3>
-          <button type="button" onclick="closeAddApprovalModal()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">✕</button>
+          <h3 class="text-[16px] font-extrabold">Submit Add / Tag</h3>
+          <button type="button" onclick="closeAddApprovalModal()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">X</button>
         </div>
-        <input id="add-author-input" type="text" placeholder="আপনার নাম" class="w-full mt-3 rounded-xl border border-[#ccd0d5] px-3 py-2 text-[14px]" />
-        <textarea id="add-note-input" rows="3" placeholder="নোট লিখুন..." class="w-full mt-2 rounded-xl border border-[#ccd0d5] p-3 text-[14px]"></textarea>
+        <input id="add-author-input" type="text" placeholder="Your name" class="w-full mt-3 rounded-xl border border-[#ccd0d5] px-3 py-2 text-[14px]" />
+        <textarea id="add-note-input" rows="3" placeholder="Write a note..." class="w-full mt-2 rounded-xl border border-[#ccd0d5] p-3 text-[14px]"></textarea>
         <div class="mt-3 flex justify-end gap-2">
           <button type="button" onclick="closeAddApprovalModal()" class="px-4 py-2 rounded-lg bg-[#e4e6eb] text-[13px] font-bold cursor-pointer">Cancel</button>
           <button type="button" onclick="submitAddOrTag()" class="px-4 py-2 rounded-lg bg-[#0866ff] text-white text-[13px] font-bold cursor-pointer">Submit</button>
@@ -568,18 +505,17 @@
       <div id="story-viewer-card" class="w-full max-w-[360px] h-[500px] rounded-3xl bg-gradient-to-b from-[#0866ff] to-[#0b57d0] text-white p-5 flex flex-col justify-between" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between">
           <div id="story-viewer-author" class="font-extrabold text-[15px]">Story</div>
-          <button type="button" onclick="closeStoryViewer()" class="w-8 h-8 rounded-full bg-white/20 text-white font-bold cursor-pointer">✕</button>
+          <button type="button" onclick="closeStoryViewer()" class="w-8 h-8 rounded-full bg-white/20 text-white font-bold cursor-pointer">X</button>
         </div>
         <div id="story-viewer-body" class="text-center text-2xl font-extrabold px-3">Story</div>
         <div class="space-y-2">
           <div class="flex justify-center gap-2 text-xl">
-            <button type="button" onclick="reactStory('❤️')" class="cursor-pointer">❤️</button>
-            <button type="button" onclick="reactStory('😂')" class="cursor-pointer">😂</button>
-            <button type="button" onclick="reactStory('🔥')" class="cursor-pointer">🔥</button>
-            <button type="button" onclick="reactStory('👏')" class="cursor-pointer">👏</button>
+            <button type="button" onclick="reactStory('Like')" class="px-2 py-1 rounded bg-white/20 text-xs font-bold cursor-pointer">Like</button>
+            <button type="button" onclick="reactStory('Haha')" class="px-2 py-1 rounded bg-white/20 text-xs font-bold cursor-pointer">Haha</button>
+            <button type="button" onclick="reactStory('Fire')" class="px-2 py-1 rounded bg-white/20 text-xs font-bold cursor-pointer">Fire</button>
           </div>
           <div class="flex gap-1.5">
-            <input id="story-reply-input" type="text" placeholder="স্টোরিতে রিপ্লাই..." class="flex-1 bg-white/20 placeholder-white/75 rounded-full px-3 py-1.5 text-[13px] outline-none" onkeydown="if(event.key==='Enter') sendStoryReply()" />
+            <input id="story-reply-input" type="text" placeholder="Reply to story..." class="flex-1 bg-white/20 placeholder-white/75 rounded-full px-3 py-1.5 text-[13px] outline-none" onkeydown="if(event.key==='Enter') sendStoryReply()" />
             <button type="button" onclick="sendStoryReply()" class="px-3 py-1.5 rounded-full bg-white text-[#0866ff] text-[12px] font-bold cursor-pointer">Send</button>
           </div>
         </div>
@@ -590,10 +526,10 @@
     <div id="story-composer-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3" onclick="closeStoryComposer()">
       <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
-          <h3 class="text-[16px] font-extrabold">নতুন স্টোরি</h3>
-          <button type="button" onclick="closeStoryComposer()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">✕</button>
+          <h3 class="text-[16px] font-extrabold">New Story</h3>
+          <button type="button" onclick="closeStoryComposer()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">X</button>
         </div>
-        <input id="story-composer-text" type="text" placeholder="স্টোরির লেখা..." class="w-full mt-3 rounded-xl border border-[#ccd0d5] px-3 py-2 text-[14px]" />
+        <input id="story-composer-text" type="text" placeholder="Story text..." class="w-full mt-3 rounded-xl border border-[#ccd0d5] px-3 py-2 text-[14px]" />
         <div class="mt-2 flex gap-2">
           <button type="button" onclick="selectedStoryTheme='from-[#0866ff] to-[#0b57d0]'" class="flex-1 h-7 rounded-lg bg-gradient-to-r from-[#0866ff] to-[#0b57d0] cursor-pointer"></button>
           <button type="button" onclick="selectedStoryTheme='from-[#ec4899] to-[#8b5cf6]'" class="flex-1 h-7 rounded-lg bg-gradient-to-r from-[#ec4899] to-[#8b5cf6] cursor-pointer"></button>
@@ -618,23 +554,23 @@
           </select>
           <div class="flex gap-1.5">
             <button type="button" onclick="clearChatHistory()" class="px-2.5 py-1 rounded-full bg-[#f0f2f5] text-[11px] font-bold cursor-pointer">Clear</button>
-            <button type="button" onclick="closeChatDrawer()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">✕</button>
+            <button type="button" onclick="closeChatDrawer()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">X</button>
           </div>
         </div>
         <div class="mt-2 flex gap-1.5">
-          <input id="chat-search-input" type="text" placeholder="চ্যাটে খুঁজুন..." oninput="chatSearchQuery=this.value.trim().toLowerCase(); renderChat();" class="flex-1 bg-[#f0f2f5] rounded-full px-3 py-1 text-[12px] outline-none" />
+          <input id="chat-search-input" type="text" placeholder="Search chat..." oninput="chatSearchQuery=this.value.trim().toLowerCase(); renderChat();" class="flex-1 bg-[#f0f2f5] rounded-full px-3 py-1 text-[12px] outline-none" />
           <button type="button" onclick="unhideHiddenPosts()" class="px-2.5 py-1 rounded-full bg-[#ebf5ff] text-[#0866ff] text-[11px] font-bold cursor-pointer">Unhide</button>
         </div>
         <div id="chat-pinned-banner" class="hidden mt-1.5 bg-[#fff8e6] border border-[#f5d061] rounded-xl px-2.5 py-1 text-[11.5px] font-bold truncate"></div>
         <div id="chat-messages-box" class="my-3 space-y-2 max-h-52 overflow-y-auto text-[13px]"></div>
         <div class="flex gap-1.5 overflow-x-auto no-scrollbar mb-2 text-[11px]">
-          <button type="button" onclick="sendQuickReply('ঠিক আছে 👍')" class="px-2.5 py-1 rounded-full bg-[#f0f2f5] font-bold cursor-pointer shrink-0">ঠিক আছে 👍</button>
-          <button type="button" onclick="sendQuickReply('একটু পরে কথা বলি')" class="px-2.5 py-1 rounded-full bg-[#f0f2f5] font-bold cursor-pointer shrink-0">একটু পরে কথা বলি</button>
-          <button type="button" onclick="sendQuickReply('লোকেশন পাঠাও 📍')" class="px-2.5 py-1 rounded-full bg-[#f0f2f5] font-bold cursor-pointer shrink-0">লোকেশন পাঠাও 📍</button>
+          <button type="button" onclick="sendQuickReply('Sounds good')" class="px-2.5 py-1 rounded-full bg-[#f0f2f5] font-bold cursor-pointer shrink-0">Sounds good</button>
+          <button type="button" onclick="sendQuickReply('Talk soon')" class="px-2.5 py-1 rounded-full bg-[#f0f2f5] font-bold cursor-pointer shrink-0">Talk soon</button>
+          <button type="button" onclick="sendQuickReply('Send location')" class="px-2.5 py-1 rounded-full bg-[#f0f2f5] font-bold cursor-pointer shrink-0">Send location</button>
         </div>
         <div class="flex gap-1.5 items-center">
-          <button id="voice-rec-btn" type="button" onclick="toggleVoiceRecording()" class="px-2.5 py-2 rounded-full bg-[#f0f2f5] text-[12px] font-bold cursor-pointer shrink-0" title="Voice Note">🎤</button>
-          <input id="chat-reply-input" type="text" placeholder="মেসেজ লিখুন..." class="flex-1 bg-[#f0f2f5] rounded-full px-3.5 py-2 text-[13px] outline-none" onkeydown="if(event.key==='Enter') sendChatReply()" />
+          <button id="voice-rec-btn" type="button" onclick="toggleVoiceRecording()" class="px-2.5 py-2 rounded-full bg-[#f0f2f5] text-[12px] font-bold cursor-pointer shrink-0" title="Voice Note">Mic</button>
+          <input id="chat-reply-input" type="text" placeholder="Type a message..." class="flex-1 bg-[#f0f2f5] rounded-full px-3.5 py-2 text-[13px] outline-none" onkeydown="if(event.key==='Enter') sendChatReply()" />
           <button type="button" onclick="sendChatReply()" class="px-4 py-2 rounded-full bg-[#0866ff] text-white text-[13px] font-bold cursor-pointer shrink-0">Send</button>
         </div>
       </div>
@@ -644,131 +580,138 @@
     <div id="saved-posts-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3" onclick="closeSavedModal()">
       <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
-          <h3 class="text-[16px] font-extrabold">সেভ করা পোস্ট</h3>
-          <button type="button" onclick="closeSavedModal()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">✕</button>
+          <h3 class="text-[16px] font-extrabold">Saved Posts</h3>
+          <button type="button" onclick="closeSavedModal()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">X</button>
         </div>
         <div id="saved-posts-list" class="mt-3 space-y-2 max-h-72 overflow-y-auto text-[13px]"></div>
       </div>
     </div>
 
-    <!-- Settings Modal -->
+    <!-- Settings Modal (Full English Options) -->
     <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3" onclick="closeSettingsModal()">
       <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
-          <h3 class="text-[16px] font-extrabold">⚙️ সেটিংস</h3>
-          <button type="button" onclick="closeSettingsModal()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">✕</button>
+          <h3 class="text-[16px] font-extrabold">Settings</h3>
+          <button type="button" onclick="closeSettingsModal()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">X</button>
         </div>
-        <div class="mt-3 space-y-2 text-[13px]">
-          <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
-            <span>🌙 ডার্ক মোড</span>
-            <input type="checkbox" id="opt-dark-mode" onchange="toggleSetting('darkMode', this.checked)" class="w-4 h-4 accent-[#0866ff]" />
-          </label>
-          <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
-            <span>📦 কমপ্যাক্ট ফিড</span>
-            <input type="checkbox" id="opt-compact-feed" onchange="toggleSetting('compactFeed', this.checked)" class="w-4 h-4 accent-[#0866ff]" />
-          </label>
-          <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
-            <span>🔔 নোটিফিকেশন মিউট</span>
-            <input type="checkbox" id="opt-mute-notifs" onchange="toggleSetting('muteNotifs', this.checked)" class="w-4 h-4 accent-[#0866ff]" />
-          </label>
+        <div class="mt-3 space-y-2.5 text-[13px]">
           <div class="bg-[#ebf5ff] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
             <span id="settings-auth-user" class="text-[12px] font-bold truncate text-[#0866ff]">Dulu Vai</span>
             <div class="flex items-center gap-1.5">
-              <button id="settings-login-btn" type="button" onclick="closeSettingsModal(); openAuthModal('login');" class="px-2.5 py-1 rounded-lg bg-[#0866ff] text-white text-[11.5px] font-bold cursor-pointer">লগ ইন</button>
-              <button type="button" onclick="handleFbLogout()" class="px-2.5 py-1 rounded-lg bg-[#fce8e6] text-[#d93025] text-[11.5px] font-bold cursor-pointer">লগ আউট</button>
+              <button id="settings-login-btn" type="button" onclick="closeSettingsModal(); openAuthModal('login');" class="px-2.5 py-1 rounded-lg bg-[#0866ff] text-white text-[11.5px] font-bold cursor-pointer">Log In</button>
+              <button type="button" onclick="handleFbLogout()" class="px-2.5 py-1 rounded-lg bg-[#fce8e6] text-[#d93025] text-[11.5px] font-bold cursor-pointer">Log Out</button>
             </div>
           </div>
+
+          <div class="text-[11px] font-extrabold uppercase text-[#65676b]">Display &amp; Feed</div>
+          <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
+            <span>Dark Mode</span>
+            <input type="checkbox" id="opt-dark-mode" onchange="toggleSetting('darkMode', this.checked)" class="w-4 h-4 accent-[#0866ff]" />
+          </label>
+          <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
+            <span>Compact Feed</span>
+            <input type="checkbox" id="opt-compact-feed" onchange="toggleSetting('compactFeed', this.checked)" class="w-4 h-4 accent-[#0866ff]" />
+          </label>
+          <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
+            <span>Mute Notifications</span>
+            <input type="checkbox" id="opt-mute-notifs" onchange="toggleSetting('muteNotifs', this.checked)" class="w-4 h-4 accent-[#0866ff]" />
+          </label>
+          <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
+            <span>Reels Auto-Scroll</span>
+            <input type="checkbox" id="opt-reels-autoscroll" onchange="toggleReelAutoScroll()" class="w-4 h-4 accent-[#0866ff]" />
+          </label>
+
+          <div class="text-[11px] font-extrabold uppercase text-[#65676b]">Privacy &amp; Security</div>
+          <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
+            <span>Profile Lock</span>
+            <input type="checkbox" id="lockProfileToggle" onchange="savePrivacySettingsFromUI()" class="w-4 h-4 accent-[#0866ff]" />
+          </label>
+          <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
+            <span>Post Visibility</span>
+            <select id="postVisibilitySelect" onchange="savePrivacySettingsFromUI()" class="bg-white border border-[#ccd0d5] rounded-lg px-2 py-1 text-[12px] font-semibold">
+              <option value="friends">Friends</option>
+              <option value="public">Public</option>
+              <option value="only_me">Only me</option>
+            </select>
+          </label>
+          <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
+            <span>Friend Request Policy</span>
+            <select id="friendRequestPolicySelect" onchange="savePrivacySettingsFromUI()" class="bg-white border border-[#ccd0d5] rounded-lg px-2 py-1 text-[12px] font-semibold">
+              <option value="everyone">Everyone</option>
+              <option value="friends_of_friends">Friends of friends</option>
+            </select>
+          </label>
+          <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
+            <span>Tag Approval</span>
+            <input type="checkbox" id="tagApprovalToggle" checked onchange="savePrivacySettingsFromUI()" class="w-4 h-4 accent-[#0866ff]" />
+          </label>
+          <label class="flex items-center justify-between bg-[#ebf5ff] rounded-xl px-3 py-2">
+            <span class="font-bold text-[#0866ff]">Viewer Mode</span>
+            <select id="viewerModeSelect" onchange="changeViewerMode(this.value)" class="bg-white border border-[#bcd9ff] rounded-lg px-2 py-1 text-[12px] font-bold">
+              <option value="owner">Owner</option>
+              <option value="friend">Friend</option>
+              <option value="public">Public</option>
+            </select>
+          </label>
           <div class="flex gap-2">
-            <button type="button" onclick="exportDuluBackup()" class="flex-1 py-2 rounded-xl bg-[#f0f2f5] font-bold cursor-pointer">💾 Export</button>
-            <label class="flex-1 py-2 rounded-xl bg-[#f0f2f5] font-bold text-center cursor-pointer">📥 Import <input type="file" accept="application/json" class="hidden" onchange="importDuluBackup(event)" /></label>
+            <button type="button" onclick="openAddApprovalModal()" class="flex-1 py-2 rounded-xl bg-[#f0f2f5] font-bold cursor-pointer">Tag Queue</button>
+            <button type="button" onclick="unhideHiddenPosts()" class="flex-1 py-2 rounded-xl bg-[#f0f2f5] font-bold cursor-pointer">Unhide Posts</button>
           </div>
-          <button type="button" onclick="copyFeedSummary()" class="w-full py-2 rounded-xl bg-[#f0f2f5] font-bold cursor-pointer">📋 ফিড সামারি কপি করুন</button>
+          <div id="pending-add-queue" class="space-y-1.5"></div>
+
           <div class="bg-[#f0f2f5] rounded-xl p-2.5 space-y-1.5">
-            <div class="text-[12px] font-extrabold">🚫 ব্লক / মিউট লিস্ট</div>
+            <div class="text-[12px] font-extrabold">Blocked / Muted Users</div>
             <div class="flex gap-1.5">
-              <input id="block-user-input" type="text" placeholder="নাম লিখুন..." class="flex-1 bg-white border border-[#ccd0d5] rounded-lg px-2.5 py-1 text-[12px]" />
+              <input id="block-user-input" type="text" placeholder="Enter name..." class="flex-1 bg-white border border-[#ccd0d5] rounded-lg px-2.5 py-1 text-[12px]" />
               <button type="button" onclick="addBlockedUser()" class="px-2.5 py-1 rounded-lg bg-[#0866ff] text-white text-[11.5px] font-bold cursor-pointer">Block</button>
             </div>
             <div id="blocked-users-list" class="flex flex-wrap gap-1.5"></div>
           </div>
-          <div id="storage-meter-box" class="bg-[#f0f2f5] rounded-xl px-3 py-2 text-[11.5px] font-bold text-[#65676b]">স্টোরেজ হিসাব হচ্ছে...</div>
-          <button type="button" onclick="restoreFromIDB()" class="w-full py-2 rounded-xl bg-[#ebf5ff] text-[#0866ff] font-bold cursor-pointer">♻️ IndexedDB থেকে রিস্টোর</button>
-          <button type="button" onclick="resetAllDuluData()" class="w-full py-2 rounded-xl bg-[#fce8e6] text-[#d93025] font-bold cursor-pointer">সব ডেটা রিসেট করুন</button>
+
+          <div class="text-[11px] font-extrabold uppercase text-[#65676b]">Data &amp; Backup</div>
+          <div class="flex gap-2">
+            <button type="button" onclick="exportDuluBackup()" class="flex-1 py-2 rounded-xl bg-[#f0f2f5] font-bold cursor-pointer">Export JSON</button>
+            <label class="flex-1 py-2 rounded-xl bg-[#f0f2f5] font-bold text-center cursor-pointer">Import JSON <input type="file" accept="application/json" class="hidden" onchange="importDuluBackup(event)" /></label>
+          </div>
+          <button type="button" onclick="copyFeedSummary()" class="w-full py-2 rounded-xl bg-[#f0f2f5] font-bold cursor-pointer">Copy Feed Summary</button>
+          <div id="storage-meter-box" class="bg-[#f0f2f5] rounded-xl px-3 py-2 text-[11.5px] font-bold text-[#65676b]">Calculating storage...</div>
+          <button type="button" onclick="restoreFromIDB()" class="w-full py-2 rounded-xl bg-[#ebf5ff] text-[#0866ff] font-bold cursor-pointer">Restore from IndexedDB</button>
+          <button type="button" onclick="resetAllDuluData()" class="w-full py-2 rounded-xl bg-[#fce8e6] text-[#d93025] font-bold cursor-pointer">Reset All Data</button>
         </div>
       </div>
     </div>
 
-    <!-- Menu Drawer (Exact Facebook Menu Style) -->
+    <!-- Menu Drawer (Settings Only - Profile Removed) -->
     <div id="fb-menu-drawer" class="hidden fixed inset-0 z-50 bg-black/45 flex justify-end" onclick="closeFbMenuDrawer()">
       <div class="w-full max-w-[380px] h-full bg-[#f0f2f5] shadow-2xl flex flex-col overflow-hidden" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between bg-white px-4 py-3 border-b border-[#e4e6eb] shrink-0">
-          <div class="flex items-center gap-2"><span class="text-[22px] font-extrabold">Menu</span></div>
+          <div class="flex items-center gap-2"><span class="text-[22px] font-extrabold">Settings Menu</span></div>
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="closeFbMenuDrawer(); switchNavTab('home');" class="px-2.5 py-1 rounded-full bg-[#ebf5ff] text-[#0866ff] text-[12px] font-bold cursor-pointer">🏠 Home</button>
-            <button type="button" onclick="closeFbMenuDrawer()" class="w-8 h-8 rounded-full bg-[#e4e6eb] font-bold cursor-pointer">✕</button>
+            <button type="button" onclick="closeFbMenuDrawer(); switchNavTab('home');" class="px-2.5 py-1 rounded-full bg-[#ebf5ff] text-[#0866ff] text-[12px] font-bold cursor-pointer">Home</button>
+            <button type="button" onclick="closeFbMenuDrawer()" class="w-8 h-8 rounded-full bg-[#e4e6eb] font-bold cursor-pointer">X</button>
           </div>
-        </div>
-        <div class="bg-white px-3 py-2 border-b border-[#e4e6eb] grid grid-cols-2 gap-2 shrink-0">
-          <button id="menu-switch-profile" type="button" onclick="switchMenuDrawerTab('profile')" class="py-2 rounded-xl text-[13px] font-extrabold bg-[#0866ff] text-white cursor-pointer transition-colors">👤 প্রোফাইল ও ড্যাশবোর্ড</button>
-          <button id="menu-switch-settings" type="button" onclick="switchMenuDrawerTab('settings')" class="py-2 rounded-xl text-[13px] font-extrabold bg-[#f0f2f5] text-[#050505] cursor-pointer transition-colors">⚙️ সেটিংস</button>
         </div>
         <div class="flex-1 overflow-y-auto p-3.5 space-y-3">
-          <div id="menu-panel-profile" class="space-y-3">
-            <div class="bg-white rounded-2xl overflow-hidden border border-[#e4e6eb]">
-              <div class="relative w-full h-24 bg-gradient-to-r from-[#0866ff] to-[#0b57d0]">
-                <img id="drawer-cover-img" src="" alt="Cover" class="hidden w-full h-full object-cover" />
-              </div>
-              <div class="px-3.5 pb-3">
-                <div class="flex items-end justify-between -mt-8 mb-2">
-                  <div class="w-16 h-16 rounded-full border-4 border-white bg-[#0866ff] text-white font-black text-lg flex items-center justify-center overflow-hidden shadow">
-                    <img id="drawer-avatar-img" src="" alt="Avatar" class="hidden w-full h-full object-cover" />
-                    <span id="drawer-avatar-fallback">DC</span>
-                  </div>
-                  <button type="button" onclick="openProfileFromMenu()" class="px-3 py-1.5 rounded-lg bg-[#ebf5ff] text-[#0866ff] text-[12px] font-bold cursor-pointer">ফুল প্রোফাইল দেখুন</button>
-                </div>
-                <div id="drawer-profile-name" class="font-extrabold text-[17px]">Dulu Vai <span class="text-[#0866ff]">✓</span></div>
-                <p id="drawer-bio-display" class="text-[12.5px] text-[#65676b] mt-0.5"></p>
-              </div>
-            </div>
-            <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb]">
-              <div class="text-[13.5px] font-extrabold mb-2">📊 ড্যাশবোর্ড</div>
-              <div class="grid grid-cols-4 gap-1.5 text-center text-[11px]">
-                <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="drawer-stat-posts" class="font-extrabold text-[14px]">0</div><div class="text-[#65676b]">Posts</div></div>
-                <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="drawer-stat-reels" class="font-extrabold text-[14px]">0</div><div class="text-[#65676b]">Reels</div></div>
-                <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="drawer-stat-saved" class="font-extrabold text-[14px]">0</div><div class="text-[#65676b]">Saved</div></div>
-                <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="drawer-stat-friends" class="font-extrabold text-[14px]">0</div><div class="text-[#65676b]">Friends</div></div>
-              </div>
-            </div>
-            <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb]">
-              <div class="text-[13.5px] font-extrabold mb-1.5">📝 বায়ো আপডেট</div>
-              <div class="flex gap-2">
-                <input id="drawer-bio-input" type="text" placeholder="নতুন বায়ো লিখুন..." class="flex-1 bg-[#f0f2f5] rounded-xl px-3 py-1.5 text-[12.5px] outline-none" />
-                <button type="button" onclick="saveBioFromDrawer()" class="px-3 py-1.5 rounded-xl bg-[#0866ff] text-white text-[12px] font-bold cursor-pointer">Save</button>
-              </div>
-            </div>
-            <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb]">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-[13.5px] font-extrabold">📰 সব পোস্ট</span>
-                <button type="button" onclick="closeFbMenuDrawer(); selectCreateOption('Post');" class="text-[11.5px] font-bold text-[#0866ff] cursor-pointer">+ নতুন</button>
-              </div>
-              <div id="drawer-all-posts-list" class="space-y-2 text-[12.5px]"></div>
-            </div>
-          </div>
-          <div id="menu-panel-settings" class="hidden space-y-2.5">
+          <div id="menu-panel-settings" class="space-y-2.5">
             <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb] space-y-2 text-[13px]">
-              <div class="text-[14px] font-extrabold pb-1 border-b border-[#f0f2f5]">🔐 অ্যাকাউন্ট ও সেটিংস</div>
+              <div class="text-[14px] font-extrabold pb-1 border-b border-[#f0f2f5]">Account &amp; Session</div>
               <div id="drawer-settings-auth-user" class="text-[12px] font-bold text-[#0866ff] bg-[#ebf5ff] rounded-xl px-3 py-2 truncate">Dulu Vai</div>
               <div class="grid grid-cols-2 gap-2">
-                <button id="drawer-login-btn" type="button" onclick="closeFbMenuDrawer(); openAuthModal('login');" class="h-10 rounded-xl bg-[#0866ff] text-white font-extrabold cursor-pointer">🔑 লগ ইন</button>
-                <button type="button" onclick="closeFbMenuDrawer(); openSettingsModal();" class="h-10 rounded-xl bg-[#f0f2f5] font-extrabold cursor-pointer">⚙️ অ্যাডভান্সড</button>
+                <button id="drawer-login-btn" type="button" onclick="closeFbMenuDrawer(); openAuthModal('login');" class="h-10 rounded-xl bg-[#0866ff] text-white font-extrabold cursor-pointer">Log In</button>
+                <button type="button" onclick="closeFbMenuDrawer(); openSettingsModal();" class="h-10 rounded-xl bg-[#f0f2f5] font-extrabold cursor-pointer">All Settings</button>
               </div>
-              <button type="button" onclick="closeFbMenuDrawer(); handleFbLogout();" class="w-full h-10 rounded-xl bg-[#fce8e6] text-[#d93025] font-extrabold cursor-pointer">লগ আউট</button>
+              <button type="button" onclick="closeFbMenuDrawer(); handleFbLogout();" class="w-full h-10 rounded-xl bg-[#fce8e6] text-[#d93025] font-extrabold cursor-pointer">Log Out</button>
             </div>
             <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb] space-y-2 text-[13px]">
-              <div class="text-[14px] font-extrabold pb-1 border-b border-[#f0f2f5]">🎨 ডিসপ্লে ও নোটিফিকেশন</div>
-              <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2"><span>🌙 ডার্ক মোড</span><input type="checkbox" id="drawer-opt-dark-mode" onchange="toggleSetting('darkMode', this.checked)" class="w-4 h-4 accent-[#0866ff]" /></label>
-              <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2"><span>📦 কমপ্যাক্ট ফিড</span><input type="checkbox" id="drawer-opt-compact-feed" onchange="toggleSetting('compactFeed', this.checked)" class="w-4 h-4 accent-[#0866ff]" /></label>
-              <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2"><span>🔔 নোটিফিকেশন মিউট</span><input type="checkbox" id="drawer-opt-mute-notifs" onchange="toggleSetting('muteNotifs', this.checked)" class="w-4 h-4 accent-[#0866ff]" /></label>
+              <div class="text-[14px] font-extrabold pb-1 border-b border-[#f0f2f5]">Display &amp; Notifications</div>
+              <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2"><span>Dark Mode</span><input type="checkbox" id="drawer-opt-dark-mode" onchange="toggleSetting('darkMode', this.checked)" class="w-4 h-4 accent-[#0866ff]" /></label>
+              <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2"><span>Compact Feed</span><input type="checkbox" id="drawer-opt-compact-feed" onchange="toggleSetting('compactFeed', this.checked)" class="w-4 h-4 accent-[#0866ff]" /></label>
+              <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2"><span>Mute Notifications</span><input type="checkbox" id="drawer-opt-mute-notifs" onchange="toggleSetting('muteNotifs', this.checked)" class="w-4 h-4 accent-[#0866ff]" /></label>
+            </div>
+            <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb] space-y-2 text-[13px]">
+              <div class="text-[14px] font-extrabold pb-1 border-b border-[#f0f2f5]">Quick Privacy &amp; Data</div>
+              <button type="button" onclick="closeFbMenuDrawer(); exportDuluBackup();" class="w-full py-2 rounded-xl bg-[#f0f2f5] font-bold cursor-pointer">Export JSON Backup</button>
+              <button type="button" onclick="closeFbMenuDrawer(); restoreFromIDB();" class="w-full py-2 rounded-xl bg-[#ebf5ff] text-[#0866ff] font-bold cursor-pointer">Restore from IndexedDB</button>
             </div>
           </div>
         </div>
@@ -787,45 +730,44 @@
           <span class="text-[28px] font-black text-[#0866ff]">DuluConnect</span>
         </div>
         <div id="auth-lock-banner" class="mt-2.5 bg-[#ebf5ff] border border-[#bcd9ff] text-[#0866ff] rounded-xl px-3 py-2 text-[12px] font-bold">
-          🔒 অ্যাকাউন্ট ছাড়া প্রবেশ নিষিদ্ধ — শুরু করতে নতুন অ্যাকাউন্ট খুলুন বা লগ ইন করুন।
+          Account required - sign in or create an account to continue.
         </div>
       </div>
       <div id="auth-login-view" class="space-y-2.5">
-        <input id="login-identifier" type="text" placeholder="মোবাইল নম্বর বা ইমেইল" class="w-full h-11 px-3 rounded-xl border border-[#ccd0d5] text-[14px]" />
-        <input id="login-password" type="password" placeholder="পাসওয়ার্ড" class="w-full h-11 px-3 rounded-xl border border-[#ccd0d5] text-[14px]" />
+        <input id="login-identifier" type="text" placeholder="Phone number or email" class="w-full h-11 px-3 rounded-xl border border-[#ccd0d5] text-[14px]" />
+        <input id="login-password" type="password" placeholder="Password" class="w-full h-11 px-3 rounded-xl border border-[#ccd0d5] text-[14px]" />
         <p id="login-error-msg" class="hidden text-[12px] text-[#d93025] bg-[#fce8e6] px-3 py-2 rounded-lg"></p>
-        <button type="button" onclick="handleFbLogin()" class="w-full h-11 rounded-xl bg-[#0866ff] text-white text-[15px] font-extrabold cursor-pointer">লগ ইন করুন</button>
+        <button type="button" onclick="handleFbLogin()" class="w-full h-11 rounded-xl bg-[#0866ff] text-white text-[15px] font-extrabold cursor-pointer">Log In</button>
         <div class="flex items-center justify-between pt-1 text-[13px] font-bold">
-          <button type="button" onclick="switchAuthView('forgot')" class="text-[#0866ff] cursor-pointer">পাসওয়ার্ড ভুলে গেছেন?</button>
-          <button type="button" onclick="switchAuthView('signup')" class="px-3.5 h-9 rounded-xl bg-[#42b72a] text-white cursor-pointer">নতুন অ্যাকাউন্ট</button>
+          <button type="button" onclick="switchAuthView('forgot')" class="text-[#0866ff] cursor-pointer">Forgot password?</button>
+          <button type="button" onclick="switchAuthView('signup')" class="px-3.5 h-9 rounded-xl bg-[#42b72a] text-white cursor-pointer">Create account</button>
         </div>
       </div>
       <div id="auth-forgot-view" class="hidden space-y-2.5">
         <div id="forgot-step-1" class="space-y-2.5">
-          <input id="forgot-identifier" type="text" placeholder="মোবাইল নম্বর বা ইমেইল" class="w-full h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px]" />
+          <input id="forgot-identifier" type="text" placeholder="Phone number or email" class="w-full h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px]" />
           <p id="forgot-error-msg" class="hidden text-[12px] text-[#d93025] bg-[#fce8e6] px-3 py-1.5 rounded-lg"></p>
-          <button type="button" onclick="sendForgotCode()" class="w-full h-10 rounded-xl bg-[#0866ff] text-white text-[14px] font-bold cursor-pointer">কোড পাঠান</button>
+          <button type="button" onclick="sendForgotCode()" class="w-full h-10 rounded-xl bg-[#0866ff] text-white text-[14px] font-bold cursor-pointer">Send Code</button>
         </div>
         <div id="forgot-step-2" class="hidden space-y-2.5">
-          <div class="bg-[#ebf5ff] rounded-xl p-2.5 text-[12px] text-[#0866ff]">ডেমো কোড: <strong id="forgot-demo-code">123456</strong></div>
-          <input id="forgot-code-input" type="text" maxlength="6" placeholder="৬ সংখ্যার কোড" class="w-full h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px]" />
-          <input id="forgot-new-password" type="password" placeholder="নতুন পাসওয়ার্ড" class="w-full h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px]" />
-          <button type="button" onclick="resetForgotPassword()" class="w-full h-10 rounded-xl bg-[#42b72a] text-white text-[14px] font-bold cursor-pointer">পাসওয়ার্ড রিসেট</button>
+          <div class="bg-[#ebf5ff] rounded-xl p-2.5 text-[12px] text-[#0866ff]">Demo code: <strong id="forgot-demo-code">123456</strong></div>
+          <input id="forgot-code-input" type="text" maxlength="6" placeholder="6-digit code" class="w-full h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px]" />
+          <input id="forgot-new-password" type="password" placeholder="New password" class="w-full h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px]" />
+          <button type="button" onclick="resetForgotPassword()" class="w-full h-10 rounded-xl bg-[#42b72a] text-white text-[14px] font-bold cursor-pointer">Reset Password</button>
         </div>
-        <button type="button" onclick="switchAuthView('login')" class="w-full text-center text-[13px] font-bold text-[#0866ff] cursor-pointer">লগ ইনে ফিরুন</button>
+        <button type="button" onclick="switchAuthView('login')" class="w-full text-center text-[13px] font-bold text-[#0866ff] cursor-pointer">Back to Log In</button>
       </div>
       <div id="auth-signup-view" class="hidden space-y-2.5">
-        <input id="signup-first-name" type="text" placeholder="নামের প্রথম অংশ" class="w-full h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px]" />
-        <input id="signup-last-name" type="text" placeholder="নামের শেষ অংশ" class="w-full h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px]" />
-        <input id="signup-contact" type="text" placeholder="মোবাইল নম্বর বা ইমেইল" class="w-full h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px]" />
-        <input id="signup-password" type="password" placeholder="নতুন পাসওয়ার্ড" class="w-full h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px]" />
+        <input id="signup-first-name" type="text" placeholder="First name" class="w-full h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px]" />
+        <input id="signup-last-name" type="text" placeholder="Last name" class="w-full h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px]" />
+        <input id="signup-contact" type="text" placeholder="Phone number or email" class="w-full h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px]" />
+        <input id="signup-password" type="password" placeholder="New password" class="w-full h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px]" />
         <p id="signup-error-msg" class="hidden text-[12px] text-[#d93025] bg-[#fce8e6] px-3 py-1.5 rounded-lg"></p>
-        <button type="button" onclick="handleFbSignup()" class="w-full h-10 rounded-xl bg-[#42b72a] text-white text-[14px] font-extrabold cursor-pointer">সাইন আপ করুন</button>
-        <button type="button" onclick="switchAuthView('login')" class="w-full text-center text-[13px] font-bold text-[#0866ff] cursor-pointer">লগ ইনে ফিরুন</button>
+        <button type="button" onclick="handleFbSignup()" class="w-full h-10 rounded-xl bg-[#42b72a] text-white text-[14px] font-extrabold cursor-pointer">Sign Up</button>
+        <button type="button" onclick="switchAuthView('login')" class="w-full text-center text-[13px] font-bold text-[#0866ff] cursor-pointer">Back to Log In</button>
       </div>
     </div>
   </div>
-
 
   <script>
     const DuluIDB = (function() {
@@ -876,26 +818,27 @@
     let editingPostId = null, feedFilterMode = 'all', activeViewerMode = 'owner', searchQuery = '', tagLocationQuery = '', activeChatThread = 'lemon', toastTimer = null;
 
     let currentProfile = { id: 'dulu_vai', name: 'Dulu Vai', friends: ['sumonmia', 'lemon'], privacy: loadJSON(STORAGE.privacy, defaultPrivacy) };
+    let profileCity = localStorage.getItem('duluconnect_city_v2') || 'Lalmonirhat, Bangladesh';
     let incomingRequests = loadJSON(STORAGE.requests, ['Mamun', 'Azjul']);
     let pendingAddQueue = loadJSON(STORAGE.pending, []);
     let postsList = loadJSON(STORAGE.posts, [
-      { id: 'post_1', author: 'Dulu Vai', badge: 'Post', location: 'Lalmonirhat', pinned: true, text: 'DuluConnect-এ স্বাগতম! #Lalmonirhat #Ride #Farming', imageDataUrl: '', filterCss: '', createdAt: 'Just now', reaction: '', reactionsCount: 5, comments: [] }
+      { id: 'post_1', author: 'Dulu Vai', badge: 'Post', location: 'Lalmonirhat', pinned: true, text: 'Welcome to DuluConnect! #Lalmonirhat #Ride #Farming', imageDataUrl: '', filterCss: '', createdAt: 'Just now', reaction: '', reactionsCount: 5, comments: [] }
     ]);
     let reelsList = loadJSON(STORAGE.reels, [
-      { id: 'reel_1', author: 'Dulu Vai', title: 'সকালের লালমনিরহাট রাইড 🏍️', mediaUrl: '', isVideo: false, bg: 'from-[#0f172a] to-[#1d4ed8]', likes: 12, liked: false, comments: ['দারুণ রাইড!'] }
+      { id: 'reel_1', author: 'Dulu Vai', title: 'Morning Lalmonirhat Ride', mediaUrl: '', isVideo: false, bg: 'from-[#0f172a] to-[#1d4ed8]', likes: 12, liked: false, comments: ['Great ride!'] }
     ]);
     let chatThreads = loadJSON(STORAGE.chats, {
-      lemon: [{ sender: 'incoming', text: 'হাই! DuluConnect কেমন চলছে?' }],
-      sumonmia: [{ sender: 'incoming', text: 'ভাই, নতুন পোলটা দেখলাম।' }],
-      mamun: [{ sender: 'incoming', text: 'আজকে বিকেলে দেখা হবে?' }],
-      azjul: [{ sender: 'incoming', text: 'ছবিগুলো দারুণ এসেছে!' }]
+      lemon: [{ sender: 'incoming', text: 'Hey! How is DuluConnect going?' }],
+      sumonmia: [{ sender: 'incoming', text: 'Saw the new poll.' }],
+      mamun: [{ sender: 'incoming', text: 'Meet up this afternoon?' }],
+      azjul: [{ sender: 'incoming', text: 'Photos look awesome!' }]
     });
     const threadNames = { lemon: 'Md Lemon mia', sumonmia: 'sumonmia', mamun: 'Mamun', azjul: 'Azjul' };
-    let notificationsList = loadJSON(STORAGE.notifs, [{ id: 'n_init', text: 'DuluConnect Facebook UI রেডি', time: 'Now', read: false }]);
+    let notificationsList = loadJSON(STORAGE.notifs, [{ id: 'n_init', text: 'DuluConnect UI ready', time: 'Now', read: false }]);
     let savedPostIds = loadJSON(STORAGE.saved, []);
     let savedNotes = loadJSON(STORAGE.savedNotes, {});
     let profileBio = localStorage.getItem(STORAGE.bio) || 'Dulu Vai • Lalmonirhat, Bangladesh';
-    let pollData = loadJSON(STORAGE.poll, { question: 'DuluConnect-এর পরের কোন ফিচারটি সবচেয়ে বেশি দরকার?', voted: null, options: [{ id: 'reels', label: 'Reels Editor', votes: 4 }, { id: 'calls', label: 'Voice & Video Call', votes: 7 }, { id: 'groups', label: 'Local Groups', votes: 5 }] });
+    let pollData = loadJSON(STORAGE.poll, { question: 'Which feature should DuluConnect build next?', voted: null, options: [{ id: 'reels', label: 'Reels Editor', votes: 4 }, { id: 'calls', label: 'Voice & Video Call', votes: 7 }, { id: 'groups', label: 'Local Groups', votes: 5 }] });
     let customStories = loadJSON(STORAGE.stories, []);
     let appSettings = loadJSON(STORAGE.settings, { darkMode: false, compactFeed: false, muteNotifs: false });
     let pendingResetUserIndex = -1, pendingResetCode = '';
@@ -906,8 +849,8 @@
     let hiddenPostIds = loadJSON(STORAGE.hiddenPosts, []);
     let pinnedChatMsgs = loadJSON(STORAGE.pinnedMsgs, {});
     let eventsList = loadJSON(STORAGE.events, [
-      { id: 'ev_1', title: 'লালমনিরহাট রাইড মিটআপ', date: 'শুক্রবার বিকাল ৪টা', tag: 'Ride' },
-      { id: 'ev_2', title: 'ধান কাটা ও সার আপডেট', date: 'রবিবার সকাল ৮টা', tag: 'Farming' }
+      { id: 'ev_1', title: 'Lalmonirhat Ride Meetup', date: 'Friday 4 PM', tag: 'Ride' },
+      { id: 'ev_2', title: 'Harvest & Fertilizer Update', date: 'Sunday 8 AM', tag: 'Farming' }
     ]);
     let eventGoingIds = loadJSON(STORAGE.eventGoing, []);
     let chatSearchQuery = '';
@@ -915,11 +858,10 @@
     function loadJSON(k, f) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : f; } catch (_) { return f; } }
     function saveJSON(k, v) {
       try { localStorage.setItem(k, JSON.stringify(v)); DuluIDB.set(k, v); return true; }
-      catch (_) { showToast('স্টোরেজ পূর্ণ বা সেভ করা যায়নি'); return false; }
+      catch (_) { showToast('Storage full or unable to save'); return false; }
     }
     function escapeHTML(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     function showToast(msg) { const el = document.getElementById('app-toast'); if (!el) return; el.textContent = msg; el.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 2000); }
-    function insertEmoji(id, em) { const el = document.getElementById(id); if (el) { el.value += em; el.focus(); } }
 
     function pushNotification(text) {
       if (appSettings.muteNotifs) return;
@@ -934,7 +876,7 @@
       const badge = document.getElementById('notif-badge');
       if (badge) { badge.textContent = String(unread); badge.classList.toggle('hidden', unread === 0); }
       const list = document.getElementById('notif-list');
-      if (list) list.innerHTML = notificationsList.length ? notificationsList.map((n) => `<div class="rounded-xl px-2.5 py-2 ${n.read ? 'bg-[#f0f2f5]' : 'bg-[#ebf5ff]'}"><div class="font-semibold">${escapeHTML(n.text)}</div><div class="text-[10px] text-[#65676b]">${escapeHTML(n.time)}</div></div>`).join('') : '<div class="text-[#65676b] py-2 text-center">কোনো নোটিফিকেশন নেই</div>';
+      if (list) list.innerHTML = notificationsList.length ? notificationsList.map((n) => `<div class="rounded-xl px-2.5 py-2 ${n.read ? 'bg-[#f0f2f5]' : 'bg-[#ebf5ff]'}"><div class="font-semibold">${escapeHTML(n.text)}</div><div class="text-[10px] text-[#65676b]">${escapeHTML(n.time)}</div></div>`).join('') : '<div class="text-[#65676b] py-2 text-center">No notifications</div>';
     }
     function toggleNotifPopover(e) { e.stopPropagation(); closePlusMenu(); isNotifOpen = !isNotifOpen; document.getElementById('notif-popover')?.classList.toggle('hidden', !isNotifOpen); }
     function closeNotifPopover() { isNotifOpen = false; document.getElementById('notif-popover')?.classList.add('hidden'); }
@@ -956,7 +898,7 @@
     }
 
     function switchNavTab(tab) {
-      if (!enforceAuthGuard("login")) return;
+      if (!enforceAuthGuard('login')) return;
       ['home', 'reels', 'friends', 'profile'].forEach((t) => {
         const b = document.getElementById('tab-' + t); if (!b) return;
         const a = t === tab;
@@ -979,7 +921,7 @@
       const btn = document.getElementById('btn-req-' + key);
       btn.textContent = sent ? 'Cancel request' : 'Add friend';
       btn.className = sent ? 'w-full py-1.5 rounded-lg bg-[#e4e6eb] text-[#050505] text-[13px] font-semibold cursor-pointer' : 'w-full py-1.5 rounded-lg bg-[#0866ff] text-white text-[13px] font-semibold cursor-pointer';
-      showToast(sent ? 'রিকোয়েস্ট পাঠানো হয়েছে' : 'রিকোয়েস্ট বাতিল হয়েছে');
+      showToast(sent ? 'Request sent' : 'Request canceled');
     }
 
     function selectCreateOption(type) {
@@ -1025,7 +967,7 @@
     async function handleCreateImageChange(e) {
       const f = e.target.files?.[0]; if (!f) return;
       const compressed = await compressImageFile(f, 800, 0.72);
-      if (!compressed) { showToast('ছবি লোড করা যায়নি'); return; }
+      if (!compressed) { showToast('Failed to load image'); return; }
       selectedPostImageDataUrl = compressed;
       const img = document.getElementById('create-image-preview');
       img.src = selectedPostImageDataUrl; applyPreviewFilter();
@@ -1048,17 +990,17 @@
       postsList.unshift(newPost);
       if (!saveJSON(STORAGE.posts, postsList)) { postsList.shift(); return; }
       if (feedFilterMode !== 'all') setFeedFilter('all'); else renderFeed();
-      updateProfileStats(); pushNotification('নতুন ' + activeCreateType + ' পাবলিশ হয়েছে'); showToast('পোস্ট পাবলিশ হয়েছে');
+      updateProfileStats(); pushNotification('New ' + activeCreateType + ' published'); showToast('Post published');
     }
     function scheduleCurrentPost() {
       const text = (document.getElementById('create-modal-input')?.value || '').trim();
-      const when = (document.getElementById('create-schedule-label')?.value || '').trim() || 'পরে';
+      const when = (document.getElementById('create-schedule-label')?.value || '').trim() || 'Later';
       const category = document.getElementById('create-category-select')?.value || 'General';
-      if (!text && !selectedPostImageDataUrl) { showToast('শিডিউল করার মতো লেখা দিন'); return; }
+      if (!text && !selectedPostImageDataUrl) { showToast('Enter text or image to schedule'); return; }
       scheduledPosts.unshift({ id: 'sch_' + Date.now(), text, when, category, imageDataUrl: selectedPostImageDataUrl });
       scheduledPosts = scheduledPosts.slice(0, 10);
       saveJSON(STORAGE.scheduled, scheduledPosts);
-      closeCreateModal(); renderScheduledPosts(); showToast('পোস্ট শিডিউল হয়েছে');
+      closeCreateModal(); renderScheduledPosts(); showToast('Post scheduled');
     }
     function publishScheduledPost(id) {
       const item = scheduledPosts.find((x) => x.id === id); if (!item) return;
@@ -1066,7 +1008,7 @@
       saveJSON(STORAGE.scheduled, scheduledPosts);
       postsList.unshift({ id: 'post_' + Date.now(), author: currentProfile.name, badge: 'Scheduled', category: item.category || 'General', location: '', pinned: false, text: item.text, imageDataUrl: item.imageDataUrl || '', filterCss: '', createdAt: 'Just now', reaction: '', reactionsCount: 0, comments: [] });
       saveJSON(STORAGE.posts, postsList);
-      renderScheduledPosts(); renderFeed(); updateProfileStats(); showToast('শিডিউল পোস্ট পাবলিশ হয়েছে');
+      renderScheduledPosts(); renderFeed(); updateProfileStats(); showToast('Scheduled post published');
     }
     function renderScheduledPosts() {
       const card = document.getElementById('scheduled-posts-card');
@@ -1075,19 +1017,19 @@
       if (!card || !box) return;
       card.classList.toggle('hidden', scheduledPosts.length === 0);
       if (badge) badge.textContent = String(scheduledPosts.length);
-      box.innerHTML = scheduledPosts.map((s) => `<div class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-2.5 py-1.5"><span class="truncate pr-2">⏰ <b>${escapeHTML(s.when)}:</b> ${escapeHTML(s.text || '(ছবি)')}</span><button type="button" onclick="publishScheduledPost('${s.id}')" class="text-[#0866ff] font-bold cursor-pointer shrink-0">Publish</button></div>`).join('');
+      box.innerHTML = scheduledPosts.map((s) => `<div class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-2.5 py-1.5"><span class="truncate pr-2"><b>${escapeHTML(s.when)}:</b> ${escapeHTML(s.text || '(Photo)')}</span><button type="button" onclick="publishScheduledPost('${s.id}')" class="text-[#0866ff] font-bold cursor-pointer shrink-0">Publish</button></div>`).join('');
     }
-    function togglePinPost(id) { const p = postsList.find((x) => x.id === id); if (!p) return; p.pinned = !p.pinned; saveJSON(STORAGE.posts, postsList); renderFeed(); showToast(p.pinned ? 'পোস্ট পিন করা হয়েছে' : 'পিন সরানো হয়েছে'); }
+    function togglePinPost(id) { const p = postsList.find((x) => x.id === id); if (!p) return; p.pinned = !p.pinned; saveJSON(STORAGE.posts, postsList); renderFeed(); showToast(p.pinned ? 'Post pinned' : 'Unpinned'); }
     function openEditPostModal(id) { const p = postsList.find((x) => x.id === id); if (!p) return; editingPostId = id; document.getElementById('edit-post-textarea').value = p.text || ''; document.getElementById('edit-post-modal').classList.remove('hidden'); }
     function closeEditPostModal() { editingPostId = null; document.getElementById('edit-post-modal')?.classList.add('hidden'); }
-    function saveEditedPost() { const p = postsList.find((x) => x.id === editingPostId); if (p) { p.text = (document.getElementById('edit-post-textarea')?.value || '').trim(); saveJSON(STORAGE.posts, postsList); renderFeed(); showToast('পোস্ট আপডেট হয়েছে'); } closeEditPostModal(); }
+    function saveEditedPost() { const p = postsList.find((x) => x.id === editingPostId); if (p) { p.text = (document.getElementById('edit-post-textarea')?.value || '').trim(); saveJSON(STORAGE.posts, postsList); renderFeed(); showToast('Post updated'); } closeEditPostModal(); }
     function setPostReaction(id, emoji) {
       const p = postsList.find((x) => x.id === id); if (!p) return;
       if (p.reaction === emoji) { p.reaction = ''; p.reactionsCount = Math.max(0, (p.reactionsCount || 0) - 1); }
       else { if (!p.reaction) p.reactionsCount = (p.reactionsCount || 0) + 1; p.reaction = emoji; }
       saveJSON(STORAGE.posts, postsList); renderFeed();
     }
-    function deletePost(id) { postsList = postsList.filter((x) => x.id !== id); saveJSON(STORAGE.posts, postsList); renderFeed(); showToast('পোস্ট মুছে ফেলা হয়েছে'); }
+    function deletePost(id) { postsList = postsList.filter((x) => x.id !== id); saveJSON(STORAGE.posts, postsList); renderFeed(); showToast('Post deleted'); }
     function toggleSavePost(id) { if (savedPostIds.includes(id)) savedPostIds = savedPostIds.filter((x) => x !== id); else savedPostIds.push(id); saveJSON(STORAGE.saved, savedPostIds); renderFeed(); updateProfileStats(); }
     function setFeedFilter(mode) {
       feedFilterMode = mode;
@@ -1114,7 +1056,7 @@
     }
     function renderFeed() {
       const area = document.getElementById('dynamic-posts-area'); if (!area) return;
-      if (!canViewFeed()) { area.innerHTML = '<div class="bg-white px-4 py-6 text-center"><div class="text-2xl mb-1">🔒</div><div class="font-extrabold text-[15px]">এই ভিউ মোডে পোস্ট দেখা যাবে না</div></div>'; return; }
+      if (!canViewFeed()) { area.innerHTML = '<div class="bg-white px-4 py-6 text-center"><div class="font-extrabold text-[15px]">Content hidden in this viewer mode</div></div>'; return; }
       let list = [...postsList].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
       if (feedFilterMode === 'photo') list = list.filter((p) => !!p.imageDataUrl);
       if (feedFilterMode === 'pinned') list = list.filter((p) => !!p.pinned);
@@ -1132,33 +1074,33 @@
               <div class="flex items-center gap-2.5">
                 <span class="w-10 h-10 rounded-full bg-[#0866ff] text-white font-extrabold text-sm flex items-center justify-center">DC</span>
                 <div>
-                  <div class="text-[14.5px] font-bold leading-tight">${escapeHTML(post.author)} ${post.pinned ? '<span class="text-[11px] text-[#0866ff]">📌</span>' : ''}</div>
-                  <div class="text-[12px] text-[#65676b]">${escapeHTML(post.createdAt)}${post.location ? ' • ' + escapeHTML(post.location) : ''} • 🌐</div>
+                  <div class="text-[14.5px] font-bold leading-tight">${escapeHTML(post.author)} ${post.pinned ? '<span class="text-[11px] text-[#0866ff]">Pinned</span>' : ''}</div>
+                  <div class="text-[12px] text-[#65676b]">${escapeHTML(post.createdAt)}${post.location ? ' • ' + escapeHTML(post.location) : ''}</div>
                 </div>
               </div>
               <div class="flex items-center gap-1">
-                <button type="button" onclick="togglePinPost('${post.id}')" class="px-1.5 py-0.5 rounded text-xs cursor-pointer" title="Pin">📌</button>
-                <button type="button" onclick="toggleSavePost('${post.id}')" class="px-1.5 py-0.5 rounded text-xs cursor-pointer">${savedPostIds.includes(post.id) ? '🔖' : '📑'}</button>
-                <button type="button" onclick="openEditPostModal('${post.id}')" class="px-1.5 py-0.5 rounded text-xs cursor-pointer">✎</button>
-                <button type="button" onclick="hidePost('${post.id}')" class="px-1.5 py-0.5 rounded text-xs text-[#65676b] cursor-pointer" title="Hide">🙈</button>
-                <button type="button" onclick="deletePost('${post.id}')" class="px-1.5 py-0.5 rounded text-xs text-[#65676b] cursor-pointer">✕</button>
+                <button type="button" onclick="togglePinPost('${post.id}')" class="px-1.5 py-0.5 rounded text-xs cursor-pointer">Pin</button>
+                <button type="button" onclick="toggleSavePost('${post.id}')" class="px-1.5 py-0.5 rounded text-xs cursor-pointer">${savedPostIds.includes(post.id) ? 'Saved' : 'Save'}</button>
+                <button type="button" onclick="openEditPostModal('${post.id}')" class="px-1.5 py-0.5 rounded text-xs cursor-pointer">Edit</button>
+                <button type="button" onclick="hidePost('${post.id}')" class="px-1.5 py-0.5 rounded text-xs text-[#65676b] cursor-pointer">Hide</button>
+                <button type="button" onclick="deletePost('${post.id}')" class="px-1.5 py-0.5 rounded text-xs text-[#65676b] cursor-pointer">X</button>
               </div>
             </div>
             ${post.text ? `<p class="text-[15px] whitespace-pre-wrap mb-2 leading-snug">${escapeHTML(post.text)}</p>` : ''}
             ${post.imageDataUrl ? `<div class="relative -mx-3.5 mb-2 overflow-hidden"><img src="${post.imageDataUrl}" alt="Post" style="filter:${escapeHTML(post.filterCss || 'none')};transform:${post.rotateDeg ? `rotate(${post.rotateDeg}deg)` : 'none'};${post.aspectRatio && post.aspectRatio !== 'auto' ? `aspect-ratio:${post.aspectRatio};` : ''}" class="w-full max-h-96 object-cover" />${post.overlayText ? `<div class="absolute inset-x-0 ${post.overlayPos === 'top' ? 'top-0' : post.overlayPos === 'center' ? 'top-1/2 -translate-y-1/2' : 'bottom-0'} bg-black/55 text-white text-center font-extrabold text-[14px] px-3 py-2">${escapeHTML(post.overlayText)}</div>` : ''}</div>` : ''}
             <div class="flex justify-between text-[13px] text-[#65676b] pb-2 border-b border-[#e4e6eb]">
-              <span class="flex items-center gap-1"><span class="w-4 h-4 rounded-full bg-[#0866ff] text-white text-[9px] flex items-center justify-center">👍</span> ${post.reactionsCount || 0}</span>
+              <span>${post.reactionsCount || 0} reactions</span>
               <span>${comments.length} comments</span>
             </div>
             <div class="grid grid-cols-3 pt-1 text-[13px] font-semibold text-[#65676b]">
-              <button type="button" onclick="setPostReaction('${post.id}','👍')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] cursor-pointer flex items-center justify-center gap-1.5 ${post.reaction ? 'text-[#0866ff]' : ''}"><span>${post.reaction || '👍'}</span><span>Like</span></button>
-              <button type="button" onclick="toggleCommentSection('${post.id}')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] cursor-pointer flex items-center justify-center gap-1.5"><span>💬</span><span>Comment</span></button>
-              <button type="button" onclick="showToast('লিংক কপি হয়েছে')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] cursor-pointer flex items-center justify-center gap-1.5"><span>↗️</span><span>Share</span></button>
+              <button type="button" onclick="setPostReaction('${post.id}','Like')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] cursor-pointer flex items-center justify-center gap-1.5 ${post.reaction ? 'text-[#0866ff]' : ''}"><span>${post.reaction || 'Like'}</span></button>
+              <button type="button" onclick="toggleCommentSection('${post.id}')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] cursor-pointer flex items-center justify-center gap-1.5"><span>Comment</span></button>
+              <button type="button" onclick="showToast('Link copied')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] cursor-pointer flex items-center justify-center gap-1.5"><span>Share</span></button>
             </div>
             <div id="comments-box-${post.id}" class="hidden mt-2 pt-2 border-t border-[#f0f2f5] space-y-1.5">
               ${comments.map((c) => `<div class="bg-[#f0f2f5] rounded-xl px-2.5 py-1.5 text-[12.5px]"><b>${escapeHTML(c.author)}:</b> ${escapeHTML(c.text)}</div>`).join('')}
               <div class="flex gap-1.5">
-                <input id="comment-input-${post.id}" type="text" placeholder="কমেন্ট লিখুন..." class="flex-1 bg-[#f0f2f5] rounded-full px-3 py-1.5 text-[12.5px] outline-none" onkeydown="if(event.key==='Enter') addCommentToPost('${post.id}')" />
+                <input id="comment-input-${post.id}" type="text" placeholder="Write a comment..." class="flex-1 bg-[#f0f2f5] rounded-full px-3 py-1.5 text-[12.5px] outline-none" onkeydown="if(event.key==='Enter') addCommentToPost('${post.id}')" />
                 <button type="button" onclick="addCommentToPost('${post.id}')" class="px-3 py-1.5 rounded-full bg-[#0866ff] text-white text-[12px] font-bold cursor-pointer">Send</button>
               </div>
             </div>
@@ -1173,22 +1115,22 @@
     function publishReel() {
       const title = (document.getElementById('reel-title-input')?.value || '').trim(); if (!title && !selectedReelMedia) return;
       reelsList.unshift({ id: 'reel_' + Date.now(), author: currentProfile.name, title: title || 'New Reel', mediaUrl: selectedReelMedia, bg: 'from-[#0866ff] to-[#7c3aed]', likes: 0, liked: false, comments: [] });
-      saveJSON(STORAGE.reels, reelsList); closeReelComposer(); renderReels(); updateProfileStats(); showToast('Reel পাবলিশ হয়েছে');
+      saveJSON(STORAGE.reels, reelsList); closeReelComposer(); renderReels(); updateProfileStats(); showToast('Reel published');
     }
     function toggleReelLike(id) { const r = reelsList.find((x) => x.id === id); if (!r) return; r.liked = !r.liked; r.likes += r.liked ? 1 : -1; saveJSON(STORAGE.reels, reelsList); renderReels(); }
     function addReelComment(id) { const inp = document.getElementById('reel-c-' + id); const t = (inp?.value || '').trim(); if (!t) return; const r = reelsList.find((x) => x.id === id); if (!r) return; r.comments.push(t); saveJSON(STORAGE.reels, reelsList); renderReels(); }
     function renderReels() {
       const box = document.getElementById('reels-list'); if (!box) return;
-      const ctrl = `<div class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-1.5 mb-2 text-[12px] font-bold text-[#050505]"><span>মোট: ${reelsList.length} Reels</span><button type="button" onclick="toggleReelAutoScroll()" class="px-2.5 py-1 rounded-full ${reelAutoScroll ? 'bg-[#0866ff] text-white' : 'bg-white text-[#050505]'} cursor-pointer">${reelAutoScroll ? '⏸ Auto-Scroll ON' : '▶ Auto-Scroll'}</button></div>`;
+      const ctrl = `<div class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-1.5 mb-2 text-[12px] font-bold text-[#050505]"><span>Total: ${reelsList.length} Reels</span><button type="button" onclick="toggleReelAutoScroll()" class="px-2.5 py-1 rounded-full ${reelAutoScroll ? 'bg-[#0866ff] text-white' : 'bg-white text-[#050505]'} cursor-pointer">${reelAutoScroll ? 'Auto-Scroll ON' : 'Auto-Scroll'}</button></div>`;
       box.innerHTML = ctrl + reelsList.map((r) => `
         <div class="rounded-2xl overflow-hidden bg-gradient-to-b ${r.bg} text-white p-4">
-          <div class="flex justify-between items-center text-xs font-bold mb-2"><span>🎬 ${escapeHTML(r.author)}</span><div class="flex items-center gap-2"><span>❤️ ${r.likes}</span><button type="button" onclick="deleteReel('${r.id}')" class="px-2 py-0.5 rounded bg-black/35 cursor-pointer">✕</button></div></div>
+          <div class="flex justify-between items-center text-xs font-bold mb-2"><span>${escapeHTML(r.author)}</span><div class="flex items-center gap-2"><span>${r.likes} Likes</span><button type="button" onclick="deleteReel('${r.id}')" class="px-2 py-0.5 rounded bg-black/35 cursor-pointer">X</button></div></div>
           ${r.mediaUrl ? `<img src="${r.mediaUrl}" alt="Reel" class="w-full h-52 object-cover rounded-xl mb-2" />` : `<div class="h-36 flex items-center justify-center text-center text-lg font-extrabold px-2">${escapeHTML(r.title)}</div>`}
           <div class="text-sm font-bold mb-2">${escapeHTML(r.title)}</div>
-          <div class="flex gap-2 mb-2"><button type="button" onclick="toggleReelLike('${r.id}')" class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold cursor-pointer">${r.liked ? '❤️ Liked' : '🤍 Like'}</button></div>
+          <div class="flex gap-2 mb-2"><button type="button" onclick="toggleReelLike('${r.id}')" class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold cursor-pointer">${r.liked ? 'Liked' : 'Like'}</button></div>
           <div class="space-y-1 mb-2">${(r.comments || []).map((c) => `<div class="bg-black/30 rounded-lg px-2.5 py-1 text-xs">${escapeHTML(c)}</div>`).join('')}</div>
           <div class="flex gap-1.5">
-            <input id="reel-c-${r.id}" type="text" placeholder="কমেন্ট..." class="flex-1 bg-white/20 placeholder-white/75 rounded-full px-3 py-1 text-xs outline-none" onkeydown="if(event.key==='Enter') addReelComment('${r.id}')" />
+            <input id="reel-c-${r.id}" type="text" placeholder="Comment..." class="flex-1 bg-white/20 placeholder-white/75 rounded-full px-3 py-1 text-xs outline-none" onkeydown="if(event.key==='Enter') addReelComment('${r.id}')" />
             <button type="button" onclick="addReelComment('${r.id}')" class="px-3 py-1 rounded-full bg-white text-[#0866ff] text-xs font-bold cursor-pointer">Send</button>
           </div>
         </div>
@@ -1202,14 +1144,14 @@
       document.getElementById('poll-total-votes').textContent = `${total} votes`;
       optsEl.innerHTML = pollData.options.map((o) => {
         const pct = total ? Math.round((o.votes / total) * 100) : 0; const picked = pollData.voted === o.id;
-        return `<button type="button" onclick="votePoll('${o.id}')" class="w-full text-left rounded-xl border ${picked ? 'border-[#0866ff] bg-[#ebf5ff]' : 'border-[#e4e6eb] bg-[#f0f2f5]'} px-3 py-2 cursor-pointer"><div class="flex justify-between text-[12.5px] font-bold"><span>${escapeHTML(o.label)} ${picked ? '✓' : ''}</span><span>${pct}% (${o.votes})</span></div></button>`;
+        return `<button type="button" onclick="votePoll('${o.id}')" class="w-full text-left rounded-xl border ${picked ? 'border-[#0866ff] bg-[#ebf5ff]' : 'border-[#e4e6eb] bg-[#f0f2f5]'} px-3 py-2 cursor-pointer"><div class="flex justify-between text-[12.5px] font-bold"><span>${escapeHTML(o.label)} ${picked ? 'OK' : ''}</span><span>${pct}% (${o.votes})</span></div></button>`;
       }).join('');
     }
     function votePoll(id) {
       if (pollData.voted === id) return;
       if (pollData.voted) { const p = pollData.options.find((o) => o.id === pollData.voted); if (p) p.votes = Math.max(0, p.votes - 1); }
       const n = pollData.options.find((o) => o.id === id); if (n) n.votes = (n.votes || 0) + 1;
-      pollData.voted = id; saveJSON(STORAGE.poll, pollData); renderPoll(); showToast('ভোট রেকর্ড হয়েছে');
+      pollData.voted = id; saveJSON(STORAGE.poll, pollData); renderPoll(); showToast('Vote recorded');
     }
     function openPollComposer() { closePlusMenu(); document.getElementById('poll-composer-modal')?.classList.remove('hidden'); }
     function closePollComposer() { document.getElementById('poll-composer-modal')?.classList.add('hidden'); }
@@ -1221,7 +1163,7 @@
       if (!q || !o1 || !o2) return;
       const options = [{ id: 'o1', label: o1, votes: 0 }, { id: 'o2', label: o2, votes: 0 }];
       if (o3) options.push({ id: 'o3', label: o3, votes: 0 });
-      pollData = { question: q, voted: null, options }; saveJSON(STORAGE.poll, pollData); closePollComposer(); renderPoll(); showToast('নতুন পোল তৈরি হয়েছে');
+      pollData = { question: q, voted: null, options }; saveJSON(STORAGE.poll, pollData); closePollComposer(); renderPoll(); showToast('Poll created');
     }
 
     function openStoryViewer(idx) {
@@ -1234,15 +1176,15 @@
       document.getElementById('story-viewer-modal').classList.remove('hidden');
     }
     function closeStoryViewer() { document.getElementById('story-viewer-modal')?.classList.add('hidden'); }
-    function reactStory(em) { pushNotification(`স্টোরিতে ${em} রিয়্যাক্ট পাঠানো হয়েছে`); showToast(`${em} পাঠানো হয়েছে`); }
-    function sendStoryReply() { const inp = document.getElementById('story-reply-input'); const t = (inp?.value || '').trim(); if (!t) return; chatThreads.lemon.push({ sender: 'outgoing', text: 'Story reply: ' + t }); saveJSON(STORAGE.chats, chatThreads); inp.value = ''; showToast('রিপ্লাই পাঠানো হয়েছে'); }
+    function reactStory(em) { pushNotification(`Story reaction: ${em}`); showToast(`Sent ${em}`); }
+    function sendStoryReply() { const inp = document.getElementById('story-reply-input'); const t = (inp?.value || '').trim(); if (!t) return; chatThreads.lemon.push({ sender: 'outgoing', text: 'Story reply: ' + t }); saveJSON(STORAGE.chats, chatThreads); inp.value = ''; showToast('Reply sent'); }
     function openStoryComposer() { document.getElementById('story-composer-modal')?.classList.remove('hidden'); }
     function closeStoryComposer() { document.getElementById('story-composer-modal')?.classList.add('hidden'); }
     function publishCustomStory() {
       const txt = (document.getElementById('story-composer-text')?.value || '').trim(); if (!txt) return;
       customStories.unshift({ author: currentProfile.name, text: txt, theme: selectedStoryTheme });
       customStories = customStories.slice(0, 6); saveJSON(STORAGE.stories, customStories);
-      document.getElementById('story-composer-text').value = ''; closeStoryComposer(); renderCustomStories(); showToast('স্টোরি যুক্ত হয়েছে');
+      document.getElementById('story-composer-text').value = ''; closeStoryComposer(); renderCustomStories(); showToast('Story added');
     }
     function renderCustomStories() {
       const row = document.getElementById('stories-row'); if (!row) return;
@@ -1251,7 +1193,7 @@
         const div = document.createElement('div');
         div.className = `custom-story w-[106px] h-[186px] rounded-[14px] overflow-hidden shrink-0 cursor-pointer bg-gradient-to-b ${st.theme} flex flex-col justify-between p-2 text-white fb-story-shadow`;
         div.onclick = () => openStoryViewer(i + 2);
-        div.innerHTML = `<div class="w-8 h-8 rounded-full bg-white/25 border-2 border-white flex items-center justify-center text-xs font-bold">★</div><div class="text-center font-extrabold text-[13px]">${escapeHTML(st.text)}</div><span class="text-[11.5px] font-semibold truncate">${escapeHTML(st.author)}</span>`;
+        div.innerHTML = `<div class="w-8 h-8 rounded-full bg-white/25 border-2 border-white flex items-center justify-center text-xs font-bold">*</div><div class="text-center font-extrabold text-[13px]">${escapeHTML(st.text)}</div><span class="text-[11.5px] font-semibold truncate">${escapeHTML(st.author)}</span>`;
         row.insertBefore(div, row.children[1] || null);
       });
     }
@@ -1264,15 +1206,15 @@
       const box = document.getElementById('chat-messages-box'); if (!box) return;
       const pinBanner = document.getElementById('chat-pinned-banner');
       const pinnedText = pinnedChatMsgs[activeChatThread] || '';
-      if (pinBanner) { pinBanner.textContent = pinnedText ? '📌 Pinned: ' + pinnedText : ''; pinBanner.classList.toggle('hidden', !pinnedText); }
+      if (pinBanner) { pinBanner.textContent = pinnedText ? 'Pinned: ' + pinnedText : ''; pinBanner.classList.toggle('hidden', !pinnedText); }
       let msgs = chatThreads[activeChatThread] || [];
       if (chatSearchQuery) msgs = msgs.filter((m) => (m.text || '').toLowerCase().includes(chatSearchQuery));
       box.innerHTML = msgs.length ? msgs.map((m, i) => {
         const body = m.audioDataUrl ? `<audio controls src="${m.audioDataUrl}" class="max-w-[220px] h-8"></audio>` : `${escapeHTML(m.text)}`;
         const react = m.reaction ? ` <span class="text-[11px]">${escapeHTML(m.reaction)}</span>` : '';
-        const actions = `<div class="flex gap-1 mt-0.5 text-[10px] opacity-80"><button type="button" onclick="reactChatMsg(${i},'❤️')" class="cursor-pointer">❤️</button><button type="button" onclick="pinChatMsg(${i})" class="cursor-pointer">📌</button></div>`;
-        return m.sender === 'outgoing' ? `<div class="bg-[#0866ff] text-white rounded-2xl px-3 py-2 w-fit ml-auto">${body}${react} <span class="text-[10px] opacity-80">✓✓</span>${actions}</div>` : `<div class="bg-[#f0f2f5] rounded-2xl px-3 py-2 w-fit">${body}${react}${actions}</div>`;
-      }).join('') : '<div class="text-center text-[#65676b] py-4">কথোপকথন শুরু করুন</div>';
+        const actions = `<div class="flex gap-1 mt-0.5 text-[10px] opacity-80"><button type="button" onclick="reactChatMsg(${i},'Like')" class="cursor-pointer">Like</button><button type="button" onclick="pinChatMsg(${i})" class="cursor-pointer">Pin</button></div>`;
+        return m.sender === 'outgoing' ? `<div class="bg-[#0866ff] text-white rounded-2xl px-3 py-2 w-fit ml-auto">${body}${react}${actions}</div>` : `<div class="bg-[#f0f2f5] rounded-2xl px-3 py-2 w-fit">${body}${react}${actions}</div>`;
+      }).join('') : '<div class="text-center text-[#65676b] py-4">Start a conversation</div>';
     }
     function sendChatReply() {
       const inp = document.getElementById('chat-reply-input'); const txt = (inp?.value || '').trim(); if (!txt) return;
@@ -1291,80 +1233,61 @@
       const saved = postsList.filter((p) => savedPostIds.includes(p.id));
       box.innerHTML = saved.length ? saved.map((p) => `
         <div class="bg-[#f0f2f5] rounded-xl p-2.5 space-y-1.5">
-          <div class="font-semibold">${escapeHTML(p.text || '(ছবি)')}</div>
+          <div class="font-semibold">${escapeHTML(p.text || '(Photo)')}</div>
           <div class="flex gap-1.5">
-            <input type="text" value="${escapeHTML(savedNotes[p.id] || '')}" placeholder="নোট..." onchange="saveBookmarkNote('${p.id}', this.value)" class="flex-1 bg-white border border-[#ccd0d5] rounded-lg px-2 py-1 text-[11.5px]" />
+            <input type="text" value="${escapeHTML(savedNotes[p.id] || '')}" placeholder="Note..." onchange="saveBookmarkNote('${p.id}', this.value)" class="flex-1 bg-white border border-[#ccd0d5] rounded-lg px-2 py-1 text-[11.5px]" />
           </div>
         </div>
-      `).join('') : '<div class="text-center text-[#65676b] py-4">কোনো সেভ করা পোস্ট নেই</div>';
+      `).join('') : '<div class="text-center text-[#65676b] py-4">No saved posts</div>';
       document.getElementById('saved-posts-modal')?.classList.remove('hidden');
     }
-    function saveBookmarkNote(id, val) { savedNotes[id] = val.trim(); saveJSON(STORAGE.savedNotes, savedNotes); showToast('নোট সেভ হয়েছে'); }
+    function saveBookmarkNote(id, val) { savedNotes[id] = val.trim(); saveJSON(STORAGE.savedNotes, savedNotes); showToast('Note saved'); }
     function closeSavedModal() { document.getElementById('saved-posts-modal')?.classList.add('hidden'); }
-    function openProfileFromMenu() { closeFbMenuDrawer(); switchNavTab('profile'); }
-    function switchMenuDrawerTab(tab) {
-      const isProfile = tab !== 'settings';
-      document.getElementById('menu-panel-profile')?.classList.toggle('hidden', !isProfile);
-      document.getElementById('menu-panel-settings')?.classList.toggle('hidden', isProfile);
-      const bp = document.getElementById('menu-switch-profile'), bs = document.getElementById('menu-switch-settings');
-      if (bp) bp.className = isProfile ? 'py-2 rounded-xl text-[13px] font-extrabold bg-[#0866ff] text-white cursor-pointer transition-colors' : 'py-2 rounded-xl text-[13px] font-extrabold bg-[#f0f2f5] text-[#050505] cursor-pointer transition-colors';
-      if (bs) bs.className = !isProfile ? 'py-2 rounded-xl text-[13px] font-extrabold bg-[#0866ff] text-white cursor-pointer transition-colors' : 'py-2 rounded-xl text-[13px] font-extrabold bg-[#f0f2f5] text-[#050505] cursor-pointer transition-colors';
-    }
-    function saveBioFromDrawer() {
-      const inp = document.getElementById('drawer-bio-input'); const v = (inp?.value || '').trim(); if (!v) return;
-      profileBio = v; localStorage.setItem(STORAGE.bio, profileBio); inp.value = ''; updateProfileStats(); renderMenuDrawerData(); showToast('বায়ো সেভ হয়েছে');
-    }
+
     function renderMenuDrawerData() {
-      const cover = localStorage.getItem(STORAGE.cover) || '';
-      const dCover = document.getElementById('drawer-cover-img'); if (dCover) { dCover.src = cover; dCover.classList.toggle('hidden', !cover); }
-      const dName = document.getElementById('drawer-profile-name'); if (dName) dName.innerHTML = `${escapeHTML(currentProfile.name)} <span class="text-[#0866ff]">✓</span>`;
-      const dBio = document.getElementById('drawer-bio-display'); if (dBio) dBio.textContent = profileBio;
-      const sp = document.getElementById('drawer-stat-posts'); if (sp) sp.textContent = String(postsList.length);
-      const sr = document.getElementById('drawer-stat-reels'); if (sr) sr.textContent = String(reelsList.length);
-      const ss = document.getElementById('drawer-stat-saved'); if (ss) ss.textContent = String(savedPostIds.length);
-      const sf = document.getElementById('drawer-stat-friends'); if (sf) sf.textContent = String((currentProfile.friends || []).length);
       const dm = document.getElementById('drawer-opt-dark-mode'); if (dm) dm.checked = !!appSettings.darkMode;
       const cf = document.getElementById('drawer-opt-compact-feed'); if (cf) cf.checked = !!appSettings.compactFeed;
       const mn = document.getElementById('drawer-opt-mute-notifs'); if (mn) mn.checked = !!appSettings.muteNotifs;
       const s = loadJSON(STORAGE.session, null);
       const authLabel = s?.fullName ? `${s.fullName} (${s.contact})` : currentProfile.name;
       const au = document.getElementById('drawer-settings-auth-user'); if (au) au.textContent = authLabel;
-      const dl = document.getElementById('drawer-login-btn'); if (dl) dl.textContent = s?.fullName ? `🔑 ${s.fullName.split(' ')[0]}` : '🔑 লগ ইন';
-      const pList = document.getElementById('drawer-all-posts-list');
-      if (pList) pList.innerHTML = postsList.length ? postsList.map((p) => `<div class="bg-[#f0f2f5] rounded-xl p-2.5"><div class="flex items-center justify-between text-[11px] text-[#65676b] mb-1"><span class="font-bold text-[#050505]">${escapeHTML(p.author)} ${p.pinned ? '📌' : ''}</span><span>${escapeHTML(p.createdAt)}</span></div>${p.text ? `<div class="text-[12.5px] whitespace-pre-wrap">${escapeHTML(p.text)}</div>` : ''}</div>`).join('') : '<div class="text-center text-[#65676b] py-3">কোনো পোস্ট নেই</div>';
+      const dl = document.getElementById('drawer-login-btn'); if (dl) dl.textContent = s?.fullName ? s.fullName.split(' ')[0] : 'Log In';
     }
-    function openFbMenuDrawer(initialTab = 'profile') { renderMediaAssets(); renderMenuDrawerData(); switchMenuDrawerTab(initialTab); document.getElementById('fb-menu-drawer')?.classList.remove('hidden'); }
+    function openFbMenuDrawer() { renderMenuDrawerData(); document.getElementById('fb-menu-drawer')?.classList.remove('hidden'); }
     function closeFbMenuDrawer() { document.getElementById('fb-menu-drawer')?.classList.add('hidden'); }
-    function openSettingsModal() { updateStorageMeter(); document.getElementById('opt-dark-mode').checked = !!appSettings.darkMode; document.getElementById('opt-compact-feed').checked = !!appSettings.compactFeed; document.getElementById('opt-mute-notifs').checked = !!appSettings.muteNotifs; document.getElementById('settings-modal')?.classList.remove('hidden'); }
+    function openSettingsModal() { updateStorageMeter(); syncPrivacyUI(); renderPendingQueue(); renderBlockedUsers(); document.getElementById('opt-dark-mode').checked = !!appSettings.darkMode; document.getElementById('opt-compact-feed').checked = !!appSettings.compactFeed; document.getElementById('opt-mute-notifs').checked = !!appSettings.muteNotifs; document.getElementById('opt-reels-autoscroll').checked = !!reelAutoScroll; document.getElementById('settings-modal')?.classList.remove('hidden'); }
     function closeSettingsModal() { document.getElementById('settings-modal')?.classList.add('hidden'); }
     function toggleSetting(k, v) { appSettings[k] = !!v; saveJSON(STORAGE.settings, appSettings); applySettings(); renderFeed(); }
     function applySettings() { document.getElementById('mobile-app-shell')?.classList.toggle('dark-shell', !!appSettings.darkMode); }
     function copyFeedSummary() {
       const txt = `DuluConnect Summary: ${postsList.length} Posts, ${reelsList.length} Reels, ${scheduledPosts.length} Scheduled, ${eventsList.length} Events.`;
       navigator.clipboard?.writeText(txt).catch(() => {});
-      showToast('ফিড সামারি কপি হয়েছে');
+      showToast('Feed summary copied');
     }
 
     function syncPrivacyUI() {
       const p = currentProfile.privacy;
-      document.getElementById('lockProfileToggle').checked = !!p.isProfileLocked;
-      document.getElementById('postVisibilitySelect').value = p.postVisibility || 'friends';
-      document.getElementById('friendRequestPolicySelect').value = p.friendRequestPolicy || 'everyone';
-      document.getElementById('tagApprovalToggle').checked = p.requireTagApproval !== false;
-      document.getElementById('profile-lock-badge').textContent = p.isProfileLocked ? 'Locked' : 'Unlocked';
-      document.getElementById('privacyStatus').textContent = `লক: ${p.isProfileLocked ? 'চালু' : 'বন্ধ'} • পোস্ট: ${p.postVisibility}`;
+      const lp = document.getElementById('lockProfileToggle'); if (lp) lp.checked = !!p.isProfileLocked;
+      const pv = document.getElementById('postVisibilitySelect'); if (pv) pv.value = p.postVisibility || 'friends';
+      const fr = document.getElementById('friendRequestPolicySelect'); if (fr) fr.value = p.friendRequestPolicy || 'everyone';
+      const ta = document.getElementById('tagApprovalToggle'); if (ta) ta.checked = p.requireTagApproval !== false;
     }
-    function changeViewerMode(m) { activeViewerMode = m; renderFeed(); showToast('ভিউ মোড: ' + m); }
+    function changeViewerMode(m) { activeViewerMode = m; renderFeed(); showToast('Viewer mode: ' + m); }
     function savePrivacySettingsFromUI() {
-      currentProfile.privacy = { isProfileLocked: !!document.getElementById('lockProfileToggle').checked, postVisibility: document.getElementById('postVisibilitySelect').value, friendRequestPolicy: document.getElementById('friendRequestPolicySelect').value, requireTagApproval: !!document.getElementById('tagApprovalToggle').checked };
-      saveJSON(STORAGE.privacy, currentProfile.privacy); syncPrivacyUI(); renderFeed(); showToast('প্রাইভেসি সেভ হয়েছে');
+      currentProfile.privacy = {
+        isProfileLocked: !!document.getElementById('lockProfileToggle')?.checked,
+        postVisibility: document.getElementById('postVisibilitySelect')?.value || 'friends',
+        friendRequestPolicy: document.getElementById('friendRequestPolicySelect')?.value || 'everyone',
+        requireTagApproval: document.getElementById('tagApprovalToggle')?.checked !== false
+      };
+      saveJSON(STORAGE.privacy, currentProfile.privacy); syncPrivacyUI(); updateProfileStats(); renderFeed(); showToast('Privacy saved');
     }
     function openAddApprovalModal() { document.getElementById('add-approval-modal')?.classList.remove('hidden'); }
     function closeAddApprovalModal() { document.getElementById('add-approval-modal')?.classList.add('hidden'); }
     function submitAddOrTag() {
       const author = (document.getElementById('add-author-input')?.value || '').trim() || 'Guest';
       const note = (document.getElementById('add-note-input')?.value || '').trim(); closeAddApprovalModal(); if (!note) return;
-      pendingAddQueue.unshift({ id: 'add_' + Date.now(), author, note }); saveJSON(STORAGE.pending, pendingAddQueue); renderPendingQueue(); updateProfileStats(); showToast('অনুমোদনের জন্য পাঠানো হয়েছে');
+      pendingAddQueue.unshift({ id: 'add_' + Date.now(), author, note }); saveJSON(STORAGE.pending, pendingAddQueue); renderPendingQueue(); updateProfileStats(); showToast('Submitted for approval');
     }
     function approvePendingAdd(id) {
       const item = pendingAddQueue.find((x) => x.id === id); pendingAddQueue = pendingAddQueue.filter((x) => x.id !== id); saveJSON(STORAGE.pending, pendingAddQueue);
@@ -1377,36 +1300,25 @@
       box.innerHTML = pendingAddQueue.map((i) => `<div class="bg-[#fff8e6] border border-[#f5d061] rounded-xl p-2 text-[12px] text-[#050505]"><b>${escapeHTML(i.author)}:</b> ${escapeHTML(i.note)}<div class="mt-1.5 flex gap-2"><button type="button" onclick="approvePendingAdd('${i.id}')" class="px-2.5 py-0.5 rounded bg-[#0866ff] text-white font-bold cursor-pointer">Approve</button><button type="button" onclick="rejectPendingAdd('${i.id}')" class="px-2.5 py-0.5 rounded bg-[#e4e6eb] font-bold cursor-pointer">Reject</button></div></div>`).join('');
     }
 
-    function acceptIncomingRequest(name) { incomingRequests = incomingRequests.filter((x) => x !== name); if (!currentProfile.friends.includes(name)) currentProfile.friends.push(name); saveJSON(STORAGE.requests, incomingRequests); renderFriendsHub(); showToast(name + ' ফ্রেন্ড লিস্টে যুক্ত হয়েছে'); }
+    function acceptIncomingRequest(name) { incomingRequests = incomingRequests.filter((x) => x !== name); if (!currentProfile.friends.includes(name)) currentProfile.friends.push(name); saveJSON(STORAGE.requests, incomingRequests); renderFriendsHub(); updateProfileStats(); showToast(name + ' added'); }
     function declineIncomingRequest(name) { incomingRequests = incomingRequests.filter((x) => x !== name); saveJSON(STORAGE.requests, incomingRequests); renderFriendsHub(); }
     function renderFriendsHub() {
       const inc = document.getElementById('friend-requests-incoming');
-      if (inc) inc.innerHTML = incomingRequests.length ? incomingRequests.map((n) => `<div class="flex items-center justify-between bg-[#ebf5ff] rounded-xl px-3 py-2 text-[12.5px] text-[#0866ff]"><span class="font-bold">রিকোয়েস্ট: ${escapeHTML(n)}</span><div class="flex gap-1.5"><button type="button" onclick="acceptIncomingRequest('${n}')" class="px-2.5 py-1 rounded-lg bg-[#0866ff] text-white font-bold cursor-pointer">Accept</button><button type="button" onclick="declineIncomingRequest('${n}')" class="px-2.5 py-1 rounded-lg bg-white text-[#050505] font-bold cursor-pointer">Decline</button></div></div>`).join('') : '';
+      if (inc) inc.innerHTML = incomingRequests.length ? incomingRequests.map((n) => `<div class="flex items-center justify-between bg-[#ebf5ff] rounded-xl px-3 py-2 text-[12.5px] text-[#0866ff]"><span class="font-bold">Request: ${escapeHTML(n)}</span><div class="flex gap-1.5"><button type="button" onclick="acceptIncomingRequest('${n}')" class="px-2.5 py-1 rounded-lg bg-[#0866ff] text-white font-bold cursor-pointer">Accept</button><button type="button" onclick="declineIncomingRequest('${n}')" class="px-2.5 py-1 rounded-lg bg-white text-[#050505] font-bold cursor-pointer">Decline</button></div></div>`).join('') : '';
       const list = document.getElementById('friends-hub-list'); if (!list) return;
       const people = ['sumonmia', 'lemon', 'Mamun', 'Azjul'];
       document.getElementById('friends-count-badge').textContent = `${currentProfile.friends.length} Friends`;
       list.innerHTML = people.map((p) => { const isF = currentProfile.friends.includes(p); return `<div class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2"><span class="font-bold">${escapeHTML(p)}</span><button type="button" onclick="toggleHubFriend('${p}')" class="px-3 py-1 rounded-lg text-[12px] font-bold cursor-pointer ${isF ? 'bg-[#e4e6eb]' : 'bg-[#0866ff] text-white'}">${isF ? 'Remove' : 'Add'}</button></div>`; }).join('');
     }
-    function toggleHubFriend(p) { if (currentProfile.friends.includes(p)) currentProfile.friends = currentProfile.friends.filter((x) => x !== p); else currentProfile.friends.push(p); renderFriendsHub(); }
-    function toggleProfileBioEditor() {
-      const ed = document.getElementById('profile-bio-editor');
-      if (!ed) return;
-      ed.classList.toggle('hidden');
-      if (!ed.classList.contains('hidden')) {
-        const inp = document.getElementById('profile-bio-input');
-        if (inp) { inp.value = profileBio || ''; inp.focus(); }
-      }
-    }
-    let profileCity = localStorage.getItem('duluconnect_city_v2') || 'Lalmonirhat, Bangladesh';
+    function toggleHubFriend(p) { if (currentProfile.friends.includes(p)) currentProfile.friends = currentProfile.friends.filter((x) => x !== p); else currentProfile.friends.push(p); renderFriendsHub(); updateProfileStats(); }
+
     function openEditProfileModal() {
       document.getElementById('edit-profile-name').value = currentProfile.name || 'Dulu Vai';
       document.getElementById('edit-profile-bio').value = profileBio || '';
       document.getElementById('edit-profile-city').value = profileCity || 'Lalmonirhat, Bangladesh';
       document.getElementById('edit-profile-modal')?.classList.remove('hidden');
     }
-    function closeEditProfileModal() {
-      document.getElementById('edit-profile-modal')?.classList.add('hidden');
-    }
+    function closeEditProfileModal() { document.getElementById('edit-profile-modal')?.classList.add('hidden'); }
     function saveFullProfileEdit() {
       const n = (document.getElementById('edit-profile-name')?.value || '').trim();
       const b = (document.getElementById('edit-profile-bio')?.value || '').trim();
@@ -1414,10 +1326,7 @@
       if (n) currentProfile.name = n;
       if (b) { profileBio = b; localStorage.setItem(STORAGE.bio, profileBio); }
       if (c) { profileCity = c; localStorage.setItem('duluconnect_city_v2', profileCity); }
-      closeEditProfileModal();
-      updateProfileStats();
-      renderMenuDrawerData();
-      showToast('প্রোফাইল আপডেট হয়েছে');
+      closeEditProfileModal(); updateProfileStats(); renderMenuDrawerData(); showToast('Profile updated');
     }
     function renderProfileFriendsGrid() {
       const grid = document.getElementById('profile-friends-grid');
@@ -1427,15 +1336,15 @@
       if (!grid) return;
       grid.innerHTML = friends.length
         ? friends.slice(0, 6).map((f) => `<div class="rounded-xl overflow-hidden border border-[#e4e6eb] bg-[#f0f2f5]"><div class="h-20 bg-[#0866ff] text-white font-black text-xl flex items-center justify-center">${escapeHTML(f.slice(0,1).toUpperCase())}</div><div class="p-1.5 text-[11.5px] font-bold truncate">${escapeHTML(f)}</div></div>`).join('')
-        : '<div class="col-span-3 text-xs text-[#65676b] py-2">কোনো বন্ধু নেই</div>';
+        : '<div class="col-span-3 text-xs text-[#65676b] py-2">No friends</div>';
     }
     function renderProfilePosts() {
       const box = document.getElementById('profile-posts-feed');
       if (!box) return;
       const mine = postsList.filter((p) => !hiddenPostIds.includes(p.id));
       box.innerHTML = mine.length
-        ? mine.map((p) => `<div class="bg-[#f0f2f5] rounded-xl p-2.5"><div class="flex justify-between text-[11px] text-[#65676b] mb-1"><span class="font-bold text-[#050505]">${escapeHTML(p.author)}</span><span>${escapeHTML(p.createdAt)}</span></div><div class="text-[13px] whitespace-pre-wrap">${escapeHTML(p.text || '(ছবি)')}</div>${p.imageDataUrl ? `<img src="${p.imageDataUrl}" class="w-full h-36 object-cover rounded-lg mt-2" />` : ''}</div>`).join('')
-        : '<div class="text-center text-[#65676b] text-xs py-3">কোনো পোস্ট নেই</div>';
+        ? mine.map((p) => `<div class="bg-[#f0f2f5] rounded-xl p-2.5"><div class="flex justify-between text-[11px] text-[#65676b] mb-1"><span class="font-bold text-[#050505]">${escapeHTML(p.author)}</span><span>${escapeHTML(p.createdAt)}</span></div><div class="text-[13px] whitespace-pre-wrap">${escapeHTML(p.text || '(Photo)')}</div>${p.imageDataUrl ? `<img src="${p.imageDataUrl}" class="w-full h-36 object-cover rounded-lg mt-2" />` : ''}</div>`).join('')
+        : '<div class="text-center text-[#65676b] text-xs py-3">No posts</div>';
     }
     function switchProfileSubtab(tab) {
       ['posts', 'about', 'photos'].forEach((t) => {
@@ -1456,11 +1365,11 @@
         const imgs = postsList.filter((p) => p.imageDataUrl).map((p) => p.imageDataUrl);
         photos.innerHTML = imgs.length
           ? imgs.map((u) => `<img src="${u}" alt="Photo" class="w-full h-24 object-cover rounded-lg" />`).join('')
-          : '<div class="col-span-3 text-center text-[#65676b] text-xs py-4">কোনো ছবি নেই</div>';
+          : '<div class="col-span-3 text-center text-[#65676b] text-xs py-4">No photos</div>';
       }
       if (tab === 'posts') renderProfilePosts();
     }
-    function saveProfileBio() { const v = (document.getElementById('profile-bio-input')?.value || '').trim(); if (!v) return; profileBio = v; localStorage.setItem(STORAGE.bio, profileBio); document.getElementById('profile-bio-input').value = ''; updateProfileStats(); showToast('বায়ো সেভ হয়েছে'); }
+    function saveProfileBio() { const v = (document.getElementById('profile-bio-input')?.value || '').trim(); if (!v) return; profileBio = v; localStorage.setItem(STORAGE.bio, profileBio); document.getElementById('profile-bio-input').value = ''; updateProfileStats(); showToast('Bio saved'); }
     function updateProfileStats() {
       document.getElementById('profile-bio-display').textContent = profileBio;
       document.getElementById('stat-posts').textContent = String(postsList.length);
@@ -1484,7 +1393,7 @@
       const cover = localStorage.getItem(STORAGE.cover) || ''; const avatar = localStorage.getItem(STORAGE.avatar) || '';
       const cImg = document.getElementById('profile-cover-img'); const cPh = document.getElementById('profile-cover-placeholder');
       if (cImg && cPh) { cImg.src = cover; cImg.classList.toggle('hidden', !cover); cPh.classList.toggle('hidden', !!cover); }
-      [['profile-avatar-img', 'profile-avatar-fallback'], ['composer-avatar-img', 'composer-avatar-fallback'], ['drawer-avatar-img', 'drawer-avatar-fallback']].forEach(([imgId, fbId]) => {
+      [['profile-avatar-img', 'profile-avatar-fallback'], ['composer-avatar-img', 'composer-avatar-fallback']].forEach(([imgId, fbId]) => {
         const img = document.getElementById(imgId); const fb = document.getElementById(fbId);
         if (img && fb) { img.src = avatar; img.classList.toggle('hidden', !avatar); fb.classList.toggle('hidden', !!avatar); }
       });
@@ -1492,7 +1401,7 @@
     function handleCoverUpload(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => { localStorage.setItem(STORAGE.cover, ev.target.result || ''); renderMediaAssets(); }; r.readAsDataURL(f); }
     function removeCoverPhoto() { localStorage.removeItem(STORAGE.cover); renderMediaAssets(); }
     function handleAvatarUpload(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => { localStorage.setItem(STORAGE.avatar, ev.target.result || ''); renderMediaAssets(); }; r.readAsDataURL(f); }
-    function exportDuluBackup() { const blob = new Blob([JSON.stringify({ privacy: currentProfile.privacy, bio: profileBio, posts: postsList, reels: reelsList, savedPostIds, savedNotes, scheduledPosts, pendingAddQueue, pollData, chatThreads }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'duluconnect-fb-backup.json'; a.click(); }
+    function exportDuluBackup() { const blob = new Blob([JSON.stringify({ privacy: currentProfile.privacy, bio: profileBio, city: profileCity, posts: postsList, reels: reelsList, savedPostIds, savedNotes, scheduledPosts, pendingAddQueue, pollData, chatThreads }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'duluconnect-backup.json'; a.click(); }
     function importDuluBackup(e) {
       const f = e.target.files?.[0]; if (!f) return; const r = new FileReader();
       r.onload = (ev) => {
@@ -1508,12 +1417,13 @@
           if (d.chatThreads) { chatThreads = d.chatThreads; saveJSON(STORAGE.chats, chatThreads); }
           if (d.privacy) { currentProfile.privacy = { ...defaultPrivacy, ...d.privacy }; saveJSON(STORAGE.privacy, currentProfile.privacy); syncPrivacyUI(); }
           if (d.bio) { profileBio = d.bio; localStorage.setItem(STORAGE.bio, profileBio); }
-          renderPendingQueue(); renderScheduledPosts(); renderFeed(); renderReels(); renderPoll(); updateProfileStats(); showToast('ব্যাকআপ ইমপোর্ট সফল হয়েছে');
-        } catch (_) { showToast('সঠিক JSON ফাইল নয়'); }
+          if (d.city) { profileCity = d.city; localStorage.setItem('duluconnect_city_v2', profileCity); }
+          renderPendingQueue(); renderScheduledPosts(); renderFeed(); renderReels(); renderPoll(); updateProfileStats(); showToast('Backup imported');
+        } catch (_) { showToast('Invalid JSON file'); }
       };
       r.readAsText(f);
     }
-    function resetAllDuluData() { Object.values(STORAGE).forEach((k) => { try { localStorage.removeItem(k); } catch (_) {} }); showToast('সব ডেটা রিসেট হয়েছে'); setTimeout(() => location.reload(), 600); }
+    function resetAllDuluData() { Object.values(STORAGE).forEach((k) => { try { localStorage.removeItem(k); } catch (_) {} }); localStorage.removeItem('duluconnect_city_v2'); showToast('All data reset'); setTimeout(() => location.reload(), 600); }
 
     function openAuthModal(v = 'login') { switchAuthView(v); document.getElementById('fb-auth-modal')?.classList.remove('hidden'); }
     function closeAuthModal() { document.getElementById('fb-auth-modal')?.classList.add('hidden'); }
@@ -1521,12 +1431,6 @@
       document.getElementById('auth-login-view')?.classList.toggle('hidden', v !== 'login');
       document.getElementById('auth-forgot-view')?.classList.toggle('hidden', v !== 'forgot');
       document.getElementById('auth-signup-view')?.classList.toggle('hidden', v !== 'signup');
-      const banner = document.getElementById('auth-lock-banner');
-      if (banner) {
-        if (v === 'signup') banner.textContent = '🔒 প্রথমবার ব্যবহারের জন্য নতুন অ্যাকাউন্ট খুলুন।';
-        else if (v === 'forgot') banner.textContent = '🔑 পাসওয়ার্ড রিসেট কোড দিয়ে অ্যাকাউন্ট পুনরুদ্ধার করুন।';
-        else banner.textContent = '🔒 অ্যাকাউন্ট ছাড়া প্রবেশ নিষিদ্ধ — লগ ইন করুন।';
-      }
       if (v === 'forgot') { document.getElementById('forgot-step-1')?.classList.remove('hidden'); document.getElementById('forgot-step-2')?.classList.add('hidden'); }
     }
     function hasValidSession() {
@@ -1546,35 +1450,24 @@
       }
       document.body.classList.add('auth-locked');
       shell?.classList.add('hidden');
-      closeFbMenuDrawer();
-      closeSettingsModal();
-      closeChatDrawer();
-      closeCreateModal();
-      const targetView = getUsers().length ? preferredView : 'signup';
-      switchAuthView(targetView);
+      closeFbMenuDrawer(); closeSettingsModal(); closeChatDrawer(); closeCreateModal();
+      switchAuthView(getUsers().length ? preferredView : 'signup');
       modal?.classList.remove('hidden');
       return false;
     }
-    function handleAuthBackdropClick() {
-      if (hasValidSession()) closeAuthModal();
-    }
+    function handleAuthBackdropClick() { if (hasValidSession()) closeAuthModal(); }
     function getUsers() { const u = loadJSON(STORAGE.users, []); return Array.isArray(u) ? u : []; }
     function handleFbLogin() {
       const id = (document.getElementById('login-identifier')?.value || '').trim().toLowerCase();
       const pw = document.getElementById('login-password')?.value || '';
       const users = getUsers();
       const err = document.getElementById('login-error-msg');
-      if (!users.length) { err.textContent = 'কোনো অ্যাকাউন্ট নেই। আগে "নতুন অ্যাকাউন্ট" খুলে নিন।'; err.classList.remove('hidden'); return; }
+      if (!users.length) { err.textContent = 'No account found. Create one first.'; err.classList.remove('hidden'); return; }
       const f = users.find((u) => u.contact.toLowerCase() === id && u.password === pw);
-      if (!f) { err.textContent = 'ভুল মোবাইল/ইমেইল বা পাসওয়ার্ড।'; err.classList.remove('hidden'); return; }
+      if (!f) { err.textContent = 'Invalid credentials.'; err.classList.remove('hidden'); return; }
       err.classList.add('hidden');
-      const sessionObj = { id: f.id, fullName: f.fullName, contact: f.contact };
-      saveJSON(STORAGE.session, sessionObj);
-      currentProfile.name = f.fullName;
-      updateAuthUI();
-      enforceAuthGuard('login');
-      renderFeed();
-      showToast('স্বাগতম, ' + f.fullName);
+      saveJSON(STORAGE.session, { id: f.id, fullName: f.fullName, contact: f.contact });
+      currentProfile.name = f.fullName; updateAuthUI(); enforceAuthGuard('login'); renderFeed(); showToast('Welcome, ' + f.fullName);
     }
     function handleFbSignup() {
       const first = (document.getElementById('signup-first-name')?.value || '').trim();
@@ -1582,62 +1475,57 @@
       const contact = (document.getElementById('signup-contact')?.value || '').trim();
       const pw = document.getElementById('signup-password')?.value || '';
       const err = document.getElementById('signup-error-msg');
-      if (!first || !contact || pw.length < 4) { err.textContent = 'সব তথ্য ও অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন'; err.classList.remove('hidden'); return; }
+      if (!first || !contact || pw.length < 4) { err.textContent = 'Fill all fields (min 4 char password).'; err.classList.remove('hidden'); return; }
       const users = getUsers();
-      if (users.some((u) => u.contact.toLowerCase() === contact.toLowerCase())) { err.textContent = 'এই নম্বর বা ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে। লগ ইন করুন।'; err.classList.remove('hidden'); return; }
+      if (users.some((u) => u.contact.toLowerCase() === contact.toLowerCase())) { err.textContent = 'Account already exists. Please log in.'; err.classList.remove('hidden'); return; }
       err.classList.add('hidden');
       const nu = { id: 'u_' + Date.now(), fullName: (first + ' ' + last).trim(), contact, password: pw };
-      users.unshift(nu);
-      saveJSON(STORAGE.users, users);
-      saveJSON(STORAGE.session, { id: nu.id, fullName: nu.fullName, contact: nu.contact });
-      currentProfile.name = nu.fullName;
-      updateAuthUI();
-      enforceAuthGuard('login');
-      renderFeed();
-      showToast('অ্যাকাউন্ট তৈরি হয়েছে');
+      users.unshift(nu); saveJSON(STORAGE.users, users); saveJSON(STORAGE.session, { id: nu.id, fullName: nu.fullName, contact: nu.contact });
+      currentProfile.name = nu.fullName; updateAuthUI(); enforceAuthGuard('login'); renderFeed(); showToast('Account created');
     }
-    function sendForgotCode() { const id = (document.getElementById('forgot-identifier')?.value || '').trim().toLowerCase(); const users = getUsers(); const idx = users.findIndex((u) => u.contact.toLowerCase() === id); const err = document.getElementById('forgot-error-msg'); if (idx === -1) { err.textContent = 'এই নম্বর বা ইমেইল পাওয়া যায়নি'; err.classList.remove('hidden'); return; } err.classList.add('hidden'); pendingResetUserIndex = idx; pendingResetCode = String(Math.floor(100000 + Math.random() * 900000)); document.getElementById('forgot-demo-code').textContent = pendingResetCode; document.getElementById('forgot-step-1').classList.add('hidden'); document.getElementById('forgot-step-2').classList.remove('hidden'); }
-    function resetForgotPassword() { const code = (document.getElementById('forgot-code-input')?.value || '').trim(); const pw = document.getElementById('forgot-new-password')?.value || ''; if (code !== pendingResetCode || pendingResetUserIndex < 0 || pw.length < 4) { showToast('সঠিক কোড ও পাসওয়ার্ড দিন'); return; } const users = getUsers(); users[pendingResetUserIndex].password = pw; saveJSON(STORAGE.users, users); pendingResetUserIndex = -1; pendingResetCode = ''; switchAuthView('login'); showToast('পাসওয়ার্ড রিসেট হয়েছে'); }
+    function sendForgotCode() { const id = (document.getElementById('forgot-identifier')?.value || '').trim().toLowerCase(); const users = getUsers(); const idx = users.findIndex((u) => u.contact.toLowerCase() === id); const err = document.getElementById('forgot-error-msg'); if (idx === -1) { err.textContent = 'Account not found.'; err.classList.remove('hidden'); return; } err.classList.add('hidden'); pendingResetUserIndex = idx; pendingResetCode = String(Math.floor(100000 + Math.random() * 900000)); document.getElementById('forgot-demo-code').textContent = pendingResetCode; document.getElementById('forgot-step-1').classList.add('hidden'); document.getElementById('forgot-step-2').classList.remove('hidden'); }
+    function resetForgotPassword() { const code = (document.getElementById('forgot-code-input')?.value || '').trim(); const pw = document.getElementById('forgot-new-password')?.value || ''; if (code !== pendingResetCode || pendingResetUserIndex < 0 || pw.length < 4) { showToast('Enter valid code and password'); return; } const users = getUsers(); users[pendingResetUserIndex].password = pw; saveJSON(STORAGE.users, users); pendingResetUserIndex = -1; pendingResetCode = ''; switchAuthView('login'); showToast('Password reset'); }
     function handleFbLogout() { localStorage.removeItem(STORAGE.session); updateAuthUI(); enforceAuthGuard('login'); }
     function updateAuthUI() {
       const s = hasValidSession() ? loadJSON(STORAGE.session, null) : null;
       if (s?.fullName) currentProfile.name = s.fullName;
-      const authText = s?.fullName ? `${s.fullName} (${s.contact})` : 'লগ ইন করা নেই';
+      const authText = s?.fullName ? `${s.fullName} (${s.contact})` : 'Not logged in';
       const su = document.getElementById('settings-auth-user'); if (su) su.textContent = authText;
       const du = document.getElementById('drawer-settings-auth-user'); if (du) du.textContent = authText;
-      const sl = document.getElementById('settings-login-btn'); if (sl) sl.textContent = s?.fullName ? s.fullName.split(' ')[0] : 'লগ ইন';
-      const dl = document.getElementById('drawer-login-btn'); if (dl) dl.textContent = s?.fullName ? `🔑 ${s.fullName.split(' ')[0]}` : '🔑 লগ ইন';
+      const sl = document.getElementById('settings-login-btn'); if (sl) sl.textContent = s?.fullName ? s.fullName.split(' ')[0] : 'Log In';
+      const dl = document.getElementById('drawer-login-btn'); if (dl) dl.textContent = s?.fullName ? s.fullName.split(' ')[0] : 'Log In';
     }
 
-    function renderBlockedUsers() { const box = document.getElementById('blocked-users-list'); if (!box) return; box.innerHTML = blockedUsers.map((u) => `<span class="px-2 py-0.5 rounded-full bg-[#fce8e6] text-[#d93025] text-[11px] font-bold flex items-center gap-1">${escapeHTML(u)} <button type="button" onclick="removeBlockedUser('${escapeHTML(u)}')" class="cursor-pointer">✕</button></span>`).join(''); }
-    function addBlockedUser() { const inp = document.getElementById('block-user-input'); const name = (inp?.value || '').trim().toLowerCase(); if (!name) return; if (!blockedUsers.includes(name)) { blockedUsers.push(name); saveJSON(STORAGE.blocked, blockedUsers); } inp.value = ''; renderBlockedUsers(); renderFeed(); showToast(name + ' ব্লক/মিউট করা হয়েছে'); }
+    function renderBlockedUsers() { const box = document.getElementById('blocked-users-list'); if (!box) return; box.innerHTML = blockedUsers.map((u) => `<span class="px-2 py-0.5 rounded-full bg-[#fce8e6] text-[#d93025] text-[11px] font-bold flex items-center gap-1">${escapeHTML(u)} <button type="button" onclick="removeBlockedUser('${escapeHTML(u)}')" class="cursor-pointer">X</button></span>`).join(''); }
+    function addBlockedUser() { const inp = document.getElementById('block-user-input'); const name = (inp?.value || '').trim().toLowerCase(); if (!name) return; if (!blockedUsers.includes(name)) { blockedUsers.push(name); saveJSON(STORAGE.blocked, blockedUsers); } inp.value = ''; renderBlockedUsers(); renderFeed(); showToast(name + ' blocked'); }
     function removeBlockedUser(name) { blockedUsers = blockedUsers.filter((x) => x !== name); saveJSON(STORAGE.blocked, blockedUsers); renderBlockedUsers(); renderFeed(); }
-    function deleteReel(id) { reelsList = reelsList.filter((r) => r.id !== id); saveJSON(STORAGE.reels, reelsList); renderReels(); updateProfileStats(); showToast('Reel ডিলিট হয়েছে'); }
+    function deleteReel(id) { reelsList = reelsList.filter((r) => r.id !== id); saveJSON(STORAGE.reels, reelsList); renderReels(); updateProfileStats(); showToast('Reel deleted'); }
     function toggleReelAutoScroll() {
       reelAutoScroll = !reelAutoScroll; clearInterval(reelAutoTimer);
       if (reelAutoScroll) { reelAutoTimer = setInterval(() => { const box = document.getElementById('reels-list'); if (box && box.scrollHeight > box.clientHeight) box.scrollTop = (box.scrollTop + 160) % box.scrollHeight; }, 2200); }
+      const cb = document.getElementById('opt-reels-autoscroll'); if (cb) cb.checked = reelAutoScroll;
       renderReels();
     }
     async function toggleVoiceRecording() {
       const btn = document.getElementById('voice-rec-btn');
       if (!isRecordingVoice) {
-        if (!navigator.mediaDevices || !window.MediaRecorder) { showToast('এই ব্রাউজারে ভয়েস রেকর্ড সাপোর্ট নেই'); return; }
+        if (!navigator.mediaDevices || !window.MediaRecorder) { showToast('Voice recording unsupported'); return; }
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           voiceChunks = []; mediaRecorder = new MediaRecorder(stream);
           mediaRecorder.ondataavailable = (ev) => { if (ev.data.size) voiceChunks.push(ev.data); };
           mediaRecorder.onstop = () => {
             const blob = new Blob(voiceChunks, { type: 'audio/webm' }); const reader = new FileReader();
-            reader.onload = () => { chatThreads[activeChatThread] = chatThreads[activeChatThread] || []; chatThreads[activeChatThread].push({ sender: 'outgoing', text: 'Voice note', audioDataUrl: reader.result }); saveJSON(STORAGE.chats, chatThreads); renderChat(); showToast('ভয়েস-নোট পাঠানো হয়েছে'); };
+            reader.onload = () => { chatThreads[activeChatThread] = chatThreads[activeChatThread] || []; chatThreads[activeChatThread].push({ sender: 'outgoing', text: 'Voice note', audioDataUrl: reader.result }); saveJSON(STORAGE.chats, chatThreads); renderChat(); showToast('Voice note sent'); };
             reader.readAsDataURL(blob); stream.getTracks().forEach((t) => t.stop());
           };
           mediaRecorder.start(); isRecordingVoice = true;
-          if (btn) { btn.textContent = '⏹'; btn.className = 'px-2.5 py-2 rounded-full bg-[#fce8e6] text-[#d93025] text-[12px] font-bold cursor-pointer shrink-0'; }
-          showToast('রেকর্ডিং চলছে...');
-        } catch (_) { showToast('মাইক্রোফোন অনুমতি পাওয়া যায়নি'); }
+          if (btn) { btn.textContent = 'Stop'; btn.className = 'px-2.5 py-2 rounded-full bg-[#fce8e6] text-[#d93025] text-[12px] font-bold cursor-pointer shrink-0'; }
+          showToast('Recording...');
+        } catch (_) { showToast('Microphone permission denied'); }
       } else {
         isRecordingVoice = false;
-        if (btn) { btn.textContent = '🎤'; btn.className = 'px-2.5 py-2 rounded-full bg-[#f0f2f5] text-[12px] font-bold cursor-pointer shrink-0'; }
+        if (btn) { btn.textContent = 'Mic'; btn.className = 'px-2.5 py-2 rounded-full bg-[#f0f2f5] text-[12px] font-bold cursor-pointer shrink-0'; }
         try { mediaRecorder?.stop(); } catch (_) {}
       }
     }
@@ -1654,27 +1542,27 @@
       const p = await DuluIDB.get(STORAGE.posts); const r = await DuluIDB.get(STORAGE.reels);
       if (Array.isArray(p) && p.length) { postsList = p; localStorage.setItem(STORAGE.posts, JSON.stringify(p)); }
       if (Array.isArray(r) && r.length) { reelsList = r; localStorage.setItem(STORAGE.reels, JSON.stringify(r)); }
-      renderFeed(); renderReels(); updateProfileStats(); showToast('IndexedDB থেকে রিস্টোর সম্পন্ন');
+      renderFeed(); renderReels(); updateProfileStats(); showToast('Restored from IndexedDB');
     }
 
     function saveCurrentPostAsDraft() {
       const text = (document.getElementById('create-modal-input')?.value || '').trim();
       const loc = (document.getElementById('create-location-input')?.value || '').trim();
-      if (!text && !selectedPostImageDataUrl) { showToast('ড্রাফটে রাখার মতো লেখা দিন'); return; }
+      if (!text && !selectedPostImageDataUrl) { showToast('Enter text or image for draft'); return; }
       draftsList.unshift({ id: 'dr_' + Date.now(), text, loc, img: selectedPostImageDataUrl });
-      draftsList = draftsList.slice(0, 8); saveJSON(STORAGE.drafts, draftsList); renderDraftsBar(); showToast('ড্রাফটে সেভ হয়েছে');
+      draftsList = draftsList.slice(0, 8); saveJSON(STORAGE.drafts, draftsList); renderDraftsBar(); showToast('Draft saved');
     }
-    function renderDraftsBar() { const box = document.getElementById('drafts-bar'); if (!box) return; box.innerHTML = draftsList.map((d) => `<div class="flex items-center justify-between bg-[#fff8e6] rounded-xl px-2.5 py-1.5 text-[11.5px]"><span class="truncate pr-2">📝 ${escapeHTML(d.text || '(ছবি)')}</span><button type="button" onclick="loadDraft('${d.id}')" class="text-[#0866ff] font-bold cursor-pointer shrink-0">লোড</button></div>`).join(''); }
-    function loadDraft(id) { const d = draftsList.find((x) => x.id === id); if (!d) return; document.getElementById('create-modal-input').value = d.text || ''; document.getElementById('create-location-input').value = d.loc || ''; if (d.img) { selectedPostImageDataUrl = d.img; document.getElementById('create-image-preview').src = d.img; document.getElementById('create-image-preview-wrap').classList.remove('hidden'); } showToast('ড্রাফট লোড হয়েছে'); }
-    function hidePost(id) { if (!hiddenPostIds.includes(id)) { hiddenPostIds.push(id); saveJSON(STORAGE.hiddenPosts, hiddenPostIds); } renderFeed(); showToast('পোস্ট হাইড করা হয়েছে'); }
-    function unhideHiddenPosts() { hiddenPostIds = []; saveJSON(STORAGE.hiddenPosts, hiddenPostIds); renderFeed(); showToast('হাইড করা পোস্ট ফিরিয়ে আনা হয়েছে'); }
+    function renderDraftsBar() { const box = document.getElementById('drafts-bar'); if (!box) return; box.innerHTML = draftsList.map((d) => `<div class="flex items-center justify-between bg-[#fff8e6] rounded-xl px-2.5 py-1.5 text-[11.5px]"><span class="truncate pr-2">${escapeHTML(d.text || '(Photo)')}</span><button type="button" onclick="loadDraft('${d.id}')" class="text-[#0866ff] font-bold cursor-pointer shrink-0">Load</button></div>`).join(''); }
+    function loadDraft(id) { const d = draftsList.find((x) => x.id === id); if (!d) return; document.getElementById('create-modal-input').value = d.text || ''; document.getElementById('create-location-input').value = d.loc || ''; if (d.img) { selectedPostImageDataUrl = d.img; document.getElementById('create-image-preview').src = d.img; document.getElementById('create-image-preview-wrap').classList.remove('hidden'); } showToast('Draft loaded'); }
+    function hidePost(id) { if (!hiddenPostIds.includes(id)) { hiddenPostIds.push(id); saveJSON(STORAGE.hiddenPosts, hiddenPostIds); } renderFeed(); showToast('Post hidden'); }
+    function unhideHiddenPosts() { hiddenPostIds = []; saveJSON(STORAGE.hiddenPosts, hiddenPostIds); renderFeed(); showToast('Hidden posts restored'); }
     function reactChatMsg(idx, em) { const msgs = chatThreads[activeChatThread] || []; if (!msgs[idx]) return; msgs[idx].reaction = msgs[idx].reaction === em ? '' : em; saveJSON(STORAGE.chats, chatThreads); renderChat(); }
-    function pinChatMsg(idx) { const msgs = chatThreads[activeChatThread] || []; if (!msgs[idx]) return; pinnedChatMsgs[activeChatThread] = msgs[idx].text || 'Voice note'; saveJSON(STORAGE.pinnedMsgs, pinnedChatMsgs); renderChat(); showToast('মেসেজ পিন হয়েছে'); }
+    function pinChatMsg(idx) { const msgs = chatThreads[activeChatThread] || []; if (!msgs[idx]) return; pinnedChatMsgs[activeChatThread] = msgs[idx].text || 'Voice note'; saveJSON(STORAGE.pinnedMsgs, pinnedChatMsgs); renderChat(); showToast('Message pinned'); }
     function renderEvents() {
       const box = document.getElementById('events-list'); if (!box) return;
       box.innerHTML = eventsList.map((ev) => {
         const going = eventGoingIds.includes(ev.id);
-        return `<div class="shrink-0 bg-[#f0f2f5] rounded-xl px-3 py-1.5 border border-[#e4e6eb]"><div class="font-bold text-[12px]">${escapeHTML(ev.title)}</div><div class="text-[10.5px] text-[#65676b] mb-1">${escapeHTML(ev.date)} • ${escapeHTML(ev.tag)}</div><button type="button" onclick="toggleEventGoing('${ev.id}')" class="px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer ${going ? 'bg-[#0866ff] text-white' : 'bg-white text-[#050505]'}">${going ? '✓ Going' : 'RSVP'}</button></div>`;
+        return `<div class="shrink-0 bg-[#f0f2f5] rounded-xl px-3 py-1.5 border border-[#e4e6eb]"><div class="font-bold text-[12px]">${escapeHTML(ev.title)}</div><div class="text-[10.5px] text-[#65676b] mb-1">${escapeHTML(ev.date)} • ${escapeHTML(ev.tag)}</div><button type="button" onclick="toggleEventGoing('${ev.id}')" class="px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer ${going ? 'bg-[#0866ff] text-white' : 'bg-white text-[#050505]'}">${going ? 'Going' : 'RSVP'}</button></div>`;
       }).join('');
     }
     function toggleEventGoing(id) {
@@ -1682,8 +1570,8 @@
       else eventGoingIds.push(id);
       saveJSON(STORAGE.eventGoing, eventGoingIds); renderEvents();
     }
-    function addQuickEvent() { const title = prompt('ইভেন্টের নাম লিখুন:'); if (!title || !title.trim()) return; eventsList.unshift({ id: 'ev_' + Date.now(), title: title.trim(), date: 'শীঘ্রই', tag: 'Event' }); eventsList = eventsList.slice(0, 8); saveJSON(STORAGE.events, eventsList); renderEvents(); showToast('ইভেন্ট যুক্ত হয়েছে'); }
-    function updateStorageMeter() { const box = document.getElementById('storage-meter-box'); if (!box) return; let bytes = 0; Object.values(STORAGE).forEach((k) => { const v = localStorage.getItem(k); if (v) bytes += v.length * 2; }); box.textContent = `💾 localStorage ব্যবহার: ~${(bytes / 1024).toFixed(1)} KB • IndexedDB সক্রিয়`; }
+    function addQuickEvent() { const title = prompt('Enter event name:'); if (!title || !title.trim()) return; eventsList.unshift({ id: 'ev_' + Date.now(), title: title.trim(), date: 'Soon', tag: 'Event' }); eventsList = eventsList.slice(0, 8); saveJSON(STORAGE.events, eventsList); renderEvents(); showToast('Event added'); }
+    function updateStorageMeter() { const box = document.getElementById('storage-meter-box'); if (!box) return; let bytes = 0; Object.values(STORAGE).forEach((k) => { const v = localStorage.getItem(k); if (v) bytes += v.length * 2; }); box.textContent = `localStorage: ~${(bytes / 1024).toFixed(1)} KB • IndexedDB active`; }
 
     (async function init() {
       if (!localStorage.getItem(STORAGE.posts)) { const p = await DuluIDB.get(STORAGE.posts); if (Array.isArray(p) && p.length) postsList = p; }
@@ -1691,7 +1579,7 @@
       updateAuthUI(); applySettings(); syncPrivacyUI(); renderPendingQueue(); renderScheduledPosts();
       renderCustomStories(); renderPoll(); renderReels(); renderMediaAssets();
       updateNetBadge(); renderBlockedUsers(); renderDraftsBar(); renderEvents(); updateStorageMeter(); renderFeed(); renderNotifications(); updateProfileStats();
-      enforceAuthGuard(getUsers().length ? "login" : "signup");
+      enforceAuthGuard(getUsers().length ? 'login' : 'signup');
     })();
   </script>
 </body>
