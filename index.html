@@ -150,6 +150,8 @@
           <button id="filter-photo" type="button" onclick="setFeedFilter('photo')" class="px-3 py-1 rounded-full text-[12px] font-bold bg-[#f0f2f5] cursor-pointer">ছবি</button>
           <button id="filter-pinned" type="button" onclick="setFeedFilter('pinned')" class="px-3 py-1 rounded-full text-[12px] font-bold bg-[#f0f2f5] cursor-pointer">📌 পিন্ড</button>
           <button id="filter-saved" type="button" onclick="setFeedFilter('saved')" class="px-3 py-1 rounded-full text-[12px] font-bold bg-[#f0f2f5] cursor-pointer">সেভড</button>
+          <button id="filter-ride" type="button" onclick="setFeedFilter('Ride')" class="px-2.5 py-1 rounded-full text-[12px] font-bold bg-[#f0f2f5] cursor-pointer">🏍️ Ride</button>
+          <button id="filter-farming" type="button" onclick="setFeedFilter('Farming')" class="px-2.5 py-1 rounded-full text-[12px] font-bold bg-[#f0f2f5] cursor-pointer">🌾 Farming</button>
         </div>
         <button type="button" onclick="openSavedModal()" class="px-2.5 py-1 rounded-full bg-[#e7f3ff] text-[#1877f2] text-[11.5px] font-bold cursor-pointer shrink-0">🔖 সেভ</button>
       </div>
@@ -323,6 +325,15 @@
             <option value="contrast(1.15) saturate(1.25)">Vivid</option>
             <option value="sepia(0.35)">Warm</option>
             <option value="grayscale(1)">B&amp;W</option>
+          </select>
+        </div>
+        <div class="mt-2 flex gap-2">
+          <input id="create-overlay-input" type="text" placeholder="🖼️ ছবির ওপর টেক্সট (ঐচ্ছিক)" class="flex-1 rounded-xl border border-[#ccd0d5] px-2.5 py-1.5 text-[12.5px]" />
+          <select id="create-category-select" class="rounded-xl border border-[#ccd0d5] px-2 py-1.5 text-[12.5px] bg-white">
+            <option value="General">General</option>
+            <option value="Ride">🏍️ Ride</option>
+            <option value="Farming">🌾 Farming</option>
+            <option value="Family">👨‍👩‍👦 Family</option>
           </select>
         </div>
         <div class="mt-2 flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
@@ -680,6 +691,88 @@
   </div>
 
   <script>
+    // --- PWA Manifest (single-file) ---
+    (function setupPWA() {
+      try {
+        const manifest = {
+          name: 'DuluConnect',
+          short_name: 'DuluConnect',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#f0f2f5',
+          theme_color: '#1877f2',
+          icons: [{
+            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%231877f2'/%3E%3Ctext x='64' y='88' text-anchor='middle' font-size='76' font-family='Arial,sans-serif' font-weight='900' fill='white'%3Ed%3C/text%3E%3C/svg%3E",
+            sizes: '128x128',
+            type: 'image/svg+xml'
+          }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (_) {}
+    })();
+
+    // --- IndexedDB Storage Layer (for large photos/reels without QuotaExceededError) ---
+    const DuluIDB = (function() {
+      const DB_NAME = 'DuluConnectDB_v1';
+      const STORE_NAME = 'kv_store';
+      let dbPromise = null;
+      function open() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise((resolve) => {
+          if (!('indexedDB' in window)) { resolve(null); return; }
+          try {
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME);
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch (_) { resolve(null); }
+        });
+        return dbPromise;
+      }
+      async function set(key, value) {
+        const db = await open();
+        if (!db) return false;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).put(value, key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (_) { resolve(false); }
+        });
+      }
+      async function get(key) {
+        const db = await open();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).get(key);
+            req.onsuccess = () => resolve(req.result ?? null);
+            req.onerror = () => resolve(null);
+          } catch (_) { resolve(null); }
+        });
+      }
+      async function clearAll() {
+        const db = await open();
+        if (!db) return;
+        try {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).clear();
+        } catch (_) {}
+      }
+      return { set, get, clearAll };
+    })();
+
     const STORAGE = {
       privacy: 'duluconnect_privacy_v2',
       pending: 'duluconnect_pending_adds_v2',
@@ -732,6 +825,7 @@
     function saveJSON(k, v) {
       try {
         localStorage.setItem(k, JSON.stringify(v));
+        DuluIDB.set(k, v);
         return true;
       } catch (err) {
         if (err && (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014)) {
@@ -859,10 +953,12 @@
     function submitCreateModal() {
       const text = (document.getElementById('create-modal-input')?.value || '').trim();
       const loc = (document.getElementById('create-location-input')?.value || '').trim();
+      const overlayText = (document.getElementById('create-overlay-input')?.value || '').trim();
+      const category = document.getElementById('create-category-select')?.value || 'General';
       const filterCss = document.getElementById('create-filter-select')?.value || '';
       const img = selectedPostImageDataUrl; closeCreateModal();
-      if (!text && !img) return;
-      const newPost = { id: 'post_' + Date.now(), author: currentProfile.name, badge: activeCreateType, location: loc, pinned: false, text, imageDataUrl: img, filterCss, createdAt: 'Just now', reaction: '', reactionsCount: 0, comments: [] };
+      if (!text && !img && !overlayText) return;
+      const newPost = { id: 'post_' + Date.now(), author: currentProfile.name, badge: activeCreateType, category, location: loc, overlayText, pinned: false, text, imageDataUrl: img, filterCss, createdAt: 'Just now', reaction: '', reactionsCount: 0, comments: [] };
       postsList.unshift(newPost);
       const saved = saveJSON(STORAGE.posts, postsList);
       if (!saved) {
@@ -889,8 +985,8 @@
     function toggleSavePost(id) { if (savedPostIds.includes(id)) savedPostIds = savedPostIds.filter((x) => x !== id); else savedPostIds.push(id); saveJSON(STORAGE.saved, savedPostIds); renderFeed(); updateProfileStats(); }
     function setFeedFilter(mode) {
       feedFilterMode = mode;
-      ['all', 'photo', 'pinned', 'saved'].forEach((m) => {
-        const b = document.getElementById('filter-' + m);
+      ['all', 'photo', 'pinned', 'saved', 'Ride', 'Farming'].forEach((m) => {
+        const b = document.getElementById('filter-' + m.toLowerCase());
         if (b) b.className = m === mode ? 'px-3 py-1 rounded-full text-[12px] font-bold bg-[#1877f2] text-white cursor-pointer' : 'px-3 py-1 rounded-full text-[12px] font-bold bg-[#f0f2f5] cursor-pointer';
       });
       renderFeed();
@@ -917,6 +1013,7 @@
       if (feedFilterMode === 'photo') list = list.filter((p) => !!p.imageDataUrl);
       if (feedFilterMode === 'pinned') list = list.filter((p) => !!p.pinned);
       if (feedFilterMode === 'saved') list = list.filter((p) => savedPostIds.includes(p.id));
+      if (feedFilterMode === 'Ride' || feedFilterMode === 'Farming') list = list.filter((p) => (p.category || 'General') === feedFilterMode);
       if (searchQuery) list = list.filter((p) => (p.text || '').toLowerCase().includes(searchQuery) || (p.author || '').toLowerCase().includes(searchQuery));
       area.innerHTML = list.map((post) => {
         const comments = post.comments || [];
@@ -938,7 +1035,7 @@
               </div>
             </div>
             ${post.text ? `<p class="text-[14px] whitespace-pre-wrap mb-2">${escapeHTML(post.text)}</p>` : ''}
-            ${post.imageDataUrl ? `<img src="${post.imageDataUrl}" alt="Post" style="filter:${escapeHTML(post.filterCss || 'none')}" class="w-full max-h-80 object-cover rounded-xl mb-2 border border-[#e4e6eb]" />` : ''}
+            ${post.imageDataUrl ? `<div class="relative mb-2 rounded-xl overflow-hidden border border-[#e4e6eb]"><img src="${post.imageDataUrl}" alt="Post" style="filter:${escapeHTML(post.filterCss || 'none')}" class="w-full max-h-80 object-cover" />${post.overlayText ? `<div class="absolute inset-x-0 bottom-0 bg-black/55 text-white text-center font-extrabold text-[14px] px-3 py-2">${escapeHTML(post.overlayText)}</div>` : ''}</div>` : ''}
             <div class="flex justify-between text-[12px] text-[#65676b] pb-1.5 border-b border-[#f0f2f5]">
               <span>${post.reaction || '👍'} ${post.reactionsCount || 0}</span><span>${comments.length} Comments</span>
             </div>
@@ -1225,7 +1322,15 @@
     function handleFbLogout() { localStorage.removeItem(STORAGE.session); updateAuthUI(); closeSettingsModal(); openAuthModal('login'); }
     function updateAuthUI() { const s = loadJSON(STORAGE.session, null); if (s?.fullName) currentProfile.name = s.fullName; document.getElementById('auth-header-btn').textContent = s?.fullName ? s.fullName.split(' ')[0] : 'লগ ইন'; document.getElementById('settings-auth-user').textContent = s?.fullName ? `${s.fullName} (${s.contact})` : 'লগ ইন করা নেই'; }
 
-    (function init() {
+    (async function init() {
+      if (!localStorage.getItem(STORAGE.posts)) {
+        const idbPosts = await DuluIDB.get(STORAGE.posts);
+        if (Array.isArray(idbPosts) && idbPosts.length) { postsList = idbPosts; }
+      }
+      if (!localStorage.getItem(STORAGE.reels)) {
+        const idbReels = await DuluIDB.get(STORAGE.reels);
+        if (Array.isArray(idbReels) && idbReels.length) { reelsList = idbReels; }
+      }
       updateAuthUI(); applySettings(); syncPrivacyUI(); renderPendingQueue();
       renderCustomStories(); renderPoll(); renderReels(); renderMediaAssets();
       renderFeed(); renderNotifications(); updateProfileStats();
