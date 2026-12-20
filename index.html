@@ -290,37 +290,66 @@
         <div id="friends-hub-list" class="space-y-2 text-[13px]"></div>
       </section>
 
-      <!-- Profile Hub -->
+      <!-- Profile Hub (Facebook Mobile Style) -->
       <section id="profile-hub-section" class="hidden bg-white mb-2 overflow-hidden">
-        <div class="relative w-full h-36 bg-gradient-to-r from-[#0866ff] to-[#0b57d0]">
+        <div class="relative w-full h-44 bg-gradient-to-r from-[#0866ff] via-[#0a58ca] to-[#0b57d0]">
           <img id="profile-cover-img" src="" alt="Cover" class="hidden w-full h-full object-cover" />
-          <div id="profile-cover-placeholder" class="w-full h-full flex items-center justify-center text-white text-xs font-bold">কভার ফটো যোগ করুন</div>
-          <div class="absolute bottom-2 right-2 flex gap-1.5">
-            <label class="px-2.5 py-1 rounded-lg bg-white text-[#050505] text-[11.5px] font-bold cursor-pointer">📷 Cover <input type="file" accept="image/*" class="hidden" onchange="handleCoverUpload(event)" /></label>
-            <button type="button" onclick="removeCoverPhoto()" class="px-2 py-1 rounded-lg bg-black/60 text-white text-[11.5px] font-bold cursor-pointer">✕</button>
+          <div id="profile-cover-placeholder" class="w-full h-full flex items-center justify-center text-white/90 text-xs font-bold">কভার ফটো যোগ করুন</div>
+          <div class="absolute bottom-2.5 right-2.5 flex gap-1.5">
+            <label class="px-2.5 py-1.5 rounded-lg bg-white/95 text-[#050505] text-[12px] font-bold cursor-pointer shadow">📷 Edit cover photo <input type="file" accept="image/*" class="hidden" onchange="handleCoverUpload(event)" /></label>
+            <button type="button" onclick="removeCoverPhoto()" class="px-2 py-1.5 rounded-lg bg-black/60 text-white text-[12px] font-bold cursor-pointer">✕</button>
           </div>
         </div>
         <div class="px-3.5 pb-3">
-          <div class="flex items-end justify-between -mt-10 mb-2">
-            <div class="relative w-20 h-20 rounded-full border-4 border-white bg-[#0866ff] text-white font-black text-xl flex items-center justify-center overflow-hidden shadow">
+          <div class="relative -mt-16 mb-2 flex items-end justify-between">
+            <div class="relative w-32 h-32 rounded-full border-4 border-white bg-[#0866ff] text-white font-black text-3xl flex items-center justify-center overflow-hidden shadow-md">
               <img id="profile-avatar-img" src="" alt="Avatar" class="hidden w-full h-full object-cover" />
               <span id="profile-avatar-fallback">DC</span>
-              <label class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#e4e6eb] text-[#050505] flex items-center justify-center text-xs cursor-pointer">📷<input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" /></label>
+              <label class="absolute bottom-1 right-1 w-9 h-9 rounded-full bg-[#e4e6eb] border-2 border-white text-[#050505] flex items-center justify-center text-sm cursor-pointer shadow" title="Change profile picture">📷<input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" /></label>
             </div>
-            <button type="button" onclick="openSettingsModal()" class="px-3 py-1.5 rounded-lg bg-[#e4e6eb] text-[12.5px] font-bold cursor-pointer">⚙️ Settings</button>
           </div>
-          <div class="text-[20px] font-extrabold">Dulu Vai <span class="text-[#0866ff]">✓</span></div>
-          <p id="profile-bio-display" class="text-[13px] text-[#65676b] mt-1"></p>
-          <div class="flex gap-2 mt-2.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h2 class="text-[24px] font-black leading-tight tracking-tight">Dulu Vai</h2>
+            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#0866ff] text-white text-[11px] font-bold">✓</span>
+          </div>
+          <div id="profile-friends-summary" class="text-[13.5px] font-semibold text-[#65676b] mt-0.5">2 friends</div>
+          <p id="profile-bio-display" class="text-[14px] text-[#050505] mt-1.5 leading-snug"></p>
+
+          <!-- Facebook Action Buttons Row -->
+          <div class="grid grid-cols-12 gap-1.5 mt-3">
+            <button type="button" onclick="selectCreateOption('Post')" class="col-span-5 h-9 rounded-lg bg-[#0866ff] text-white text-[13.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">+ Add to story</button>
+            <button type="button" onclick="toggleProfileBioEditor()" class="col-span-5 h-9 rounded-lg bg-[#e4e6eb] text-[#050505] text-[13.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">✎ Edit profile</button>
+            <button type="button" onclick="openSettingsModal()" class="col-span-2 h-9 rounded-lg bg-[#e4e6eb] text-[#050505] text-[14px] font-bold flex items-center justify-center cursor-pointer" title="Settings">•••</button>
+          </div>
+
+          <!-- Collapsible Bio Editor -->
+          <div id="profile-bio-editor" class="hidden flex gap-2 mt-2.5">
             <input id="profile-bio-input" type="text" placeholder="বায়ো লিখুন..." class="flex-1 bg-[#f0f2f5] rounded-xl px-3 py-1.5 text-[13px] outline-none" />
             <button type="button" onclick="saveProfileBio()" class="px-3 py-1.5 rounded-xl bg-[#0866ff] text-white text-[12px] font-bold cursor-pointer">Save</button>
           </div>
-          <div class="grid grid-cols-4 gap-1.5 text-center text-[11.5px] mt-3">
-            <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="stat-posts" class="font-extrabold">0</div><div class="text-[#65676b]">Posts</div></div>
-            <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="stat-reels" class="font-extrabold">0</div><div class="text-[#65676b]">Reels</div></div>
-            <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="stat-saved" class="font-extrabold">0</div><div class="text-[#65676b]">Saved</div></div>
-            <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="stat-pending" class="font-extrabold">0</div><div class="text-[#65676b]">Pending</div></div>
+
+          <!-- Facebook Profile Sub-tabs -->
+          <div class="flex items-center gap-1 border-t border-b border-[#e4e6eb] mt-3 py-1.5 text-[13.5px] font-bold overflow-x-auto no-scrollbar">
+            <button id="profile-subtab-posts" type="button" onclick="switchProfileSubtab('posts')" class="px-3 py-1.5 rounded-full bg-[#ebf5ff] text-[#0866ff] cursor-pointer shrink-0">Posts</button>
+            <button id="profile-subtab-about" type="button" onclick="switchProfileSubtab('about')" class="px-3 py-1.5 rounded-full text-[#65676b] hover:bg-[#f0f2f5] cursor-pointer shrink-0">About</button>
+            <button id="profile-subtab-photos" type="button" onclick="switchProfileSubtab('photos')" class="px-3 py-1.5 rounded-full text-[#65676b] hover:bg-[#f0f2f5] cursor-pointer shrink-0">Photos</button>
           </div>
+
+          <!-- Details / About Card -->
+          <div id="profile-details-card" class="mt-3 space-y-2 text-[13.5px] text-[#050505]">
+            <div class="font-extrabold text-[15px]">Details</div>
+            <div class="flex items-center gap-2 text-[#65676b]"><span>📍</span><span>Lives in <b class="text-[#050505]">Lalmonirhat, Bangladesh</b></span></div>
+            <div class="flex items-center gap-2 text-[#65676b]"><span>🔒</span><span>Privacy: <b id="profile-privacy-label" class="text-[#050505]">Friends</b></span></div>
+            <div class="grid grid-cols-4 gap-1.5 text-center text-[11.5px] pt-1">
+              <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="stat-posts" class="font-extrabold">0</div><div class="text-[#65676b]">Posts</div></div>
+              <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="stat-reels" class="font-extrabold">0</div><div class="text-[#65676b]">Reels</div></div>
+              <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="stat-saved" class="font-extrabold">0</div><div class="text-[#65676b]">Saved</div></div>
+              <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="stat-pending" class="font-extrabold">0</div><div class="text-[#65676b]">Pending</div></div>
+            </div>
+          </div>
+
+          <!-- Photos Grid (Hidden until Photos tab) -->
+          <div id="profile-photos-grid" class="hidden mt-3 grid grid-cols-3 gap-1.5"></div>
         </div>
       </section>
 
@@ -1318,6 +1347,35 @@
       list.innerHTML = people.map((p) => { const isF = currentProfile.friends.includes(p); return `<div class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2"><span class="font-bold">${escapeHTML(p)}</span><button type="button" onclick="toggleHubFriend('${p}')" class="px-3 py-1 rounded-lg text-[12px] font-bold cursor-pointer ${isF ? 'bg-[#e4e6eb]' : 'bg-[#0866ff] text-white'}">${isF ? 'Remove' : 'Add'}</button></div>`; }).join('');
     }
     function toggleHubFriend(p) { if (currentProfile.friends.includes(p)) currentProfile.friends = currentProfile.friends.filter((x) => x !== p); else currentProfile.friends.push(p); renderFriendsHub(); }
+    function toggleProfileBioEditor() {
+      const ed = document.getElementById('profile-bio-editor');
+      if (!ed) return;
+      ed.classList.toggle('hidden');
+      if (!ed.classList.contains('hidden')) {
+        const inp = document.getElementById('profile-bio-input');
+        if (inp) { inp.value = profileBio || ''; inp.focus(); }
+      }
+    }
+    function switchProfileSubtab(tab) {
+      ['posts', 'about', 'photos'].forEach((t) => {
+        const btn = document.getElementById('profile-subtab-' + t);
+        if (!btn) return;
+        const active = t === tab;
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-full bg-[#ebf5ff] text-[#0866ff] cursor-pointer shrink-0'
+          : 'px-3 py-1.5 rounded-full text-[#65676b] hover:bg-[#f0f2f5] cursor-pointer shrink-0';
+      });
+      const details = document.getElementById('profile-details-card');
+      const photos = document.getElementById('profile-photos-grid');
+      if (details) details.classList.toggle('hidden', tab === 'photos');
+      if (photos) photos.classList.toggle('hidden', tab !== 'photos');
+      if (tab === 'photos' && photos) {
+        const imgs = postsList.filter((p) => p.imageDataUrl).map((p) => p.imageDataUrl);
+        photos.innerHTML = imgs.length
+          ? imgs.map((u) => `<img src="${u}" alt="Photo" class="w-full h-24 object-cover rounded-lg" />`).join('')
+          : '<div class="col-span-3 text-center text-[#65676b] text-xs py-4">কোনো ছবি নেই</div>';
+      }
+    }
     function saveProfileBio() { const v = (document.getElementById('profile-bio-input')?.value || '').trim(); if (!v) return; profileBio = v; localStorage.setItem(STORAGE.bio, profileBio); document.getElementById('profile-bio-input').value = ''; updateProfileStats(); showToast('বায়ো সেভ হয়েছে'); }
     function updateProfileStats() {
       document.getElementById('profile-bio-display').textContent = profileBio;
@@ -1325,6 +1383,11 @@
       document.getElementById('stat-reels').textContent = String(reelsList.length);
       document.getElementById('stat-saved').textContent = String(savedPostIds.length);
       document.getElementById('stat-pending').textContent = String(pendingAddQueue.length);
+      const fc = (currentProfile.friends || []).length;
+      const fs = document.getElementById('profile-friends-summary');
+      if (fs) fs.textContent = `${fc} friends`;
+      const pl = document.getElementById('profile-privacy-label');
+      if (pl) pl.textContent = currentProfile.privacy?.postVisibility || 'friends';
     }
 
     function renderMediaAssets() {
