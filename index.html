@@ -290,43 +290,92 @@
         <div id="friends-hub-list" class="space-y-2 text-[13px]"></div>
       </section>
 
-      <section id="profile-hub-section" class="hidden bg-white px-3.5 py-3 mb-2 shadow-2xs border-t border-b border-[#e4e6eb]">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-[15px] font-extrabold text-[#050505]">🪪 প্রোফাইল ও ব্যাকআপ</h2>
-          <div class="flex gap-1.5"><button type="button" onclick="openSettingsModal()" class="px-2.5 py-1 rounded-lg bg-[#f0f2f5] text-[#050505] text-[11.5px] font-bold cursor-pointer">⚙️ Settings</button><button type="button" onclick="exportDuluBackup()" class="px-2.5 py-1 rounded-lg bg-[#e7f3ff] text-[#1877f2] text-[11.5px] font-bold cursor-pointer">Export JSON</button></div>
-        </div>
-
-        <div class="relative rounded-2xl overflow-hidden border border-[#e4e6eb] bg-[#dbeafe] h-32 mb-10">
+      <section id="profile-hub-section" class="hidden bg-white mb-2 shadow-2xs border-t border-b border-[#e4e6eb] overflow-hidden">
+        <!-- Facebook-style Cover Photo Banner -->
+        <div class="relative w-full h-44 bg-gradient-to-r from-[#1877f2] via-[#3b82f6] to-[#0b57d0]">
           <img id="profile-cover-img" src="" alt="Cover Photo" class="hidden w-full h-full object-cover" />
-          <div id="profile-cover-placeholder" class="w-full h-full flex items-center justify-center text-[#1e3a8a] text-xs font-bold">Cover Photo (Upload to customize)</div>
-          <div class="absolute top-2 right-2 flex gap-1.5">
-            <label class="px-2.5 py-1 rounded-lg bg-black/60 text-white text-[11px] font-bold cursor-pointer">
-              📷 Cover
+          <div id="profile-cover-placeholder" class="w-full h-full flex flex-col items-center justify-center text-white/90 text-xs font-bold px-4 text-center">
+            <span class="text-2xl mb-1">🏞️</span>
+            <span>কভার ফটো যোগ করুন</span>
+          </div>
+          <!-- Cover Camera / Edit & Remove Buttons -->
+          <div class="absolute bottom-2.5 right-2.5 flex items-center gap-1.5">
+            <label class="px-2.5 py-1.5 rounded-lg bg-white/95 hover:bg-white text-[#050505] text-[12px] font-bold flex items-center gap-1.5 shadow-md cursor-pointer transition">
+              <span>📷</span>
+              <span>Edit Cover</span>
               <input type="file" accept="image/*" class="hidden" onchange="handleCoverUpload(event)" />
             </label>
-            <button type="button" onclick="removeCoverPhoto()" class="px-2 py-1 rounded-lg bg-black/60 text-white text-[11px] font-bold cursor-pointer">✕</button>
-          </div>
-          <div class="absolute -bottom-8 left-3 flex items-end gap-2">
-            <label class="relative w-16 h-16 rounded-full border-4 border-white bg-[#1877f2] text-white font-black text-lg flex items-center justify-center overflow-hidden cursor-pointer shadow-md">
-              <img id="profile-avatar-img" src="" alt="Avatar" class="hidden w-full h-full object-cover" />
-              <span id="profile-avatar-fallback">DC</span>
-              <input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
-            </label>
-            <div class="pb-1">
-              <div class="text-[14px] font-extrabold text-[#050505] bg-white/90 px-2 py-0.5 rounded-md">Dulu Vai</div>
-            </div>
+            <button type="button" onclick="removeCoverPhoto()" title="Remove Cover Photo" class="w-8 h-8 rounded-lg bg-black/60 hover:bg-black/75 text-white text-[12px] font-bold flex items-center justify-center shadow-md cursor-pointer transition">✕</button>
           </div>
         </div>
 
-        <div class="flex gap-2 mb-2">
-          <input id="profile-bio-input" type="text" placeholder="আপনার বায়ো লিখুন..." class="flex-1 bg-[#f0f2f5] rounded-xl px-3 py-1.5 text-[13px] outline-none" />
-          <button type="button" onclick="saveProfileBio()" class="px-3 py-1.5 rounded-xl bg-[#1877f2] text-white text-[12px] font-bold cursor-pointer">Save</button>
-        </div>
-        <p id="profile-bio-display" class="text-[12.5px] text-[#65676b] mb-2"></p>
-        <div class="grid grid-cols-3 gap-2 text-center text-[12px]">
-          <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="stat-posts" class="font-extrabold text-[#050505]">0</div><div class="text-[#65676b]">Posts</div></div>
-          <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="stat-saved" class="font-extrabold text-[#050505]">0</div><div class="text-[#65676b]">Saved</div></div>
-          <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="stat-pending" class="font-extrabold text-[#050505]">0</div><div class="text-[#65676b]">Pending</div></div>
+        <!-- Overlapping Profile Picture (Left-aligned like Facebook) -->
+        <div class="px-3.5 pb-3 relative">
+          <div class="flex items-end justify-between -mt-12 mb-2.5">
+            <div class="relative">
+              <div class="w-24 h-24 rounded-full border-4 border-white bg-[#1877f2] text-white font-black text-2xl flex items-center justify-center overflow-hidden shadow-lg">
+                <img id="profile-avatar-img" src="" alt="Avatar" class="hidden w-full h-full object-cover" />
+                <span id="profile-avatar-fallback">DC</span>
+              </div>
+              <label title="Change Profile Picture" class="absolute bottom-0.5 right-0.5 w-8 h-8 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] border-2 border-white text-[#050505] flex items-center justify-center text-sm shadow cursor-pointer transition">
+                <span>📷</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+              </label>
+            </div>
+            <div class="flex items-center gap-1.5 pb-1">
+              <button type="button" onclick="openSettingsModal()" class="px-2.5 py-1.5 rounded-lg bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-[12px] font-bold cursor-pointer">⚙️ Settings</button>
+              <button type="button" onclick="exportDuluBackup()" class="px-2.5 py-1.5 rounded-lg bg-[#e7f3ff] hover:bg-[#d7ebff] text-[#1877f2] text-[12px] font-bold cursor-pointer">Export</button>
+            </div>
+          </div>
+
+          <!-- Name, Verified Badge & Bio -->
+          <div class="mb-2.5">
+            <div class="flex items-center gap-1.5">
+              <h2 class="text-[22px] font-extrabold text-[#050505] leading-tight">Dulu Vai</h2>
+              <span class="w-4 h-4 rounded-full bg-[#1877f2] text-white text-[10px] font-black flex items-center justify-center">✓</span>
+            </div>
+            <div class="text-[12.5px] text-[#65676b] font-semibold mt-0.5">DuluConnect • <span class="text-[#050505] font-bold">2.5K</span> friends • 12 mutual friends</div>
+            <p id="profile-bio-display" class="text-[13px] text-[#050505] mt-1.5 leading-snug"></p>
+          </div>
+
+          <!-- Facebook-style Action Buttons -->
+          <div class="flex items-center gap-2 mb-3">
+            <button type="button" onclick="openStoryComposer()" class="flex-1 h-9 rounded-lg bg-[#1877f2] hover:bg-[#166fe5] text-white text-[13.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer transition shadow-xs">
+              <span>＋</span><span>Add to story</span>
+            </button>
+            <button type="button" onclick="document.getElementById('profile-bio-input').focus()" class="flex-1 h-9 rounded-lg bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-[13.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer transition">
+              <span>✎</span><span>Edit profile</span>
+            </button>
+          </div>
+
+          <!-- Bio Edit Box -->
+          <div class="flex gap-2 mb-3">
+            <input id="profile-bio-input" type="text" placeholder="আপনার বায়ো লিখুন বা পরিবর্তন করুন..." class="flex-1 bg-[#f0f2f5] rounded-xl px-3 py-1.5 text-[13px] outline-none border border-transparent focus:border-[#1877f2]" />
+            <button type="button" onclick="saveProfileBio()" class="px-3.5 py-1.5 rounded-xl bg-[#1877f2] hover:bg-[#166fe5] text-white text-[12px] font-bold cursor-pointer">Save</button>
+          </div>
+
+          <!-- Details Section (Facebook style) -->
+          <div class="border-t border-[#e4e6eb] pt-2.5 pb-2 space-y-1.5 text-[13px] text-[#050505]">
+            <div class="font-extrabold text-[14px] mb-1">Details</div>
+            <div class="flex items-center gap-2 text-[#050505]"><span class="text-[#65676b]">💼</span><span>Works at <strong>DuluConnect</strong></span></div>
+            <div class="flex items-center gap-2 text-[#050505]"><span class="text-[#65676b]">🏠</span><span>Lives in <strong>Lalmonirhat</strong></span></div>
+            <div class="flex items-center gap-2 text-[#050505]"><span class="text-[#65676b]">📍</span><span>From <strong>Lalmonirhat, Bangladesh</strong></span></div>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="grid grid-cols-3 gap-2 text-center text-[12px] mt-2 pt-2 border-t border-[#e4e6eb]">
+            <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="stat-posts" class="font-extrabold text-[#050505]">0</div><div class="text-[#65676b]">Posts</div></div>
+            <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="stat-saved" class="font-extrabold text-[#050505]">0</div><div class="text-[#65676b]">Saved</div></div>
+            <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="stat-pending" class="font-extrabold text-[#050505]">0</div><div class="text-[#65676b]">Pending</div></div>
+          </div>
+
+          <!-- Profile Sub-Tabs (Posts / About / Photos / Reels) -->
+          <div class="flex items-center gap-1 mt-3 pt-2 border-t border-[#e4e6eb] text-[13px] font-bold">
+            <button type="button" onclick="setFeedFilter('all')" class="px-3 py-1.5 rounded-lg bg-[#e7f3ff] text-[#1877f2] cursor-pointer">Posts</button>
+            <button type="button" onclick="showToast('About সেকশন')" class="px-3 py-1.5 rounded-lg text-[#65676b] hover:bg-[#f0f2f5] cursor-pointer">About</button>
+            <button type="button" onclick="setFeedFilter('photo')" class="px-3 py-1.5 rounded-lg text-[#65676b] hover:bg-[#f0f2f5] cursor-pointer">Photos</button>
+            <button type="button" onclick="showToast('Reels সেকশন')" class="px-3 py-1.5 rounded-lg text-[#65676b] hover:bg-[#f0f2f5] cursor-pointer">Reels</button>
+          </div>
         </div>
       </section>
 
