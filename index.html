@@ -34,6 +34,8 @@
     .dark-shell .text-\[\#050505\] { color: #e4e6eb !important; }
     .dark-shell .text-\[\#65676b\] { color: #b0b3b8 !important; }
     .dark-shell .border-\[\#e4e6eb\], .dark-shell .border-\[\#dadde1\], .dark-shell .border-\[\#ccd0d5\], .dark-shell .border-\[\#ced0d4\] { border-color: #3a3b3c !important; }
+    body.auth-locked { background: linear-gradient(180deg, #0866ff 0%, #0866ff 64px, #f0f2f5 64px, #e4e6eb 100%) !important; }
+    #fb-auth-modal { background: linear-gradient(180deg, #0866ff 0%, #0866ff 64px, #f0f2f5 64px, #e4e6eb 100%) !important; }
   </style>
 </head>
 <body class="min-h-screen flex justify-center items-start sm:py-4 auth-locked">
@@ -629,10 +631,13 @@
     <!-- Auth Modal -->
     <div id="fb-auth-modal" class="hidden fixed inset-0 z-50 bg-[#f0f2f5]/95 flex items-center justify-center p-4" onclick="handleAuthBackdropClick()">
       <div class="w-full max-w-[390px] bg-white rounded-2xl shadow-2xl border border-[#dddfe2] p-5" onclick="event.stopPropagation()">
-        <div class="text-center mb-4">
+        <div class="text-center mb-3">
           <div class="inline-flex items-center gap-2">
             <span class="w-8 h-8 rounded-full bg-[#0866ff] text-white font-black text-xl flex items-center justify-center">d</span>
             <span class="text-[28px] font-black text-[#0866ff]">DuluConnect</span>
+          </div>
+          <div id="auth-lock-banner" class="mt-2.5 bg-[#ebf5ff] border border-[#bcd9ff] text-[#0866ff] rounded-xl px-3 py-2 text-[12px] font-bold">
+            🔒 অ্যাকাউন্ট ছাড়া প্রবেশ নিষিদ্ধ — শুরু করতে নতুন অ্যাকাউন্ট খুলুন বা লগ ইন করুন।
           </div>
         </div>
         <div id="auth-login-view" class="space-y-2.5">
@@ -1358,7 +1363,18 @@
 
     function openAuthModal(v = 'login') { switchAuthView(v); document.getElementById('fb-auth-modal')?.classList.remove('hidden'); }
     function closeAuthModal() { document.getElementById('fb-auth-modal')?.classList.add('hidden'); }
-    function switchAuthView(v) { document.getElementById('auth-login-view')?.classList.toggle('hidden', v !== 'login'); document.getElementById('auth-forgot-view')?.classList.toggle('hidden', v !== 'forgot'); document.getElementById('auth-signup-view')?.classList.toggle('hidden', v !== 'signup'); if (v === 'forgot') { document.getElementById('forgot-step-1')?.classList.remove('hidden'); document.getElementById('forgot-step-2')?.classList.add('hidden'); } }
+    function switchAuthView(v) {
+      document.getElementById('auth-login-view')?.classList.toggle('hidden', v !== 'login');
+      document.getElementById('auth-forgot-view')?.classList.toggle('hidden', v !== 'forgot');
+      document.getElementById('auth-signup-view')?.classList.toggle('hidden', v !== 'signup');
+      const banner = document.getElementById('auth-lock-banner');
+      if (banner) {
+        if (v === 'signup') banner.textContent = '🔒 প্রথমবার ব্যবহারের জন্য নতুন অ্যাকাউন্ট খুলুন।';
+        else if (v === 'forgot') banner.textContent = '🔑 পাসওয়ার্ড রিসেট কোড দিয়ে অ্যাকাউন্ট পুনরুদ্ধার করুন।';
+        else banner.textContent = '🔒 অ্যাকাউন্ট ছাড়া প্রবেশ নিষিদ্ধ — লগ ইন করুন।';
+      }
+      if (v === 'forgot') { document.getElementById('forgot-step-1')?.classList.remove('hidden'); document.getElementById('forgot-step-2')?.classList.add('hidden'); }
+    }
     function hasValidSession() {
       const s = loadJSON(STORAGE.session, null);
       const users = getUsers();
@@ -1380,7 +1396,8 @@
       closeSettingsModal();
       closeChatDrawer();
       closeCreateModal();
-      switchAuthView(preferredView);
+      const targetView = getUsers().length ? preferredView : 'signup';
+      switchAuthView(targetView);
       modal?.classList.remove('hidden');
       return false;
     }
