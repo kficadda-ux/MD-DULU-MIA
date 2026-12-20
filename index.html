@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DuluConnect Mobile Layout</title>
+  <title>DuluConnect</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
@@ -30,7 +30,7 @@
 <body class="min-h-screen flex justify-center items-start sm:py-6">
   <div id="mobile-app-shell" class="w-full max-w-[430px] min-h-screen sm:min-h-[820px] bg-[#f0f2f5] sm:rounded-3xl sm:shadow-2xl relative flex flex-col overflow-x-clip border border-[#d8dadf]">
     <header class="sticky top-0 z-30 bg-white px-3.5 py-2.5 flex items-center justify-between border-b border-[#e4e6eb]">
-      <button type="button" onclick="showToast('DuluConnect Home')" class="text-[26px] font-black tracking-[-0.8px] text-[#1877f2] leading-none focus:outline-none cursor-pointer">DuluConnect</button>
+      <button type="button" onclick="switchNavTab('home')" class="flex items-center gap-1.5 leading-none focus:outline-none cursor-pointer" aria-label="DuluConnect Home"><span class="w-8 h-8 rounded-full bg-[#1877f2] text-white font-black text-[22px] flex items-center justify-center shadow-2xs">d</span><span class="text-[25px] font-black tracking-[-0.9px] text-[#1877f2]">DuluConnect</span></button>
       <div class="flex items-center gap-2 relative">
         <div class="relative">
           <button id="plus-menu-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="plus-dropdown-menu" onclick="togglePlusMenu(event)" class="w-9 h-9 rounded-full bg-[#f0f2f5] hover:bg-[#e4e6eb] active:scale-95 text-[#050505] flex items-center justify-center transition cursor-pointer shadow-xs" title="Create">
@@ -68,7 +68,7 @@
         </button>
         <button id="auth-header-btn" type="button" onclick="openAuthModal('login')" class="px-2.5 h-8 rounded-full bg-[#1877f2] hover:bg-[#166fe5] text-white text-[11.5px] font-bold transition cursor-pointer shrink-0">লগ ইন</button>
         <button id="settings-btn" type="button" onclick="openSettingsModal()" aria-label="Settings" title="Settings" class="w-9 h-9 rounded-full bg-[#f0f2f5] hover:bg-[#e4e6eb] active:scale-95 text-[#050505] flex items-center justify-center transition cursor-pointer">⚙️</button>
-        <button id="menu-btn" type="button" onclick="switchNavTab('profile')" aria-label="Menu" class="w-9 h-9 rounded-full bg-[#f0f2f5] hover:bg-[#e4e6eb] active:scale-95 text-[#050505] flex items-center justify-center transition cursor-pointer">
+        <button id="menu-btn" type="button" onclick="openFbMenuDrawer()" aria-label="Menu" class="w-9 h-9 rounded-full bg-[#f0f2f5] hover:bg-[#e4e6eb] active:scale-95 text-[#050505] flex items-center justify-center transition cursor-pointer">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
         </button>
       </div>
@@ -109,24 +109,29 @@
 
     <main id="feed-container" class="flex-1 pb-24">
       <section class="bg-white px-3.5 py-2.5 flex items-center gap-2.5 border-b-[4px] border-[#f0f2f5]">
-        <div class="relative w-10 h-10 shrink-0 cursor-pointer" onclick="selectCreateOption('Status')">
-          <div class="w-10 h-10 rounded-full bg-[#1877f2] text-white font-extrabold text-sm flex items-center justify-center border border-[#e4e6eb]">DC</div>
+        <div class="relative w-10 h-10 shrink-0 cursor-pointer" onclick="openFbMenuDrawer()">
+          <div class="w-10 h-10 rounded-full bg-[#1877f2] text-white font-extrabold text-sm flex items-center justify-center border border-[#e4e6eb] overflow-hidden">
+            <img id="composer-avatar-img" src="" alt="Dulu Vai" class="hidden w-full h-full object-cover" />
+            <span id="composer-avatar-fallback">DC</span>
+          </div>
           <span class="w-3 h-3 rounded-full bg-[#31a24c] border-2 border-white absolute bottom-0 right-0"></span>
         </div>
-        <button type="button" onclick="selectCreateOption('Post')" class="flex-1 text-left bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#050505] text-[15px] font-normal px-4 py-2 rounded-full transition cursor-pointer truncate">What's on your mind?</button>
-        <button type="button" onclick="selectCreateOption('Photo')" class="flex flex-col items-center justify-center px-1.5 py-0.5 rounded-lg hover:bg-[#f0f2f5] transition cursor-pointer shrink-0">
+        <button type="button" onclick="selectCreateOption('Post')" class="flex-1 text-left bg-white hover:bg-[#f0f2f5] border border-[#ccd0d5] text-[#050505] text-[15px] font-normal px-4 py-2 rounded-full transition cursor-pointer truncate">What's on your mind?</button>
+        <button type="button" onclick="selectCreateOption('Photo')" class="flex items-center justify-center w-9 h-9 rounded-lg hover:bg-[#f0f2f5] transition cursor-pointer shrink-0" title="Photo">
           <svg class="w-6 h-6 text-[#45bd62]" viewBox="0 0 24 24" fill="currentColor"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" /></svg>
-          <span class="text-[11px] font-semibold text-[#050505] leading-tight mt-0.5">Photo</span>
         </button>
       </section>
 
       <section class="bg-white px-3 py-3 mb-2 shadow-2xs">
         <div class="flex gap-2 overflow-x-auto no-scrollbar">
-          <div onclick="selectCreateOption('Story')" class="w-[108px] h-[188px] rounded-2xl overflow-hidden border border-[#e4e6eb] bg-white shrink-0 flex flex-col cursor-pointer shadow-2xs active:scale-[0.99] transition">
-            <div class="h-[126px] w-full bg-[#334155] text-white flex items-center justify-center px-2 text-center"><span class="text-[13px] font-bold leading-snug">Bike &amp; Rider</span></div>
-            <div class="flex-1 bg-white relative flex items-end justify-center pb-2 px-1">
-              <span class="w-8 h-8 rounded-full bg-[#1877f2] text-white border-[3px] border-white flex items-center justify-center text-lg font-extrabold absolute -top-4 left-1/2 -translate-x-1/2 shadow-xs">+</span>
-              <span class="text-[11.5px] font-bold text-[#050505] text-center leading-tight">4 recent photos</span>
+          <div onclick="openStoryComposer()" class="w-[114px] h-[196px] rounded-2xl overflow-hidden border border-[#dadde1] bg-white shrink-0 flex flex-col cursor-pointer shadow-2xs active:scale-[0.99] transition">
+            <div class="h-[132px] w-full bg-gradient-to-b from-[#334155] to-[#1e293b] text-white flex items-center justify-center px-2 text-center relative overflow-hidden">
+              <img id="story-create-thumb" src="" alt="Story" class="hidden w-full h-full object-cover" />
+              <span id="story-create-label" class="text-[13px] font-bold leading-snug">Bike &amp; Rider</span>
+            </div>
+            <div class="flex-1 bg-white relative flex items-end justify-center pb-2.5 px-1">
+              <span class="w-9 h-9 rounded-full bg-[#1877f2] text-white border-[3px] border-white flex items-center justify-center text-xl font-extrabold absolute -top-4.5 left-1/2 -translate-x-1/2 shadow-sm">+</span>
+              <span class="text-[12px] font-bold text-[#050505] text-center leading-tight">Create story</span>
             </div>
           </div>
           <div onclick="openStoryViewer('Md Lemon mia', 'Story 1', 'from-[#16241d] to-[#0b120e]')" class="w-[108px] h-[188px] rounded-2xl overflow-hidden relative shrink-0 cursor-pointer bg-gradient-to-b from-[#16241d] to-[#0b120e] shadow-2xs active:scale-[0.99] transition flex flex-col justify-between p-2">
@@ -147,7 +152,7 @@
         </div>
       </section>
 
-      <section id="duluconnect-privacy-panel" class="bg-white px-3.5 py-3 mb-2 shadow-2xs border-t border-b border-[#e4e6eb]">
+      <section id="duluconnect-privacy-panel" class="hidden bg-white px-3.5 py-3 mb-2 shadow-2xs border-t border-b border-[#e4e6eb]">
         <div class="flex items-center justify-between gap-2 mb-2.5">
           <div class="flex items-center gap-2 min-w-0">
             <span class="w-7 h-7 rounded-full bg-[#e7f3ff] text-[#1877f2] flex items-center justify-center text-xs font-extrabold shrink-0">🔒</span>
@@ -261,7 +266,7 @@
       </section>
 
       
-      <div class="bg-white px-3.5 py-2 mb-2 flex items-center justify-between gap-2 border-b border-[#e4e6eb]">
+      <div class="hidden bg-white px-3.5 py-2 mb-2 flex items-center justify-between gap-2 border-b border-[#e4e6eb]">
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <button id="filter-all" type="button" onclick="setFeedFilter('all')" class="px-3 py-1 rounded-full text-[12px] font-bold bg-[#1877f2] text-white cursor-pointer">সব পোস্ট</button>
           <button id="filter-photo" type="button" onclick="setFeedFilter('photo')" class="px-3 py-1 rounded-full text-[12px] font-bold bg-[#f0f2f5] text-[#050505] cursor-pointer">ছবি</button>
@@ -273,7 +278,7 @@
         </div>
       </div>
 
-      <section id="poll-card" class="bg-white px-3.5 py-3 mb-2 shadow-2xs border-t border-b border-[#e4e6eb]">
+      <section id="poll-card" class="hidden bg-white px-3.5 py-3 mb-2 shadow-2xs border-t border-b border-[#e4e6eb]">
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-[14px] font-extrabold text-[#050505]">📊 কমিউনিটি পোল</span>
           <span id="poll-total-votes" class="text-[11px] text-[#65676b] font-semibold">0 votes</span>
@@ -579,7 +584,7 @@
       <div class="w-full max-w-[400px] bg-white rounded-2xl shadow-2xl border border-[#dddfe2] p-5 popover-animate">
         <!-- Brand Header -->
         <div class="text-center mb-4">
-          <div class="text-[34px] font-black tracking-[-1px] text-[#1877f2] leading-none">DuluConnect</div>
+          <div class="inline-flex items-center gap-2 leading-none"><span class="w-9 h-9 rounded-full bg-[#1877f2] text-white font-black text-[24px] flex items-center justify-center">d</span><span class="text-[32px] font-black tracking-[-1px] text-[#1877f2]">DuluConnect</span></div>
           <p id="auth-subtitle" class="text-[13.5px] text-[#606770] mt-1.5 font-medium">বন্ধু ও পরিবারের সাথে যুক্ত থাকুন</p>
         </div>
 
@@ -683,6 +688,113 @@
       </div>
     </div>
 
+        <!-- Facebook-style Menu Drawer (40445.jpg style) -->
+    <div id="fb-menu-drawer" class="hidden fixed inset-0 z-50 bg-black/45 flex justify-end" onclick="closeFbMenuDrawer()">
+      <div class="w-full max-w-[400px] h-full bg-[#f0f2f5] shadow-2xl flex flex-col overflow-hidden popover-animate" onclick="event.stopPropagation()">
+        <!-- Drawer Top Header -->
+        <div class="bg-white px-4 pt-3.5 pb-3 border-b border-[#dadde1] sticky top-0 z-10">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-[22px] font-extrabold text-[#050505] tracking-tight">Menu</h2>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="closeFbMenuDrawer(); openSettingsModal();" title="Settings" class="w-9 h-9 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] flex items-center justify-center text-base cursor-pointer">⚙️</button>
+              <button type="button" onclick="closeFbMenuDrawer(); toggleSearchBar();" title="Search" class="w-9 h-9 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] flex items-center justify-center text-base cursor-pointer">🔍</button>
+              <button type="button" onclick="closeFbMenuDrawer()" title="Close Menu" class="w-9 h-9 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] font-bold flex items-center justify-center cursor-pointer">✕</button>
+            </div>
+          </div>
+          <!-- Profile Card (Tap -> Cover + Profile Picture) -->
+          <button type="button" onclick="closeFbMenuDrawer(); switchNavTab('profile');" class="w-full bg-white hover:bg-[#f7f8fa] border border-[#e4e6eb] rounded-2xl px-3 py-2.5 flex items-center justify-between shadow-2xs transition cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-full bg-[#1877f2] text-white font-extrabold text-sm flex items-center justify-center overflow-hidden shrink-0 border border-[#dadde1]">
+                <img id="drawer-avatar-img" src="" alt="Dulu Vai" class="hidden w-full h-full object-cover" />
+                <span id="drawer-avatar-fallback">DC</span>
+              </div>
+              <div class="text-left min-w-0">
+                <div id="drawer-profile-name" class="text-[15px] font-extrabold text-[#050505] truncate">Dulu Vai</div>
+                <div class="text-[11.5px] text-[#65676b] truncate">Cover &amp; Profile Picture দেখুন</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="w-7 h-7 rounded-full bg-[#e4e6eb] flex items-center justify-center text-xs">🔄</span>
+              <span class="px-1.5 h-6 rounded-full bg-[#e41e3f] text-white text-[10px] font-extrabold flex items-center justify-center">9+</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Drawer Scrollable Content -->
+        <div class="flex-1 overflow-y-auto px-3.5 py-3 space-y-3">
+          <!-- Your shortcuts -->
+          <div class="bg-white rounded-2xl p-3 shadow-2xs">
+            <div class="text-[13px] font-bold text-[#65676b] mb-2.5">Your shortcuts</div>
+            <div class="grid grid-cols-5 gap-2 text-center">
+              <button type="button" onclick="closeFbMenuDrawer(); openChatDrawer();" class="flex flex-col items-center gap-1 cursor-pointer group">
+                <span class="w-12 h-12 rounded-xl bg-[#e7f3ff] text-[#1877f2] font-extrabold text-sm flex items-center justify-center shadow-2xs">M</span>
+                <span class="text-[11px] font-semibold text-[#050505] truncate w-full">Lemon</span>
+              </button>
+              <button type="button" onclick="closeFbMenuDrawer(); switchNavTab('friends');" class="flex flex-col items-center gap-1 cursor-pointer group">
+                <span class="w-12 h-12 rounded-xl bg-[#fce8e6] text-[#d93025] font-extrabold text-sm flex items-center justify-center shadow-2xs">S</span>
+                <span class="text-[11px] font-semibold text-[#050505] truncate w-full">Sumon</span>
+              </button>
+              <button type="button" onclick="closeFbMenuDrawer(); showToast('Mamun shortcut');" class="flex flex-col items-center gap-1 cursor-pointer group">
+                <span class="w-12 h-12 rounded-xl bg-[#e6f4ea] text-[#1e8e3e] font-extrabold text-sm flex items-center justify-center shadow-2xs">M</span>
+                <span class="text-[11px] font-semibold text-[#050505] truncate w-full">Mamun</span>
+              </button>
+              <button type="button" onclick="closeFbMenuDrawer(); showToast('Azjul shortcut');" class="flex flex-col items-center gap-1 cursor-pointer group">
+                <span class="w-12 h-12 rounded-xl bg-[#fef3c7] text-[#b45309] font-extrabold text-sm flex items-center justify-center shadow-2xs">A</span>
+                <span class="text-[11px] font-semibold text-[#050505] truncate w-full">Azjul</span>
+              </button>
+              <button type="button" onclick="closeFbMenuDrawer(); openSavedModal();" class="flex flex-col items-center gap-1 cursor-pointer group">
+                <span class="w-12 h-12 rounded-xl bg-[#f0f2f5] text-[#050505] font-extrabold text-sm flex items-center justify-center shadow-2xs">🔖</span>
+                <span class="text-[11px] font-semibold text-[#050505] truncate w-full">Saved</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Grid Menu Items -->
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="closeFbMenuDrawer(); switchNavTab('friends');" class="bg-white hover:bg-[#f7f8fa] rounded-2xl p-3 text-left shadow-2xs flex items-center gap-2.5 cursor-pointer">
+              <span class="text-lg">👥</span>
+              <div><div class="text-[13.5px] font-bold text-[#050505]">Friends</div><div class="text-[10.5px] text-[#65676b]">29 online</div></div>
+            </button>
+            <button type="button" onclick="closeFbMenuDrawer(); openSavedModal();" class="bg-white hover:bg-[#f7f8fa] rounded-2xl p-3 text-left shadow-2xs flex items-center gap-2.5 cursor-pointer">
+              <span class="text-lg">🔖</span>
+              <div><div class="text-[13.5px] font-bold text-[#050505]">Saved</div><div class="text-[10.5px] text-[#65676b]">Bookmarks</div></div>
+            </button>
+            <button type="button" onclick="closeFbMenuDrawer(); setFeedFilter('all');" class="bg-white hover:bg-[#f7f8fa] rounded-2xl p-3 text-left shadow-2xs flex items-center gap-2.5 cursor-pointer">
+              <span class="text-lg">📰</span>
+              <div><div class="text-[13.5px] font-bold text-[#050505]">Feeds</div><div class="text-[10.5px] text-[#65676b]">All posts</div></div>
+            </button>
+            <button type="button" onclick="closeFbMenuDrawer(); openStoryComposer();" class="bg-white hover:bg-[#f7f8fa] rounded-2xl p-3 text-left shadow-2xs flex items-center gap-2.5 cursor-pointer">
+              <span class="text-lg">🎬</span>
+              <div><div class="text-[13.5px] font-bold text-[#050505]">Stories &amp; Reels</div><div class="text-[10.5px] text-[#65676b]">Create new</div></div>
+            </button>
+            <button type="button" onclick="closeFbMenuDrawer(); openChatDrawer();" class="bg-white hover:bg-[#f7f8fa] rounded-2xl p-3 text-left shadow-2xs flex items-center gap-2.5 cursor-pointer">
+              <span class="text-lg">💬</span>
+              <div><div class="text-[13.5px] font-bold text-[#050505]">Messenger</div><div class="text-[10.5px] text-[#65676b]">Active chat</div></div>
+            </button>
+            <button type="button" onclick="closeFbMenuDrawer(); exportDuluBackup();" class="bg-white hover:bg-[#f7f8fa] rounded-2xl p-3 text-left shadow-2xs flex items-center gap-2.5 cursor-pointer">
+              <span class="text-lg">💾</span>
+              <div><div class="text-[13.5px] font-bold text-[#050505]">Backup</div><div class="text-[10.5px] text-[#65676b]">Export JSON</div></div>
+            </button>
+          </div>
+
+          <!-- Expandable Privacy & Settings Row -->
+          <div class="bg-white rounded-2xl overflow-hidden shadow-2xs divide-y divide-[#f0f2f5]">
+            <button type="button" onclick="closeFbMenuDrawer(); const p=document.getElementById('duluconnect-privacy-panel'); if(p){p.classList.remove('hidden'); p.scrollIntoView({behavior:'smooth'});}" class="w-full px-3.5 py-3 flex items-center justify-between text-[14px] font-bold text-[#050505] hover:bg-[#f7f8fa] cursor-pointer">
+              <span class="flex items-center gap-2.5"><span>🔒</span><span>Profile Lock &amp; Privacy</span></span>
+              <span class="text-[#65676b]">›</span>
+            </button>
+            <button type="button" onclick="closeFbMenuDrawer(); openSettingsModal();" class="w-full px-3.5 py-3 flex items-center justify-between text-[14px] font-bold text-[#050505] hover:bg-[#f7f8fa] cursor-pointer">
+              <span class="flex items-center gap-2.5"><span>⚙️</span><span>Settings and privacy</span></span>
+              <span class="text-[#65676b]">›</span>
+            </button>
+          </div>
+
+          <!-- Log out button -->
+          <button type="button" onclick="closeFbMenuDrawer(); handleFbLogout();" class="w-full h-11 rounded-xl bg-[#e4e6eb] hover:bg-[#d8dadf] text-[#050505] text-[14.5px] font-extrabold transition cursor-pointer">Log out</button>
+        </div>
+      </div>
+    </div>
+
     <div id="app-toast" class="hidden toast-animate fixed bottom-20 left-1/2 -translate-x-1/2 bg-[#1c1e21] text-white text-[13px] font-semibold px-4 py-2 rounded-full shadow-lg z-50 whitespace-nowrap"></div>
   </div>
 
@@ -728,7 +840,7 @@
     function persistPendingQueue(queue) { try { localStorage.setItem(PENDING_QUEUE_STORAGE_KEY, JSON.stringify(queue)); } catch (_) {} }
     function loadPosts() {
       try { const raw = localStorage.getItem(POSTS_STORAGE_KEY); const parsed = raw ? JSON.parse(raw) : null; if (Array.isArray(parsed) && parsed.length > 0) return parsed; } catch (_) {}
-      return [{ id: 'post_welcome_1', author: 'DuluConnect User', badge: 'Post', text: 'DuluConnect-এ স্বাগতম! এখন ছবি আপলোড, লাইক-কমেন্ট, ভিউ মোড (Owner/Friend/Public), সেভড চ্যাট, নোটিফিকেশন বেল, রিয়েকশন পিকার, পোস্ট ডিলিট ও চ্যাট ক্লিয়ার সবই সক্রিয় আছে।', imageDataUrl: '', createdAt: 'Just now', likes: 2, likedByMe: false, reaction: '👍', comments: [] }];
+      return [{ id: 'post_welcome_1', author: 'DuluConnect User', badge: 'Post', text: 'DuluConnect-এ স্বাগতম! আজকের দিনটি কেমন কাটছে?', imageDataUrl: '', createdAt: 'Just now', likes: 2, likedByMe: false, reaction: '👍', comments: [] }];
     }
     function persistPosts(list) { try { localStorage.setItem(POSTS_STORAGE_KEY, JSON.stringify(list)); } catch (_) {} }
     function loadChatMessages() {
@@ -1060,14 +1172,16 @@
             <div class="flex items-center justify-between text-[12px] text-[#65676b] py-1 border-b border-[#f0f2f5]">
               <span>${escapeHTML(activeEmoji)} ${post.likes || 0} Reactions</span><span>${comments.length} Comments</span>
             </div>
-            <div class="flex items-center justify-between gap-1 pt-1.5 flex-wrap">
-              <div class="flex items-center gap-0.5 bg-[#f0f2f5] rounded-full px-1.5 py-0.5">
-                ${emojis.map((em) => `<button type="button" onclick="setPostReaction('${post.id}', '${em}')" class="px-1.5 py-0.5 rounded-full text-sm hover:bg-white transition cursor-pointer ${post.likedByMe && activeEmoji === em ? 'bg-white shadow-2xs scale-110' : ''}">${em}</button>`).join('')}
-              </div>
-              <div class="flex items-center gap-1">
-                <button type="button" onclick="toggleCommentSection('${post.id}')" class="px-2.5 py-1 rounded-lg text-[12.5px] font-bold text-[#65676b] hover:bg-[#f0f2f5] transition cursor-pointer">💬 Comment</button>
-                <button type="button" onclick="sharePost('${post.id}')" class="px-2.5 py-1 rounded-lg text-[12.5px] font-bold text-[#65676b] hover:bg-[#f0f2f5] transition cursor-pointer">↗️ Share</button>
-              </div>
+            <div class="grid grid-cols-3 gap-1 pt-1 border-t border-[#f0f2f5] mt-1">
+              <button type="button" onclick="toggleLikePost('${post.id}')" class="py-1.5 rounded-lg text-[13px] font-bold flex items-center justify-center gap-1.5 hover:bg-[#f0f2f5] transition cursor-pointer ${post.likedByMe ? 'text-[#1877f2]' : 'text-[#65676b]'}">
+                <span>${post.likedByMe ? escapeHTML(activeEmoji) : '👍'}</span><span>${post.likedByMe ? 'Liked' : 'Like'}</span>
+              </button>
+              <button type="button" onclick="toggleCommentSection('${post.id}')" class="py-1.5 rounded-lg text-[13px] font-bold text-[#65676b] flex items-center justify-center gap-1.5 hover:bg-[#f0f2f5] transition cursor-pointer">
+                <span>💬</span><span>Comment</span>
+              </button>
+              <button type="button" onclick="sharePost('${post.id}')" class="py-1.5 rounded-lg text-[13px] font-bold text-[#65676b] flex items-center justify-center gap-1.5 hover:bg-[#f0f2f5] transition cursor-pointer">
+                <span>↗️</span><span>Share</span>
+              </button>
             </div>
             <div id="comments-box-${post.id}" class="hidden mt-2 pt-2 border-t border-[#f0f2f5] space-y-2">
               <div class="space-y-1.5 max-h-40 overflow-y-auto">
@@ -1174,6 +1288,31 @@
           : 'w-full py-2 px-3 rounded-lg bg-[#1877f2] hover:bg-[#145dbf] text-white text-[13px] font-bold transition cursor-pointer';
       }
       showToast(sent ? 'ফ্রেন্ড রিকোয়েস্ট পাঠানো হয়েছে' : 'ফ্রেন্ড রিকোয়েস্ট বাতিল করা হয়েছে');
+    }
+    function openFbMenuDrawer() {
+      closePlusMenu(); closeNotifPopover();
+      const drawer = document.getElementById('fb-menu-drawer');
+      if (!drawer) return;
+      const avatar = localStorage.getItem('duluconnect_avatar_v1') || '';
+      const dImg = document.getElementById('drawer-avatar-img');
+      const dFb = document.getElementById('drawer-avatar-fallback');
+      if (dImg && dFb) {
+        if (avatar) { dImg.src = avatar; dImg.classList.remove('hidden'); dFb.classList.add('hidden'); }
+        else { dImg.src = ''; dImg.classList.add('hidden'); dFb.classList.remove('hidden'); }
+      }
+      const cImg = document.getElementById('composer-avatar-img');
+      const cFb = document.getElementById('composer-avatar-fallback');
+      if (cImg && cFb) {
+        if (avatar) { cImg.src = avatar; cImg.classList.remove('hidden'); cFb.classList.add('hidden'); }
+        else { cImg.src = ''; cImg.classList.add('hidden'); cFb.classList.remove('hidden'); }
+      }
+      const nameEl = document.getElementById('drawer-profile-name');
+      if (nameEl) nameEl.textContent = currentProfile.name || 'Dulu Vai';
+      drawer.classList.remove('hidden');
+    }
+    function closeFbMenuDrawer() {
+      const drawer = document.getElementById('fb-menu-drawer');
+      if (drawer) drawer.classList.add('hidden');
     }
     function showToast(message) {
       const toast = document.getElementById('app-toast');
@@ -1420,6 +1559,18 @@
       if (aImg && aFb) {
         if (avatar) { aImg.src = avatar; aImg.classList.remove('hidden'); aFb.classList.add('hidden'); }
         else { aImg.src = ''; aImg.classList.add('hidden'); aFb.classList.remove('hidden'); }
+      }
+      const cImg = document.getElementById('composer-avatar-img');
+      const cFb = document.getElementById('composer-avatar-fallback');
+      if (cImg && cFb) {
+        if (avatar) { cImg.src = avatar; cImg.classList.remove('hidden'); cFb.classList.add('hidden'); }
+        else { cImg.src = ''; cImg.classList.add('hidden'); cFb.classList.remove('hidden'); }
+      }
+      const dImg = document.getElementById('drawer-avatar-img');
+      const dFb = document.getElementById('drawer-avatar-fallback');
+      if (dImg && dFb) {
+        if (avatar) { dImg.src = avatar; dImg.classList.remove('hidden'); dFb.classList.add('hidden'); }
+        else { dImg.src = ''; dImg.classList.add('hidden'); dFb.classList.remove('hidden'); }
       }
     }
     function handleCoverUpload(event) {
