@@ -36,8 +36,8 @@
     .dark-shell .border-\[\#e4e6eb\], .dark-shell .border-\[\#dadde1\], .dark-shell .border-\[\#ccd0d5\], .dark-shell .border-\[\#ced0d4\] { border-color: #3a3b3c !important; }
   </style>
 </head>
-<body class="min-h-screen flex justify-center items-start sm:py-4">
-  <div id="mobile-app-shell" class="w-full max-w-[430px] min-h-screen sm:min-h-[850px] bg-[#c9ccd1] sm:rounded-3xl sm:shadow-2xl relative flex flex-col overflow-x-hidden border border-[#b0b3b8]/40">
+<body class="min-h-screen flex justify-center items-start sm:py-4 auth-locked">
+  <div id="mobile-app-shell" class="hidden w-full max-w-[430px] min-h-screen sm:min-h-[850px] bg-[#c9ccd1] sm:rounded-3xl sm:shadow-2xl relative flex flex-col overflow-x-hidden border border-[#b0b3b8]/40">
     <!-- Top Facebook-Style Header -->
     <header class="sticky top-0 z-30 bg-white px-3 py-2 flex items-center justify-between gap-2">
       <button type="button" onclick="switchNavTab('home')" class="flex items-center gap-1 leading-none focus:outline-none cursor-pointer min-w-0 shrink" aria-label="DuluConnect Home">
@@ -627,7 +627,7 @@
     </div>
 
     <!-- Auth Modal -->
-    <div id="fb-auth-modal" class="hidden fixed inset-0 z-50 bg-[#f0f2f5]/95 flex items-center justify-center p-4" onclick="closeAuthModal()">
+    <div id="fb-auth-modal" class="hidden fixed inset-0 z-50 bg-[#f0f2f5]/95 flex items-center justify-center p-4" onclick="handleAuthBackdropClick()">
       <div class="w-full max-w-[390px] bg-white rounded-2xl shadow-2xl border border-[#dddfe2] p-5" onclick="event.stopPropagation()">
         <div class="text-center mb-4">
           <div class="inline-flex items-center gap-2">
@@ -880,6 +880,7 @@
     }
 
     function switchNavTab(tab) {
+      if (!enforceAuthGuard("login")) return;
       ['home', 'reels', 'friends', 'profile'].forEach((t) => {
         const b = document.getElementById('tab-' + t); if (!b) return;
         const a = t === tab;
@@ -1358,14 +1359,77 @@
     function openAuthModal(v = 'login') { switchAuthView(v); document.getElementById('fb-auth-modal')?.classList.remove('hidden'); }
     function closeAuthModal() { document.getElementById('fb-auth-modal')?.classList.add('hidden'); }
     function switchAuthView(v) { document.getElementById('auth-login-view')?.classList.toggle('hidden', v !== 'login'); document.getElementById('auth-forgot-view')?.classList.toggle('hidden', v !== 'forgot'); document.getElementById('auth-signup-view')?.classList.toggle('hidden', v !== 'signup'); if (v === 'forgot') { document.getElementById('forgot-step-1')?.classList.remove('hidden'); document.getElementById('forgot-step-2')?.classList.add('hidden'); } }
-    function getUsers() { const u = loadJSON(STORAGE.users, null); if (Array.isArray(u) && u.length) return u; const seed = [{ id: 'u_dulu', fullName: 'Dulu Vai', contact: 'dulu@duluconnect.local', password: 'password123' }]; saveJSON(STORAGE.users, seed); return seed; }
-    function handleFbLogin() { const id = (document.getElementById('login-identifier')?.value || '').trim().toLowerCase(); const pw = document.getElementById('login-password')?.value || ''; const f = getUsers().find((u) => u.contact.toLowerCase() === id && u.password === pw); const err = document.getElementById('login-error-msg'); if (!f) { err.textContent = 'ডেমো: dulu@duluconnect.local / password123'; err.classList.remove('hidden'); return; } err.classList.add('hidden'); saveJSON(STORAGE.session, f); currentProfile.name = f.fullName; updateAuthUI(); closeAuthModal(); renderFeed(); showToast('স্বাগতম, ' + f.fullName); }
-    function handleFbSignup() { const first = (document.getElementById('signup-first-name')?.value || '').trim(); const last = (document.getElementById('signup-last-name')?.value || '').trim(); const contact = (document.getElementById('signup-contact')?.value || '').trim(); const pw = document.getElementById('signup-password')?.value || ''; const err = document.getElementById('signup-error-msg'); if (!first || !contact || pw.length < 4) { err.textContent = 'সব তথ্য ও অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন'; err.classList.remove('hidden'); return; } err.classList.add('hidden'); const users = getUsers(); const nu = { id: 'u_' + Date.now(), fullName: (first + ' ' + last).trim(), contact, password: pw }; users.unshift(nu); saveJSON(STORAGE.users, users); saveJSON(STORAGE.session, nu); currentProfile.name = nu.fullName; updateAuthUI(); closeAuthModal(); renderFeed(); showToast('অ্যাকাউন্ট তৈরি হয়েছে'); }
+    function hasValidSession() {
+      const s = loadJSON(STORAGE.session, null);
+      const users = getUsers();
+      if (!s || !s.id || !s.contact) return false;
+      return users.some((u) => u.id === s.id && u.contact.toLowerCase() === String(s.contact).toLowerCase());
+    }
+    function enforceAuthGuard(preferredView = 'login') {
+      const shell = document.getElementById('mobile-app-shell');
+      const modal = document.getElementById('fb-auth-modal');
+      if (hasValidSession()) {
+        document.body.classList.remove('auth-locked');
+        shell?.classList.remove('hidden');
+        modal?.classList.add('hidden');
+        return true;
+      }
+      document.body.classList.add('auth-locked');
+      shell?.classList.add('hidden');
+      closeFbMenuDrawer();
+      closeSettingsModal();
+      closeChatDrawer();
+      closeCreateModal();
+      switchAuthView(preferredView);
+      modal?.classList.remove('hidden');
+      return false;
+    }
+    function handleAuthBackdropClick() {
+      if (hasValidSession()) closeAuthModal();
+    }
+    function getUsers() { const u = loadJSON(STORAGE.users, []); return Array.isArray(u) ? u : []; }
+    function handleFbLogin() {
+      const id = (document.getElementById('login-identifier')?.value || '').trim().toLowerCase();
+      const pw = document.getElementById('login-password')?.value || '';
+      const users = getUsers();
+      const err = document.getElementById('login-error-msg');
+      if (!users.length) { err.textContent = 'কোনো অ্যাকাউন্ট নেই। আগে "নতুন অ্যাকাউন্ট" খুলে নিন।'; err.classList.remove('hidden'); return; }
+      const f = users.find((u) => u.contact.toLowerCase() === id && u.password === pw);
+      if (!f) { err.textContent = 'ভুল মোবাইল/ইমেইল বা পাসওয়ার্ড।'; err.classList.remove('hidden'); return; }
+      err.classList.add('hidden');
+      const sessionObj = { id: f.id, fullName: f.fullName, contact: f.contact };
+      saveJSON(STORAGE.session, sessionObj);
+      currentProfile.name = f.fullName;
+      updateAuthUI();
+      enforceAuthGuard('login');
+      renderFeed();
+      showToast('স্বাগতম, ' + f.fullName);
+    }
+    function handleFbSignup() {
+      const first = (document.getElementById('signup-first-name')?.value || '').trim();
+      const last = (document.getElementById('signup-last-name')?.value || '').trim();
+      const contact = (document.getElementById('signup-contact')?.value || '').trim();
+      const pw = document.getElementById('signup-password')?.value || '';
+      const err = document.getElementById('signup-error-msg');
+      if (!first || !contact || pw.length < 4) { err.textContent = 'সব তথ্য ও অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন'; err.classList.remove('hidden'); return; }
+      const users = getUsers();
+      if (users.some((u) => u.contact.toLowerCase() === contact.toLowerCase())) { err.textContent = 'এই নম্বর বা ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে। লগ ইন করুন।'; err.classList.remove('hidden'); return; }
+      err.classList.add('hidden');
+      const nu = { id: 'u_' + Date.now(), fullName: (first + ' ' + last).trim(), contact, password: pw };
+      users.unshift(nu);
+      saveJSON(STORAGE.users, users);
+      saveJSON(STORAGE.session, { id: nu.id, fullName: nu.fullName, contact: nu.contact });
+      currentProfile.name = nu.fullName;
+      updateAuthUI();
+      enforceAuthGuard('login');
+      renderFeed();
+      showToast('অ্যাকাউন্ট তৈরি হয়েছে');
+    }
     function sendForgotCode() { const id = (document.getElementById('forgot-identifier')?.value || '').trim().toLowerCase(); const users = getUsers(); const idx = users.findIndex((u) => u.contact.toLowerCase() === id); const err = document.getElementById('forgot-error-msg'); if (idx === -1) { err.textContent = 'এই নম্বর বা ইমেইল পাওয়া যায়নি'; err.classList.remove('hidden'); return; } err.classList.add('hidden'); pendingResetUserIndex = idx; pendingResetCode = String(Math.floor(100000 + Math.random() * 900000)); document.getElementById('forgot-demo-code').textContent = pendingResetCode; document.getElementById('forgot-step-1').classList.add('hidden'); document.getElementById('forgot-step-2').classList.remove('hidden'); }
     function resetForgotPassword() { const code = (document.getElementById('forgot-code-input')?.value || '').trim(); const pw = document.getElementById('forgot-new-password')?.value || ''; if (code !== pendingResetCode || pendingResetUserIndex < 0 || pw.length < 4) { showToast('সঠিক কোড ও পাসওয়ার্ড দিন'); return; } const users = getUsers(); users[pendingResetUserIndex].password = pw; saveJSON(STORAGE.users, users); pendingResetUserIndex = -1; pendingResetCode = ''; switchAuthView('login'); showToast('পাসওয়ার্ড রিসেট হয়েছে'); }
-    function handleFbLogout() { localStorage.removeItem(STORAGE.session); updateAuthUI(); closeSettingsModal(); openAuthModal('login'); }
+    function handleFbLogout() { localStorage.removeItem(STORAGE.session); updateAuthUI(); enforceAuthGuard('login'); }
     function updateAuthUI() {
-      const s = loadJSON(STORAGE.session, null);
+      const s = hasValidSession() ? loadJSON(STORAGE.session, null) : null;
       if (s?.fullName) currentProfile.name = s.fullName;
       const authText = s?.fullName ? `${s.fullName} (${s.contact})` : 'লগ ইন করা নেই';
       const su = document.getElementById('settings-auth-user'); if (su) su.textContent = authText;
@@ -1414,6 +1478,7 @@
     }
     window.addEventListener('online', updateNetBadge);
     window.addEventListener('offline', updateNetBadge);
+    window.addEventListener('storage', (e) => { if (e.key === STORAGE.session || e.key === STORAGE.users) { updateAuthUI(); enforceAuthGuard('login'); } });
     async function restoreFromIDB() {
       const p = await DuluIDB.get(STORAGE.posts); const r = await DuluIDB.get(STORAGE.reels);
       if (Array.isArray(p) && p.length) { postsList = p; localStorage.setItem(STORAGE.posts, JSON.stringify(p)); }
@@ -1455,6 +1520,7 @@
       updateAuthUI(); applySettings(); syncPrivacyUI(); renderPendingQueue(); renderScheduledPosts();
       renderCustomStories(); renderPoll(); renderReels(); renderMediaAssets();
       updateNetBadge(); renderBlockedUsers(); renderDraftsBar(); renderEvents(); updateStorageMeter(); renderFeed(); renderNotifications(); updateProfileStats();
+      enforceAuthGuard(getUsers().length ? "login" : "signup");
     })();
   </script>
 </body>
