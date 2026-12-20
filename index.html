@@ -570,7 +570,7 @@
           <span class="text-[20px] font-extrabold">Menu</span>
           <button type="button" onclick="closeFbMenuDrawer()" class="w-8 h-8 rounded-full bg-[#e4e6eb] font-bold cursor-pointer">✕</button>
         </div>
-        <button type="button" onclick="closeFbMenuDrawer(); switchNavTab('profile');" class="w-full bg-white rounded-2xl p-3 flex items-center gap-3 text-left cursor-pointer">
+        <button type="button" onclick="openProfileFromMenu();" class="w-full bg-white rounded-2xl p-3 flex items-center gap-3 text-left cursor-pointer">
           <span class="w-10 h-10 rounded-full bg-[#1877f2] text-white font-extrabold flex items-center justify-center overflow-hidden">
             <img id="drawer-avatar-img" src="" alt="Avatar" class="hidden w-full h-full object-cover" />
             <span id="drawer-avatar-fallback">DC</span>
@@ -687,10 +687,15 @@
       });
       document.getElementById('reels-hub-section')?.classList.toggle('hidden', tab !== 'reels');
       document.getElementById('friends-hub-section')?.classList.toggle('hidden', tab !== 'friends');
-      document.getElementById('profile-hub-section')?.classList.toggle('hidden', tab !== 'profile');
+      const prof = document.getElementById('profile-hub-section');
+      if (prof) prof.classList.toggle('hidden', tab !== 'profile');
       if (tab === 'reels') renderReels();
       if (tab === 'friends') renderFriendsHub();
-      if (tab === 'profile') updateProfileStats();
+      if (tab === 'profile') {
+        updateProfileStats();
+        renderMediaAssets();
+        setTimeout(() => prof?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
+      }
       if (tab === 'chat') openChatDrawer();
     }
 
@@ -923,6 +928,10 @@
 
     function openSavedModal() { const box = document.getElementById('saved-posts-list'); const saved = postsList.filter((p) => savedPostIds.includes(p.id)); box.innerHTML = saved.length ? saved.map((p) => `<div class="bg-[#f0f2f5] rounded-xl p-2.5">${escapeHTML(p.text || '(ছবি)')}</div>`).join('') : '<div class="text-center text-[#65676b] py-4">কোনো সেভ করা পোস্ট নেই</div>'; document.getElementById('saved-posts-modal')?.classList.remove('hidden'); }
     function closeSavedModal() { document.getElementById('saved-posts-modal')?.classList.add('hidden'); }
+    function openProfileFromMenu() {
+      closeFbMenuDrawer();
+      switchNavTab('profile');
+    }
     function openFbMenuDrawer() { renderMediaAssets(); document.getElementById('drawer-profile-name').textContent = currentProfile.name; document.getElementById('fb-menu-drawer')?.classList.remove('hidden'); }
     function closeFbMenuDrawer() { document.getElementById('fb-menu-drawer')?.classList.add('hidden'); }
     function openSettingsModal() { document.getElementById('opt-dark-mode').checked = !!appSettings.darkMode; document.getElementById('opt-compact-feed').checked = !!appSettings.compactFeed; document.getElementById('opt-mute-notifs').checked = !!appSettings.muteNotifs; document.getElementById('settings-modal')?.classList.remove('hidden'); }
