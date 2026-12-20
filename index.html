@@ -59,8 +59,6 @@
           🔔
           <span id="notif-badge" class="hidden -top-0.5 -right-0.5 min-w-[15px] h-3.5 px-1 rounded-full bg-[#e41e3f] text-white text-[9px] font-extrabold flex items-center justify-center absolute">0</span>
         </button>
-        <button id="auth-header-btn" type="button" onclick="openAuthModal('login')" class="px-2 h-7 rounded-full bg-[#1877f2] text-white text-[11px] font-bold cursor-pointer shrink-0">লগ ইন</button>
-        <button type="button" onclick="openSettingsModal()" aria-label="Settings" class="w-8 h-8 rounded-full bg-[#f0f2f5] hover:bg-[#e4e6eb] flex items-center justify-center cursor-pointer text-xs">⚙️</button>
         <button type="button" onclick="openFbMenuDrawer()" aria-label="Menu" class="w-8 h-8 rounded-full bg-[#f0f2f5] hover:bg-[#e4e6eb] flex items-center justify-center cursor-pointer text-sm font-bold">☰</button>
       </div>
     </header>
@@ -586,7 +584,10 @@
           </label>
           <div class="bg-[#e7f3ff] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
             <span id="settings-auth-user" class="text-[12px] font-bold truncate text-[#0b57d0]">Dulu Vai</span>
-            <button type="button" onclick="handleFbLogout()" class="px-2.5 py-1 rounded-lg bg-[#fce8e6] text-[#d93025] text-[11.5px] font-bold cursor-pointer">লগ আউট</button>
+            <div class="flex items-center gap-1.5">
+              <button id="settings-login-btn" type="button" onclick="closeSettingsModal(); openAuthModal('login');" class="px-2.5 py-1 rounded-lg bg-[#1877f2] text-white text-[11.5px] font-bold cursor-pointer">লগ ইন</button>
+              <button type="button" onclick="handleFbLogout()" class="px-2.5 py-1 rounded-lg bg-[#fce8e6] text-[#d93025] text-[11.5px] font-bold cursor-pointer">লগ আউট</button>
+            </div>
           </div>
           <div class="flex gap-2">
             <button type="button" onclick="exportDuluBackup()" class="flex-1 py-2 rounded-xl bg-[#f0f2f5] font-bold cursor-pointer">💾 Export</button>
@@ -711,14 +712,19 @@
           </div>
           <div id="menu-panel-settings" class="hidden space-y-2.5">
             <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb] space-y-2 text-[13px]">
+              <div class="text-[14px] font-extrabold pb-1 border-b border-[#f0f2f5]">🔐 অ্যাকাউন্ট ও সেটিংস</div>
+              <div id="drawer-settings-auth-user" class="text-[12px] font-bold text-[#0b57d0] bg-[#e7f3ff] rounded-xl px-3 py-2 truncate">Dulu Vai</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="drawer-login-btn" type="button" onclick="closeFbMenuDrawer(); openAuthModal('login');" class="h-10 rounded-xl bg-[#1877f2] text-white font-extrabold cursor-pointer">🔑 লগ ইন</button>
+                <button type="button" onclick="closeFbMenuDrawer(); openSettingsModal();" class="h-10 rounded-xl bg-[#f0f2f5] font-extrabold cursor-pointer">⚙️ অ্যাডভান্সড</button>
+              </div>
+              <button type="button" onclick="closeFbMenuDrawer(); handleFbLogout();" class="w-full h-10 rounded-xl bg-[#fce8e6] text-[#d93025] font-extrabold cursor-pointer">লগ আউট</button>
+            </div>
+            <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb] space-y-2 text-[13px]">
               <div class="text-[14px] font-extrabold pb-1 border-b border-[#f0f2f5]">🎨 ডিসপ্লে ও নোটিফিকেশন</div>
               <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2"><span>🌙 ডার্ক মোড</span><input type="checkbox" id="drawer-opt-dark-mode" onchange="toggleSetting('darkMode', this.checked)" class="w-4 h-4 accent-[#1877f2]" /></label>
               <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2"><span>📦 কমপ্যাক্ট ফিড</span><input type="checkbox" id="drawer-opt-compact-feed" onchange="toggleSetting('compactFeed', this.checked)" class="w-4 h-4 accent-[#1877f2]" /></label>
               <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2"><span>🔔 নোটিফিকেশন মিউট</span><input type="checkbox" id="drawer-opt-mute-notifs" onchange="toggleSetting('muteNotifs', this.checked)" class="w-4 h-4 accent-[#1877f2]" /></label>
-            </div>
-            <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb] space-y-2 text-[13px]">
-              <div id="drawer-settings-auth-user" class="text-[12px] font-bold text-[#0b57d0] bg-[#e7f3ff] rounded-xl px-3 py-2 truncate">Dulu Vai</div>
-              <button type="button" onclick="closeFbMenuDrawer(); handleFbLogout();" class="w-full h-10 rounded-xl bg-[#e4e6eb] font-extrabold cursor-pointer">Log out</button>
             </div>
           </div>
         </div>
@@ -1228,7 +1234,9 @@
       const cf = document.getElementById('drawer-opt-compact-feed'); if (cf) cf.checked = !!appSettings.compactFeed;
       const mn = document.getElementById('drawer-opt-mute-notifs'); if (mn) mn.checked = !!appSettings.muteNotifs;
       const s = loadJSON(STORAGE.session, null);
-      const au = document.getElementById('drawer-settings-auth-user'); if (au) au.textContent = s?.fullName ? `${s.fullName} (${s.contact})` : currentProfile.name;
+      const authLabel = s?.fullName ? `${s.fullName} (${s.contact})` : currentProfile.name;
+      const au = document.getElementById('drawer-settings-auth-user'); if (au) au.textContent = authLabel;
+      const dl = document.getElementById('drawer-login-btn'); if (dl) dl.textContent = s?.fullName ? `🔑 ${s.fullName.split(' ')[0]}` : '🔑 লগ ইন';
       const pList = document.getElementById('drawer-all-posts-list');
       if (pList) pList.innerHTML = postsList.length ? postsList.map((p) => `<div class="bg-[#f0f2f5] rounded-xl p-2.5"><div class="flex items-center justify-between text-[11px] text-[#65676b] mb-1"><span class="font-bold text-[#050505]">${escapeHTML(p.author)} ${p.pinned ? '📌' : ''}</span><span>${escapeHTML(p.createdAt)}</span></div>${p.text ? `<div class="text-[12.5px] whitespace-pre-wrap">${escapeHTML(p.text)}</div>` : ''}</div>`).join('') : '<div class="text-center text-[#65676b] py-3">কোনো পোস্ট নেই</div>';
     }
@@ -1340,7 +1348,15 @@
     function sendForgotCode() { const id = (document.getElementById('forgot-identifier')?.value || '').trim().toLowerCase(); const users = getUsers(); const idx = users.findIndex((u) => u.contact.toLowerCase() === id); const err = document.getElementById('forgot-error-msg'); if (idx === -1) { err.textContent = 'এই নম্বর বা ইমেইল পাওয়া যায়নি'; err.classList.remove('hidden'); return; } err.classList.add('hidden'); pendingResetUserIndex = idx; pendingResetCode = String(Math.floor(100000 + Math.random() * 900000)); document.getElementById('forgot-demo-code').textContent = pendingResetCode; document.getElementById('forgot-step-1').classList.add('hidden'); document.getElementById('forgot-step-2').classList.remove('hidden'); }
     function resetForgotPassword() { const code = (document.getElementById('forgot-code-input')?.value || '').trim(); const pw = document.getElementById('forgot-new-password')?.value || ''; if (code !== pendingResetCode || pendingResetUserIndex < 0 || pw.length < 4) { showToast('সঠিক কোড ও পাসওয়ার্ড দিন'); return; } const users = getUsers(); users[pendingResetUserIndex].password = pw; saveJSON(STORAGE.users, users); pendingResetUserIndex = -1; pendingResetCode = ''; switchAuthView('login'); showToast('পাসওয়ার্ড রিসেট হয়েছে'); }
     function handleFbLogout() { localStorage.removeItem(STORAGE.session); updateAuthUI(); closeSettingsModal(); openAuthModal('login'); }
-    function updateAuthUI() { const s = loadJSON(STORAGE.session, null); if (s?.fullName) currentProfile.name = s.fullName; document.getElementById('auth-header-btn').textContent = s?.fullName ? s.fullName.split(' ')[0] : 'লগ ইন'; document.getElementById('settings-auth-user').textContent = s?.fullName ? `${s.fullName} (${s.contact})` : 'লগ ইন করা নেই'; }
+    function updateAuthUI() {
+      const s = loadJSON(STORAGE.session, null);
+      if (s?.fullName) currentProfile.name = s.fullName;
+      const authText = s?.fullName ? `${s.fullName} (${s.contact})` : 'লগ ইন করা নেই';
+      const su = document.getElementById('settings-auth-user'); if (su) su.textContent = authText;
+      const du = document.getElementById('drawer-settings-auth-user'); if (du) du.textContent = authText;
+      const sl = document.getElementById('settings-login-btn'); if (sl) sl.textContent = s?.fullName ? s.fullName.split(' ')[0] : 'লগ ইন';
+      const dl = document.getElementById('drawer-login-btn'); if (dl) dl.textContent = s?.fullName ? `🔑 ${s.fullName.split(' ')[0]}` : '🔑 লগ ইন';
+    }
 
     function renderBlockedUsers() { const box = document.getElementById('blocked-users-list'); if (!box) return; box.innerHTML = blockedUsers.map((u) => `<span class="px-2 py-0.5 rounded-full bg-[#fce8e6] text-[#d93025] text-[11px] font-bold flex items-center gap-1">${escapeHTML(u)} <button type="button" onclick="removeBlockedUser('${escapeHTML(u)}')" class="cursor-pointer">✕</button></span>`).join(''); }
     function addBlockedUser() { const inp = document.getElementById('block-user-input'); const name = (inp?.value || '').trim().toLowerCase(); if (!name) return; if (!blockedUsers.includes(name)) { blockedUsers.push(name); saveJSON(STORAGE.blocked, blockedUsers); } inp.value = ''; renderBlockedUsers(); renderFeed(); showToast(name + ' ব্লক/মিউট করা হয়েছে'); }
