@@ -309,7 +309,7 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
-            <h2 class="text-[24px] font-black leading-tight tracking-tight">Dulu Vai</h2>
+            <h2 id="profile-display-name" class="text-[24px] font-black leading-tight tracking-tight">Dulu Vai</h2>
             <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#0866ff] text-white text-[11px] font-bold">✓</span>
           </div>
           <div id="profile-friends-summary" class="text-[13.5px] font-semibold text-[#65676b] mt-0.5">2 friends</div>
@@ -318,7 +318,7 @@
           <!-- Facebook Action Buttons Row -->
           <div class="grid grid-cols-12 gap-1.5 mt-3">
             <button type="button" onclick="selectCreateOption('Post')" class="col-span-5 h-9 rounded-lg bg-[#0866ff] text-white text-[13.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">+ Add to story</button>
-            <button type="button" onclick="toggleProfileBioEditor()" class="col-span-5 h-9 rounded-lg bg-[#e4e6eb] text-[#050505] text-[13.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">✎ Edit profile</button>
+            <button type="button" onclick="openEditProfileModal()" class="col-span-5 h-9 rounded-lg bg-[#e4e6eb] text-[#050505] text-[13.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">✎ Edit profile</button>
             <button type="button" onclick="openSettingsModal()" class="col-span-2 h-9 rounded-lg bg-[#e4e6eb] text-[#050505] text-[14px] font-bold flex items-center justify-center cursor-pointer" title="Settings">•••</button>
           </div>
 
@@ -338,7 +338,7 @@
           <!-- Details / About Card -->
           <div id="profile-details-card" class="mt-3 space-y-2 text-[13.5px] text-[#050505]">
             <div class="font-extrabold text-[15px]">Details</div>
-            <div class="flex items-center gap-2 text-[#65676b]"><span>📍</span><span>Lives in <b class="text-[#050505]">Lalmonirhat, Bangladesh</b></span></div>
+            <div class="flex items-center gap-2 text-[#65676b]"><span>📍</span><span>Lives in <b id="profile-city-label" class="text-[#050505]">Lalmonirhat, Bangladesh</b></span></div>
             <div class="flex items-center gap-2 text-[#65676b]"><span>🔒</span><span>Privacy: <b id="profile-privacy-label" class="text-[#050505]">Friends</b></span></div>
             <div class="grid grid-cols-4 gap-1.5 text-center text-[11.5px] pt-1">
               <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="stat-posts" class="font-extrabold">0</div><div class="text-[#65676b]">Posts</div></div>
@@ -350,8 +350,49 @@
 
           <!-- Photos Grid (Hidden until Photos tab) -->
           <div id="profile-photos-grid" class="hidden mt-3 grid grid-cols-3 gap-1.5"></div>
+
+          <!-- Profile Posts List (Posts tab) -->
+          <div id="profile-posts-feed" class="mt-3 space-y-2 border-t border-[#e4e6eb] pt-3"></div>
+
+          <!-- Friends 3-Column Grid inside Profile -->
+          <div class="mt-3 border-t border-[#e4e6eb] pt-3">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <div class="font-extrabold text-[15px]">Friends</div>
+                <div id="profile-friends-count-sub" class="text-[12px] text-[#65676b]">2 friends</div>
+              </div>
+              <button type="button" onclick="switchNavTab('friends')" class="text-[12.5px] font-bold text-[#0866ff] cursor-pointer">See all friends</button>
+            </div>
+            <div id="profile-friends-grid" class="grid grid-cols-3 gap-2"></div>
+          </div>
         </div>
       </section>
+
+      <!-- Edit Profile Modal -->
+      <div id="edit-profile-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3" onclick="closeEditProfileModal()">
+        <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl space-y-2.5" onclick="event.stopPropagation()">
+          <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
+            <h3 class="text-[16px] font-extrabold">Edit Profile</h3>
+            <button type="button" onclick="closeEditProfileModal()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">✕</button>
+          </div>
+          <div>
+            <label class="text-[12px] font-bold text-[#65676b]">নাম</label>
+            <input id="edit-profile-name" type="text" class="w-full mt-1 bg-[#f0f2f5] rounded-xl px-3 py-2 text-[13.5px] outline-none" />
+          </div>
+          <div>
+            <label class="text-[12px] font-bold text-[#65676b]">বায়ো</label>
+            <textarea id="edit-profile-bio" rows="2" class="w-full mt-1 bg-[#f0f2f5] rounded-xl px-3 py-2 text-[13.5px] outline-none"></textarea>
+          </div>
+          <div>
+            <label class="text-[12px] font-bold text-[#65676b]">লোকেশন / শহর</label>
+            <input id="edit-profile-city" type="text" class="w-full mt-1 bg-[#f0f2f5] rounded-xl px-3 py-2 text-[13.5px] outline-none" />
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeEditProfileModal()" class="px-4 py-2 rounded-lg bg-[#e4e6eb] text-[13px] font-bold cursor-pointer">Cancel</button>
+            <button type="button" onclick="saveFullProfileEdit()" class="px-4 py-2 rounded-lg bg-[#0866ff] text-white text-[13px] font-bold cursor-pointer">Save</button>
+          </div>
+        </div>
+      </div>
 
       <!-- Events Reminder Strip -->
       <section id="events-reminder-card" class="bg-white px-3.5 py-2.5 mb-2">
@@ -1356,6 +1397,46 @@
         if (inp) { inp.value = profileBio || ''; inp.focus(); }
       }
     }
+    let profileCity = localStorage.getItem('duluconnect_city_v2') || 'Lalmonirhat, Bangladesh';
+    function openEditProfileModal() {
+      document.getElementById('edit-profile-name').value = currentProfile.name || 'Dulu Vai';
+      document.getElementById('edit-profile-bio').value = profileBio || '';
+      document.getElementById('edit-profile-city').value = profileCity || 'Lalmonirhat, Bangladesh';
+      document.getElementById('edit-profile-modal')?.classList.remove('hidden');
+    }
+    function closeEditProfileModal() {
+      document.getElementById('edit-profile-modal')?.classList.add('hidden');
+    }
+    function saveFullProfileEdit() {
+      const n = (document.getElementById('edit-profile-name')?.value || '').trim();
+      const b = (document.getElementById('edit-profile-bio')?.value || '').trim();
+      const c = (document.getElementById('edit-profile-city')?.value || '').trim();
+      if (n) currentProfile.name = n;
+      if (b) { profileBio = b; localStorage.setItem(STORAGE.bio, profileBio); }
+      if (c) { profileCity = c; localStorage.setItem('duluconnect_city_v2', profileCity); }
+      closeEditProfileModal();
+      updateProfileStats();
+      renderMenuDrawerData();
+      showToast('প্রোফাইল আপডেট হয়েছে');
+    }
+    function renderProfileFriendsGrid() {
+      const grid = document.getElementById('profile-friends-grid');
+      const sub = document.getElementById('profile-friends-count-sub');
+      const friends = currentProfile.friends || [];
+      if (sub) sub.textContent = `${friends.length} friends`;
+      if (!grid) return;
+      grid.innerHTML = friends.length
+        ? friends.slice(0, 6).map((f) => `<div class="rounded-xl overflow-hidden border border-[#e4e6eb] bg-[#f0f2f5]"><div class="h-20 bg-[#0866ff] text-white font-black text-xl flex items-center justify-center">${escapeHTML(f.slice(0,1).toUpperCase())}</div><div class="p-1.5 text-[11.5px] font-bold truncate">${escapeHTML(f)}</div></div>`).join('')
+        : '<div class="col-span-3 text-xs text-[#65676b] py-2">কোনো বন্ধু নেই</div>';
+    }
+    function renderProfilePosts() {
+      const box = document.getElementById('profile-posts-feed');
+      if (!box) return;
+      const mine = postsList.filter((p) => !hiddenPostIds.includes(p.id));
+      box.innerHTML = mine.length
+        ? mine.map((p) => `<div class="bg-[#f0f2f5] rounded-xl p-2.5"><div class="flex justify-between text-[11px] text-[#65676b] mb-1"><span class="font-bold text-[#050505]">${escapeHTML(p.author)}</span><span>${escapeHTML(p.createdAt)}</span></div><div class="text-[13px] whitespace-pre-wrap">${escapeHTML(p.text || '(ছবি)')}</div>${p.imageDataUrl ? `<img src="${p.imageDataUrl}" class="w-full h-36 object-cover rounded-lg mt-2" />` : ''}</div>`).join('')
+        : '<div class="text-center text-[#65676b] text-xs py-3">কোনো পোস্ট নেই</div>';
+    }
     function switchProfileSubtab(tab) {
       ['posts', 'about', 'photos'].forEach((t) => {
         const btn = document.getElementById('profile-subtab-' + t);
@@ -1367,14 +1448,17 @@
       });
       const details = document.getElementById('profile-details-card');
       const photos = document.getElementById('profile-photos-grid');
+      const postsFeed = document.getElementById('profile-posts-feed');
       if (details) details.classList.toggle('hidden', tab === 'photos');
       if (photos) photos.classList.toggle('hidden', tab !== 'photos');
+      if (postsFeed) postsFeed.classList.toggle('hidden', tab !== 'posts');
       if (tab === 'photos' && photos) {
         const imgs = postsList.filter((p) => p.imageDataUrl).map((p) => p.imageDataUrl);
         photos.innerHTML = imgs.length
           ? imgs.map((u) => `<img src="${u}" alt="Photo" class="w-full h-24 object-cover rounded-lg" />`).join('')
           : '<div class="col-span-3 text-center text-[#65676b] text-xs py-4">কোনো ছবি নেই</div>';
       }
+      if (tab === 'posts') renderProfilePosts();
     }
     function saveProfileBio() { const v = (document.getElementById('profile-bio-input')?.value || '').trim(); if (!v) return; profileBio = v; localStorage.setItem(STORAGE.bio, profileBio); document.getElementById('profile-bio-input').value = ''; updateProfileStats(); showToast('বায়ো সেভ হয়েছে'); }
     function updateProfileStats() {
@@ -1388,6 +1472,12 @@
       if (fs) fs.textContent = `${fc} friends`;
       const pl = document.getElementById('profile-privacy-label');
       if (pl) pl.textContent = currentProfile.privacy?.postVisibility || 'friends';
+      const dn = document.getElementById('profile-display-name');
+      if (dn) dn.textContent = currentProfile.name || 'Dulu Vai';
+      const cl = document.getElementById('profile-city-label');
+      if (cl) cl.textContent = profileCity || 'Lalmonirhat, Bangladesh';
+      renderProfileFriendsGrid();
+      renderProfilePosts();
     }
 
     function renderMediaAssets() {
