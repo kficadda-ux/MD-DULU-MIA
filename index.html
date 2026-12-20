@@ -145,19 +145,38 @@
       </section>
 
       <!-- Feed Filters -->
-      <div class="bg-white px-3.5 py-2 mb-2 flex items-center justify-between gap-2 border-b border-[#e4e6eb]">
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <button id="filter-all" type="button" onclick="setFeedFilter('all')" class="px-3 py-1 rounded-full text-[12px] font-bold bg-[#1877f2] text-white cursor-pointer">সব পোস্ট</button>
-          <button id="filter-photo" type="button" onclick="setFeedFilter('photo')" class="px-3 py-1 rounded-full text-[12px] font-bold bg-[#f0f2f5] cursor-pointer">ছবি</button>
-          <button id="filter-pinned" type="button" onclick="setFeedFilter('pinned')" class="px-3 py-1 rounded-full text-[12px] font-bold bg-[#f0f2f5] cursor-pointer">📌 পিন্ড</button>
-          <button id="filter-saved" type="button" onclick="setFeedFilter('saved')" class="px-3 py-1 rounded-full text-[12px] font-bold bg-[#f0f2f5] cursor-pointer">সেভড</button>
-          <button id="filter-ride" type="button" onclick="setFeedFilter('Ride')" class="px-2.5 py-1 rounded-full text-[12px] font-bold bg-[#f0f2f5] cursor-pointer">🏍️ Ride</button>
-          <button id="filter-farming" type="button" onclick="setFeedFilter('Farming')" class="px-2.5 py-1 rounded-full text-[12px] font-bold bg-[#f0f2f5] cursor-pointer">🌾 Farming</button>
-          <button id="filter-family" type="button" onclick="setFeedFilter('Family')" class="px-2.5 py-1 rounded-full text-[12px] font-bold bg-[#f0f2f5] cursor-pointer">👨‍👩‍👦 Family</button>
-          <button id="filter-general" type="button" onclick="setFeedFilter('General')" class="px-2.5 py-1 rounded-full text-[12px] font-bold bg-[#f0f2f5] cursor-pointer">General</button>
+      <div class="bg-white px-3.5 py-2 mb-1 border-b border-[#e4e6eb]">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button id="filter-all" type="button" onclick="setFeedFilter('all')" class="px-3 py-1 rounded-full text-[12px] font-bold bg-[#1877f2] text-white cursor-pointer">সব পোস্ট</button>
+            <button id="filter-photo" type="button" onclick="setFeedFilter('photo')" class="px-3 py-1 rounded-full text-[12px] font-bold bg-[#f0f2f5] cursor-pointer">ছবি</button>
+            <button id="filter-pinned" type="button" onclick="setFeedFilter('pinned')" class="px-3 py-1 rounded-full text-[12px] font-bold bg-[#f0f2f5] cursor-pointer">📌 পিন্ড</button>
+            <button id="filter-saved" type="button" onclick="setFeedFilter('saved')" class="px-3 py-1 rounded-full text-[12px] font-bold bg-[#f0f2f5] cursor-pointer">সেভড</button>
+            <button id="filter-ride" type="button" onclick="setFeedFilter('Ride')" class="px-2.5 py-1 rounded-full text-[12px] font-bold bg-[#f0f2f5] cursor-pointer">🏍️ Ride</button>
+            <button id="filter-farming" type="button" onclick="setFeedFilter('Farming')" class="px-2.5 py-1 rounded-full text-[12px] font-bold bg-[#f0f2f5] cursor-pointer">🌾 Farming</button>
+            <button id="filter-family" type="button" onclick="setFeedFilter('Family')" class="px-2.5 py-1 rounded-full text-[12px] font-bold bg-[#f0f2f5] cursor-pointer">👨‍👩‍👦 Family</button>
+            <button id="filter-general" type="button" onclick="setFeedFilter('General')" class="px-2.5 py-1 rounded-full text-[12px] font-bold bg-[#f0f2f5] cursor-pointer">General</button>
+          </div>
+          <button type="button" onclick="openSavedModal()" class="px-2.5 py-1 rounded-full bg-[#e7f3ff] text-[#1877f2] text-[11.5px] font-bold cursor-pointer shrink-0">🔖 সেভ</button>
         </div>
-        <button type="button" onclick="openSavedModal()" class="px-2.5 py-1 rounded-full bg-[#e7f3ff] text-[#1877f2] text-[11.5px] font-bold cursor-pointer shrink-0">🔖 সেভ</button>
+        <!-- New: Hashtag / Location quick filter -->
+        <div class="mt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
+          <input id="tag-location-filter" type="text" placeholder="#ট্যাগ বা লোকেশন..." oninput="tagLocationQuery=this.value.trim().toLowerCase(); renderFeed();" class="bg-[#f0f2f5] rounded-full px-2.5 py-1 text-[11.5px] outline-none w-36 shrink-0" />
+          <button type="button" onclick="applyQuickTag('#Lalmonirhat')" class="px-2 py-0.5 rounded-full bg-[#e7f3ff] text-[#1877f2] font-bold cursor-pointer shrink-0">#Lalmonirhat</button>
+          <button type="button" onclick="applyQuickTag('#Ride')" class="px-2 py-0.5 rounded-full bg-[#f0f2f5] font-bold cursor-pointer shrink-0">#Ride</button>
+          <button type="button" onclick="applyQuickTag('#Farming')" class="px-2 py-0.5 rounded-full bg-[#f0f2f5] font-bold cursor-pointer shrink-0">#Farming</button>
+          <button type="button" onclick="applyQuickTag('')" class="px-2 py-0.5 rounded-full bg-[#f0f2f5] text-[#65676b] font-bold cursor-pointer shrink-0">Reset</button>
+        </div>
       </div>
+
+      <!-- New: Scheduled Posts Strip -->
+      <section id="scheduled-posts-card" class="hidden bg-white px-3.5 py-2 mb-2 border-t border-b border-[#e4e6eb]">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[12.5px] font-extrabold">⏰ শিডিউল করা পোস্ট</span>
+          <span id="scheduled-count-badge" class="text-[10.5px] font-bold text-[#1877f2]">0</span>
+        </div>
+        <div id="scheduled-posts-list" class="space-y-1.5 text-[12px]"></div>
+      </section>
 
       <!-- Privacy Panel -->
       <section id="duluconnect-privacy-panel" class="hidden bg-white px-3.5 py-3 mb-2 border-t border-b border-[#e4e6eb]">
@@ -289,7 +308,14 @@
         </div>
       </section>
 
-      <!-- Dynamic Posts -->
+      <!-- Events Reminder Strip -->
+      <section id="events-reminder-card" class="bg-white px-3.5 py-2.5 mb-2 border-t border-b border-[#e4e6eb]">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[13.5px] font-extrabold">📅 কমিউনিটি ইভেন্ট ও রিমাইন্ডার</span>
+          <button type="button" onclick="addQuickEvent()" class="text-[11px] font-bold text-[#1877f2] cursor-pointer">+ যোগ করুন</button>
+        </div>
+        <div id="events-list" class="flex gap-2 overflow-x-auto no-scrollbar text-[12px]"></div>
+      </section>
       <div id="dynamic-posts-area" class="space-y-2"></div>
     </main>
 
@@ -299,7 +325,7 @@
         <div class="w-9 h-9 rounded-full bg-[#1877f2] text-white font-extrabold text-sm flex items-center justify-center shrink-0">M</div>
         <div class="min-w-0">
           <div id="chat-bar-name" class="text-[13.5px] font-extrabold truncate">Md Lemon mia</div>
-          <div class="text-[11px] text-[#65676b]">Messenger • Online</div>
+          <div class="text-[11px] text-[#31a24c] font-semibold">● Online • Messenger</div>
         </div>
       </div>
       <button type="button" onclick="openChatDrawer()" class="px-3 py-1 rounded-full bg-[#f0f2f5] text-[12px] font-bold cursor-pointer">Chat</button>
@@ -307,12 +333,12 @@
 
     <!-- Create Post Modal -->
     <div id="create-action-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3" onclick="closeCreateModal()">
-      <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl max-h-[92vh] overflow-y-auto" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
           <h3 id="create-modal-title" class="text-[16px] font-extrabold">Create Post</h3>
           <button type="button" onclick="closeCreateModal()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">✕</button>
         </div>
-        <textarea id="create-modal-input" rows="3" placeholder="আপনার মনের কথা লিখুন..." class="w-full mt-3 rounded-xl border border-[#ccd0d5] p-3 text-[14px] outline-none"></textarea>
+        <textarea id="create-modal-input" rows="3" placeholder="আপনার মনের কথা লিখুন (#ট্যাগ সহ)..." class="w-full mt-3 rounded-xl border border-[#ccd0d5] p-3 text-[14px] outline-none"></textarea>
         <div class="mt-2 flex gap-1.5 overflow-x-auto no-scrollbar">
           <button type="button" onclick="insertEmoji('create-modal-input','😊')" class="px-2 py-1 rounded-lg bg-[#f0f2f5] text-sm cursor-pointer">😊</button>
           <button type="button" onclick="insertEmoji('create-modal-input','❤️')" class="px-2 py-1 rounded-lg bg-[#f0f2f5] text-sm cursor-pointer">❤️</button>
@@ -352,6 +378,20 @@
             <option value="270">রোটেট: 270°</option>
           </select>
         </div>
+        <div class="mt-2 grid grid-cols-2 gap-2">
+          <select id="create-aspect-select" onchange="applyPreviewFilter()" class="rounded-xl border border-[#ccd0d5] px-2 py-1.5 text-[12.5px] bg-white">
+            <option value="auto">ফ্রেম: Auto</option>
+            <option value="1/1">ফ্রেম: 1:1</option>
+            <option value="4/5">ফ্রেম: 4:5</option>
+            <option value="16/9">ফ্রেম: 16:9</option>
+          </select>
+          <button type="button" onclick="saveCurrentPostAsDraft()" class="rounded-xl bg-[#f0f2f5] px-2.5 py-1.5 text-[12.5px] font-bold cursor-pointer">📝 ড্রাফটে রাখুন</button>
+        </div>
+        <div class="mt-2 flex gap-2">
+          <input id="create-schedule-label" type="text" placeholder="⏰ শিডিউল সময় (যেমন: আজ রাত ৯টা)" class="flex-1 rounded-xl border border-[#ccd0d5] px-2.5 py-1.5 text-[12px]" />
+          <button type="button" onclick="scheduleCurrentPost()" class="rounded-xl bg-[#e7f3ff] text-[#1877f2] px-2.5 py-1.5 text-[12px] font-bold cursor-pointer shrink-0">শিডিউল</button>
+        </div>
+        <div id="drafts-bar" class="mt-2 space-y-1"></div>
         <div class="mt-2 flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
           <label for="create-image-input" class="text-[13px] font-bold cursor-pointer">📷 ছবি যোগ করুন</label>
           <input id="create-image-input" type="file" accept="image/*" class="hidden" onchange="handleCreateImageChange(event)" />
@@ -493,7 +533,18 @@
             <button type="button" onclick="closeChatDrawer()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">✕</button>
           </div>
         </div>
+        <div class="mt-2 flex gap-1.5">
+          <input id="chat-search-input" type="text" placeholder="চ্যাটে খুঁজুন..." oninput="chatSearchQuery=this.value.trim().toLowerCase(); renderChat();" class="flex-1 bg-[#f0f2f5] rounded-full px-3 py-1 text-[12px] outline-none" />
+          <button type="button" onclick="unhideHiddenPosts()" class="px-2.5 py-1 rounded-full bg-[#e7f3ff] text-[#1877f2] text-[11px] font-bold cursor-pointer">Unhide</button>
+        </div>
+        <div id="chat-pinned-banner" class="hidden mt-1.5 bg-[#fff8e6] border border-[#f5d061] rounded-xl px-2.5 py-1 text-[11.5px] font-bold truncate"></div>
         <div id="chat-messages-box" class="my-3 space-y-2 max-h-52 overflow-y-auto text-[13px]"></div>
+        <!-- New: Quick reply chips -->
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar mb-2 text-[11px]">
+          <button type="button" onclick="sendQuickReply('ঠিক আছে 👍')" class="px-2.5 py-1 rounded-full bg-[#f0f2f5] font-bold cursor-pointer shrink-0">ঠিক আছে 👍</button>
+          <button type="button" onclick="sendQuickReply('একটু পরে কথা বলি')" class="px-2.5 py-1 rounded-full bg-[#f0f2f5] font-bold cursor-pointer shrink-0">একটু পরে কথা বলি</button>
+          <button type="button" onclick="sendQuickReply('লোকেশন পাঠাও 📍')" class="px-2.5 py-1 rounded-full bg-[#f0f2f5] font-bold cursor-pointer shrink-0">লোকেশন পাঠাও 📍</button>
+        </div>
         <div class="flex gap-1.5 items-center">
           <button id="voice-rec-btn" type="button" onclick="toggleVoiceRecording()" class="px-2.5 py-2 rounded-full bg-[#f0f2f5] text-[12px] font-bold cursor-pointer shrink-0" title="Voice Note">🎤</button>
           <input id="chat-reply-input" type="text" placeholder="মেসেজ লিখুন..." class="flex-1 bg-[#f0f2f5] rounded-full px-3.5 py-2 text-[13px] outline-none" onkeydown="if(event.key==='Enter') sendChatReply()" />
@@ -515,7 +566,7 @@
 
     <!-- Settings Modal -->
     <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3" onclick="closeSettingsModal()">
-      <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
           <h3 class="text-[16px] font-extrabold">⚙️ সেটিংস</h3>
           <button type="button" onclick="closeSettingsModal()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">✕</button>
@@ -541,6 +592,7 @@
             <button type="button" onclick="exportDuluBackup()" class="flex-1 py-2 rounded-xl bg-[#f0f2f5] font-bold cursor-pointer">💾 Export</button>
             <label class="flex-1 py-2 rounded-xl bg-[#f0f2f5] font-bold text-center cursor-pointer">📥 Import <input type="file" accept="application/json" class="hidden" onchange="importDuluBackup(event)" /></label>
           </div>
+          <button type="button" onclick="copyFeedSummary()" class="w-full py-2 rounded-xl bg-[#f0f2f5] font-bold cursor-pointer">📋 ফিড সামারি কপি করুন</button>
           <div class="bg-[#f0f2f5] rounded-xl p-2.5 space-y-1.5">
             <div class="text-[12px] font-extrabold">🚫 ব্লক / মিউট লিস্ট</div>
             <div class="flex gap-1.5">
@@ -549,6 +601,7 @@
             </div>
             <div id="blocked-users-list" class="flex flex-wrap gap-1.5"></div>
           </div>
+          <div id="storage-meter-box" class="bg-[#f0f2f5] rounded-xl px-3 py-2 text-[11.5px] font-bold text-[#65676b]">স্টোরেজ হিসাব হচ্ছে...</div>
           <button type="button" onclick="restoreFromIDB()" class="w-full py-2 rounded-xl bg-[#e7f3ff] text-[#1877f2] font-bold cursor-pointer">♻️ IndexedDB থেকে রিস্টোর</button>
           <button type="button" onclick="resetAllDuluData()" class="w-full py-2 rounded-xl bg-[#fce8e6] text-[#d93025] font-bold cursor-pointer">সব ডেটা রিসেট করুন</button>
         </div>
@@ -604,20 +657,16 @@
     <div id="fb-menu-drawer" class="hidden fixed inset-0 z-50 bg-black/45 flex justify-end" onclick="closeFbMenuDrawer()">
       <div class="w-full max-w-[380px] h-full bg-[#f0f2f5] shadow-2xl flex flex-col overflow-hidden" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between bg-white px-4 py-3 border-b border-[#e4e6eb] shrink-0">
-          <div class="flex items-center gap-2">
-            <span class="text-[20px] font-extrabold">☰ Menu</span>
-          </div>
+          <div class="flex items-center gap-2"><span class="text-[20px] font-extrabold">☰ Menu</span></div>
           <div class="flex items-center gap-1.5">
             <button type="button" onclick="closeFbMenuDrawer(); switchNavTab('home');" class="px-2.5 py-1 rounded-full bg-[#e7f3ff] text-[#1877f2] text-[12px] font-bold cursor-pointer">🏠 Home</button>
             <button type="button" onclick="closeFbMenuDrawer()" class="w-8 h-8 rounded-full bg-[#e4e6eb] font-bold cursor-pointer">✕</button>
           </div>
         </div>
-
         <div class="bg-white px-3 py-2 border-b border-[#e4e6eb] grid grid-cols-2 gap-2 shrink-0">
           <button id="menu-switch-profile" type="button" onclick="switchMenuDrawerTab('profile')" class="py-2 rounded-xl text-[13.5px] font-extrabold bg-[#1877f2] text-white cursor-pointer transition-colors">👤 প্রোফাইল ও ড্যাশবোর্ড</button>
           <button id="menu-switch-settings" type="button" onclick="switchMenuDrawerTab('settings')" class="py-2 rounded-xl text-[13.5px] font-extrabold bg-[#f0f2f5] text-[#050505] cursor-pointer transition-colors">⚙️ সেটিংস</button>
         </div>
-
         <div class="flex-1 overflow-y-auto p-3.5 space-y-3">
           <div id="menu-panel-profile" class="space-y-3">
             <div class="bg-white rounded-2xl overflow-hidden border border-[#e4e6eb]">
@@ -636,7 +685,6 @@
                 <p id="drawer-bio-display" class="text-[12.5px] text-[#65676b] mt-0.5"></p>
               </div>
             </div>
-
             <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb]">
               <div class="text-[13.5px] font-extrabold mb-2">📊 ড্যাশবোর্ড</div>
               <div class="grid grid-cols-4 gap-1.5 text-center text-[11px]">
@@ -646,7 +694,6 @@
                 <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="drawer-stat-friends" class="font-extrabold text-[14px]">0</div><div class="text-[#65676b]">Friends</div></div>
               </div>
             </div>
-
             <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb]">
               <div class="text-[13.5px] font-extrabold mb-1.5">📝 বায়ো আপডেট</div>
               <div class="flex gap-2">
@@ -654,57 +701,22 @@
                 <button type="button" onclick="saveBioFromDrawer()" class="px-3 py-1.5 rounded-xl bg-[#1877f2] text-white text-[12px] font-bold cursor-pointer">Save</button>
               </div>
             </div>
-
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="closeFbMenuDrawer(); switchNavTab('reels');" class="bg-white rounded-xl p-2.5 text-left font-bold text-[12.5px] cursor-pointer border border-[#e4e6eb]">🎬 Reels</button>
-              <button type="button" onclick="closeFbMenuDrawer(); switchNavTab('friends');" class="bg-white rounded-xl p-2.5 text-left font-bold text-[12.5px] cursor-pointer border border-[#e4e6eb]">👥 Friends</button>
-              <button type="button" onclick="closeFbMenuDrawer(); openSavedModal();" class="bg-white rounded-xl p-2.5 text-left font-bold text-[12.5px] cursor-pointer border border-[#e4e6eb]">🔖 Saved</button>
-              <button type="button" onclick="closeFbMenuDrawer(); openChatDrawer();" class="bg-white rounded-xl p-2.5 text-left font-bold text-[12.5px] cursor-pointer border border-[#e4e6eb]">💬 Messenger</button>
-            </div>
-
             <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb]">
               <div class="flex items-center justify-between mb-2">
-                <span class="text-[13.5px] font-extrabold">📰 সব পোস্ট (হোম পেজেও থাকবে)</span>
+                <span class="text-[13.5px] font-extrabold">📰 সব পোস্ট</span>
                 <button type="button" onclick="closeFbMenuDrawer(); selectCreateOption('Post');" class="text-[11.5px] font-bold text-[#1877f2] cursor-pointer">+ নতুন</button>
               </div>
               <div id="drawer-all-posts-list" class="space-y-2 text-[12.5px]"></div>
             </div>
           </div>
-
           <div id="menu-panel-settings" class="hidden space-y-2.5">
             <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb] space-y-2 text-[13px]">
               <div class="text-[14px] font-extrabold pb-1 border-b border-[#f0f2f5]">🎨 ডিসপ্লে ও নোটিফিকেশন</div>
-              <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
-                <span>🌙 ডার্ক মোড</span>
-                <input type="checkbox" id="drawer-opt-dark-mode" onchange="toggleSetting('darkMode', this.checked)" class="w-4 h-4 accent-[#1877f2]" />
-              </label>
-              <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
-                <span>📦 কমপ্যাক্ট ফিড</span>
-                <input type="checkbox" id="drawer-opt-compact-feed" onchange="toggleSetting('compactFeed', this.checked)" class="w-4 h-4 accent-[#1877f2]" />
-              </label>
-              <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
-                <span>🔔 নোটিফিকেশন মিউট</span>
-                <input type="checkbox" id="drawer-opt-mute-notifs" onchange="toggleSetting('muteNotifs', this.checked)" class="w-4 h-4 accent-[#1877f2]" />
-              </label>
+              <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2"><span>🌙 ডার্ক মোড</span><input type="checkbox" id="drawer-opt-dark-mode" onchange="toggleSetting('darkMode', this.checked)" class="w-4 h-4 accent-[#1877f2]" /></label>
+              <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2"><span>📦 কমপ্যাক্ট ফিড</span><input type="checkbox" id="drawer-opt-compact-feed" onchange="toggleSetting('compactFeed', this.checked)" class="w-4 h-4 accent-[#1877f2]" /></label>
+              <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2"><span>🔔 নোটিফিকেশন মিউট</span><input type="checkbox" id="drawer-opt-mute-notifs" onchange="toggleSetting('muteNotifs', this.checked)" class="w-4 h-4 accent-[#1877f2]" /></label>
             </div>
-
             <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb] space-y-2 text-[13px]">
-              <div class="text-[14px] font-extrabold pb-1 border-b border-[#f0f2f5]">🔒 প্রাইভেসি ও নিরাপত্তা</div>
-              <button type="button" onclick="closeFbMenuDrawer(); const p=document.getElementById('duluconnect-privacy-panel'); if(p){p.classList.remove('hidden'); p.scrollIntoView({behavior:'smooth'});}" class="w-full py-2 px-3 rounded-xl bg-[#f0f2f5] text-left font-bold cursor-pointer">🔒 Profile Lock &amp; Privacy সেটিংস</button>
-              <button type="button" onclick="closeFbMenuDrawer(); openAddApprovalModal();" class="w-full py-2 px-3 rounded-xl bg-[#f0f2f5] text-left font-bold cursor-pointer">🏷️ অ্যাড/ট্যাগ অনুমোদন</button>
-            </div>
-
-            <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb] space-y-2 text-[13px]">
-              <div class="text-[14px] font-extrabold pb-1 border-b border-[#f0f2f5]">💾 ব্যাকআপ ও ডেটা</div>
-              <div class="flex gap-2">
-                <button type="button" onclick="exportDuluBackup()" class="flex-1 py-2 rounded-xl bg-[#f0f2f5] font-bold cursor-pointer">💾 Export</button>
-                <label class="flex-1 py-2 rounded-xl bg-[#f0f2f5] font-bold text-center cursor-pointer">📥 Import <input type="file" accept="application/json" class="hidden" onchange="importDuluBackup(event)" /></label>
-              </div>
-              <button type="button" onclick="resetAllDuluData()" class="w-full py-2 rounded-xl bg-[#fce8e6] text-[#d93025] font-bold cursor-pointer">সব ডেটা রিসেট করুন</button>
-            </div>
-
-            <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb] space-y-2 text-[13px]">
-              <div class="text-[14px] font-extrabold pb-1 border-b border-[#f0f2f5]">👤 অ্যাকাউন্ট</div>
               <div id="drawer-settings-auth-user" class="text-[12px] font-bold text-[#0b57d0] bg-[#e7f3ff] rounded-xl px-3 py-2 truncate">Dulu Vai</div>
               <button type="button" onclick="closeFbMenuDrawer(); handleFbLogout();" class="w-full h-10 rounded-xl bg-[#e4e6eb] font-extrabold cursor-pointer">Log out</button>
             </div>
@@ -717,34 +729,8 @@
   </div>
 
   <script>
-    // --- PWA Manifest (single-file) ---
-    (function setupPWA() {
-      try {
-        const manifest = {
-          name: 'DuluConnect',
-          short_name: 'DuluConnect',
-          start_url: '.',
-          display: 'standalone',
-          background_color: '#f0f2f5',
-          theme_color: '#1877f2',
-          icons: [{
-            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%231877f2'/%3E%3Ctext x='64' y='88' text-anchor='middle' font-size='76' font-family='Arial,sans-serif' font-weight='900' fill='white'%3Ed%3C/text%3E%3C/svg%3E",
-            sizes: '128x128',
-            type: 'image/svg+xml'
-          }]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const link = document.createElement('link');
-        link.rel = 'manifest';
-        link.href = URL.createObjectURL(blob);
-        document.head.appendChild(link);
-      } catch (_) {}
-    })();
-
-    // --- IndexedDB Storage Layer (for large photos/reels without QuotaExceededError) ---
     const DuluIDB = (function() {
-      const DB_NAME = 'DuluConnectDB_v1';
-      const STORE_NAME = 'kv_store';
+      const DB_NAME = 'DuluConnectDB_v1', STORE_NAME = 'kv_store';
       let dbPromise = null;
       function open() {
         if (dbPromise) return dbPromise;
@@ -752,12 +738,7 @@
           if (!('indexedDB' in window)) { resolve(null); return; }
           try {
             const req = indexedDB.open(DB_NAME, 1);
-            req.onupgradeneeded = () => {
-              const db = req.result;
-              if (!db.objectStoreNames.contains(STORE_NAME)) {
-                db.createObjectStore(STORE_NAME);
-              }
-            };
+            req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME);
             req.onsuccess = () => resolve(req.result);
             req.onerror = () => resolve(null);
           } catch (_) { resolve(null); }
@@ -765,70 +746,41 @@
         return dbPromise;
       }
       async function set(key, value) {
-        const db = await open();
-        if (!db) return false;
+        const db = await open(); if (!db) return false;
         return new Promise((resolve) => {
-          try {
-            const tx = db.transaction(STORE_NAME, 'readwrite');
-            tx.objectStore(STORE_NAME).put(value, key);
-            tx.oncomplete = () => resolve(true);
-            tx.onerror = () => resolve(false);
-          } catch (_) { resolve(false); }
+          try { const tx = db.transaction(STORE_NAME, 'readwrite'); tx.objectStore(STORE_NAME).put(value, key); tx.oncomplete = () => resolve(true); tx.onerror = () => resolve(false); } catch (_) { resolve(false); }
         });
       }
       async function get(key) {
-        const db = await open();
-        if (!db) return null;
+        const db = await open(); if (!db) return null;
         return new Promise((resolve) => {
-          try {
-            const tx = db.transaction(STORE_NAME, 'readonly');
-            const req = tx.objectStore(STORE_NAME).get(key);
-            req.onsuccess = () => resolve(req.result ?? null);
-            req.onerror = () => resolve(null);
-          } catch (_) { resolve(null); }
+          try { const tx = db.transaction(STORE_NAME, 'readonly'); const req = tx.objectStore(STORE_NAME).get(key); req.onsuccess = () => resolve(req.result ?? null); req.onerror = () => resolve(null); } catch (_) { resolve(null); }
         });
       }
-      async function clearAll() {
-        const db = await open();
-        if (!db) return;
-        try {
-          const tx = db.transaction(STORE_NAME, 'readwrite');
-          tx.objectStore(STORE_NAME).clear();
-        } catch (_) {}
-      }
-      return { set, get, clearAll };
+      return { set, get };
     })();
 
     const STORAGE = {
-      privacy: 'duluconnect_privacy_v2',
-      pending: 'duluconnect_pending_adds_v2',
-      posts: 'duluconnect_posts_v2',
-      reels: 'duluconnect_reels_v2',
-      chats: 'duluconnect_chats_v2',
-      notifs: 'duluconnect_notifs_v2',
-      saved: 'duluconnect_saved_v2',
-      bio: 'duluconnect_bio_v2',
-      poll: 'duluconnect_poll_v2',
-      stories: 'duluconnect_stories_v2',
-      cover: 'duluconnect_cover_v2',
-      avatar: 'duluconnect_avatar_v2',
-      settings: 'duluconnect_settings_v2',
-      users: 'duluconnect_users_v2',
-      session: 'duluconnect_session_v2',
-      requests: 'duluconnect_requests_v2',
-      blocked: 'duluconnect_blocked_v2'
+      privacy: 'duluconnect_privacy_v2', pending: 'duluconnect_pending_adds_v2', posts: 'duluconnect_posts_v2',
+      reels: 'duluconnect_reels_v2', chats: 'duluconnect_chats_v2', notifs: 'duluconnect_notifs_v2',
+      saved: 'duluconnect_saved_v2', savedNotes: 'duluconnect_saved_notes_v2', bio: 'duluconnect_bio_v2',
+      poll: 'duluconnect_poll_v2', stories: 'duluconnect_stories_v2', cover: 'duluconnect_cover_v2',
+      avatar: 'duluconnect_avatar_v2', settings: 'duluconnect_settings_v2', users: 'duluconnect_users_v2',
+      session: 'duluconnect_session_v2', requests: 'duluconnect_requests_v2', blocked: 'duluconnect_blocked_v2',
+      drafts: 'duluconnect_drafts_v2', scheduled: 'duluconnect_scheduled_v2', hiddenPosts: 'duluconnect_hidden_posts_v2',
+      pinnedMsgs: 'duluconnect_pinned_msgs_v2', events: 'duluconnect_events_v2', eventGoing: 'duluconnect_event_going_v2'
     };
 
     const defaultPrivacy = { isProfileLocked: false, postVisibility: 'friends', friendRequestPolicy: 'everyone', requireTagApproval: true };
     const friendRequestState = { sumonmia: true, lemon: true };
     let isPlusMenuOpen = false, isNotifOpen = false, activeCreateType = 'Post', selectedPostImageDataUrl = '', selectedReelMedia = '', selectedStoryTheme = 'from-[#1877f2] to-[#0b57d0]', activeStoryIdx = 0;
-    let editingPostId = null, feedFilterMode = 'all', activeViewerMode = 'owner', searchQuery = '', activeChatThread = 'lemon', toastTimer = null;
+    let editingPostId = null, feedFilterMode = 'all', activeViewerMode = 'owner', searchQuery = '', tagLocationQuery = '', activeChatThread = 'lemon', toastTimer = null;
 
     let currentProfile = { id: 'dulu_vai', name: 'Dulu Vai', friends: ['sumonmia', 'lemon'], privacy: loadJSON(STORAGE.privacy, defaultPrivacy) };
     let incomingRequests = loadJSON(STORAGE.requests, ['Mamun', 'Azjul']);
     let pendingAddQueue = loadJSON(STORAGE.pending, []);
     let postsList = loadJSON(STORAGE.posts, [
-      { id: 'post_1', author: 'Dulu Vai', badge: 'Post', location: 'Lalmonirhat', pinned: true, text: 'DuluConnect-এ স্বাগতম! সব ফিচার যুক্ত করা হয়েছে।', imageDataUrl: '', filterCss: '', createdAt: 'Just now', reaction: '', reactionsCount: 5, comments: [] }
+      { id: 'post_1', author: 'Dulu Vai', badge: 'Post', location: 'Lalmonirhat', pinned: true, text: 'DuluConnect-এ স্বাগতম! #Lalmonirhat #Ride #Farming', imageDataUrl: '', filterCss: '', createdAt: 'Just now', reaction: '', reactionsCount: 5, comments: [] }
     ]);
     let reelsList = loadJSON(STORAGE.reels, [
       { id: 'reel_1', author: 'Dulu Vai', title: 'সকালের লালমনিরহাট রাইড 🏍️', mediaUrl: '', isVideo: false, bg: 'from-[#0f172a] to-[#1d4ed8]', likes: 12, liked: false, comments: ['দারুণ রাইড!'] }
@@ -840,8 +792,9 @@
       azjul: [{ sender: 'incoming', text: 'ছবিগুলো দারুণ এসেছে!' }]
     });
     const threadNames = { lemon: 'Md Lemon mia', sumonmia: 'sumonmia', mamun: 'Mamun', azjul: 'Azjul' };
-    let notificationsList = loadJSON(STORAGE.notifs, [{ id: 'n_init', text: 'DuluConnect v2 রেডি', time: 'Now', read: false }]);
+    let notificationsList = loadJSON(STORAGE.notifs, [{ id: 'n_init', text: 'DuluConnect v3 রেডি', time: 'Now', read: false }]);
     let savedPostIds = loadJSON(STORAGE.saved, []);
+    let savedNotes = loadJSON(STORAGE.savedNotes, {});
     let profileBio = localStorage.getItem(STORAGE.bio) || 'Dulu Vai • Lalmonirhat, Bangladesh';
     let pollData = loadJSON(STORAGE.poll, { question: 'DuluConnect-এর পরের কোন ফিচারটি সবচেয়ে বেশি দরকার?', voted: null, options: [{ id: 'reels', label: 'Reels Editor', votes: 4 }, { id: 'calls', label: 'Voice & Video Call', votes: 7 }, { id: 'groups', label: 'Local Groups', votes: 5 }] });
     let customStories = loadJSON(STORAGE.stories, []);
@@ -849,21 +802,21 @@
     let pendingResetUserIndex = -1, pendingResetCode = '';
     let blockedUsers = loadJSON(STORAGE.blocked, []);
     let reelAutoScroll = false, reelAutoTimer = null, mediaRecorder = null, voiceChunks = [], isRecordingVoice = false;
+    let draftsList = loadJSON(STORAGE.drafts, []);
+    let scheduledPosts = loadJSON(STORAGE.scheduled, []);
+    let hiddenPostIds = loadJSON(STORAGE.hiddenPosts, []);
+    let pinnedChatMsgs = loadJSON(STORAGE.pinnedMsgs, {});
+    let eventsList = loadJSON(STORAGE.events, [
+      { id: 'ev_1', title: 'লালমনিরহাট রাইড মিটআপ', date: 'শুক্রবার বিকাল ৪টা', tag: 'Ride' },
+      { id: 'ev_2', title: 'ধান কাটা ও সার আপডেট', date: 'রবিবার সকাল ৮টা', tag: 'Farming' }
+    ]);
+    let eventGoingIds = loadJSON(STORAGE.eventGoing, []);
+    let chatSearchQuery = '';
 
     function loadJSON(k, f) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : f; } catch (_) { return f; } }
     function saveJSON(k, v) {
-      try {
-        localStorage.setItem(k, JSON.stringify(v));
-        DuluIDB.set(k, v);
-        return true;
-      } catch (err) {
-        if (err && (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014)) {
-          showToast('স্টোরেজ পূর্ণ! বড় ছবি মুছে ছোট ছবি ব্যবহার করুন');
-        } else {
-          showToast('ডেটা সেভ করা যায়নি');
-        }
-        return false;
-      }
+      try { localStorage.setItem(k, JSON.stringify(v)); DuluIDB.set(k, v); return true; }
+      catch (_) { showToast('স্টোরেজ পূর্ণ বা সেভ করা যায়নি'); return false; }
     }
     function escapeHTML(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     function showToast(msg) { const el = document.getElementById('app-toast'); if (!el) return; el.textContent = msg; el.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 2000); }
@@ -896,6 +849,12 @@
       document.querySelectorAll('.pymk-card').forEach((c) => c.classList.toggle('hidden', !!searchQuery && !c.textContent.toLowerCase().includes(searchQuery)));
       renderFeed();
     }
+    function applyQuickTag(tag) {
+      const inp = document.getElementById('tag-location-filter');
+      if (inp) inp.value = tag;
+      tagLocationQuery = tag.toLowerCase();
+      renderFeed();
+    }
 
     function switchNavTab(tab) {
       ['home', 'reels', 'friends', 'chat', 'profile'].forEach((t) => {
@@ -910,11 +869,7 @@
       if (prof) prof.classList.toggle('hidden', tab !== 'profile');
       if (tab === 'reels') renderReels();
       if (tab === 'friends') renderFriendsHub();
-      if (tab === 'profile') {
-        updateProfileStats();
-        renderMediaAssets();
-        setTimeout(() => prof?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
-      }
+      if (tab === 'profile') { updateProfileStats(); renderMediaAssets(); setTimeout(() => prof?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); }
       if (tab === 'chat') openChatDrawer();
     }
 
@@ -933,16 +888,18 @@
       document.getElementById('create-modal-title').textContent = 'Create ' + type;
       document.getElementById('create-modal-input').value = '';
       document.getElementById('create-location-input').value = '';
+      document.getElementById('create-schedule-label').value = '';
       document.getElementById('create-filter-select').value = '';
       document.getElementById('create-action-modal').classList.remove('hidden');
     }
     function closeCreateModal() { document.getElementById('create-action-modal')?.classList.add('hidden'); }
     function applyPreviewFilter() {
-      const img = document.getElementById('create-image-preview');
-      if (!img) return;
+      const img = document.getElementById('create-image-preview'); if (!img) return;
       img.style.filter = document.getElementById('create-filter-select').value || 'none';
       const deg = Number(document.getElementById('create-rotate-select')?.value || 0);
       img.style.transform = deg ? `rotate(${deg}deg)` : 'none';
+      const asp = document.getElementById('create-aspect-select')?.value || 'auto';
+      img.style.aspectRatio = asp === 'auto' ? '' : asp;
     }
     function compressImageFile(file, maxWidth = 800, quality = 0.72) {
       return new Promise((resolve) => {
@@ -952,15 +909,9 @@
           const img = new Image();
           img.onerror = () => resolve(ev.target.result || '');
           img.onload = () => {
-            let w = img.width;
-            let h = img.height;
-            if (w > maxWidth) {
-              h = Math.round((h * maxWidth) / w);
-              w = maxWidth;
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
+            let w = img.width, h = img.height;
+            if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+            const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
             const ctx = canvas.getContext('2d');
             if (!ctx) { resolve(ev.target.result || ''); return; }
             ctx.drawImage(img, 0, 0, w, h);
@@ -973,16 +924,13 @@
     }
     async function handleCreateImageChange(e) {
       const f = e.target.files?.[0]; if (!f) return;
-      showToast('ছবি কম্প্রেস হচ্ছে...');
       const compressed = await compressImageFile(f, 800, 0.72);
       if (!compressed) { showToast('ছবি লোড করা যায়নি'); return; }
       selectedPostImageDataUrl = compressed;
       const img = document.getElementById('create-image-preview');
-      img.src = selectedPostImageDataUrl;
-      applyPreviewFilter();
+      img.src = selectedPostImageDataUrl; applyPreviewFilter();
       document.getElementById('create-image-preview-wrap').classList.remove('hidden');
       document.getElementById('clear-image-btn').classList.remove('hidden');
-      showToast('ছবি প্রস্তুত');
     }
     function clearSelectedImage() { selectedPostImageDataUrl = ''; const inp = document.getElementById('create-image-input'); if (inp) inp.value = ''; document.getElementById('create-image-preview-wrap')?.classList.add('hidden'); document.getElementById('clear-image-btn')?.classList.add('hidden'); }
     function submitCreateModal() {
@@ -995,18 +943,39 @@
       if (!text && !img && !overlayText) return;
       const overlayPos = document.getElementById('create-overlay-pos')?.value || 'bottom';
       const rotateDeg = Number(document.getElementById('create-rotate-select')?.value || 0);
-      const newPost = { id: 'post_' + Date.now(), author: currentProfile.name, badge: activeCreateType, category, location: loc, overlayText, overlayPos, rotateDeg, pinned: false, text, imageDataUrl: img, filterCss, createdAt: 'Just now', reaction: '', reactionsCount: 0, comments: [] };
+      const aspectRatio = document.getElementById('create-aspect-select')?.value || 'auto';
+      const newPost = { id: 'post_' + Date.now(), author: currentProfile.name, badge: activeCreateType, category, location: loc, overlayText, overlayPos, rotateDeg, aspectRatio, pinned: false, text, imageDataUrl: img, filterCss, createdAt: 'Just now', reaction: '', reactionsCount: 0, comments: [] };
       postsList.unshift(newPost);
-      const saved = saveJSON(STORAGE.posts, postsList);
-      if (!saved) {
-        postsList.shift();
-        return;
-      }
-      if (feedFilterMode !== 'all') setFeedFilter('all');
-      else renderFeed();
-      updateProfileStats();
-      pushNotification('নতুন ' + activeCreateType + ' পাবলিশ হয়েছে');
-      showToast('পোস্ট পাবলিশ ও সেভ হয়েছে');
+      if (!saveJSON(STORAGE.posts, postsList)) { postsList.shift(); return; }
+      if (feedFilterMode !== 'all') setFeedFilter('all'); else renderFeed();
+      updateProfileStats(); pushNotification('নতুন ' + activeCreateType + ' পাবলিশ হয়েছে'); showToast('পোস্ট পাবলিশ হয়েছে');
+    }
+    function scheduleCurrentPost() {
+      const text = (document.getElementById('create-modal-input')?.value || '').trim();
+      const when = (document.getElementById('create-schedule-label')?.value || '').trim() || 'পরে';
+      const category = document.getElementById('create-category-select')?.value || 'General';
+      if (!text && !selectedPostImageDataUrl) { showToast('শিডিউল করার মতো লেখা দিন'); return; }
+      scheduledPosts.unshift({ id: 'sch_' + Date.now(), text, when, category, imageDataUrl: selectedPostImageDataUrl });
+      scheduledPosts = scheduledPosts.slice(0, 10);
+      saveJSON(STORAGE.scheduled, scheduledPosts);
+      closeCreateModal(); renderScheduledPosts(); showToast('পোস্ট শিডিউল হয়েছে');
+    }
+    function publishScheduledPost(id) {
+      const item = scheduledPosts.find((x) => x.id === id); if (!item) return;
+      scheduledPosts = scheduledPosts.filter((x) => x.id !== id);
+      saveJSON(STORAGE.scheduled, scheduledPosts);
+      postsList.unshift({ id: 'post_' + Date.now(), author: currentProfile.name, badge: 'Scheduled', category: item.category || 'General', location: '', pinned: false, text: item.text, imageDataUrl: item.imageDataUrl || '', filterCss: '', createdAt: 'Just now', reaction: '', reactionsCount: 0, comments: [] });
+      saveJSON(STORAGE.posts, postsList);
+      renderScheduledPosts(); renderFeed(); updateProfileStats(); showToast('শিডিউল পোস্ট পাবলিশ হয়েছে');
+    }
+    function renderScheduledPosts() {
+      const card = document.getElementById('scheduled-posts-card');
+      const box = document.getElementById('scheduled-posts-list');
+      const badge = document.getElementById('scheduled-count-badge');
+      if (!card || !box) return;
+      card.classList.toggle('hidden', scheduledPosts.length === 0);
+      if (badge) badge.textContent = String(scheduledPosts.length);
+      box.innerHTML = scheduledPosts.map((s) => `<div class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-2.5 py-1.5"><span class="truncate pr-2">⏰ <b>${escapeHTML(s.when)}:</b> ${escapeHTML(s.text || '(ছবি)')}</span><button type="button" onclick="publishScheduledPost('${s.id}')" class="text-[#1877f2] font-bold cursor-pointer shrink-0">Publish</button></div>`).join('');
     }
     function togglePinPost(id) { const p = postsList.find((x) => x.id === id); if (!p) return; p.pinned = !p.pinned; saveJSON(STORAGE.posts, postsList); renderFeed(); showToast(p.pinned ? 'পোস্ট পিন করা হয়েছে' : 'পিন সরানো হয়েছে'); }
     function openEditPostModal(id) { const p = postsList.find((x) => x.id === id); if (!p) return; editingPostId = id; document.getElementById('edit-post-textarea').value = p.text || ''; document.getElementById('edit-post-modal').classList.remove('hidden'); }
@@ -1052,6 +1021,8 @@
       if (feedFilterMode === 'saved') list = list.filter((p) => savedPostIds.includes(p.id));
       if (['Ride', 'Farming', 'Family', 'General'].includes(feedFilterMode)) list = list.filter((p) => (p.category || 'General') === feedFilterMode);
       if (blockedUsers.length) list = list.filter((p) => !blockedUsers.includes((p.author || '').toLowerCase()));
+      if (hiddenPostIds.length) list = list.filter((p) => !hiddenPostIds.includes(p.id));
+      if (tagLocationQuery) list = list.filter((p) => ((p.text || '') + ' ' + (p.location || '') + ' ' + (p.category || '')).toLowerCase().includes(tagLocationQuery));
       if (searchQuery) list = list.filter((p) => (p.text || '').toLowerCase().includes(searchQuery) || (p.author || '').toLowerCase().includes(searchQuery));
       area.innerHTML = list.map((post) => {
         const comments = post.comments || [];
@@ -1069,11 +1040,12 @@
                 <button type="button" onclick="togglePinPost('${post.id}')" class="px-1.5 py-0.5 rounded text-xs cursor-pointer" title="Pin">📌</button>
                 <button type="button" onclick="toggleSavePost('${post.id}')" class="px-1.5 py-0.5 rounded text-xs cursor-pointer">${savedPostIds.includes(post.id) ? '🔖' : '📑'}</button>
                 <button type="button" onclick="openEditPostModal('${post.id}')" class="px-1.5 py-0.5 rounded text-xs cursor-pointer">✎</button>
+                <button type="button" onclick="hidePost('${post.id}')" class="px-1.5 py-0.5 rounded text-xs text-[#65676b] cursor-pointer" title="Hide">🙈</button>
                 <button type="button" onclick="deletePost('${post.id}')" class="px-1.5 py-0.5 rounded text-xs text-[#65676b] cursor-pointer">✕</button>
               </div>
             </div>
             ${post.text ? `<p class="text-[14px] whitespace-pre-wrap mb-2">${escapeHTML(post.text)}</p>` : ''}
-            ${post.imageDataUrl ? `<div class="relative mb-2 rounded-xl overflow-hidden border border-[#e4e6eb]"><img src="${post.imageDataUrl}" alt="Post" style="filter:${escapeHTML(post.filterCss || 'none')};transform:${post.rotateDeg ? `rotate(${post.rotateDeg}deg)` : 'none'}" class="w-full max-h-80 object-cover" />${post.overlayText ? `<div class="absolute inset-x-0 ${post.overlayPos === 'top' ? 'top-0' : post.overlayPos === 'center' ? 'top-1/2 -translate-y-1/2' : 'bottom-0'} bg-black/55 text-white text-center font-extrabold text-[14px] px-3 py-2">${escapeHTML(post.overlayText)}</div>` : ''}</div>` : ''}
+            ${post.imageDataUrl ? `<div class="relative mb-2 rounded-xl overflow-hidden border border-[#e4e6eb]"><img src="${post.imageDataUrl}" alt="Post" style="filter:${escapeHTML(post.filterCss || 'none')};transform:${post.rotateDeg ? `rotate(${post.rotateDeg}deg)` : 'none'};${post.aspectRatio && post.aspectRatio !== 'auto' ? `aspect-ratio:${post.aspectRatio};` : ''}" class="w-full max-h-80 object-cover" />${post.overlayText ? `<div class="absolute inset-x-0 ${post.overlayPos === 'top' ? 'top-0' : post.overlayPos === 'center' ? 'top-1/2 -translate-y-1/2' : 'bottom-0'} bg-black/55 text-white text-center font-extrabold text-[14px] px-3 py-2">${escapeHTML(post.overlayText)}</div>` : ''}</div>` : ''}
             <div class="flex justify-between text-[12px] text-[#65676b] pb-1.5 border-b border-[#f0f2f5]">
               <span>${post.reaction || '👍'} ${post.reactionsCount || 0}</span><span>${comments.length} Comments</span>
             </div>
@@ -1114,9 +1086,7 @@
           <div class="flex justify-between items-center text-xs font-bold mb-2"><span>🎬 ${escapeHTML(r.author)}</span><div class="flex items-center gap-2"><span>❤️ ${r.likes}</span><button type="button" onclick="deleteReel('${r.id}')" class="px-2 py-0.5 rounded bg-black/35 cursor-pointer">✕</button></div></div>
           ${r.mediaUrl ? `<img src="${r.mediaUrl}" alt="Reel" class="w-full h-52 object-cover rounded-xl mb-2" />` : `<div class="h-36 flex items-center justify-center text-center text-lg font-extrabold px-2">${escapeHTML(r.title)}</div>`}
           <div class="text-sm font-bold mb-2">${escapeHTML(r.title)}</div>
-          <div class="flex gap-2 mb-2">
-            <button type="button" onclick="toggleReelLike('${r.id}')" class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold cursor-pointer">${r.liked ? '❤️ Liked' : '🤍 Like'}</button>
-          </div>
+          <div class="flex gap-2 mb-2"><button type="button" onclick="toggleReelLike('${r.id}')" class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold cursor-pointer">${r.liked ? '❤️ Liked' : '🤍 Like'}</button></div>
           <div class="space-y-1 mb-2">${(r.comments || []).map((c) => `<div class="bg-black/30 rounded-lg px-2.5 py-1 text-xs">${escapeHTML(c)}</div>`).join('')}</div>
           <div class="flex gap-1.5">
             <input id="reel-c-${r.id}" type="text" placeholder="কমেন্ট..." class="flex-1 bg-white/20 placeholder-white/75 rounded-full px-3 py-1 text-xs outline-none" onkeydown="if(event.key==='Enter') addReelComment('${r.id}')" />
@@ -1193,10 +1163,16 @@
     function clearChatHistory() { chatThreads[activeChatThread] = []; saveJSON(STORAGE.chats, chatThreads); renderChat(); }
     function renderChat() {
       const box = document.getElementById('chat-messages-box'); if (!box) return;
-      const msgs = chatThreads[activeChatThread] || [];
-      box.innerHTML = msgs.length ? msgs.map((m) => {
+      const pinBanner = document.getElementById('chat-pinned-banner');
+      const pinnedText = pinnedChatMsgs[activeChatThread] || '';
+      if (pinBanner) { pinBanner.textContent = pinnedText ? '📌 Pinned: ' + pinnedText : ''; pinBanner.classList.toggle('hidden', !pinnedText); }
+      let msgs = chatThreads[activeChatThread] || [];
+      if (chatSearchQuery) msgs = msgs.filter((m) => (m.text || '').toLowerCase().includes(chatSearchQuery));
+      box.innerHTML = msgs.length ? msgs.map((m, i) => {
         const body = m.audioDataUrl ? `<audio controls src="${m.audioDataUrl}" class="max-w-[220px] h-8"></audio>` : `${escapeHTML(m.text)}`;
-        return m.sender === 'outgoing' ? `<div class="bg-[#1877f2] text-white rounded-2xl px-3 py-2 w-fit ml-auto">${body} <span class="text-[10px] opacity-80">✓✓</span></div>` : `<div class="bg-[#f0f2f5] rounded-2xl px-3 py-2 w-fit">${body}</div>`;
+        const react = m.reaction ? ` <span class="text-[11px]">${escapeHTML(m.reaction)}</span>` : '';
+        const actions = `<div class="flex gap-1 mt-0.5 text-[10px] opacity-80"><button type="button" onclick="reactChatMsg(${i},'❤️')" class="cursor-pointer">❤️</button><button type="button" onclick="pinChatMsg(${i})" class="cursor-pointer">📌</button></div>`;
+        return m.sender === 'outgoing' ? `<div class="bg-[#1877f2] text-white rounded-2xl px-3 py-2 w-fit ml-auto">${body}${react} <span class="text-[10px] opacity-80">✓✓</span>${actions}</div>` : `<div class="bg-[#f0f2f5] rounded-2xl px-3 py-2 w-fit">${body}${react}${actions}</div>`;
       }).join('') : '<div class="text-center text-[#65676b] py-4">কথোপকথন শুরু করুন</div>';
     }
     function sendChatReply() {
@@ -1205,33 +1181,45 @@
       chatThreads[activeChatThread].push({ sender: 'outgoing', text: txt });
       saveJSON(STORAGE.chats, chatThreads); inp.value = ''; renderChat();
     }
+    function sendQuickReply(txt) {
+      chatThreads[activeChatThread] = chatThreads[activeChatThread] || [];
+      chatThreads[activeChatThread].push({ sender: 'outgoing', text: txt });
+      saveJSON(STORAGE.chats, chatThreads); renderChat();
+    }
 
-    function openSavedModal() { const box = document.getElementById('saved-posts-list'); const saved = postsList.filter((p) => savedPostIds.includes(p.id)); box.innerHTML = saved.length ? saved.map((p) => `<div class="bg-[#f0f2f5] rounded-xl p-2.5">${escapeHTML(p.text || '(ছবি)')}</div>`).join('') : '<div class="text-center text-[#65676b] py-4">কোনো সেভ করা পোস্ট নেই</div>'; document.getElementById('saved-posts-modal')?.classList.remove('hidden'); }
+    function openSavedModal() {
+      const box = document.getElementById('saved-posts-list');
+      const saved = postsList.filter((p) => savedPostIds.includes(p.id));
+      box.innerHTML = saved.length ? saved.map((p) => `
+        <div class="bg-[#f0f2f5] rounded-xl p-2.5 space-y-1.5">
+          <div class="font-semibold">${escapeHTML(p.text || '(ছবি)')}</div>
+          <div class="flex gap-1.5">
+            <input type="text" value="${escapeHTML(savedNotes[p.id] || '')}" placeholder="নোট..." onchange="saveBookmarkNote('${p.id}', this.value)" class="flex-1 bg-white border border-[#ccd0d5] rounded-lg px-2 py-1 text-[11.5px]" />
+          </div>
+        </div>
+      `).join('') : '<div class="text-center text-[#65676b] py-4">কোনো সেভ করা পোস্ট নেই</div>';
+      document.getElementById('saved-posts-modal')?.classList.remove('hidden');
+    }
+    function saveBookmarkNote(id, val) { savedNotes[id] = val.trim(); saveJSON(STORAGE.savedNotes, savedNotes); showToast('নোট সেভ হয়েছে'); }
     function closeSavedModal() { document.getElementById('saved-posts-modal')?.classList.add('hidden'); }
     function openProfileFromMenu() { closeFbMenuDrawer(); switchNavTab('profile'); }
     function switchMenuDrawerTab(tab) {
       const isProfile = tab !== 'settings';
       document.getElementById('menu-panel-profile')?.classList.toggle('hidden', !isProfile);
       document.getElementById('menu-panel-settings')?.classList.toggle('hidden', isProfile);
-      const bp = document.getElementById('menu-switch-profile');
-      const bs = document.getElementById('menu-switch-settings');
+      const bp = document.getElementById('menu-switch-profile'), bs = document.getElementById('menu-switch-settings');
       if (bp) bp.className = isProfile ? 'py-2 rounded-xl text-[13.5px] font-extrabold bg-[#1877f2] text-white cursor-pointer transition-colors' : 'py-2 rounded-xl text-[13.5px] font-extrabold bg-[#f0f2f5] text-[#050505] cursor-pointer transition-colors';
       if (bs) bs.className = !isProfile ? 'py-2 rounded-xl text-[13.5px] font-extrabold bg-[#1877f2] text-white cursor-pointer transition-colors' : 'py-2 rounded-xl text-[13.5px] font-extrabold bg-[#f0f2f5] text-[#050505] cursor-pointer transition-colors';
     }
     function saveBioFromDrawer() {
-      const inp = document.getElementById('drawer-bio-input');
-      const v = (inp?.value || '').trim(); if (!v) return;
-      profileBio = v; localStorage.setItem(STORAGE.bio, profileBio);
-      inp.value = ''; updateProfileStats(); renderMenuDrawerData(); showToast('বায়ো সেভ হয়েছে');
+      const inp = document.getElementById('drawer-bio-input'); const v = (inp?.value || '').trim(); if (!v) return;
+      profileBio = v; localStorage.setItem(STORAGE.bio, profileBio); inp.value = ''; updateProfileStats(); renderMenuDrawerData(); showToast('বায়ো সেভ হয়েছে');
     }
     function renderMenuDrawerData() {
       const cover = localStorage.getItem(STORAGE.cover) || '';
-      const dCover = document.getElementById('drawer-cover-img');
-      if (dCover) { dCover.src = cover; dCover.classList.toggle('hidden', !cover); }
-      const dName = document.getElementById('drawer-profile-name');
-      if (dName) dName.textContent = currentProfile.name + ' ✓';
-      const dBio = document.getElementById('drawer-bio-display');
-      if (dBio) dBio.textContent = profileBio;
+      const dCover = document.getElementById('drawer-cover-img'); if (dCover) { dCover.src = cover; dCover.classList.toggle('hidden', !cover); }
+      const dName = document.getElementById('drawer-profile-name'); if (dName) dName.textContent = currentProfile.name + ' ✓';
+      const dBio = document.getElementById('drawer-bio-display'); if (dBio) dBio.textContent = profileBio;
       const sp = document.getElementById('drawer-stat-posts'); if (sp) sp.textContent = String(postsList.length);
       const sr = document.getElementById('drawer-stat-reels'); if (sr) sr.textContent = String(reelsList.length);
       const ss = document.getElementById('drawer-stat-saved'); if (ss) ss.textContent = String(savedPostIds.length);
@@ -1240,33 +1228,21 @@
       const cf = document.getElementById('drawer-opt-compact-feed'); if (cf) cf.checked = !!appSettings.compactFeed;
       const mn = document.getElementById('drawer-opt-mute-notifs'); if (mn) mn.checked = !!appSettings.muteNotifs;
       const s = loadJSON(STORAGE.session, null);
-      const au = document.getElementById('drawer-settings-auth-user');
-      if (au) au.textContent = s?.fullName ? `${s.fullName} (${s.contact})` : currentProfile.name;
+      const au = document.getElementById('drawer-settings-auth-user'); if (au) au.textContent = s?.fullName ? `${s.fullName} (${s.contact})` : currentProfile.name;
       const pList = document.getElementById('drawer-all-posts-list');
-      if (pList) {
-        pList.innerHTML = postsList.length ? postsList.map((p) => `
-          <div class="bg-[#f0f2f5] rounded-xl p-2.5">
-            <div class="flex items-center justify-between text-[11px] text-[#65676b] mb-1">
-              <span class="font-bold text-[#050505]">${escapeHTML(p.author)} ${p.pinned ? '📌' : ''}</span>
-              <span>${escapeHTML(p.createdAt)}</span>
-            </div>
-            ${p.text ? `<div class="text-[12.5px] whitespace-pre-wrap">${escapeHTML(p.text)}</div>` : ''}
-            ${p.imageDataUrl ? `<img src="${p.imageDataUrl}" alt="Post" class="w-full max-h-36 object-cover rounded-lg mt-1.5" />` : ''}
-          </div>
-        `).join('') : '<div class="text-center text-[#65676b] py-3">কোনো পোস্ট নেই</div>';
-      }
+      if (pList) pList.innerHTML = postsList.length ? postsList.map((p) => `<div class="bg-[#f0f2f5] rounded-xl p-2.5"><div class="flex items-center justify-between text-[11px] text-[#65676b] mb-1"><span class="font-bold text-[#050505]">${escapeHTML(p.author)} ${p.pinned ? '📌' : ''}</span><span>${escapeHTML(p.createdAt)}</span></div>${p.text ? `<div class="text-[12.5px] whitespace-pre-wrap">${escapeHTML(p.text)}</div>` : ''}</div>`).join('') : '<div class="text-center text-[#65676b] py-3">কোনো পোস্ট নেই</div>';
     }
-    function openFbMenuDrawer(initialTab = 'profile') {
-      renderMediaAssets();
-      renderMenuDrawerData();
-      switchMenuDrawerTab(initialTab);
-      document.getElementById('fb-menu-drawer')?.classList.remove('hidden');
-    }
+    function openFbMenuDrawer(initialTab = 'profile') { renderMediaAssets(); renderMenuDrawerData(); switchMenuDrawerTab(initialTab); document.getElementById('fb-menu-drawer')?.classList.remove('hidden'); }
     function closeFbMenuDrawer() { document.getElementById('fb-menu-drawer')?.classList.add('hidden'); }
-    function openSettingsModal() { document.getElementById('opt-dark-mode').checked = !!appSettings.darkMode; document.getElementById('opt-compact-feed').checked = !!appSettings.compactFeed; document.getElementById('opt-mute-notifs').checked = !!appSettings.muteNotifs; document.getElementById('settings-modal')?.classList.remove('hidden'); }
+    function openSettingsModal() { updateStorageMeter(); document.getElementById('opt-dark-mode').checked = !!appSettings.darkMode; document.getElementById('opt-compact-feed').checked = !!appSettings.compactFeed; document.getElementById('opt-mute-notifs').checked = !!appSettings.muteNotifs; document.getElementById('settings-modal')?.classList.remove('hidden'); }
     function closeSettingsModal() { document.getElementById('settings-modal')?.classList.add('hidden'); }
     function toggleSetting(k, v) { appSettings[k] = !!v; saveJSON(STORAGE.settings, appSettings); applySettings(); renderFeed(); }
     function applySettings() { document.getElementById('mobile-app-shell')?.classList.toggle('dark-shell', !!appSettings.darkMode); }
+    function copyFeedSummary() {
+      const txt = `DuluConnect Summary: ${postsList.length} Posts, ${reelsList.length} Reels, ${scheduledPosts.length} Scheduled, ${eventsList.length} Events.`;
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      showToast('ফিড সামারি কপি হয়েছে');
+    }
 
     function syncPrivacyUI() {
       const p = currentProfile.privacy;
@@ -1332,7 +1308,7 @@
     function handleCoverUpload(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => { localStorage.setItem(STORAGE.cover, ev.target.result || ''); renderMediaAssets(); }; r.readAsDataURL(f); }
     function removeCoverPhoto() { localStorage.removeItem(STORAGE.cover); renderMediaAssets(); }
     function handleAvatarUpload(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => { localStorage.setItem(STORAGE.avatar, ev.target.result || ''); renderMediaAssets(); }; r.readAsDataURL(f); }
-    function exportDuluBackup() { const blob = new Blob([JSON.stringify({ privacy: currentProfile.privacy, bio: profileBio, posts: postsList, reels: reelsList, savedPostIds, pendingAddQueue, pollData, chatThreads }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'duluconnect-v2-backup.json'; a.click(); }
+    function exportDuluBackup() { const blob = new Blob([JSON.stringify({ privacy: currentProfile.privacy, bio: profileBio, posts: postsList, reels: reelsList, savedPostIds, savedNotes, scheduledPosts, pendingAddQueue, pollData, chatThreads }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'duluconnect-v3-backup.json'; a.click(); }
     function importDuluBackup(e) {
       const f = e.target.files?.[0]; if (!f) return; const r = new FileReader();
       r.onload = (ev) => {
@@ -1341,12 +1317,14 @@
           if (Array.isArray(d.posts)) { postsList = d.posts; saveJSON(STORAGE.posts, postsList); }
           if (Array.isArray(d.reels)) { reelsList = d.reels; saveJSON(STORAGE.reels, reelsList); }
           if (Array.isArray(d.savedPostIds)) { savedPostIds = d.savedPostIds; saveJSON(STORAGE.saved, savedPostIds); }
+          if (d.savedNotes) { savedNotes = d.savedNotes; saveJSON(STORAGE.savedNotes, savedNotes); }
+          if (Array.isArray(d.scheduledPosts)) { scheduledPosts = d.scheduledPosts; saveJSON(STORAGE.scheduled, scheduledPosts); }
           if (Array.isArray(d.pendingAddQueue)) { pendingAddQueue = d.pendingAddQueue; saveJSON(STORAGE.pending, pendingAddQueue); }
           if (d.pollData) { pollData = d.pollData; saveJSON(STORAGE.poll, pollData); }
           if (d.chatThreads) { chatThreads = d.chatThreads; saveJSON(STORAGE.chats, chatThreads); }
           if (d.privacy) { currentProfile.privacy = { ...defaultPrivacy, ...d.privacy }; saveJSON(STORAGE.privacy, currentProfile.privacy); syncPrivacyUI(); }
           if (d.bio) { profileBio = d.bio; localStorage.setItem(STORAGE.bio, profileBio); }
-          renderPendingQueue(); renderFeed(); renderReels(); renderPoll(); updateProfileStats(); showToast('ব্যাকআপ ইমপোর্ট সফল হয়েছে');
+          renderPendingQueue(); renderScheduledPosts(); renderFeed(); renderReels(); renderPoll(); updateProfileStats(); showToast('ব্যাকআপ ইমপোর্ট সফল হয়েছে');
         } catch (_) { showToast('সঠিক JSON ফাইল নয়'); }
       };
       r.readAsText(f);
@@ -1364,30 +1342,13 @@
     function handleFbLogout() { localStorage.removeItem(STORAGE.session); updateAuthUI(); closeSettingsModal(); openAuthModal('login'); }
     function updateAuthUI() { const s = loadJSON(STORAGE.session, null); if (s?.fullName) currentProfile.name = s.fullName; document.getElementById('auth-header-btn').textContent = s?.fullName ? s.fullName.split(' ')[0] : 'লগ ইন'; document.getElementById('settings-auth-user').textContent = s?.fullName ? `${s.fullName} (${s.contact})` : 'লগ ইন করা নেই'; }
 
-
-    function renderBlockedUsers() {
-      const box = document.getElementById('blocked-users-list'); if (!box) return;
-      box.innerHTML = blockedUsers.map((u) => `<span class="px-2 py-0.5 rounded-full bg-[#fce8e6] text-[#d93025] text-[11px] font-bold flex items-center gap-1">${escapeHTML(u)} <button type="button" onclick="removeBlockedUser('${escapeHTML(u)}')" class="cursor-pointer">✕</button></span>`).join('');
-    }
-    function addBlockedUser() {
-      const inp = document.getElementById('block-user-input');
-      const name = (inp?.value || '').trim().toLowerCase(); if (!name) return;
-      if (!blockedUsers.includes(name)) { blockedUsers.push(name); saveJSON(STORAGE.blocked, blockedUsers); }
-      inp.value = ''; renderBlockedUsers(); renderFeed(); showToast(name + ' ব্লক/মিউট করা হয়েছে');
-    }
+    function renderBlockedUsers() { const box = document.getElementById('blocked-users-list'); if (!box) return; box.innerHTML = blockedUsers.map((u) => `<span class="px-2 py-0.5 rounded-full bg-[#fce8e6] text-[#d93025] text-[11px] font-bold flex items-center gap-1">${escapeHTML(u)} <button type="button" onclick="removeBlockedUser('${escapeHTML(u)}')" class="cursor-pointer">✕</button></span>`).join(''); }
+    function addBlockedUser() { const inp = document.getElementById('block-user-input'); const name = (inp?.value || '').trim().toLowerCase(); if (!name) return; if (!blockedUsers.includes(name)) { blockedUsers.push(name); saveJSON(STORAGE.blocked, blockedUsers); } inp.value = ''; renderBlockedUsers(); renderFeed(); showToast(name + ' ব্লক/মিউট করা হয়েছে'); }
     function removeBlockedUser(name) { blockedUsers = blockedUsers.filter((x) => x !== name); saveJSON(STORAGE.blocked, blockedUsers); renderBlockedUsers(); renderFeed(); }
     function deleteReel(id) { reelsList = reelsList.filter((r) => r.id !== id); saveJSON(STORAGE.reels, reelsList); renderReels(); updateProfileStats(); showToast('Reel ডিলিট হয়েছে'); }
     function toggleReelAutoScroll() {
-      reelAutoScroll = !reelAutoScroll;
-      clearInterval(reelAutoTimer);
-      if (reelAutoScroll) {
-        reelAutoTimer = setInterval(() => {
-          const box = document.getElementById('reels-list');
-          if (box && box.scrollHeight > box.clientHeight) {
-            box.scrollTop = (box.scrollTop + 160) % box.scrollHeight;
-          }
-        }, 2200);
-      }
+      reelAutoScroll = !reelAutoScroll; clearInterval(reelAutoTimer);
+      if (reelAutoScroll) { reelAutoTimer = setInterval(() => { const box = document.getElementById('reels-list'); if (box && box.scrollHeight > box.clientHeight) box.scrollTop = (box.scrollTop + 160) % box.scrollHeight; }, 2200); }
       renderReels();
     }
     async function toggleVoiceRecording() {
@@ -1396,22 +1357,14 @@
         if (!navigator.mediaDevices || !window.MediaRecorder) { showToast('এই ব্রাউজারে ভয়েস রেকর্ড সাপোর্ট নেই'); return; }
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          voiceChunks = [];
-          mediaRecorder = new MediaRecorder(stream);
+          voiceChunks = []; mediaRecorder = new MediaRecorder(stream);
           mediaRecorder.ondataavailable = (ev) => { if (ev.data.size) voiceChunks.push(ev.data); };
           mediaRecorder.onstop = () => {
-            const blob = new Blob(voiceChunks, { type: 'audio/webm' });
-            const reader = new FileReader();
-            reader.onload = () => {
-              chatThreads[activeChatThread] = chatThreads[activeChatThread] || [];
-              chatThreads[activeChatThread].push({ sender: 'outgoing', text: 'Voice note', audioDataUrl: reader.result });
-              saveJSON(STORAGE.chats, chatThreads); renderChat(); showToast('ভয়েস-নোট পাঠানো হয়েছে');
-            };
-            reader.readAsDataURL(blob);
-            stream.getTracks().forEach((t) => t.stop());
+            const blob = new Blob(voiceChunks, { type: 'audio/webm' }); const reader = new FileReader();
+            reader.onload = () => { chatThreads[activeChatThread] = chatThreads[activeChatThread] || []; chatThreads[activeChatThread].push({ sender: 'outgoing', text: 'Voice note', audioDataUrl: reader.result }); saveJSON(STORAGE.chats, chatThreads); renderChat(); showToast('ভয়েস-নোট পাঠানো হয়েছে'); };
+            reader.readAsDataURL(blob); stream.getTracks().forEach((t) => t.stop());
           };
-          mediaRecorder.start();
-          isRecordingVoice = true;
+          mediaRecorder.start(); isRecordingVoice = true;
           if (btn) { btn.textContent = '⏹'; btn.className = 'px-2.5 py-2 rounded-full bg-[#fce8e6] text-[#d93025] text-[12px] font-bold cursor-pointer shrink-0'; }
           showToast('রেকর্ডিং চলছে...');
         } catch (_) { showToast('মাইক্রোফোন অনুমতি পাওয়া যায়নি'); }
@@ -1430,25 +1383,46 @@
     window.addEventListener('online', updateNetBadge);
     window.addEventListener('offline', updateNetBadge);
     async function restoreFromIDB() {
-      const p = await DuluIDB.get(STORAGE.posts);
-      const r = await DuluIDB.get(STORAGE.reels);
+      const p = await DuluIDB.get(STORAGE.posts); const r = await DuluIDB.get(STORAGE.reels);
       if (Array.isArray(p) && p.length) { postsList = p; localStorage.setItem(STORAGE.posts, JSON.stringify(p)); }
       if (Array.isArray(r) && r.length) { reelsList = r; localStorage.setItem(STORAGE.reels, JSON.stringify(r)); }
       renderFeed(); renderReels(); updateProfileStats(); showToast('IndexedDB থেকে রিস্টোর সম্পন্ন');
     }
 
+    function saveCurrentPostAsDraft() {
+      const text = (document.getElementById('create-modal-input')?.value || '').trim();
+      const loc = (document.getElementById('create-location-input')?.value || '').trim();
+      if (!text && !selectedPostImageDataUrl) { showToast('ড্রাফটে রাখার মতো লেখা দিন'); return; }
+      draftsList.unshift({ id: 'dr_' + Date.now(), text, loc, img: selectedPostImageDataUrl });
+      draftsList = draftsList.slice(0, 8); saveJSON(STORAGE.drafts, draftsList); renderDraftsBar(); showToast('ড্রাফটে সেভ হয়েছে');
+    }
+    function renderDraftsBar() { const box = document.getElementById('drafts-bar'); if (!box) return; box.innerHTML = draftsList.map((d) => `<div class="flex items-center justify-between bg-[#fff8e6] rounded-xl px-2.5 py-1.5 text-[11.5px]"><span class="truncate pr-2">📝 ${escapeHTML(d.text || '(ছবি)')}</span><button type="button" onclick="loadDraft('${d.id}')" class="text-[#1877f2] font-bold cursor-pointer shrink-0">লোড</button></div>`).join(''); }
+    function loadDraft(id) { const d = draftsList.find((x) => x.id === id); if (!d) return; document.getElementById('create-modal-input').value = d.text || ''; document.getElementById('create-location-input').value = d.loc || ''; if (d.img) { selectedPostImageDataUrl = d.img; document.getElementById('create-image-preview').src = d.img; document.getElementById('create-image-preview-wrap').classList.remove('hidden'); } showToast('ড্রাফট লোড হয়েছে'); }
+    function hidePost(id) { if (!hiddenPostIds.includes(id)) { hiddenPostIds.push(id); saveJSON(STORAGE.hiddenPosts, hiddenPostIds); } renderFeed(); showToast('পোস্ট হাইড করা হয়েছে'); }
+    function unhideHiddenPosts() { hiddenPostIds = []; saveJSON(STORAGE.hiddenPosts, hiddenPostIds); renderFeed(); showToast('হাইড করা পোস্ট ফিরিয়ে আনা হয়েছে'); }
+    function reactChatMsg(idx, em) { const msgs = chatThreads[activeChatThread] || []; if (!msgs[idx]) return; msgs[idx].reaction = msgs[idx].reaction === em ? '' : em; saveJSON(STORAGE.chats, chatThreads); renderChat(); }
+    function pinChatMsg(idx) { const msgs = chatThreads[activeChatThread] || []; if (!msgs[idx]) return; pinnedChatMsgs[activeChatThread] = msgs[idx].text || 'Voice note'; saveJSON(STORAGE.pinnedMsgs, pinnedChatMsgs); renderChat(); showToast('মেসেজ পিন হয়েছে'); }
+    function renderEvents() {
+      const box = document.getElementById('events-list'); if (!box) return;
+      box.innerHTML = eventsList.map((ev) => {
+        const going = eventGoingIds.includes(ev.id);
+        return `<div class="shrink-0 bg-[#f0f2f5] rounded-xl px-3 py-1.5 border border-[#e4e6eb]"><div class="font-bold text-[12px]">${escapeHTML(ev.title)}</div><div class="text-[10.5px] text-[#65676b] mb-1">${escapeHTML(ev.date)} • ${escapeHTML(ev.tag)}</div><button type="button" onclick="toggleEventGoing('${ev.id}')" class="px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer ${going ? 'bg-[#1877f2] text-white' : 'bg-white text-[#050505]'}">${going ? '✓ Going' : 'RSVP'}</button></div>`;
+      }).join('');
+    }
+    function toggleEventGoing(id) {
+      if (eventGoingIds.includes(id)) eventGoingIds = eventGoingIds.filter((x) => x !== id);
+      else eventGoingIds.push(id);
+      saveJSON(STORAGE.eventGoing, eventGoingIds); renderEvents();
+    }
+    function addQuickEvent() { const title = prompt('ইভেন্টের নাম লিখুন:'); if (!title || !title.trim()) return; eventsList.unshift({ id: 'ev_' + Date.now(), title: title.trim(), date: 'শীঘ্রই', tag: 'Event' }); eventsList = eventsList.slice(0, 8); saveJSON(STORAGE.events, eventsList); renderEvents(); showToast('ইভেন্ট যুক্ত হয়েছে'); }
+    function updateStorageMeter() { const box = document.getElementById('storage-meter-box'); if (!box) return; let bytes = 0; Object.values(STORAGE).forEach((k) => { const v = localStorage.getItem(k); if (v) bytes += v.length * 2; }); box.textContent = `💾 localStorage ব্যবহার: ~${(bytes / 1024).toFixed(1)} KB • IndexedDB সক্রিয়`; }
+
     (async function init() {
-      if (!localStorage.getItem(STORAGE.posts)) {
-        const idbPosts = await DuluIDB.get(STORAGE.posts);
-        if (Array.isArray(idbPosts) && idbPosts.length) { postsList = idbPosts; }
-      }
-      if (!localStorage.getItem(STORAGE.reels)) {
-        const idbReels = await DuluIDB.get(STORAGE.reels);
-        if (Array.isArray(idbReels) && idbReels.length) { reelsList = idbReels; }
-      }
-      updateAuthUI(); applySettings(); syncPrivacyUI(); renderPendingQueue();
+      if (!localStorage.getItem(STORAGE.posts)) { const p = await DuluIDB.get(STORAGE.posts); if (Array.isArray(p) && p.length) postsList = p; }
+      if (!localStorage.getItem(STORAGE.reels)) { const r = await DuluIDB.get(STORAGE.reels); if (Array.isArray(r) && r.length) reelsList = r; }
+      updateAuthUI(); applySettings(); syncPrivacyUI(); renderPendingQueue(); renderScheduledPosts();
       renderCustomStories(); renderPoll(); renderReels(); renderMediaAssets();
-      updateNetBadge(); renderBlockedUsers(); renderFeed(); renderNotifications(); updateProfileStats();
+      updateNetBadge(); renderBlockedUsers(); renderDraftsBar(); renderEvents(); updateStorageMeter(); renderFeed(); renderNotifications(); updateProfileStats();
     })();
   </script>
 </body>
