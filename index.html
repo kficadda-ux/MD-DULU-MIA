@@ -565,30 +565,124 @@
 
     <!-- Menu Drawer -->
     <div id="fb-menu-drawer" class="hidden fixed inset-0 z-50 bg-black/45 flex justify-end" onclick="closeFbMenuDrawer()">
-      <div class="w-full max-w-[360px] h-full bg-[#f0f2f5] shadow-2xl flex flex-col overflow-y-auto p-3.5 space-y-3" onclick="event.stopPropagation()">
-        <div class="flex items-center justify-between bg-white rounded-2xl p-3">
-          <span class="text-[20px] font-extrabold">Menu</span>
-          <button type="button" onclick="closeFbMenuDrawer()" class="w-8 h-8 rounded-full bg-[#e4e6eb] font-bold cursor-pointer">✕</button>
-        </div>
-        <button type="button" onclick="openProfileFromMenu();" class="w-full bg-white rounded-2xl p-3 flex items-center gap-3 text-left cursor-pointer">
-          <span class="w-10 h-10 rounded-full bg-[#1877f2] text-white font-extrabold flex items-center justify-center overflow-hidden">
-            <img id="drawer-avatar-img" src="" alt="Avatar" class="hidden w-full h-full object-cover" />
-            <span id="drawer-avatar-fallback">DC</span>
-          </span>
-          <div>
-            <div id="drawer-profile-name" class="font-extrabold text-[14.5px]">Dulu Vai</div>
-            <div class="text-[11.5px] text-[#65676b]">প্রোফাইল দেখুন</div>
+      <div class="w-full max-w-[380px] h-full bg-[#f0f2f5] shadow-2xl flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+        <!-- Drawer Header -->
+        <div class="flex items-center justify-between bg-white px-4 py-3 border-b border-[#e4e6eb] shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="text-[20px] font-extrabold">☰ Menu</span>
           </div>
-        </button>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="closeFbMenuDrawer(); switchNavTab('reels');" class="bg-white rounded-xl p-3 text-left font-bold text-[13px] cursor-pointer">🎬 Reels</button>
-          <button type="button" onclick="closeFbMenuDrawer(); switchNavTab('friends');" class="bg-white rounded-xl p-3 text-left font-bold text-[13px] cursor-pointer">👥 Friends</button>
-          <button type="button" onclick="closeFbMenuDrawer(); openSavedModal();" class="bg-white rounded-xl p-3 text-left font-bold text-[13px] cursor-pointer">🔖 Saved</button>
-          <button type="button" onclick="closeFbMenuDrawer(); openChatDrawer();" class="bg-white rounded-xl p-3 text-left font-bold text-[13px] cursor-pointer">💬 Messenger</button>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="closeFbMenuDrawer(); switchNavTab('home');" class="px-2.5 py-1 rounded-full bg-[#e7f3ff] text-[#1877f2] text-[12px] font-bold cursor-pointer">🏠 Home</button>
+            <button type="button" onclick="closeFbMenuDrawer()" class="w-8 h-8 rounded-full bg-[#e4e6eb] font-bold cursor-pointer">✕</button>
+          </div>
         </div>
-        <button type="button" onclick="closeFbMenuDrawer(); const p=document.getElementById('duluconnect-privacy-panel'); if(p){p.classList.remove('hidden'); p.scrollIntoView({behavior:'smooth'});}" class="w-full bg-white rounded-xl p-3 text-left font-bold text-[13.5px] cursor-pointer">🔒 Profile Lock &amp; Privacy</button>
-        <button type="button" onclick="closeFbMenuDrawer(); openSettingsModal();" class="w-full bg-white rounded-xl p-3 text-left font-bold text-[13.5px] cursor-pointer">⚙️ Settings &amp; Backup</button>
-        <button type="button" onclick="closeFbMenuDrawer(); handleFbLogout();" class="w-full h-11 rounded-xl bg-[#e4e6eb] font-extrabold cursor-pointer">Log out</button>
+
+        <!-- 2 Switch Tabs inside Menu -->
+        <div class="bg-white px-3 py-2 border-b border-[#e4e6eb] grid grid-cols-2 gap-2 shrink-0">
+          <button id="menu-switch-profile" type="button" onclick="switchMenuDrawerTab('profile')" class="py-2 rounded-xl text-[13.5px] font-extrabold bg-[#1877f2] text-white cursor-pointer transition-colors">👤 প্রোফাইল ও ড্যাশবোর্ড</button>
+          <button id="menu-switch-settings" type="button" onclick="switchMenuDrawerTab('settings')" class="py-2 rounded-xl text-[13.5px] font-extrabold bg-[#f0f2f5] text-[#050505] cursor-pointer transition-colors">⚙️ সেটিংস</button>
+        </div>
+
+        <!-- Drawer Scrollable Body -->
+        <div class="flex-1 overflow-y-auto p-3.5 space-y-3">
+          <!-- Switch 1: Profile + Dashboard + Bio + All Posts -->
+          <div id="menu-panel-profile" class="space-y-3">
+            <!-- Profile Card -->
+            <div class="bg-white rounded-2xl overflow-hidden border border-[#e4e6eb]">
+              <div class="relative w-full h-24 bg-gradient-to-r from-[#1877f2] to-[#0b57d0]">
+                <img id="drawer-cover-img" src="" alt="Cover" class="hidden w-full h-full object-cover" />
+              </div>
+              <div class="px-3.5 pb-3">
+                <div class="flex items-end justify-between -mt-8 mb-2">
+                  <div class="w-16 h-16 rounded-full border-4 border-white bg-[#1877f2] text-white font-black text-lg flex items-center justify-center overflow-hidden shadow">
+                    <img id="drawer-avatar-img" src="" alt="Avatar" class="hidden w-full h-full object-cover" />
+                    <span id="drawer-avatar-fallback">DC</span>
+                  </div>
+                  <button type="button" onclick="openProfileFromMenu()" class="px-3 py-1.5 rounded-lg bg-[#e7f3ff] text-[#1877f2] text-[12px] font-bold cursor-pointer">ফুল প্রোফাইল দেখুন</button>
+                </div>
+                <div id="drawer-profile-name" class="font-extrabold text-[17px]">Dulu Vai ✓</div>
+                <p id="drawer-bio-display" class="text-[12.5px] text-[#65676b] mt-0.5"></p>
+              </div>
+            </div>
+
+            <!-- Dashboard Stats -->
+            <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb]">
+              <div class="text-[13.5px] font-extrabold mb-2">📊 ড্যাশবোর্ড</div>
+              <div class="grid grid-cols-4 gap-1.5 text-center text-[11px]">
+                <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="drawer-stat-posts" class="font-extrabold text-[14px]">0</div><div class="text-[#65676b]">Posts</div></div>
+                <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="drawer-stat-reels" class="font-extrabold text-[14px]">0</div><div class="text-[#65676b]">Reels</div></div>
+                <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="drawer-stat-saved" class="font-extrabold text-[14px]">0</div><div class="text-[#65676b]">Saved</div></div>
+                <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="drawer-stat-friends" class="font-extrabold text-[14px]">0</div><div class="text-[#65676b]">Friends</div></div>
+              </div>
+            </div>
+
+            <!-- Quick Bio Edit -->
+            <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb]">
+              <div class="text-[13.5px] font-extrabold mb-1.5">📝 বায়ো আপডেট</div>
+              <div class="flex gap-2">
+                <input id="drawer-bio-input" type="text" placeholder="নতুন বায়ো লিখুন..." class="flex-1 bg-[#f0f2f5] rounded-xl px-3 py-1.5 text-[12.5px] outline-none" />
+                <button type="button" onclick="saveBioFromDrawer()" class="px-3 py-1.5 rounded-xl bg-[#1877f2] text-white text-[12px] font-bold cursor-pointer">Save</button>
+              </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="closeFbMenuDrawer(); switchNavTab('reels');" class="bg-white rounded-xl p-2.5 text-left font-bold text-[12.5px] cursor-pointer border border-[#e4e6eb]">🎬 Reels</button>
+              <button type="button" onclick="closeFbMenuDrawer(); switchNavTab('friends');" class="bg-white rounded-xl p-2.5 text-left font-bold text-[12.5px] cursor-pointer border border-[#e4e6eb]">👥 Friends</button>
+              <button type="button" onclick="closeFbMenuDrawer(); openSavedModal();" class="bg-white rounded-xl p-2.5 text-left font-bold text-[12.5px] cursor-pointer border border-[#e4e6eb]">🔖 Saved</button>
+              <button type="button" onclick="closeFbMenuDrawer(); openChatDrawer();" class="bg-white rounded-xl p-2.5 text-left font-bold text-[12.5px] cursor-pointer border border-[#e4e6eb]">💬 Messenger</button>
+            </div>
+
+            <!-- All Posts Under Profile -->
+            <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb]">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[13.5px] font-extrabold">📰 সব পোস্ট (হোম পেজেও থাকবে)</span>
+                <button type="button" onclick="closeFbMenuDrawer(); selectCreateOption('Post');" class="text-[11.5px] font-bold text-[#1877f2] cursor-pointer">+ নতুন</button>
+              </div>
+              <div id="drawer-all-posts-list" class="space-y-2 text-[12.5px]"></div>
+            </div>
+          </div>
+
+          <!-- Switch 2: All Settings Features -->
+          <div id="menu-panel-settings" class="hidden space-y-2.5">
+            <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb] space-y-2 text-[13px]">
+              <div class="text-[14px] font-extrabold pb-1 border-b border-[#f0f2f5]">🎨 ডিসপ্লে ও নোটিফিকেশন</div>
+              <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
+                <span>🌙 ডার্ক মোড</span>
+                <input type="checkbox" id="drawer-opt-dark-mode" onchange="toggleSetting('darkMode', this.checked)" class="w-4 h-4 accent-[#1877f2]" />
+              </label>
+              <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
+                <span>📦 কমপ্যাক্ট ফিড</span>
+                <input type="checkbox" id="drawer-opt-compact-feed" onchange="toggleSetting('compactFeed', this.checked)" class="w-4 h-4 accent-[#1877f2]" />
+              </label>
+              <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
+                <span>🔔 নোটিফিকেশন মিউট</span>
+                <input type="checkbox" id="drawer-opt-mute-notifs" onchange="toggleSetting('muteNotifs', this.checked)" class="w-4 h-4 accent-[#1877f2]" />
+              </label>
+            </div>
+
+            <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb] space-y-2 text-[13px]">
+              <div class="text-[14px] font-extrabold pb-1 border-b border-[#f0f2f5]">🔒 প্রাইভেসি ও নিরাপত্তা</div>
+              <button type="button" onclick="closeFbMenuDrawer(); const p=document.getElementById('duluconnect-privacy-panel'); if(p){p.classList.remove('hidden'); p.scrollIntoView({behavior:'smooth'});}" class="w-full py-2 px-3 rounded-xl bg-[#f0f2f5] text-left font-bold cursor-pointer">🔒 Profile Lock &amp; Privacy সেটিংস</button>
+              <button type="button" onclick="closeFbMenuDrawer(); openAddApprovalModal();" class="w-full py-2 px-3 rounded-xl bg-[#f0f2f5] text-left font-bold cursor-pointer">🏷️ অ্যাড/ট্যাগ অনুমোদন</button>
+            </div>
+
+            <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb] space-y-2 text-[13px]">
+              <div class="text-[14px] font-extrabold pb-1 border-b border-[#f0f2f5]">💾 ব্যাকআপ ও ডেটা</div>
+              <div class="flex gap-2">
+                <button type="button" onclick="exportDuluBackup()" class="flex-1 py-2 rounded-xl bg-[#f0f2f5] font-bold cursor-pointer">💾 Export</button>
+                <label class="flex-1 py-2 rounded-xl bg-[#f0f2f5] font-bold text-center cursor-pointer">📥 Import <input type="file" accept="application/json" class="hidden" onchange="importDuluBackup(event)" /></label>
+              </div>
+              <button type="button" onclick="resetAllDuluData()" class="w-full py-2 rounded-xl bg-[#fce8e6] text-[#d93025] font-bold cursor-pointer">সব ডেটা রিসেট করুন</button>
+            </div>
+
+            <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb] space-y-2 text-[13px]">
+              <div class="text-[14px] font-extrabold pb-1 border-b border-[#f0f2f5]">👤 অ্যাকাউন্ট</div>
+              <div id="drawer-settings-auth-user" class="text-[12px] font-bold text-[#0b57d0] bg-[#e7f3ff] rounded-xl px-3 py-2 truncate">Dulu Vai</div>
+              <button type="button" onclick="closeFbMenuDrawer(); handleFbLogout();" class="w-full h-10 rounded-xl bg-[#e4e6eb] font-extrabold cursor-pointer">Log out</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -932,7 +1026,59 @@
       closeFbMenuDrawer();
       switchNavTab('profile');
     }
-    function openFbMenuDrawer() { renderMediaAssets(); document.getElementById('drawer-profile-name').textContent = currentProfile.name; document.getElementById('fb-menu-drawer')?.classList.remove('hidden'); }
+    function switchMenuDrawerTab(tab) {
+      const isProfile = tab !== 'settings';
+      document.getElementById('menu-panel-profile')?.classList.toggle('hidden', !isProfile);
+      document.getElementById('menu-panel-settings')?.classList.toggle('hidden', isProfile);
+      const bp = document.getElementById('menu-switch-profile');
+      const bs = document.getElementById('menu-switch-settings');
+      if (bp) bp.className = isProfile ? 'py-2 rounded-xl text-[13.5px] font-extrabold bg-[#1877f2] text-white cursor-pointer transition-colors' : 'py-2 rounded-xl text-[13.5px] font-extrabold bg-[#f0f2f5] text-[#050505] cursor-pointer transition-colors';
+      if (bs) bs.className = !isProfile ? 'py-2 rounded-xl text-[13.5px] font-extrabold bg-[#1877f2] text-white cursor-pointer transition-colors' : 'py-2 rounded-xl text-[13.5px] font-extrabold bg-[#f0f2f5] text-[#050505] cursor-pointer transition-colors';
+    }
+    function saveBioFromDrawer() {
+      const inp = document.getElementById('drawer-bio-input');
+      const v = (inp?.value || '').trim(); if (!v) return;
+      profileBio = v; localStorage.setItem(STORAGE.bio, profileBio);
+      inp.value = ''; updateProfileStats(); renderMenuDrawerData(); showToast('বায়ো সেভ হয়েছে');
+    }
+    function renderMenuDrawerData() {
+      const cover = localStorage.getItem(STORAGE.cover) || '';
+      const dCover = document.getElementById('drawer-cover-img');
+      if (dCover) { dCover.src = cover; dCover.classList.toggle('hidden', !cover); }
+      const dName = document.getElementById('drawer-profile-name');
+      if (dName) dName.textContent = currentProfile.name + ' ✓';
+      const dBio = document.getElementById('drawer-bio-display');
+      if (dBio) dBio.textContent = profileBio;
+      const sp = document.getElementById('drawer-stat-posts'); if (sp) sp.textContent = String(postsList.length);
+      const sr = document.getElementById('drawer-stat-reels'); if (sr) sr.textContent = String(reelsList.length);
+      const ss = document.getElementById('drawer-stat-saved'); if (ss) ss.textContent = String(savedPostIds.length);
+      const sf = document.getElementById('drawer-stat-friends'); if (sf) sf.textContent = String((currentProfile.friends || []).length);
+      const dm = document.getElementById('drawer-opt-dark-mode'); if (dm) dm.checked = !!appSettings.darkMode;
+      const cf = document.getElementById('drawer-opt-compact-feed'); if (cf) cf.checked = !!appSettings.compactFeed;
+      const mn = document.getElementById('drawer-opt-mute-notifs'); if (mn) mn.checked = !!appSettings.muteNotifs;
+      const s = loadJSON(STORAGE.session, null);
+      const au = document.getElementById('drawer-settings-auth-user');
+      if (au) au.textContent = s?.fullName ? `${s.fullName} (${s.contact})` : currentProfile.name;
+      const pList = document.getElementById('drawer-all-posts-list');
+      if (pList) {
+        pList.innerHTML = postsList.length ? postsList.map((p) => `
+          <div class="bg-[#f0f2f5] rounded-xl p-2.5">
+            <div class="flex items-center justify-between text-[11px] text-[#65676b] mb-1">
+              <span class="font-bold text-[#050505]">${escapeHTML(p.author)} ${p.pinned ? '📌' : ''}</span>
+              <span>${escapeHTML(p.createdAt)}</span>
+            </div>
+            ${p.text ? `<div class="text-[12.5px] whitespace-pre-wrap">${escapeHTML(p.text)}</div>` : ''}
+            ${p.imageDataUrl ? `<img src="${p.imageDataUrl}" alt="Post" class="w-full max-h-36 object-cover rounded-lg mt-1.5" />` : ''}
+          </div>
+        `).join('') : '<div class="text-center text-[#65676b] py-3">কোনো পোস্ট নেই</div>';
+      }
+    }
+    function openFbMenuDrawer(initialTab = 'profile') {
+      renderMediaAssets();
+      renderMenuDrawerData();
+      switchMenuDrawerTab(initialTab);
+      document.getElementById('fb-menu-drawer')?.classList.remove('hidden');
+    }
     function closeFbMenuDrawer() { document.getElementById('fb-menu-drawer')?.classList.add('hidden'); }
     function openSettingsModal() { document.getElementById('opt-dark-mode').checked = !!appSettings.darkMode; document.getElementById('opt-compact-feed').checked = !!appSettings.compactFeed; document.getElementById('opt-mute-notifs').checked = !!appSettings.muteNotifs; document.getElementById('settings-modal')?.classList.remove('hidden'); }
     function closeSettingsModal() { document.getElementById('settings-modal')?.classList.add('hidden'); }
