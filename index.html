@@ -1148,8 +1148,11 @@
         btn.classList.toggle('border-transparent', !active); btn.classList.toggle('text-[#65676b]', !active);
       });
       if (tabKey === 'profile') {
-        const panel = document.getElementById('duluconnect-privacy-panel');
-        if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const profileSec = document.getElementById('profile-hub-section');
+        if (profileSec) {
+          profileSec.classList.remove('hidden');
+          profileSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       } else if (tabKey === 'friends') {
         const pymk = document.getElementById('pymk-section');
         if (pymk) { pymk.classList.remove('hidden'); pymk.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
