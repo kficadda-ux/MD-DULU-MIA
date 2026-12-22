@@ -1099,7 +1099,7 @@
     let state = loadState();
 
     function cloneDefaultState() {
-      if (typeof structuredClone === 'function') return cloneDefaultState();
+      if (typeof structuredClone === 'function') return structuredClone(defaultState);
       return JSON.parse(JSON.stringify(defaultState));
     }
 
@@ -1234,23 +1234,6 @@
         addNotification(`Updated profile ${type} photo.`);
         saveState();
         renderAll();
-    (async () => {
-      const idbRaw = await loadStateIDB();
-      if (idbRaw) {
-        try {
-          const parsed = JSON.parse(idbRaw);
-          const currentTs = Number(state.updatedAt || 0);
-          const idbTs = Number(parsed?.updatedAt || 0);
-          if (parsed && Array.isArray(parsed.posts) && idbTs > currentTs) {
-            if (!Array.isArray(parsed.friends) || parsed.friends.length === 0) {
-              parsed.friends = defaultState.friends;
-            }
-            state = { ...defaultState, ...parsed };
-            renderAll();
-          }
-        } catch {}
-      }
-    })();
       };
       reader.readAsDataURL(file);
     }
