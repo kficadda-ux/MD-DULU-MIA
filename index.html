@@ -480,6 +480,18 @@
       margin-top: -22px;
       margin-bottom: 24px;
     }
+    .login-msg {
+      width: 100%;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: none;
+      text-align: left;
+    }
+    .login-msg.error { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .login-msg.info { display: block; background: #e7f3ff; color: #1877f2; border: 1px solid #bfdbfe; }
     .login-field {
       width: 100%;
       border: 1px solid #ccd0d5;
@@ -1005,10 +1017,11 @@
       </div>
       <div class="login-brand-label">DuluConnect</div>
 
+      <div id="loginMsg" class="login-msg" role="alert"></div>
       <input id="authUsernameInput" class="login-field" type="text" placeholder="Mobile number or email" onkeydown="if(event.key==='Enter') loginUser()" />
       <input id="authPasswordInput" class="login-field" type="password" placeholder="Password" onkeydown="if(event.key==='Enter') loginUser()" />
       <button class="login-submit" onclick="loginUser()">Log in</button>
-      <button class="login-forgot" onclick="alert('Demo account: enter any name/email and Password to log in.')">Forgot password?</button>
+      <button class="login-forgot" onclick="showLoginMsg('Demo account: যেকোনো মোবাইল/ইমেইল ও কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিয়ে লগইন বা অ্যাকাউন্ট ক্রিয়েট করুন।', 'info')">Forgot password?</button>
     </div>
 
     <div class="login-bottom">
@@ -1270,17 +1283,31 @@
       authPasswordInput.placeholder = isEn ? 'পাসওয়ার্ড' : 'Password';
     }
 
+    function showLoginMsg(text, type = 'error') {
+      const el = document.getElementById('loginMsg');
+      if (!el) return;
+      el.className = 'login-msg ' + type;
+      el.textContent = text;
+    }
+    function clearLoginMsg() {
+      const el = document.getElementById('loginMsg');
+      if (!el) return;
+      el.className = 'login-msg';
+      el.textContent = '';
+    }
+
     function createAccountFromLogin() {
+      clearLoginMsg();
       const rawUser = (authUsernameInput.value || '').trim();
       const rawPass = (authPasswordInput.value || '').trim();
       if (!rawUser) {
         authUsernameInput.focus();
-        alert('মোবাইল নম্বর বা ইমেইল দিন।');
+        showLoginMsg('মোবাইল নম্বর বা ইমেইল দিন।', 'error');
         return;
       }
       if (!rawPass || rawPass.length < 4) {
         authPasswordInput.focus();
-        alert('অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন।');
+        showLoginMsg('অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন।', 'error');
         return;
       }
       const displayName = rawUser.includes('@') ? rawUser.split('@')[0] : rawUser;
@@ -1301,11 +1328,17 @@
     }
 
     function loginUser() {
+      clearLoginMsg();
       const rawUser = (authUsernameInput.value || '').trim();
       const rawPass = (authPasswordInput.value || '').trim();
       if (!rawUser || !rawPass) {
         (rawUser ? authPasswordInput : authUsernameInput).focus();
-        alert('অ্যাকাউন্টে ঢুকতে মোবাইল/ইমেইল এবং পাসওয়ার্ড দিন।');
+        showLoginMsg('অ্যাকাউন্টে ঢুকতে মোবাইল/ইমেইল এবং পাসওয়ার্ড দিন।', 'error');
+        return;
+      }
+      if (rawPass.length < 4) {
+        authPasswordInput.focus();
+        showLoginMsg('অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন।', 'error');
         return;
       }
       const displayName = rawUser.includes('@') ? rawUser.split('@')[0] : rawUser;
