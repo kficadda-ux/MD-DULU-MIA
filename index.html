@@ -618,6 +618,9 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.2 5.42 3.15 7.16.16.15.26.35.27.57l.05 1.78c.02.57.61.94 1.13.71l1.98-.87c.17-.08.36-.1.55-.05 1.07.3 2.22.46 3.39.46 5.64 0 10-4.13 10-9.7S17.64 2 12 2zm1.01 13.06-2.54-2.71-4.96 2.71 5.46-5.79 2.6 2.71 4.9-2.71-5.4 5.79z"/></svg>
           <span class="top-badge" id="msgBadge">1</span>
         </button>
+        <button class="icon-btn" onclick="openMenuDrawer()" title="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
       </div>
     </div>
   </header>
@@ -632,6 +635,7 @@
       <button class="side-link" data-rail="notifications" onclick="switchTab('notifications')">Notifications</button>
       <button class="side-link" data-rail="profile" onclick="switchTab('profile')">Profile</button>
       <button class="side-link" data-rail="settings" onclick="switchTab('settings')">Settings</button>
+      <button class="side-link" onclick="openLoginScreen()">Login Page</button>
     </aside>
 
     <!-- Main Column -->
@@ -865,6 +869,7 @@
         <button class="menu-tile" onclick="openTabFromMenu('events')"><strong>Events</strong><div class="muted">Meetups & RSVP</div></button>
         <button class="menu-tile" onclick="openTabFromMenu('notes')"><strong>Saved Notes</strong><div class="muted">Personal notes</div></button>
         <button class="menu-tile" onclick="openTabFromMenu('settings')"><strong>Settings</strong><div class="muted">Theme & backup</div></button>
+        <button class="menu-tile" onclick="closeMenuDrawer(); openLoginScreen();"><strong>Login Page</strong><div class="muted">Switch or sign in</div></button>
       </div>
 
       <button class="btn btn-danger mt-3" style="width:100%; padding:12px;" onclick="logoutFromMenu()">Log out</button>
