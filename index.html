@@ -21,6 +21,15 @@
       --text: #050505;
       --muted: #65676b;
       --border: #e4e6eb;
+      --soft: #f7f8fa;
+    }
+    body.dark {
+      --bg: #18191a;
+      --card: #242526;
+      --text: #e4e6eb;
+      --muted: #b0b3b8;
+      --border: #3a3b3c;
+      --soft: #3a3b3c;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -28,7 +37,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 72px;
+      padding-bottom: 84px;
     }
 
     /* Top Header */
@@ -51,290 +60,158 @@
       color: var(--primary);
       letter-spacing: -0.5px;
     }
-    .top-actions {
-      display: flex;
-      gap: 8px;
-    }
+    .top-actions { display: flex; gap: 8px; }
     .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: none;
-      background: #e4e6eb;
-      color: var(--text);
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 36px; height: 36px; border-radius: 50%; border: none;
+      background: var(--soft); color: var(--text); font-size: 16px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
 
-    /* Navigation Tabs (5 Tabs: Home, Video, Friends, Notifications, Menu) */
+    /* 5 Navigation Tabs (Profile is inside Menu ☰) */
     .nav-tabs {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      border-top: 1px solid #f0f2f5;
+      border-top: 1px solid var(--border);
     }
     .nav-tab {
-      background: transparent;
-      border: none;
-      border-bottom: 3px solid transparent;
-      padding: 10px 0;
-      font-size: 18px;
-      color: var(--muted);
-      cursor: pointer;
+      background: transparent; border: none; border-bottom: 3px solid transparent;
+      padding: 10px 0; font-size: 14px; font-weight: 700; color: var(--muted); cursor: pointer;
     }
-    .nav-tab.active {
-      color: var(--primary);
-      border-bottom-color: var(--primary);
-    }
+    .nav-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
 
-    /* Container & Panels */
-    .container {
-      max-width: 520px;
-      margin: 0 auto;
-    }
-    .tab-panel {
-      display: none;
-    }
-    .tab-panel.active {
-      display: block;
-    }
+    .container { max-width: 560px; margin: 0 auto; padding: 0 8px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
     .card {
-      background: var(--card);
-      margin-top: 10px;
-      padding: 12px 14px;
-      border-radius: 8px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+      background: var(--card); margin-top: 10px; padding: 12px 14px;
+      border-radius: 10px; border: 1px solid var(--border);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
     }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .muted { color: var(--muted); font-size: 13px; }
 
-    /* Composer */
-    .composer {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
     .avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: #1877f2;
-      color: #fff;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--primary); color: #fff; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      overflow: hidden;
     }
-    .composer input {
-      flex: 1;
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 10px 14px;
-      font-size: 14px;
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    input, textarea, select {
+      width: 100%; border: 1px solid var(--border); border-radius: 8px;
+      padding: 9px 12px; font-size: 14px; background: var(--soft); color: var(--text);
       outline: none;
     }
+    .btn {
+      border: none; border-radius: 8px; padding: 8px 12px; font-size: 13px;
+      font-weight: 600; cursor: pointer; background: var(--soft); color: var(--text);
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
 
     /* Stories */
-    .stories {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
+    .stories { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
     .story-card {
-      min-width: 96px;
-      height: 150px;
-      border-radius: 12px;
-      padding: 10px;
-      color: #fff;
-      font-weight: 600;
-      font-size: 13px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      flex-shrink: 0;
+      min-width: 104px; height: 154px; border-radius: 12px; padding: 10px;
+      color: #fff; font-weight: 600; font-size: 12px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      flex-shrink: 0; cursor: pointer; position: relative; overflow: hidden;
     }
     .story-dark { background: linear-gradient(180deg, #1f2937, #111827); }
     .story-blue { background: linear-gradient(180deg, #0078ff, #0051cc); }
-    .story-green { background: linear-gradient(180deg, #064e3b, #022c22); }
+    .story-green { background: linear-gradient(180deg, #065f46, #022c22); }
 
-    /* Filter Chips */
-    .chips {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 4px 0;
-    }
+    /* Chips */
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; }
     .chip {
-      border: none;
-      background: #e4e6eb;
-      color: var(--text);
-      padding: 6px 12px;
-      border-radius: 18px;
-      font-size: 13px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
+      border: none; background: var(--soft); color: var(--text);
+      padding: 6px 12px; border-radius: 18px; font-size: 13px; font-weight: 600;
+      white-space: nowrap; cursor: pointer;
     }
-    .chip.active {
-      background: #e7f3ff;
-      color: var(--primary);
-    }
+    .chip.active { background: #e7f3ff; color: var(--primary); }
 
     /* Poll */
-    .poll-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
     .poll-option {
-      width: 100%;
-      text-align: left;
-      padding: 10px 12px;
-      margin-top: 6px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #f7f8fa;
-      font-size: 14px;
-      font-weight: 600;
-      display: flex;
-      justify-content: space-between;
-      cursor: pointer;
+      width: 100%; text-align: left; padding: 9px 12px; margin-top: 6px;
+      border-radius: 8px; border: 1px solid var(--border); background: var(--soft);
+      color: var(--text); font-size: 13px; font-weight: 600;
+      display: flex; justify-content: space-between; cursor: pointer;
     }
-    .poll-option.selected {
-      border-color: var(--primary);
-      background: #e7f3ff;
-    }
+    .poll-option.selected { border-color: var(--primary); background: rgba(24,119,242,0.14); }
 
-    /* Profile Tab */
-    .profile-cover {
-      height: 140px;
-      background: linear-gradient(135deg, #1877f2, #0052cc);
-      border-radius: 8px 8px 0 0;
-    }
-    .profile-info {
-      padding: 0 14px 14px;
-      position: relative;
-    }
+    /* Profile */
+    .profile-cover { height: 140px; background: linear-gradient(135deg, #1877f2, #0052cc); background-size: cover; background-position: center; }
+    .profile-info { padding: 0 14px 14px; }
     .profile-avatar {
-      width: 78px;
-      height: 78px;
-      border-radius: 50%;
-      border: 4px solid #fff;
-      background: #111827;
-      color: #fff;
-      font-size: 26px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-top: -39px;
-      margin-bottom: 8px;
+      width: 80px; height: 80px; border-radius: 50%; border: 4px solid var(--card);
+      background: #111827; color: #fff; font-size: 26px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      margin-top: -40px; margin-bottom: 8px; overflow: hidden;
     }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-top: 10px;
-    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
     .grid-box {
-      height: 82px;
-      border-radius: 8px;
-      background: #e4e6eb;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 600;
+      height: 86px; border-radius: 8px; background: var(--soft);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; color: var(--muted); font-weight: 600; overflow: hidden;
     }
+    .grid-box img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* Menu Drawer (Three-line icon) */
+    /* Menu Drawer (☰) */
     .drawer-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.35);
-      z-index: 200;
-      justify-content: flex-end;
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+      z-index: 200; justify-content: flex-end;
     }
-    .drawer-backdrop.open {
-      display: flex;
-    }
+    .drawer-backdrop.open { display: flex; }
     .menu-drawer {
-      width: 82%;
-      max-width: 320px;
-      background: #f0f2f5;
-      height: 100%;
-      padding: 16px;
-      overflow-y: auto;
-      box-shadow: -4px 0 16px rgba(0,0,0,0.15);
-    }
-    .drawer-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
+      width: 86%; max-width: 340px; background: var(--bg); height: 100%;
+      padding: 16px; overflow-y: auto; border-left: 1px solid var(--border);
     }
     .menu-item {
-      width: 100%;
-      text-align: left;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
+      width: 100%; text-align: left; background: var(--card);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px 13px; margin-bottom: 8px; cursor: pointer;
+      display: flex; flex-direction: column; gap: 2px; color: var(--text);
     }
-    .menu-item strong { font-size: 15px; color: var(--text); }
-    .menu-item small { font-size: 12px; color: var(--muted); }
 
-    /* Bottom Chat Bar */
+    /* Modals */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      z-index: 300; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 460px; background: var(--card); color: var(--text);
+      border-radius: 12px; padding: 16px; border: 1px solid var(--border);
+      max-height: 88vh; overflow-y: auto;
+    }
+
+    /* Chat */
+    .chat-messages {
+      max-height: 240px; overflow-y: auto; display: flex; flex-direction: column;
+      gap: 6px; padding: 8px; background: var(--soft); border-radius: 8px; margin: 8px 0;
+    }
+    .msg { padding: 7px 11px; border-radius: 12px; max-width: 80%; font-size: 13px; }
+    .msg.me { background: var(--primary); color: #fff; align-self: flex-end; }
+    .msg.them { background: var(--card); color: var(--text); align-self: flex-start; border: 1px solid var(--border); }
+
     .chat-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: var(--card);
-      border-top: 1px solid var(--border);
-      padding: 8px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      z-index: 90;
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
+      border-top: 1px solid var(--border); padding: 8px 14px;
+      display: flex; align-items: center; justify-content: space-between; z-index: 90;
     }
-    .chat-btn {
-      border: none;
-      background: #e4e6eb;
-      color: var(--text);
-      padding: 7px 14px;
-      border-radius: 18px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    /* Install Button */
     #pwa-install-btn {
-      display: none;
-      position: fixed;
-      bottom: 66px;
-      right: 16px;
-      z-index: 150;
-      padding: 10px 18px;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 24px;
-      font-weight: 600;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-      cursor: pointer;
+      display: none; position: fixed; bottom: 68px; right: 16px; z-index: 150;
+      padding: 10px 18px; background: var(--primary); color: #fff; border: none;
+      border-radius: 24px; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.2); cursor: pointer;
     }
+    .post-img { width: 100%; max-height: 280px; object-fit: cover; border-radius: 8px; margin-top: 8px; }
+    .badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--soft); color: var(--muted); }
   </style>
 </head>
 <body>
@@ -344,19 +221,19 @@
     <div class="topbar-row">
       <div class="brand">duluconnect•</div>
       <div class="top-actions">
-        <button class="icon-btn" title="Create">+</button>
-        <button class="icon-btn" title="Search">Q</button>
-        <button class="icon-btn" title="Messenger">M</button>
+        <button class="icon-btn" onclick="openModal('postModal')" title="Create Post">+</button>
+        <button class="icon-btn" onclick="openModal('searchModal')" title="Search">Q</button>
+        <button class="icon-btn" onclick="openModal('chatModal')" title="Messenger">M</button>
       </div>
     </div>
 
     <!-- 5 Navigation Tabs (Profile moved inside Menu ☰) -->
     <nav class="nav-tabs">
-      <button class="nav-tab active" data-tab="home" onclick="switchTab('home')" title="Home">Home</button>
-      <button class="nav-tab" data-tab="reels" onclick="switchTab('reels')" title="Reels">Reels</button>
-      <button class="nav-tab" data-tab="friends" onclick="switchTab('friends')" title="Friends">Friends</button>
-      <button class="nav-tab" data-tab="notifications" onclick="switchTab('notifications')" title="Notifications">Alerts</button>
-      <button class="nav-tab" data-tab="menu" onclick="openMenuDrawer()" title="Menu">☰</button>
+      <button class="nav-tab active" data-tab="home" onclick="switchTab('home')">Home</button>
+      <button class="nav-tab" data-tab="reels" onclick="switchTab('reels')">Reels</button>
+      <button class="nav-tab" data-tab="friends" onclick="switchTab('friends')">Friends</button>
+      <button class="nav-tab" data-tab="notifications" onclick="switchTab('notifications')">Alerts</button>
+      <button class="nav-tab" data-tab="menu" onclick="openMenuDrawer()">☰</button>
     </nav>
   </header>
 
@@ -364,206 +241,843 @@
     <!-- HOME TAB -->
     <section id="tab-home" class="tab-panel active">
       <div class="card">
-        <div class="composer">
-          <div class="avatar">D</div>
-          <input type="text" placeholder="What's on your mind?" />
+        <div class="row">
+          <div class="avatar" id="composerAvatar">D</div>
+          <input id="quickPostInput" type="text" placeholder="What's on your mind?" onkeydown="if(event.key==='Enter') quickCreatePost()" />
+          <button class="btn btn-primary" onclick="quickCreatePost()">Post</button>
+        </div>
+        <div class="row mt-2">
+          <input id="quickTagInput" type="text" placeholder="#tag or location..." style="flex:1" />
+          <button class="btn btn-sm" onclick="openModal('postModal')">+ Photo / Options</button>
         </div>
       </div>
 
+      <!-- Stories -->
       <div class="card">
-        <div class="stories">
-          <div class="story-card story-dark">
-            <span>Bike & Rider</span>
-            <span>+ Create story</span>
-          </div>
-          <div class="story-card story-blue">
-            <span>Hi</span>
-            <span>Dulu Vai</span>
-          </div>
-          <div class="story-card story-green">
-            <span>Story 1</span>
-            <span>Md Lemon mia</span>
-          </div>
+        <div class="row-between" style="margin-bottom:8px;">
+          <strong>Stories</strong>
+          <button class="btn btn-sm" onclick="openModal('storyModal')">+ Create Story</button>
+        </div>
+        <div class="stories" id="storiesList"></div>
+      </div>
+
+      <!-- Filter Chips -->
+      <div class="card">
+        <div class="chips" id="filterChips">
+          <button class="chip active" data-filter="All" onclick="setPostFilter('All')">All</button>
+          <button class="chip" data-filter="Photos" onclick="setPostFilter('Photos')">Photos</button>
+          <button class="chip" data-filter="Pinned" onclick="setPostFilter('Pinned')">Pinned</button>
+          <button class="chip" data-filter="Saved" onclick="setPostFilter('Saved')">Saved</button>
+          <button class="chip" data-filter="Ride" onclick="setPostFilter('Ride')">Ride</button>
         </div>
       </div>
 
+      <!-- Polls -->
       <div class="card">
-        <div class="chips">
-          <button class="chip active">All</button>
-          <button class="chip">Photos</button>
-          <button class="chip">Pinned</button>
-          <button class="chip">Saved</button>
-          <button class="chip">Ride</button>
+        <div class="row-between">
+          <strong>Community Polls</strong>
+          <button class="btn btn-sm" onclick="openModal('pollModal')">+ New Poll</button>
         </div>
+        <div id="pollsList" class="mt-2"></div>
       </div>
 
-      <div class="card">
-        <div class="poll-header">
-          <strong>Community Poll</strong>
-          <small style="color:var(--muted)">17 votes</small>
-        </div>
-        <p style="font-size:14px; margin-bottom:6px;">DuluConnect-এর পরের কোন ফিচারটি সবচেয়ে বেশি দরকার?</p>
-        <button class="poll-option"><span>Reels Editor</span><span>24% (4)</span></button>
-        <button class="poll-option selected"><span>Voice & Video Call OK</span><span>47% (8)</span></button>
-        <button class="poll-option"><span>Local Groups</span><span>29% (5)</span></button>
-      </div>
+      <!-- Posts Feed -->
+      <div id="postsFeed"></div>
     </section>
 
     <!-- REELS TAB -->
     <section id="tab-reels" class="tab-panel">
       <div class="card">
-        <h3>Reels</h3>
-        <p style="color:var(--muted); margin-top:6px;">Short videos and clips appear here.</p>
+        <div class="row-between">
+          <h3>Reels</h3>
+          <button class="btn btn-primary btn-sm" onclick="openModal('reelModal')">+ Add Reel</button>
+        </div>
+        <div id="reelsList" class="mt-2"></div>
       </div>
     </section>
 
     <!-- FRIENDS TAB -->
     <section id="tab-friends" class="tab-panel">
       <div class="card">
-        <h3>People you may know</h3>
-        <p style="color:var(--muted); margin-top:6px;">Md Lemon mia and others are active.</p>
+        <h3>People you may know & Friends</h3>
+        <div id="friendsList" class="mt-2"></div>
       </div>
     </section>
 
     <!-- NOTIFICATIONS TAB -->
     <section id="tab-notifications" class="tab-panel">
       <div class="card">
-        <h3>Notifications</h3>
-        <p style="color:var(--muted); margin-top:6px;">You have no new alerts.</p>
+        <div class="row-between">
+          <h3>Notifications</h3>
+          <button class="btn btn-sm" onclick="clearNotifications()">Clear</button>
+        </div>
+        <div id="notificationsList" class="mt-2"></div>
+      </div>
+    </section>
+
+    <!-- EVENTS TAB -->
+    <section id="tab-events" class="tab-panel">
+      <div class="card">
+        <div class="row-between">
+          <h3>Events</h3>
+          <button class="btn btn-primary btn-sm" onclick="openModal('eventModal')">+ Create Event</button>
+        </div>
+        <div id="eventsList" class="mt-2"></div>
+      </div>
+    </section>
+
+    <!-- SAVED NOTES TAB -->
+    <section id="tab-notes" class="tab-panel">
+      <div class="card">
+        <h3>Saved Notes</h3>
+        <div class="row mt-2">
+          <input id="noteInput" type="text" placeholder="Write a note..." />
+          <button class="btn btn-primary" onclick="addNote()">Save</button>
+        </div>
+        <div id="notesList" class="mt-2"></div>
       </div>
     </section>
 
     <!-- PROFILE TAB (Opened from inside Menu ☰) -->
     <section id="tab-profile" class="tab-panel">
       <div class="card" style="padding:0; overflow:hidden;">
-        <div class="profile-cover"></div>
+        <div class="profile-cover" id="profileCover"></div>
         <div class="profile-info">
-          <div class="profile-avatar">D</div>
-          <h2>Dulu Vai</h2>
-          <p style="color:var(--muted); font-size:14px;">Lalmonirhat • Rider & Creator</p>
+          <div class="profile-avatar" id="profileAvatar">D</div>
+          <div class="row-between">
+            <div>
+              <h2 id="profileName">Dulu Vai</h2>
+              <p class="muted" id="profileBio">Lalmonirhat • Rider & Creator</p>
+            </div>
+            <button class="btn btn-sm" onclick="openModal('profileModal')">Edit Profile</button>
+          </div>
         </div>
       </div>
 
       <div class="card">
-        <strong>Posts, Photos & Friends</strong>
-        <div class="grid-3">
-          <div class="grid-box">Photo 1</div>
-          <div class="grid-box">Photo 2</div>
-          <div class="grid-box">Photo 3</div>
-          <div class="grid-box">Friend 1</div>
-          <div class="grid-box">Friend 2</div>
-          <div class="grid-box">Friend 3</div>
-        </div>
+        <strong>Photos Grid</strong>
+        <div class="grid-3" id="profilePhotosGrid"></div>
+      </div>
+
+      <div class="card">
+        <strong>Friends Grid</strong>
+        <div class="grid-3" id="profileFriendsGrid"></div>
+      </div>
+
+      <div class="card">
+        <strong>My Posts</strong>
+        <div id="profilePostsList" class="mt-2"></div>
       </div>
     </section>
 
-    <!-- SETTINGS TAB -->
+    <!-- SETTINGS TAB (Full English Settings) -->
     <section id="tab-settings" class="tab-panel">
       <div class="card">
-        <h3>Settings</h3>
-        <p style="color:var(--muted); margin-top:6px;">Privacy, Display, Block List & Backup/Restore options.</p>
+        <h3>Account & Auth</h3>
+        <p class="muted mt-2" id="authStatusText"></p>
+        <div class="row mt-2">
+          <button class="btn btn-primary btn-sm" onclick="openModal('authModal')">Login / Switch Account</button>
+          <button class="btn btn-sm" onclick="logoutUser()">Logout</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Privacy</h3>
+        <label class="row mt-2">
+          <input type="checkbox" id="privacyPrivateAccount" style="width:auto" onchange="saveSettings()" />
+          <span>Private Account</span>
+        </label>
+        <label class="row mt-2">
+          <input type="checkbox" id="privacyShowOnline" style="width:auto" onchange="saveSettings()" />
+          <span>Show Online Status</span>
+        </label>
+      </div>
+
+      <div class="card">
+        <h3>Display</h3>
+        <label class="row mt-2">
+          <input type="checkbox" id="displayDarkMode" style="width:auto" onchange="toggleDarkMode()" />
+          <span>Dark Mode</span>
+        </label>
+      </div>
+
+      <div class="card">
+        <h3>Block List</h3>
+        <div class="row mt-2">
+          <input id="blockInput" type="text" placeholder="Username to block..." />
+          <button class="btn btn-danger btn-sm" onclick="addBlockedUser()">Block</button>
+        </div>
+        <div id="blockedList" class="mt-2"></div>
+      </div>
+
+      <div class="card">
+        <h3>Backup & Restore</h3>
+        <div class="row mt-2">
+          <button class="btn btn-primary btn-sm" onclick="exportBackup()">Export JSON</button>
+          <button class="btn btn-sm" onclick="document.getElementById('importFileInput').click()">Import JSON</button>
+          <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importBackup(event)" />
+          <button class="btn btn-danger btn-sm" onclick="resetDemoData()">Reset All</button>
+        </div>
       </div>
     </section>
   </main>
 
   <!-- MENU DRAWER (☰) -->
-  <div id="drawer-backdrop" class="drawer-backdrop" onclick="if(event.target === this) closeMenuDrawer()">
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="if(event.target===this) closeMenuDrawer()">
     <aside class="menu-drawer">
-      <div class="drawer-header">
+      <div class="row-between" style="margin-bottom:12px;">
         <h3>Menu</h3>
         <button class="icon-btn" onclick="closeMenuDrawer()">✕</button>
       </div>
 
-      <!-- Profile moved inside Menu ☰ -->
-      <button type="button" class="menu-item" onclick="openProfileFromMenu()">
+      <button type="button" class="menu-item" onclick="openTabFromMenu('profile')">
         <strong>Profile</strong>
         <small>Cover, avatar, bio, posts, photos & friends</small>
       </button>
 
+      <button type="button" class="menu-item" onclick="openTabFromMenu('events')">
+        <strong>Events</strong>
+        <small>Create & RSVP to local events</small>
+      </button>
+
+      <button type="button" class="menu-item" onclick="openTabFromMenu('notes')">
+        <strong>Saved Notes</strong>
+        <small>Personal notes & reminders</small>
+      </button>
+
       <button type="button" class="menu-item" onclick="openTabFromMenu('settings')">
         <strong>Settings</strong>
-        <small>Privacy, Display, Block List, Backup & Restore</small>
+        <small>Auth, Privacy, Display, Block List, Backup & Restore</small>
       </button>
     </aside>
   </div>
 
   <!-- Bottom Chat Bar -->
   <div class="chat-bar">
-    <div style="display:flex; align-items:center; gap:10px;">
-      <div class="avatar" style="width:34px; height:34px; font-size:14px;">M</div>
+    <div class="row" onclick="openModal('chatModal')" style="cursor:pointer;">
+      <div class="avatar" style="width:34px;height:34px;font-size:14px;">M</div>
       <div>
-        <div style="font-weight:700; font-size:14px;">Md Lemon mia</div>
-        <div style="font-size:12px; color:#16a34a;">Online • Messenger</div>
+        <div style="font-weight:700;font-size:14px;">Md Lemon mia</div>
+        <div style="font-size:12px;color:#16a34a;">Online • Multi-Thread Chat</div>
       </div>
     </div>
-    <button class="chat-btn">Chat</button>
+    <button class="btn btn-primary btn-sm" onclick="openModal('chatModal')">Chat</button>
   </div>
 
   <!-- PWA Install Button -->
   <button id="pwa-install-btn">Install DuluConnect</button>
 
+  <!-- MODALS -->
+  <div id="postModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('postModal')">
+    <div class="modal-box">
+      <h3>Create Post</h3>
+      <textarea id="modalPostText" rows="3" class="mt-2" placeholder="Share something..."></textarea>
+      <input id="modalPostPhoto" type="text" class="mt-2" placeholder="Photo URL (optional)" />
+      <input id="modalPostTag" type="text" class="mt-2" placeholder="Tag / Category (e.g. Ride, Photos, Lalmonirhat)" />
+      <div class="row mt-3">
+        <button class="btn btn-primary" onclick="createPostFromModal()">Publish</button>
+        <button class="btn" onclick="closeModal('postModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="storyModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('storyModal')">
+    <div class="modal-box">
+      <h3>Create Story</h3>
+      <input id="storyAuthorInput" type="text" class="mt-2" placeholder="Author" value="Dulu Vai" />
+      <input id="storyTextInput" type="text" class="mt-2" placeholder="Story text..." />
+      <select id="storyThemeInput" class="mt-2">
+        <option value="story-blue">Blue</option>
+        <option value="story-dark">Dark</option>
+        <option value="story-green">Green</option>
+      </select>
+      <div class="row mt-3">
+        <button class="btn btn-primary" onclick="createStory()">Add Story</button>
+        <button class="btn" onclick="closeModal('storyModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pollModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('pollModal')">
+    <div class="modal-box">
+      <h3>New Community Poll</h3>
+      <input id="pollQuestionInput" type="text" class="mt-2" placeholder="Poll question..." />
+      <input id="pollOpt1Input" type="text" class="mt-2" placeholder="Option 1" />
+      <input id="pollOpt2Input" type="text" class="mt-2" placeholder="Option 2" />
+      <input id="pollOpt3Input" type="text" class="mt-2" placeholder="Option 3 (optional)" />
+      <div class="row mt-3">
+        <button class="btn btn-primary" onclick="createPoll()">Create Poll</button>
+        <button class="btn" onclick="closeModal('pollModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="reelModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('reelModal')">
+    <div class="modal-box">
+      <h3>Add Reel</h3>
+      <input id="reelTitleInput" type="text" class="mt-2" placeholder="Reel title..." />
+      <input id="reelUrlInput" type="text" class="mt-2" placeholder="Video/Media URL (optional)" />
+      <div class="row mt-3">
+        <button class="btn btn-primary" onclick="addReel()">Publish Reel</button>
+        <button class="btn" onclick="closeModal('reelModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="eventModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('eventModal')">
+    <div class="modal-box">
+      <h3>Create Event</h3>
+      <input id="eventTitleInput" type="text" class="mt-2" placeholder="Event title..." />
+      <input id="eventDateInput" type="text" class="mt-2" placeholder="Date & location (e.g. Dec 25, Lalmonirhat)" />
+      <div class="row mt-3">
+        <button class="btn btn-primary" onclick="addEvent()">Create</button>
+        <button class="btn" onclick="closeModal('eventModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="profileModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('profileModal')">
+    <div class="modal-box">
+      <h3>Edit Profile</h3>
+      <input id="editProfileName" type="text" class="mt-2" placeholder="Name" />
+      <input id="editProfileBio" type="text" class="mt-2" placeholder="Bio" />
+      <input id="editProfileCover" type="text" class="mt-2" placeholder="Cover image URL (optional)" />
+      <input id="editProfileAvatar" type="text" class="mt-2" placeholder="Avatar image URL (optional)" />
+      <div class="row mt-3">
+        <button class="btn btn-primary" onclick="saveProfile()">Save</button>
+        <button class="btn" onclick="closeModal('profileModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="authModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('authModal')">
+    <div class="modal-box">
+      <h3>Account Login</h3>
+      <input id="authUsernameInput" type="text" class="mt-2" placeholder="Username / Display Name" />
+      <div class="row mt-3">
+        <button class="btn btn-primary" onclick="loginUser()">Save Session</button>
+        <button class="btn" onclick="closeModal('authModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="searchModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('searchModal')">
+    <div class="modal-box">
+      <h3>Search DuluConnect</h3>
+      <input id="searchInput" type="text" class="mt-2" placeholder="Search posts, friends, notes..." oninput="renderSearchResults()" />
+      <div id="searchResults" class="mt-2"></div>
+    </div>
+  </div>
+
+  <div id="chatModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('chatModal')">
+    <div class="modal-box">
+      <div class="row-between">
+        <h3>Multi-Thread Chat</h3>
+        <button class="btn btn-sm" onclick="closeModal('chatModal')">✕</button>
+      </div>
+      <div class="row mt-2" id="chatThreadsBar"></div>
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="row">
+        <input id="chatInput" type="text" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendChatMessage()" />
+        <button class="btn btn-primary" onclick="sendChatMessage()">Send</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    const STORAGE_KEY = 'duluconnect_state_v2';
+
+    const defaultState = {
+      auth: { loggedIn: true, username: 'Dulu Vai' },
+      profile: { name: 'Dulu Vai', bio: 'Lalmonirhat • Rider & Creator', cover: '', avatar: '' },
+      settings: { privateAccount: false, showOnline: true, darkMode: false, blocked: [] },
+      postFilter: 'All',
+      posts: [
+        { id: 1, author: 'Dulu Vai', text: 'Morning ride around Lalmonirhat!', tag: 'Ride', photo: '', pinned: true, saved: false, likes: 12, comments: ['Nice ride!'] },
+        { id: 2, author: 'Md Lemon mia', text: 'Testing DuluConnect PWA offline mode.', tag: 'Photos', photo: '', pinned: false, saved: true, likes: 7, comments: [] }
+      ],
+      stories: [
+        { id: 1, author: 'Dulu Vai', text: 'Hi', theme: 'story-blue' },
+        { id: 2, author: 'Md Lemon mia', text: 'Story 1', theme: 'story-green' }
+      ],
+      polls: [
+        {
+          id: 1,
+          question: 'DuluConnect-এর পরের কোন ফিচারটি সবচেয়ে বেশি দরকার?',
+          votedOption: 1,
+          options: [
+            { label: 'Reels Editor', votes: 4 },
+            { label: 'Voice & Video Call OK', votes: 8 },
+            { label: 'Local Groups', votes: 5 }
+          ]
+        }
+      ],
+      reels: [
+        { id: 1, title: 'Bike & Rider Sunset Clip', url: '', likes: 19 }
+      ],
+      friends: [
+        { name: 'Md Lemon mia', status: 'Friend', mutual: 14 },
+        { name: 'Mamun', status: 'Add Friend', mutual: 9 },
+        { name: 'Azjul', status: 'Friend', mutual: 6 }
+      ],
+      notifications: [
+        { id: 1, text: 'Md Lemon mia liked your post.' },
+        { id: 2, text: 'Community Poll reached 17 votes.' }
+      ],
+      events: [
+        { id: 1, title: 'Lalmonirhat Riders Meetup', date: 'Friday, 4:00 PM', going: true }
+      ],
+      notes: [
+        { id: 1, text: 'Check service worker cache before deploy' }
+      ],
+      chats: {
+        'Md Lemon mia': [
+          { sender: 'them', text: 'Vai, DuluConnect update কেমন চলছে?' },
+          { sender: 'me', text: 'সব ফিচার গুছিয়ে নিচ্ছি!' }
+        ],
+        'Mamun': [
+          { sender: 'them', text: 'আজকে কি বের হবেন?' }
+        ],
+        'Azjul': [
+          { sender: 'them', text: 'Photos গুলো শেয়ার দিয়েন।' }
+        ]
+      },
+      activeThread: 'Md Lemon mia'
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState, ...JSON.parse(raw) } : structuredClone(defaultState);
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
     function switchTab(tabName) {
       document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
       const target = document.getElementById('tab-' + tabName);
       if (target) target.classList.add('active');
 
       document.querySelectorAll('.nav-tab').forEach(btn => {
-        const isActive = (tabName === 'profile' || tabName === 'settings')
-          ? btn.dataset.tab === 'menu'
-          : btn.dataset.tab === tabName;
-        btn.classList.toggle('active', isActive);
+        const isMenuTab = ['profile', 'settings', 'events', 'notes'].includes(tabName);
+        const active = isMenuTab ? btn.dataset.tab === 'menu' : btn.dataset.tab === tabName;
+        btn.classList.toggle('active', active);
       });
+      renderAll();
+    }
+    function openMenuDrawer() { document.getElementById('drawer-backdrop').classList.add('open'); }
+    function closeMenuDrawer() { document.getElementById('drawer-backdrop').classList.remove('open'); }
+    function openTabFromMenu(tab) { closeMenuDrawer(); switchTab(tab); }
+    function openModal(id) {
+      if (id === 'profileModal') {
+        editProfileName.value = state.profile.name;
+        editProfileBio.value = state.profile.bio;
+        editProfileCover.value = state.profile.cover || '';
+        editProfileAvatar.value = state.profile.avatar || '';
+      }
+      if (id === 'chatModal') renderChat();
+      if (id === 'searchModal') renderSearchResults();
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function addNotification(text) {
+      state.notifications.unshift({ id: Date.now(), text });
+      saveState();
     }
 
-    function openMenuDrawer() {
-      document.getElementById('drawer-backdrop').classList.add('open');
+    function quickCreatePost() {
+      const text = quickPostInput.value.trim();
+      if (!text) return;
+      state.posts.unshift({
+        id: Date.now(),
+        author: state.auth.loggedIn ? state.auth.username : state.profile.name,
+        text,
+        tag: quickTagInput.value.trim() || 'General',
+        photo: '',
+        pinned: false,
+        saved: false,
+        likes: 0,
+        comments: []
+      });
+      quickPostInput.value = '';
+      quickTagInput.value = '';
+      addNotification('New post published.');
+      saveState();
+      renderAll();
     }
 
-    function closeMenuDrawer() {
-      document.getElementById('drawer-backdrop').classList.remove('open');
+    function createPostFromModal() {
+      const text = modalPostText.value.trim();
+      if (!text) return;
+      state.posts.unshift({
+        id: Date.now(),
+        author: state.profile.name,
+        text,
+        photo: modalPostPhoto.value.trim(),
+        tag: modalPostTag.value.trim() || 'Photos',
+        pinned: false,
+        saved: false,
+        likes: 0,
+        comments: []
+      });
+      modalPostText.value = ''; modalPostPhoto.value = ''; modalPostTag.value = '';
+      closeModal('postModal');
+      addNotification('Photo post published.');
+      saveState();
+      renderAll();
     }
 
-    function openProfileFromMenu() {
-      closeMenuDrawer();
-      switchTab('profile');
+    function setPostFilter(filter) {
+      state.postFilter = filter;
+      document.querySelectorAll('#filterChips .chip').forEach(c => c.classList.toggle('active', c.dataset.filter === filter));
+      saveState();
+      renderPosts();
     }
 
-    function openTabFromMenu(tabName) {
-      closeMenuDrawer();
-      switchTab(tabName);
+    function toggleLikePost(id) {
+      const p = state.posts.find(x => x.id === id);
+      if (p) { p.likes += 1; saveState(); renderPosts(); }
     }
+    function togglePinPost(id) {
+      const p = state.posts.find(x => x.id === id);
+      if (p) { p.pinned = !p.pinned; saveState(); renderPosts(); }
+    }
+    function toggleSavePost(id) {
+      const p = state.posts.find(x => x.id === id);
+      if (p) { p.saved = !p.saved; saveState(); renderPosts(); }
+    }
+    function deletePost(id) {
+      state.posts = state.posts.filter(x => x.id !== id);
+      saveState(); renderAll();
+    }
+    function addComment(id) {
+      const input = document.getElementById('comment-' + id);
+      const val = input?.value.trim();
+      if (!val) return;
+      const p = state.posts.find(x => x.id === id);
+      if (p) { p.comments.push(val); input.value = ''; saveState(); renderPosts(); }
+    }
+
+    function createStory() {
+      const text = storyTextInput.value.trim();
+      if (!text) return;
+      state.stories.unshift({
+        id: Date.now(),
+        author: storyAuthorInput.value.trim() || state.profile.name,
+        text,
+        theme: storyThemeInput.value
+      });
+      storyTextInput.value = '';
+      closeModal('storyModal');
+      saveState(); renderStories();
+    }
+
+    function votePoll(pollId, optIdx) {
+      const poll = state.polls.find(p => p.id === pollId);
+      if (!poll) return;
+      if (poll.votedOption !== null && poll.options[poll.votedOption]) {
+        poll.options[poll.votedOption].votes = Math.max(0, poll.options[poll.votedOption].votes - 1);
+      }
+      poll.votedOption = optIdx;
+      poll.options[optIdx].votes += 1;
+      saveState(); renderPolls();
+    }
+    function createPoll() {
+      const q = pollQuestionInput.value.trim();
+      const o1 = pollOpt1Input.value.trim();
+      const o2 = pollOpt2Input.value.trim();
+      const o3 = pollOpt3Input.value.trim();
+      if (!q || !o1 || !o2) return;
+      const options = [{ label: o1, votes: 0 }, { label: o2, votes: 0 }];
+      if (o3) options.push({ label: o3, votes: 0 });
+      state.polls.unshift({ id: Date.now(), question: q, votedOption: null, options });
+      pollQuestionInput.value = ''; pollOpt1Input.value = ''; pollOpt2Input.value = ''; pollOpt3Input.value = '';
+      closeModal('pollModal');
+      saveState(); renderPolls();
+    }
+
+    function addReel() {
+      const title = reelTitleInput.value.trim();
+      if (!title) return;
+      state.reels.unshift({ id: Date.now(), title, url: reelUrlInput.value.trim(), likes: 0 });
+      reelTitleInput.value = ''; reelUrlInput.value = '';
+      closeModal('reelModal');
+      saveState(); renderReels();
+    }
+    function likeReel(id) {
+      const r = state.reels.find(x => x.id === id);
+      if (r) { r.likes += 1; saveState(); renderReels(); }
+    }
+
+    function toggleFriend(name) {
+      const f = state.friends.find(x => x.name === name);
+      if (f) { f.status = f.status === 'Friend' ? 'Add Friend' : 'Friend'; saveState(); renderFriends(); }
+    }
+    function clearNotifications() { state.notifications = []; saveState(); renderNotifications(); }
+
+    function addEvent() {
+      const title = eventTitleInput.value.trim();
+      if (!title) return;
+      state.events.unshift({ id: Date.now(), title, date: eventDateInput.value.trim() || 'Upcoming', going: true });
+      eventTitleInput.value = ''; eventDateInput.value = '';
+      closeModal('eventModal');
+      saveState(); renderEvents();
+    }
+    function toggleGoing(id) {
+      const ev = state.events.find(x => x.id === id);
+      if (ev) { ev.going = !ev.going; saveState(); renderEvents(); }
+    }
+
+    function addNote() {
+      const text = noteInput.value.trim();
+      if (!text) return;
+      state.notes.unshift({ id: Date.now(), text });
+      noteInput.value = '';
+      saveState(); renderNotes();
+    }
+    function deleteNote(id) {
+      state.notes = state.notes.filter(n => n.id !== id);
+      saveState(); renderNotes();
+    }
+
+    function saveProfile() {
+      state.profile.name = editProfileName.value.trim() || 'Dulu Vai';
+      state.profile.bio = editProfileBio.value.trim();
+      state.profile.cover = editProfileCover.value.trim();
+      state.profile.avatar = editProfileAvatar.value.trim();
+      state.auth.username = state.profile.name;
+      closeModal('profileModal');
+      saveState(); renderAll();
+    }
+
+    function loginUser() {
+      const u = authUsernameInput.value.trim();
+      if (!u) return;
+      state.auth = { loggedIn: true, username: u };
+      state.profile.name = u;
+      closeModal('authModal');
+      saveState(); renderAll();
+    }
+    function logoutUser() {
+      state.auth.loggedIn = false;
+      saveState(); renderSettings();
+    }
+
+    function saveSettings() {
+      state.settings.privateAccount = privacyPrivateAccount.checked;
+      state.settings.showOnline = privacyShowOnline.checked;
+      saveState();
+    }
+    function toggleDarkMode() {
+      state.settings.darkMode = displayDarkMode.checked;
+      document.body.classList.toggle('dark', state.settings.darkMode);
+      saveState();
+    }
+    function addBlockedUser() {
+      const u = blockInput.value.trim();
+      if (!u || state.settings.blocked.includes(u)) return;
+      state.settings.blocked.push(u);
+      blockInput.value = '';
+      saveState(); renderSettings();
+    }
+    function unblockUser(u) {
+      state.settings.blocked = state.settings.blocked.filter(x => x !== u);
+      saveState(); renderSettings();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'duluconnect-backup.json';
+      a.click();
+    }
+    function importBackup(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = { ...defaultState, ...JSON.parse(reader.result) };
+          saveState(); renderAll();
+        } catch { alert('Invalid JSON backup.'); }
+      };
+      reader.readAsText(file);
+    }
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = structuredClone(defaultState);
+      renderAll();
+    }
+
+    function renderChat() {
+      const names = Object.keys(state.chats);
+      if (!names.includes(state.activeThread)) state.activeThread = names[0] || 'Md Lemon mia';
+      chatThreadsBar.innerHTML = names.map(n =>
+        `<button class="chip ${n===state.activeThread?'active':''}" onclick="state.activeThread='${n}';renderChat()">${n}</button>`
+      ).join('');
+      const msgs = state.chats[state.activeThread] || [];
+      chatMessages.innerHTML = msgs.map(m => `<div class="msg ${m.sender}">${m.text}</div>`).join('');
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    function sendChatMessage() {
+      const text = chatInput.value.trim();
+      if (!text) return;
+      state.chats[state.activeThread] = state.chats[state.activeThread] || [];
+      state.chats[state.activeThread].push({ sender: 'me', text });
+      chatInput.value = '';
+      saveState(); renderChat();
+    }
+
+    function renderSearchResults() {
+      const q = (searchInput.value || '').toLowerCase().trim();
+      const postMatches = state.posts.filter(p => p.text.toLowerCase().includes(q) || p.author.toLowerCase().includes(q));
+      const friendMatches = state.friends.filter(f => f.name.toLowerCase().includes(q));
+      searchResults.innerHTML = `
+        <div class="muted">Posts (${postMatches.length})</div>
+        ${postMatches.map(p => `<div class="card mt-2"><strong>${p.author}</strong>: ${p.text}</div>`).join('')}
+        <div class="muted mt-2">Friends (${friendMatches.length})</div>
+        ${friendMatches.map(f => `<div class="card mt-2">${f.name} • ${f.status}</div>`).join('')}
+      `;
+    }
+
+    function renderStories() {
+      storiesList.innerHTML = state.stories.map(s =>
+        `<div class="story-card ${s.theme}" onclick="alert('${s.author}: ${s.text}')"><span>${s.author}</span><span>${s.text}</span></div>`
+      ).join('');
+    }
+    function renderPolls() {
+      pollsList.innerHTML = state.polls.map(poll => {
+        const total = poll.options.reduce((a, b) => a + b.votes, 0) || 1;
+        return `<div class="mt-2">
+          <div class="row-between"><strong>${poll.question}</strong><span class="badge">${poll.options.reduce((a,b)=>a+b.votes,0)} votes</span></div>
+          ${poll.options.map((o, idx) => {
+            const pct = Math.round((o.votes / total) * 100);
+            return `<button class="poll-option ${poll.votedOption===idx?'selected':''}" onclick="votePoll(${poll.id},${idx})"><span>${o.label}</span><span>${pct}% (${o.votes})</span></button>`;
+          }).join('')}
+        </div>`;
+      }).join('');
+    }
+    function renderPosts() {
+      const blocked = state.settings.blocked || [];
+      let list = state.posts.filter(p => !blocked.includes(p.author));
+      if (state.postFilter === 'Photos') list = list.filter(p => p.photo || p.tag.toLowerCase().includes('photo'));
+      if (state.postFilter === 'Pinned') list = list.filter(p => p.pinned);
+      if (state.postFilter === 'Saved') list = list.filter(p => p.saved);
+      if (state.postFilter === 'Ride') list = list.filter(p => p.tag.toLowerCase().includes('ride'));
+
+      postsFeed.innerHTML = list.map(p => `
+        <article class="card">
+          <div class="row-between">
+            <div><strong>${p.author}</strong> <span class="badge">#${p.tag}</span> ${p.pinned ? '<span class="badge">Pinned</span>' : ''}</div>
+            <button class="btn btn-sm" onclick="deletePost(${p.id})">✕</button>
+          </div>
+          <p class="mt-2">${p.text}</p>
+          ${p.photo ? `<img class="post-img" src="${p.photo}" alt="post" />` : ''}
+          <div class="row mt-2">
+            <button class="btn btn-sm" onclick="toggleLikePost(${p.id})">Like (${p.likes})</button>
+            <button class="btn btn-sm" onclick="togglePinPost(${p.id})">${p.pinned ? 'Unpin' : 'Pin'}</button>
+            <button class="btn btn-sm" onclick="toggleSavePost(${p.id})">${p.saved ? 'Saved' : 'Save'}</button>
+          </div>
+          <div class="mt-2">
+            ${p.comments.map(c => `<div class="muted">• ${c}</div>`).join('')}
+            <div class="row mt-2">
+              <input id="comment-${p.id}" type="text" placeholder="Write a comment..." />
+              <button class="btn btn-sm" onclick="addComment(${p.id})">Reply</button>
+            </div>
+          </div>
+        </article>
+      `).join('') || '<div class="card muted">No posts match this filter.</div>';
+    }
+    function renderReels() {
+      reelsList.innerHTML = state.reels.map(r => `
+        <div class="card">
+          <strong>${r.title}</strong>
+          ${r.url ? `<div class="muted mt-2">${r.url}</div>` : ''}
+          <button class="btn btn-sm mt-2" onclick="likeReel(${r.id})">Like (${r.likes})</button>
+        </div>
+      `).join('');
+    }
+    function renderFriends() {
+      friendsList.innerHTML = state.friends.map(f => `
+        <div class="card row-between">
+          <div><strong>${f.name}</strong><div class="muted">${f.mutual} mutual friends</div></div>
+          <button class="btn btn-sm ${f.status==='Friend'?'':'btn-primary'}" onclick="toggleFriend('${f.name}')">${f.status}</button>
+        </div>
+      `).join('');
+    }
+    function renderNotifications() {
+      notificationsList.innerHTML = state.notifications.map(n => `<div class="card">${n.text}</div>`).join('') || '<p class="muted">No notifications.</p>';
+    }
+    function renderEvents() {
+      eventsList.innerHTML = state.events.map(ev => `
+        <div class="card row-between">
+          <div><strong>${ev.title}</strong><div class="muted">${ev.date}</div></div>
+          <button class="btn btn-sm ${ev.going?'btn-primary':''}" onclick="toggleGoing(${ev.id})">${ev.going?'Going':'RSVP'}</button>
+        </div>
+      `).join('');
+    }
+    function renderNotes() {
+      notesList.innerHTML = state.notes.map(n => `
+        <div class="card row-between"><span>${n.text}</span><button class="btn btn-sm btn-danger" onclick="deleteNote(${n.id})">Delete</button></div>
+      `).join('');
+    }
+    function renderProfile() {
+      profileName.textContent = state.profile.name;
+      profileBio.textContent = state.profile.bio;
+      profileCover.style.backgroundImage = state.profile.cover ? `url(${state.profile.cover})` : '';
+      profileAvatar.innerHTML = state.profile.avatar ? `<img src="${state.profile.avatar}" alt="avatar" />` : state.profile.name[0] || 'D';
+      composerAvatar.innerHTML = profileAvatar.innerHTML;
+
+      const photos = state.posts.filter(p => p.photo);
+      profilePhotosGrid.innerHTML = (photos.length ? photos.map(p => `<div class="grid-box"><img src="${p.photo}" /></div>`) : ['Photo 1','Photo 2','Photo 3'].map(t => `<div class="grid-box">${t}</div>`)).join('');
+      profileFriendsGrid.innerHTML = state.friends.map(f => `<div class="grid-box">${f.name}</div>`).join('');
+      profilePostsList.innerHTML = state.posts.filter(p => p.author === state.profile.name).map(p => `<div class="card">${p.text}</div>`).join('') || '<p class="muted">No posts yet.</p>';
+    }
+    function renderSettings() {
+      authStatusText.textContent = state.auth.loggedIn ? `Signed in as ${state.auth.username}` : 'Signed out';
+      privacyPrivateAccount.checked = !!state.settings.privateAccount;
+      privacyShowOnline.checked = !!state.settings.showOnline;
+      displayDarkMode.checked = !!state.settings.darkMode;
+      document.body.classList.toggle('dark', !!state.settings.darkMode);
+      blockedList.innerHTML = (state.settings.blocked || []).map(u => `<div class="row mt-2"><span class="badge">${u}</span><button class="btn btn-sm" onclick="unblockUser('${u}')">Unblock</button></div>`).join('');
+    }
+
+    function renderAll() {
+      renderStories(); renderPolls(); renderPosts(); renderReels();
+      renderFriends(); renderNotifications(); renderEvents(); renderNotes();
+      renderProfile(); renderSettings();
+    }
+
+    renderAll();
 
     // Service Worker Registration
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-          .then(reg => console.log('Service Worker registered:', reg.scope))
-          .catch(err => console.log('Service Worker registration failed:', err));
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
 
     // PWA Install Prompt
     let deferredPrompt;
     const installBtn = document.getElementById('pwa-install-btn');
-
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
       installBtn.style.display = 'block';
     });
-
     installBtn.addEventListener('click', async () => {
       if (!deferredPrompt) return;
       deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      console.log('Install prompt outcome:', outcome);
+      await deferredPrompt.userChoice;
       deferredPrompt = null;
-      installBtn.style.display = 'none';
-    });
-
-    window.addEventListener('appinstalled', () => {
-      console.log('DuluConnect installed successfully');
       installBtn.style.display = 'none';
     });
   </script>
