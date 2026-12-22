@@ -856,6 +856,11 @@
         <strong>Settings</strong>
         <small>Auth, Privacy, Display, Block List, Backup & Restore</small>
       </button>
+
+      <button type="button" class="menu-item" style="border-color: var(--danger); color: var(--danger);" onclick="logoutFromMenu()">
+        <strong id="menuAuthLabel">Logout</strong>
+        <small id="menuAuthSub">Sign out of current session</small>
+      </button>
     </aside>
   </div>
 
@@ -1512,7 +1517,20 @@
     }
     function logoutUser() {
       state.auth.loggedIn = false;
-      saveState(); renderSettings();
+      saveState();
+      renderSettings();
+      addNotification('Signed out of account.');
+      renderNotifications();
+    }
+
+    function logoutFromMenu() {
+      closeMenuDrawer();
+      if (!state.auth.loggedIn) {
+        openModal('authModal');
+        return;
+      }
+      logoutUser();
+      openModal('authModal');
     }
 
     function saveSettings() {
@@ -1735,6 +1753,17 @@
     }
     function renderSettings() {
       authStatusText.textContent = state.auth.loggedIn ? `Signed in as ${state.auth.username}` : 'Signed out';
+      const menuAuthLabel = document.getElementById('menuAuthLabel');
+      const menuAuthSub = document.getElementById('menuAuthSub');
+      if (menuAuthLabel && menuAuthSub) {
+        if (state.auth.loggedIn) {
+          menuAuthLabel.textContent = 'Logout';
+          menuAuthSub.textContent = `Signed in as ${state.auth.username}`;
+        } else {
+          menuAuthLabel.textContent = 'Login';
+          menuAuthSub.textContent = 'Currently signed out • Tap to login';
+        }
+      }
       privacyPrivateAccount.checked = !!state.settings.privateAccount;
       privacyShowOnline.checked = !!state.settings.showOnline;
       displayDarkMode.checked = !!state.settings.darkMode;
