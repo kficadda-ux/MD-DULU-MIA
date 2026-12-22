@@ -1066,8 +1066,9 @@
       ],
       friends: [
         { name: 'Md Lemon mia', status: 'Friend', mutual: 14, online: true },
-        { name: 'Mamun', status: 'Add Friend', mutual: 9, online: true },
-        { name: 'Azjul', status: 'Friend', mutual: 6, online: false }
+        { name: 'Mamun', status: 'Requested', mutual: 9, online: true },
+        { name: 'Azjul', status: 'Friend', mutual: 6, online: false },
+        { name: 'Rashed', status: 'Requested', mutual: 5, online: true }
       ],
       notifications: [
         { id: 1, text: 'Md Lemon mia liked your post.' },
@@ -1226,6 +1227,9 @@
         try {
           const parsed = JSON.parse(idbRaw);
           if (parsed && Array.isArray(parsed.posts)) {
+            if (!Array.isArray(parsed.friends) || parsed.friends.length === 0) {
+              parsed.friends = defaultState.friends;
+            }
             state = { ...defaultState, ...parsed };
             renderAll();
           }
@@ -1463,9 +1467,76 @@
       if (r) { r.likes += 1; saveState(); renderReels(); }
     }
 
-    function toggleFriend(name) {
+    function encodeFriendName(name) {
+      return encodeURIComponent(name);
+    }
+
+    function decodeFriendName(encoded) {
+      return decodeURIComponent(encoded);
+    }
+
+    function confirmFriend(encodedName) {
+      const name = decodeFriendName(encodedName);
       const f = state.friends.find(x => x.name === name);
-      if (f) { f.status = f.status === 'Friend' ? 'Add Friend' : 'Friend'; saveState(); renderFriends(); renderContactsRail(); }
+      if (!f) return;
+      f.status = 'Friend';
+      if (!state.chats[name]) {
+        state.chats[name] = [{ sender: 'them', text: `Hi ${state.profile.name}, we are friends now!` }];
+      }
+      addNotification(`You accepted ${name}'s friend request.`);
+      saveState();
+      renderAll();
+    }
+
+    function declineFriend(encodedName) {
+      const name = decodeFriendName(encodedName);
+      const f = state.friends.find(x => x.name === name);
+      if (!f) return;
+      f.status = 'Add Friend';
+      addNotification(`Declined ${name}'s friend request.`);
+      saveState();
+      renderAll();
+    }
+
+    function toggleFriend(encodedName) {
+      const name = decodeFriendName(encodedName);
+      const f = state.friends.find(x => x.name === name);
+      if (!f) return;
+      if (f.status === 'Requested') {
+        confirmFriend(encodedName);
+        return;
+      }
+      if (f.status === 'Friend') {
+        f.status = 'Add Friend';
+        addNotification(`Removed ${name} from friends.`);
+      } else {
+        f.status = 'Friend';
+        if (!state.chats[name]) {
+          state.chats[name] = [{ sender: 'them', text: `Hi ${state.profile.name}, we are friends now!` }];
+        }
+        addNotification(`Added ${name} as a friend.`);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function addCustomFriend() {
+      const input = document.getElementById('newFriendInput');
+      const name = input?.value.trim();
+      if (!name) return;
+      const existing = state.friends.find(x => x.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        existing.status = 'Friend';
+      } else {
+        state.friends.unshift({ name, status: 'Friend', mutual: 1, online: true });
+      }
+      if (!state.chats[name]) {
+        state.chats[name] = [{ sender: 'them', text: `Hi ${state.profile.name}!` }];
+      }
+      input.value = '';
+      addNotification(`Added ${name} to your friends list.`);
+      saveState();
+      renderAll();
     }
     function clearNotifications() { state.notifications = []; saveState(); renderNotifications(); renderNotifBadge(); }
 
@@ -1698,12 +1769,51 @@
       `).join('');
     }
     function renderFriends() {
-      friendsList.innerHTML = state.friends.map(f => `
-        <div class="card row-between">
-          <div><strong>${f.name}</strong><div class="muted">${f.mutual} mutual friends</div></div>
-          <button class="btn btn-sm ${f.status==='Friend'?'':'btn-primary'}" onclick="toggleFriend('${f.name}')">${f.status}</button>
+      const requests = state.friends.filter(f => f.status === 'Requested');
+      const others = state.friends.filter(f => f.status !== 'Requested');
+
+      const addBox = `
+        <div class="row mt-2">
+          <input id="newFriendInput" type="text" placeholder="Add friend by name..." style="flex:1" onkeydown="if(event.key==='Enter') addCustomFriend()" />
+          <button class="btn btn-primary btn-sm" onclick="addCustomFriend()">+ Add</button>
         </div>
-      `).join('');
+      `;
+
+      const requestsHtml = requests.length ? `
+        <div class="mt-3">
+          <strong>Friend Requests (${requests.length})</strong>
+          ${requests.map(f => {
+            const enc = encodeFriendName(f.name);
+            return `
+              <div class="card row-between">
+                <div><strong>${f.name}</strong><div class="muted">${f.mutual} mutual friends • Requested</div></div>
+                <div class="row">
+                  <button class="btn btn-primary btn-sm" onclick="confirmFriend('${enc}')">Confirm</button>
+                  <button class="btn btn-sm" onclick="declineFriend('${enc}')">Delete</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : '';
+
+      const othersHtml = `
+        <div class="mt-3">
+          <strong>Friends & Suggestions (${others.length})</strong>
+          ${others.map(f => {
+            const enc = encodeFriendName(f.name);
+            const label = f.status === 'Friend' ? 'Friends' : 'Add Friend';
+            return `
+              <div class="card row-between">
+                <div><strong>${f.name}</strong><div class="muted">${f.mutual} mutual friends • ${f.status}</div></div>
+                <button class="btn btn-sm ${f.status==='Friend'?'':'btn-primary'}" onclick="toggleFriend('${enc}')">${label}</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      friendsList.innerHTML = addBox + requestsHtml + othersHtml;
     }
     function renderContactsRail() {
       contactsRail.innerHTML = state.friends.map(f => `
