@@ -1476,9 +1476,6 @@
       closeMenuDrawer();
       logoutUser();
     }
-      closeMenuDrawer();
-      logoutUser();
-    }
     function toggleDarkMode() { state.settings.darkMode = displayDarkMode.checked; document.body.classList.toggle('dark', state.settings.darkMode); saveState(); }
     function exportBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'duluconnect-backup.json'; a.click(); }
     function importBackup(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { state = { ...defaultState, ...JSON.parse(r.result) }; saveState(); renderAll(); }; r.readAsText(f); }
@@ -1699,6 +1696,214 @@
       authStatusText.textContent = state.auth.loggedIn ? `Signed in as ${state.auth.username}` : 'Signed out';
       displayDarkMode.checked = !!state.settings.darkMode;
       document.body.classList.toggle('dark', !!state.settings.darkMode);
+    }
+
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (id === 'profileModal') {
+        if (typeof editProfileName !== 'undefined') editProfileName.value = state.profile.name || '';
+        if (typeof editProfileRole !== 'undefined') editProfileRole.value = state.profile.role || '';
+        if (typeof editProfileBio !== 'undefined') editProfileBio.value = state.profile.bio || '';
+        if (typeof editProfileWork !== 'undefined') editProfileWork.value = state.profile.work || '';
+        if (typeof editProfileEdu !== 'undefined') editProfileEdu.value = state.profile.edu || '';
+        if (typeof editProfileFollowers !== 'undefined') editProfileFollowers.value = state.profile.counts || '';
+      }
+      if (id === 'chatModal') renderChat();
+      if (id === 'searchModal') renderSearchResults();
+      el.classList.add('open');
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
+    function addNotification(text) {
+      state.notifications = state.notifications || [];
+      state.notifications.unshift({ id: Date.now(), text });
+    }
+    function clearNotifications() {
+      state.notifications = [];
+      saveState();
+      renderNotifications();
+    }
+    function setPostFilter(f) {
+      state.postFilter = f;
+      saveState();
+      renderPosts();
+    }
+    function setFriendFilter(f) {
+      friendFilter = f;
+      ['fChipOnline','fChipRequests','fChipAll'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('active');
+      });
+      const activeId = f === 'online' ? 'fChipOnline' : f === 'requests' ? 'fChipRequests' : 'fChipAll';
+      document.getElementById(activeId)?.classList.add('active');
+      renderFriends();
+    }
+    async function addCustomFriend() {
+      const name = (newFriendInput?.value || '').trim();
+      if (!name) return;
+      state.friends.unshift({ name, status: 'Friend', mutual: 1, online: true });
+      newFriendInput.value = '';
+      addNotification(`Added ${name} as a friend.`);
+      await saveState();
+      renderAll();
+    }
+    async function quickCreatePost() {
+      const text = (quickPostInput?.value || '').trim();
+      if (!text) return;
+      const tag = (quickTagInput?.value || '').trim().replace(/^#/, '') || 'General';
+      state.posts.unshift({
+        id: Date.now(),
+        author: state.profile.name || 'Dulu Vai',
+        text,
+        tag,
+        photo: '',
+        pinned: false,
+        saved: false,
+        likes: 0,
+        shared: 0,
+        comments: []
+      });
+      quickPostInput.value = '';
+      if (quickTagInput) quickTagInput.value = '';
+      addNotification('Published a new post.');
+      await saveState();
+      renderAll();
+    }
+    async function createPostFromModal() {
+      const text = (modalPostText?.value || '').trim();
+      const tag = (modalPostTag?.value || '').trim().replace(/^#/, '') || (pendingPostPhotoData ? 'Photos' : 'General');
+      if (!text && !pendingPostPhotoData) return;
+      state.posts.unshift({
+        id: Date.now(),
+        author: state.profile.name || 'Dulu Vai',
+        text: text || 'Shared a photo',
+        tag,
+        photo: pendingPostPhotoData || '',
+        pinned: false,
+        saved: false,
+        likes: 0,
+        shared: 0,
+        comments: []
+      });
+      modalPostText.value = '';
+      if (modalPostTag) modalPostTag.value = '';
+      pendingPostPhotoData = '';
+      if (typeof postPhotoName !== 'undefined') postPhotoName.textContent = 'No photo';
+      closeModal('postModal');
+      addNotification('Published a new post.');
+      await saveState();
+      renderAll();
+    }
+    async function createStory() {
+      const text = (storyTextInput?.value || '').trim() || 'Story';
+      const theme = storyThemeInput?.value || 'story-blue';
+      state.stories.unshift({
+        id: Date.now(),
+        author: state.profile.name || 'Dulu Vai',
+        text,
+        photo: pendingStoryPhotoData || '',
+        theme
+      });
+      storyTextInput.value = '';
+      pendingStoryPhotoData = '';
+      if (typeof storyPhotoName !== 'undefined') storyPhotoName.textContent = 'No photo';
+      closeModal('storyModal');
+      await saveState();
+      renderAll();
+    }
+    async function addReel() {
+      const title = (reelTitleInput?.value || '').trim() || 'New Reel';
+      state.reels.unshift({ id: Date.now(), title, url: pendingReelVideoUrl || '', likes: 0 });
+      reelTitleInput.value = '';
+      pendingReelVideoUrl = '';
+      if (typeof reelVideoName !== 'undefined') reelVideoName.textContent = 'No video';
+      closeModal('reelModal');
+      await saveState();
+      renderReels();
+    }
+    async function likeReel(id) {
+      const r = state.reels.find(x => x.id === id);
+      if (r) { r.likes = (r.likes || 0) + 1; await saveState(); renderReels(); }
+    }
+    async function addGroup() {
+      const name = (groupNameInput?.value || '').trim();
+      if (!name) return;
+      state.groups.unshift({ id: Date.now(), name, members: '1 member', joined: true });
+      groupNameInput.value = '';
+      closeModal('groupModal');
+      await saveState();
+      renderGroups();
+    }
+    async function toggleJoinGroup(id) {
+      const g = state.groups.find(x => x.id === id);
+      if (g) { g.joined = !g.joined; await saveState(); renderGroups(); }
+    }
+    async function addEvent() {
+      const title = (eventTitleInput?.value || '').trim();
+      if (!title) return;
+      const date = (eventDateInput?.value || '').trim() || 'Soon';
+      state.events.unshift({ id: Date.now(), title, date, going: true });
+      eventTitleInput.value = '';
+      eventDateInput.value = '';
+      closeModal('eventModal');
+      await saveState();
+      renderEvents();
+    }
+    async function toggleGoing(id) {
+      const e = state.events.find(x => x.id === id);
+      if (e) { e.going = !e.going; await saveState(); renderEvents(); }
+    }
+    async function addNote() {
+      const text = (noteInput?.value || '').trim();
+      if (!text) return;
+      state.notes.unshift({ id: Date.now(), text });
+      noteInput.value = '';
+      await saveState();
+      renderNotes();
+    }
+    async function deleteNote(id) {
+      state.notes = state.notes.filter(n => n.id !== id);
+      await saveState();
+      renderNotes();
+    }
+    async function toggleLikePost(id) {
+      const p = state.posts.find(x => x.id === id);
+      if (p) { p.likes = (p.likes || 0) + 1; await saveState(); renderPosts(); }
+    }
+    async function sharePost(id) {
+      const p = state.posts.find(x => x.id === id);
+      if (p) { p.shared = (p.shared || 0) + 1; addNotification('Shared a post.'); await saveState(); renderPosts(); }
+    }
+    async function toggleSavePost(id) {
+      const p = state.posts.find(x => x.id === id);
+      if (p) { p.saved = !p.saved; await saveState(); renderPosts(); }
+    }
+    async function addComment(id) {
+      const inp = document.getElementById('comment-' + id);
+      const text = (inp?.value || '').trim();
+      if (!text) return;
+      const p = state.posts.find(x => x.id === id);
+      if (p) { p.comments.push(text); inp.value = ''; await saveState(); renderPosts(); }
+    }
+    async function deletePost(id) {
+      state.posts = state.posts.filter(x => x.id !== id);
+      await saveState();
+      renderAll();
+    }
+    async function saveProfile() {
+      state.profile.name = (editProfileName?.value || '').trim() || state.profile.name;
+      state.profile.role = (editProfileRole?.value || '').trim() || state.profile.role;
+      state.profile.bio = (editProfileBio?.value || '').trim() || state.profile.bio;
+      state.profile.work = (editProfileWork?.value || '').trim();
+      state.profile.edu = (editProfileEdu?.value || '').trim();
+      state.profile.counts = (editProfileFollowers?.value || '').trim() || state.profile.counts;
+      closeModal('profileModal');
+      await saveState();
+      renderAll();
     }
 
     function renderAll() {
