@@ -1317,7 +1317,7 @@
       saveState();
     }
 
-    function quickCreatePost() {
+    async function quickCreatePost() {
       const text = quickPostInput.value.trim();
       if (!text) return;
       state.posts.unshift({
@@ -1335,14 +1335,14 @@
       quickPostInput.value = '';
       quickTagInput.value = '';
       state.postFilter = 'All';
-      saveState();
       addNotification('New post published to Home & Profile.');
+      await saveState();
       switchTab('home');
-      renderPosts();
+      renderAll();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function createPostFromModal() {
+    async function createPostFromModal() {
       const text = modalPostText.value.trim();
       const photo = pendingPostPhotoData || modalPostPhoto.value.trim();
       if (!text && !photo) return;
@@ -1364,10 +1364,10 @@
       document.getElementById('modalPostPhotoFile').value = '';
       state.postFilter = 'All';
       closeModal('postModal');
-      saveState();
       addNotification('New post published to Home & Profile.');
+      await saveState();
       switchTab('home');
-      renderPosts();
+      renderAll();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1583,29 +1583,31 @@
       saveState(); renderAll();
     }
 
-    function loginUser() {
+    async function loginUser() {
       const u = authUsernameInput.value.trim();
       if (!u) return;
       state.auth = { loggedIn: true, username: u };
       state.profile.name = u;
+      authUsernameInput.value = '';
       closeModal('authModal');
-      saveState(); renderAll();
+      addNotification(`Signed in as ${u}.`);
+      await saveState();
+      renderAll();
     }
-    function logoutUser() {
+    async function logoutUser() {
       state.auth.loggedIn = false;
-      saveState();
-      renderSettings();
       addNotification('Signed out of account.');
-      renderNotifications();
+      await saveState();
+      renderAll();
     }
 
-    function logoutFromMenu() {
+    async function logoutFromMenu() {
       closeMenuDrawer();
       if (!state.auth.loggedIn) {
         openModal('authModal');
         return;
       }
-      logoutUser();
+      await logoutUser();
       openModal('authModal');
     }
 
@@ -1863,7 +1865,12 @@
       profilePhotosGrid.innerHTML = (photos.length ? photos.map(p => `<div class="grid-box"><img src="${p.photo}" alt="photo" /></div>`) : ['Photo 1','Photo 2','Photo 3'].map(t => `<div class="grid-box">${t}</div>`)).join('');
       profileFriendsGrid.innerHTML = state.friends.map(f => `<div class="grid-box">${f.name}</div>`).join('');
 
-      const myPosts = state.posts.filter(p => p.author === state.profile.name || p.author === state.auth.username);
+      const activeUser = (state.auth.username || '').trim().toLowerCase();
+      const profileUser = (state.profile.name || '').trim().toLowerCase();
+      const myPosts = state.posts.filter(p => {
+        const a = (p.author || '').trim().toLowerCase();
+        return a === profileUser || (activeUser && a === activeUser) || (state.auth.loggedIn && a === 'dulu vai');
+      });
       profilePostsList.innerHTML = myPosts.map(renderPostCard).join('') || '<p class="muted">No posts yet.</p>';
     }
     function renderSettings() {
