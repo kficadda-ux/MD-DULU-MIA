@@ -1080,17 +1080,91 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'duluconnect_fb_design_v1';
+    const REGISTRY_KEY = 'duluconnect_users_registry_v1';
+    const ACTIVE_USER_KEY = 'duluconnect_active_user_key_v1';
+    const AUTH_SESSION_KEY = 'duluconnect_auth_session_v1';
     const IDB_DB = 'duluconnect_idb';
     const IDB_STORE = 'state_store';
+
     let pendingPostPhotoData = '';
     let pendingStoryPhotoData = '';
     let pendingReelVideoUrl = '';
     let friendFilter = 'all';
+    let pendingOtpCode = '';
+    let pendingAuthDraft = null;
+    let activeUserKey = '';
+
+    function makeUserKey(emailOrPhone) {
+      const clean = String(emailOrPhone || '').trim().toLowerCase();
+      if (!clean) return '';
+      let h = 2166136261;
+      for (let i = 0; i < clean.length; i++) {
+        h ^= clean.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      const slug = clean.replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 16) || 'user';
+      return `${slug}_${(h >>> 0).toString(36)}`;
+    }
+
+    function getUserStorageKey(userKey) {
+      return `duluconnect_user_state_${userKey}_v1`;
+    }
+
+    function loadRegistry() {
+      try {
+        const raw = localStorage.getItem(REGISTRY_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch { return {}; }
+    }
+
+    function saveRegistry(reg) {
+      try { localStorage.setItem(REGISTRY_KEY, JSON.stringify(reg)); } catch {}
+    }
+
+    function simpleHash(str) {
+      let h = 5381;
+      for (let i = 0; i < str.length; i++) {
+        h = ((h << 5) + h) + str.charCodeAt(i);
+        h = h >>> 0;
+      }
+      return h.toString(36);
+    }
+
+    function createFreshUserState(emailOrPhone, displayName) {
+      const base = cloneDefaultState();
+      const userKey = makeUserKey(emailOrPhone);
+      base.updatedAt = Date.now();
+      base.auth = {
+        loggedIn: true,
+        verified: true,
+        userKey,
+        username: displayName,
+        emailOrPhone,
+        sessionExpiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000
+      };
+      base.profile = {
+        name: displayName,
+        role: 'Member',
+        bio: 'New to DuluConnect.',
+        work: '',
+        edu: '',
+        counts: '0 followers • 0 following',
+        cover: '',
+        avatar: ''
+      };
+      base.posts = [];
+      base.stories = [];
+      base.notifications = [{ id: Date.now(), text: `Welcome to DuluConnect, ${displayName}!` }];
+      base.notes = [];
+      base.chats = {};
+      base.activeThread = '';
+      return base;
+    }
 
     const defaultState = {
       updatedAt: 0,
-      auth: { loggedIn: false, verified: false, username: '', emailOrPhone: '' },
+      auth: { loggedIn: false, verified: false, userKey: '', username: '', emailOrPhone: '', sessionExpiresAt: 0 },
       profile: { name: 'Maruf Rana Dulu', role: 'Writer', bio: 'Every injury teaches something in life. • Lalmonirhat', work: 'Grameenphone', edu: 'Lalmonirhat Government College', counts: '5.1K followers • 8.9K following', cover: '', avatar: '' },
       settings: { darkMode: false, blocked: [] },
       postFilter: 'All',
@@ -1135,6 +1209,7 @@
     function cloneDefaultState() {
       return typeof structuredClone === 'function' ? structuredClone(defaultState) : JSON.parse(JSON.stringify(defaultState));
     }
+
     function normalizeState(parsed) {
       const base = cloneDefaultState();
       if (!parsed || typeof parsed !== 'object') return base;
@@ -1144,153 +1219,41 @@
         auth: { ...base.auth, ...(parsed.auth || {}) },
         profile: { ...base.profile, ...(parsed.profile || {}) },
         settings: { ...base.settings, ...(parsed.settings || {}) },
-        posts: Array.isArray(parsed.posts) ? parsed.posts : base.posts,
-        stories: Array.isArray(parsed.stories) ? parsed.stories : base.stories,
+        posts: Array.isArray(parsed.posts) ? parsed.posts : [],
+        stories: Array.isArray(parsed.stories) ? parsed.stories : [],
         groups: Array.isArray(parsed.groups) ? parsed.groups : base.groups,
         reels: Array.isArray(parsed.reels) ? parsed.reels : base.reels,
-        friends: Array.isArray(parsed.friends) ? parsed.friends : base.friends,
-        notifications: Array.isArray(parsed.notifications) ? parsed.notifications : base.notifications,
+        friends: Array.isArray(parsed.friends) ? parsed.friends : [],
+        notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
         events: Array.isArray(parsed.events) ? parsed.events : base.events,
-        notes: Array.isArray(parsed.notes) ? parsed.notes : base.notes,
-        chats: (parsed.chats && typeof parsed.chats === 'object') ? parsed.chats : base.chats
+        notes: Array.isArray(parsed.notes) ? parsed.notes : [],
+        chats: (parsed.chats && typeof parsed.chats === 'object') ? parsed.chats : {}
       };
     }
 
-    function loadState() {
+    function loadUserState(userKey) {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? normalizeState(JSON.parse(raw)) : cloneDefaultState();
-      } catch { return cloneDefaultState(); }
+        const raw = localStorage.getItem(getUserStorageKey(userKey));
+        return raw ? normalizeState(JSON.parse(raw)) : null;
+      } catch { return null; }
     }
-    let state = loadState();
-    restoreAuthSessionIfValid();
-
-    async function hydrateStateFromDB() {
-      try {
-        const db = await openDB();
-        const raw = await new Promise((resolve) => {
-          const tx = db.transaction(IDB_STORE, 'readonly');
-          const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
-          req.onsuccess = () => resolve(req.result || '');
-          req.onerror = () => resolve('');
-        });
-        if (!raw) return;
-        const dbState = normalizeState(JSON.parse(raw));
-        if ((dbState.updatedAt || 0) > (state.updatedAt || 0)) {
-          const keepAuth = isAccountVerified() ? state.auth : null;
-          state = dbState;
-          if (keepAuth && (!state.auth || !state.auth.verified)) state.auth = keepAuth;
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-          renderAll();
-        }
-      } catch {}
-    }
-
-    function openDB() {
-      return new Promise((resolve, reject) => {
-        if (!('indexedDB' in window)) return reject();
-        const req = indexedDB.open(IDB_DB, 1);
-        req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-    async function saveState() {
-      state.updatedAt = Date.now();
-      const serialized = JSON.stringify(state);
-      try { localStorage.setItem(STORAGE_KEY, serialized); } catch {}
-      try {
-        const db = await openDB();
-        await new Promise((resolve) => {
-          const tx = db.transaction(IDB_STORE, 'readwrite');
-          tx.objectStore(IDB_STORE).put(serialized, STORAGE_KEY);
-          tx.oncomplete = resolve;
-        });
-      } catch {}
-    }
-
-    function compressDataUrl(dataUrl, maxW = 1080, q = 0.72) {
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-          const s = Math.min(1, maxW / img.width);
-          const c = document.createElement('canvas');
-          c.width = Math.max(1, Math.round(img.width * s));
-          c.height = Math.max(1, Math.round(img.height * s));
-          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          resolve(c.toDataURL('image/jpeg', q));
-        };
-        img.onerror = () => resolve(dataUrl);
-        img.src = dataUrl;
-      });
-    }
-
-    function uploadProfileImage(e, type) {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = async () => {
-        const comp = await compressDataUrl(r.result, type === 'cover' ? 1200 : 512, 0.72);
-        if (type === 'cover') state.profile.cover = comp;
-        else state.profile.avatar = comp;
-        await saveState();
-        renderAll();
-      };
-      r.readAsDataURL(f);
-    }
-
-    function handlePostPhotoUpload(e) {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      postPhotoName.textContent = f.name;
-      const r = new FileReader();
-      r.onload = async () => { pendingPostPhotoData = await compressDataUrl(r.result); };
-      r.readAsDataURL(f);
-    }
-    function handleStoryPhotoUpload(e) {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      storyPhotoName.textContent = f.name;
-      const r = new FileReader();
-      r.onload = async () => { pendingStoryPhotoData = await compressDataUrl(r.result, 900, 0.7); };
-      r.readAsDataURL(f);
-    }
-    function handleReelVideoUpload(e) {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      reelVideoName.textContent = f.name;
-      pendingReelVideoUrl = URL.createObjectURL(f);
-    }
-
-    function switchTab(tab) {
-      if (!isAccountVerified()) { applyPrivacyLock(); return; }
-      document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
-      const t = document.getElementById('tab-' + tab);
-      if (t) t.classList.add('active');
-      document.querySelectorAll('.bnav-btn').forEach(b => b.classList.toggle('active', b.dataset.bnav === tab));
-      document.querySelectorAll('.side-link').forEach(b => b.classList.toggle('active', b.dataset.rail === tab));
-      renderAll();
-    }
-    function openMenuDrawer() { document.getElementById('drawer-backdrop').classList.add('open'); }
-    function closeMenuDrawer() { document.getElementById('drawer-backdrop').classList.remove('open'); }
-    function openTabFromMenu(tab) { closeMenuDrawer(); switchTab(tab); }
-    const AUTH_SESSION_KEY = 'duluconnect_auth_session_v1';
-    let pendingOtpCode = '';
-    let pendingAuthDraft = null;
 
     function saveAuthSession() {
       try {
-        if (state && state.auth && state.auth.loggedIn && state.auth.verified) {
+        if (activeUserKey && state && state.auth && state.auth.loggedIn && state.auth.verified) {
           const payload = {
             loggedIn: true,
             verified: true,
+            userKey: activeUserKey,
             username: state.auth.username || '',
             emailOrPhone: state.auth.emailOrPhone || '',
             sessionExpiresAt: state.auth.sessionExpiresAt || (Date.now() + 7 * 24 * 60 * 60 * 1000)
           };
           localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(payload));
+          localStorage.setItem(ACTIVE_USER_KEY, activeUserKey);
         } else {
           localStorage.removeItem(AUTH_SESSION_KEY);
+          localStorage.removeItem(ACTIVE_USER_KEY);
         }
       } catch {}
     }
@@ -1298,22 +1261,33 @@
     function restoreAuthSessionIfValid() {
       try {
         const raw = localStorage.getItem(AUTH_SESSION_KEY);
-        if (!raw) return;
+        if (!raw) return false;
         const sess = JSON.parse(raw);
-        if (sess && sess.loggedIn && sess.verified && (!sess.sessionExpiresAt || Date.now() < sess.sessionExpiresAt)) {
-          state.auth = {
-            loggedIn: true,
-            verified: true,
-            username: sess.username || state.auth.username || 'Dulu Vai',
-            emailOrPhone: sess.emailOrPhone || state.auth.emailOrPhone || '',
-            sessionExpiresAt: sess.sessionExpiresAt
-          };
-          if (sess.username && (!state.profile.name || state.profile.name === 'Maruf Rana Dulu')) {
-            state.profile.name = sess.username;
-          }
+        if (!sess || !sess.loggedIn || !sess.verified || !sess.userKey) return false;
+        if (sess.sessionExpiresAt && Date.now() >= sess.sessionExpiresAt) return false;
+
+        activeUserKey = sess.userKey;
+        const savedUserState = loadUserState(activeUserKey);
+        if (savedUserState) {
+          state = savedUserState;
+        } else {
+          state = createFreshUserState(sess.emailOrPhone || activeUserKey, sess.username || 'Member');
         }
-      } catch {}
+        state.auth = {
+          ...state.auth,
+          loggedIn: true,
+          verified: true,
+          userKey: activeUserKey,
+          username: sess.username || state.auth.username || state.profile.name,
+          emailOrPhone: sess.emailOrPhone || state.auth.emailOrPhone || '',
+          sessionExpiresAt: sess.sessionExpiresAt
+        };
+        return true;
+      } catch { return false; }
     }
+
+    let state = cloneDefaultState();
+    restoreAuthSessionIfValid();
 
     function isAccountVerified() {
       const exp = state?.auth?.sessionExpiresAt;
@@ -1395,7 +1369,13 @@
         showLoginMsg('অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন।', 'error');
         return;
       }
-      pendingAuthDraft = { rawUser, rawPass };
+      const userKey = makeUserKey(rawUser);
+      const reg = loadRegistry();
+      if (reg[userKey]) {
+        showLoginMsg('এই মোবাইল/ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে। Log in করুন।', 'error');
+        return;
+      }
+      pendingAuthDraft = { rawUser, rawPass, userKey };
       openOtpBox(String(Math.floor(100000 + Math.random() * 900000)));
     }
 
@@ -1409,22 +1389,25 @@
         showLoginMsg('OTP কোড মেলেনি। সঠিক ৬-সংখ্যার কোড দিন।', 'error');
         return;
       }
-      const rawUser = pendingAuthDraft.rawUser;
+      const { rawUser, rawPass, userKey } = pendingAuthDraft;
       const displayName = rawUser.includes('@') ? rawUser.split('@')[0] : rawUser;
-      state.auth = {
-        loggedIn: true,
-        verified: true,
+      const reg = loadRegistry();
+      reg[userKey] = {
+        userKey,
+        emailOrPhone: rawUser.toLowerCase(),
         username: displayName,
-        emailOrPhone: rawUser,
-        sessionExpiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000
+        passwordHash: simpleHash(rawPass),
+        createdAt: Date.now()
       };
-      state.profile.name = displayName;
+      saveRegistry(reg);
+
+      activeUserKey = userKey;
+      state = createFreshUserState(rawUser, displayName);
       pendingAuthDraft = null;
       pendingOtpCode = '';
       authPasswordInput.value = '';
       document.getElementById('otpBox')?.classList.remove('open');
       clearLoginMsg();
-      addNotification('OTP verified. Welcome to DuluConnect.');
       saveAuthSession();
       await saveState();
       applyPrivacyLock();
@@ -1446,15 +1429,29 @@
         showLoginMsg('অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন।', 'error');
         return;
       }
-      const displayName = rawUser.includes('@') ? rawUser.split('@')[0] : rawUser;
+      const userKey = makeUserKey(rawUser);
+      const reg = loadRegistry();
+      const account = reg[userKey];
+      if (!account) {
+        showLoginMsg('এই নামে কোনো অ্যাকাউন্ট নেই। নতুন অ্যাকাউন্ট খুলতে Create new account চাপুন।', 'error');
+        return;
+      }
+      if (account.passwordHash !== simpleHash(rawPass)) {
+        showLoginMsg('পাসওয়ার্ড মেলেনি।', 'error');
+        return;
+      }
+
+      activeUserKey = userKey;
+      const savedUserState = loadUserState(userKey);
+      state = savedUserState || createFreshUserState(rawUser, account.username || rawUser);
       state.auth = {
         loggedIn: true,
         verified: true,
-        username: displayName,
+        userKey,
+        username: account.username || state.profile.name,
         emailOrPhone: rawUser,
         sessionExpiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000
       };
-      state.profile.name = displayName;
       authPasswordInput.value = '';
       document.getElementById('otpBox')?.classList.remove('open');
       saveAuthSession();
@@ -1465,9 +1462,12 @@
     }
 
     async function logoutUser() {
-      state.auth = { loggedIn: false, verified: false, username: '', emailOrPhone: '', sessionExpiresAt: 0 };
+      if (activeUserKey) {
+        try { localStorage.setItem(getUserStorageKey(activeUserKey), JSON.stringify(state)); } catch {}
+      }
+      activeUserKey = '';
+      state = cloneDefaultState();
       saveAuthSession();
-      await saveState();
       applyPrivacyLock();
       renderSettings();
     }
@@ -1479,7 +1479,7 @@
     function toggleDarkMode() { state.settings.darkMode = displayDarkMode.checked; document.body.classList.toggle('dark', state.settings.darkMode); saveState(); }
     function exportBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'duluconnect-backup.json'; a.click(); }
     function importBackup(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { state = { ...defaultState, ...JSON.parse(r.result) }; saveState(); renderAll(); }; r.readAsText(f); }
-    function resetDemoData() { localStorage.removeItem(STORAGE_KEY); state = cloneDefaultState(); renderAll(); }
+    function resetDemoData() { if (activeUserKey) { localStorage.removeItem(getUserStorageKey(activeUserKey)); state = createFreshUserState(state.auth.emailOrPhone || activeUserKey, state.auth.username || 'Member'); saveState(); renderAll(); } }
 
     function renderChat() {
       const names = Object.keys(state.chats);
