@@ -1194,7 +1194,7 @@
 
   <script>
     const SUPABASE_URL = 'https://jjvhqdydhrfqzpgifpzs.supabase.co';
-    const SUPABASE_PUBLISHABLE_KEY = 'YOUR_SUPABASE_PUBLISHABLE_KEY';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_cq8BomJ3NmSR4ZUMIYQ8tw_RMFeb4d0';
     const SUPABASE_REST_URL = `${SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/`;
     const sbClient = (window.supabase && Boolean(SUPABASE_URL) && !SUPABASE_PUBLISHABLE_KEY.includes('YOUR_SUPABASE_PUBLISHABLE_KEY'))
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
@@ -1518,6 +1518,42 @@
       document.getElementById('signupScreen')?.classList.remove('open');
       openLoginScreen();
     }
+
+    function normalizePhoneE164(raw) {
+      const s = String(raw || '').trim().replace(/[\s-]/g, '');
+      if (s.startsWith('+')) return s;
+      if (s.startsWith('880')) return '+' + s;
+      if (/^01\d{9}$/.test(s)) return '+88' + s;
+      return s;
+    }
+
+    async function sendSupabaseOtp(contact, password, fullName, isResend = false) {
+      const isEmail = contact.includes('@');
+      if (isEmail) {
+        return isResend
+          ? await sbClient.auth.resend({ type: 'signup', email: contact })
+          : await sbClient.auth.signUp({
+              email: contact,
+              password,
+              options: { data: { full_name: fullName } }
+            });
+      }
+      const phone = normalizePhoneE164(contact);
+      return await sbClient.auth.signInWithOtp({
+        phone,
+        options: { data: { full_name: fullName } }
+      });
+    }
+
+    async function verifySupabaseOtp(contact, token) {
+      const isEmail = contact.includes('@');
+      if (isEmail) {
+        return await sbClient.auth.verifyOtp({ email: contact, token, type: 'email' });
+      }
+      const phone = normalizePhoneE164(contact);
+      return await sbClient.auth.verifyOtp({ phone, token, type: 'sms' });
+    }
+
     async function sendSignupOtp(isResend = false) {
       clearSignupError();
       const contact = (document.getElementById('regContact')?.value || '').trim();
@@ -1537,17 +1573,10 @@
       signupDraft.password = pass;
 
       if (sbClient) {
-        if (!contact.includes('@')) {
-          showSignupError('আসল Email OTP-এর জন্য বৈধ ইমেইল দিন।', 'error');
-          return;
-        }
-        const { error } = isResend
-          ? await sbClient.auth.resend({ type: 'signup', email: signupDraft.contact })
-          : await sbClient.auth.signUp({
-              email: signupDraft.contact,
-              password: signupDraft.password,
-              options: { data: { full_name: fullName } }
-            });
+        const isEmail = contact.includes('@');
+        const normalizedContact = isEmail ? contact.toLowerCase() : normalizePhoneE164(contact);
+        signupDraft.contact = normalizedContact;
+        const { error } = await sendSupabaseOtp(normalizedContact, signupDraft.password, fullName, isResend);
         if (error) {
           showSignupError(error.message, 'error');
           return;
@@ -1557,8 +1586,15 @@
         const otpInp = document.getElementById('regOtpInput');
         if (otpInp) { otpInp.value = ''; otpInp.focus(); }
         const hint = document.getElementById('signupOtpHint');
-        if (hint) hint.textContent = `আপনার ${signupDraft.contact} ইমেইলে OTP পাঠানো হয়েছে।`;
-        showSignupError(isResend ? 'নতুন OTP ইমেইলে পাঠানো হয়েছে।' : 'ইমেইলের ইনবক্স/স্প্যাম চেক করে ৬-সংখ্যার OTP দিন।', 'info');
+        if (hint) hint.textContent = isEmail
+          ? `আপনার ${normalizedContact} ইমেইলে OTP পাঠানো হয়েছে।`
+          : `আপনার ${normalizedContact} নম্বরে SMS OTP পাঠানো হয়েছে।`;
+        showSignupError(
+          isEmail
+            ? (isResend ? 'নতুন OTP ইমেইলে পাঠানো হয়েছে।' : 'ইমেইলের ইনবক্স/স্প্যাম চেক করে ৬-সংখ্যার OTP দিন।')
+            : (isResend ? 'নতুন SMS OTP পাঠানো হয়েছে।' : 'ফোনের SMS চেক করে ৬-সংখ্যার OTP দিন।'),
+          'info'
+        );
         return;
       }
 
@@ -1585,20 +1621,17 @@
 
       if (sbClient) {
         if (!entered) {
-          showSignupError('ইমেইলে আসা OTP কোড দিন।', 'error');
+          showSignupError('OTP কোড দিন।', 'error');
           return;
         }
-        const { data, error } = await sbClient.auth.verifyOtp({
-          email: rawUser,
-          token: entered,
-          type: 'email'
-        });
+        const { data, error } = await verifySupabaseOtp(rawUser, entered);
         if (error || !data?.user) {
           showSignupError(error?.message || 'OTP কোড মেলেনি।', 'error');
           return;
         }
         activeUserKey = data.user.id;
-        state = createFreshUserState(data.user.email || rawUser, fullName);
+        const contactId = data.user.email || data.user.phone || rawUser;
+        state = createFreshUserState(contactId, fullName);
         state.auth.userKey = activeUserKey;
         signupDraft = { firstName: '', lastName: '', contact: '', password: '', otp: '' };
         document.getElementById('signupScreen')?.classList.remove('open');
