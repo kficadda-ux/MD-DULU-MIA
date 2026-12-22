@@ -1037,6 +1037,7 @@
     let pendingReelVideoUrl = '';
 
     const defaultState = {
+      updatedAt: 0,
       auth: { loggedIn: true, username: 'Dulu Vai' },
       profile: { name: 'Dulu Vai', bio: 'Lalmonirhat • Rider & Creator', cover: '', avatar: '' },
       settings: { privateAccount: false, showOnline: true, darkMode: false, blocked: [] },
@@ -1167,13 +1168,14 @@
     let lastQuotaAlertAt = 0;
 
     function saveState() {
+      state.updatedAt = Date.now();
       let serialized = '';
       try {
         serialized = JSON.stringify(state);
       } catch {
-        return;
+        return Promise.resolve();
       }
-      saveStateIDB(serialized);
+      const idbPromise = saveStateIDB(serialized);
       try {
         localStorage.setItem(STORAGE_KEY, serialized);
       } catch {
@@ -1197,6 +1199,7 @@
           console.warn('localStorage full; using IndexedDB for full media state.');
         }
       }
+      return idbPromise;
     }
 
     function getCurrentAuthor() {
@@ -1226,7 +1229,9 @@
       if (idbRaw) {
         try {
           const parsed = JSON.parse(idbRaw);
-          if (parsed && Array.isArray(parsed.posts)) {
+          const currentTs = Number(state.updatedAt || 0);
+          const idbTs = Number(parsed?.updatedAt || 0);
+          if (parsed && Array.isArray(parsed.posts) && idbTs >= currentTs) {
             if (!Array.isArray(parsed.friends) || parsed.friends.length === 0) {
               parsed.friends = defaultState.friends;
             }
@@ -1475,7 +1480,7 @@
       return decodeURIComponent(encoded);
     }
 
-    function confirmFriend(encodedName) {
+    async function confirmFriend(encodedName) {
       const name = decodeFriendName(encodedName);
       const f = state.friends.find(x => x.name === name);
       if (!f) return;
@@ -1484,21 +1489,21 @@
         state.chats[name] = [{ sender: 'them', text: `Hi ${state.profile.name}, we are friends now!` }];
       }
       addNotification(`You accepted ${name}'s friend request.`);
-      saveState();
+      await saveState();
       renderAll();
     }
 
-    function declineFriend(encodedName) {
+    async function declineFriend(encodedName) {
       const name = decodeFriendName(encodedName);
       const f = state.friends.find(x => x.name === name);
       if (!f) return;
       f.status = 'Add Friend';
       addNotification(`Declined ${name}'s friend request.`);
-      saveState();
+      await saveState();
       renderAll();
     }
 
-    function toggleFriend(encodedName) {
+    async function toggleFriend(encodedName) {
       const name = decodeFriendName(encodedName);
       const f = state.friends.find(x => x.name === name);
       if (!f) return;
@@ -1520,7 +1525,7 @@
       renderAll();
     }
 
-    function addCustomFriend() {
+    async function addCustomFriend() {
       const input = document.getElementById('newFriendInput');
       const name = input?.value.trim();
       if (!name) return;
@@ -1535,7 +1540,7 @@
       }
       input.value = '';
       addNotification(`Added ${name} to your friends list.`);
-      saveState();
+      await saveState();
       renderAll();
     }
     function clearNotifications() { state.notifications = []; saveState(); renderNotifications(); renderNotifBadge(); }
