@@ -1697,11 +1697,48 @@
         showLoginMsg('অ্যাকাউন্টে ঢুকতে মোবাইল/ইমেইল এবং পাসওয়ার্ড দিন।', 'error');
         return;
       }
-      if (rawPass.length < 4) {
+      if (rawPass.length < (sbClient ? 6 : 4)) {
         authPasswordInput.focus();
-        showLoginMsg('অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন।', 'error');
+        showLoginMsg(sbClient ? 'Supabase-এ অন্তত ৬ অক্ষরের পাসওয়ার্ড দিন।' : 'অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন।', 'error');
         return;
       }
+
+      if (sbClient) {
+        if (!rawUser.includes('@')) {
+          showLoginMsg('Supabase লগইনের জন্য বৈধ ইমেইল দিন।', 'error');
+          return;
+        }
+        const { data, error } = await sbClient.auth.signInWithPassword({
+          email: rawUser.toLowerCase(),
+          password: rawPass
+        });
+        if (error || !data?.user) {
+          showLoginMsg(error?.message || 'লগইন ব্যর্থ হয়েছে। ইমেইল ভেরিফাই করা আছে কি না দেখুন।', 'error');
+          return;
+        }
+        activeUserKey = data.user.id;
+        const displayName = data.user.user_metadata?.full_name || data.user.email.split('@')[0];
+        const savedUserState = loadUserState(activeUserKey);
+        state = savedUserState || createFreshUserState(data.user.email, displayName);
+        state.auth = {
+          loggedIn: true,
+          verified: true,
+          userKey: activeUserKey,
+          username: state.profile.name || displayName,
+          emailOrPhone: data.user.email,
+          sessionExpiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000
+        };
+        authPasswordInput.value = '';
+        document.getElementById('otpBox')?.classList.remove('open');
+        clearLoginMsg();
+        saveAuthSession();
+        await saveState();
+        applyPrivacyLock();
+        switchTab('home');
+        renderAll();
+        return;
+      }
+
       const userKey = makeUserKey(rawUser);
       const reg = loadRegistry();
       const account = reg[userKey];
@@ -1735,6 +1772,9 @@
     }
 
     async function logoutUser() {
+      if (sbClient) {
+        try { await sbClient.auth.signOut(); } catch {}
+      }
       if (activeUserKey) {
         try { localStorage.setItem(getUserStorageKey(activeUserKey), JSON.stringify(state)); } catch {}
       }
