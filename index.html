@@ -2,1585 +2,570 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DuluConnect</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- PWA Manifest & Theme -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1877f2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DuluConnect" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      width: 100%; max-width: 100vw; overflow-x: hidden;
-      font-family: 'Inter', 'Hind Siliguri', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: #c9ccd1; color: #050505; margin: 0; padding: 0;
+    :root {
+      --primary: #1877f2;
+      --bg: #f0f2f5;
+      --card: #ffffff;
+      --text: #050505;
+      --muted: #65676b;
+      --border: #e4e6eb;
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    @keyframes popoverFadeIn {
-      from { opacity: 0; transform: translateY(-6px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 72px;
     }
-    .popover-animate { animation: popoverFadeIn 0.16s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    @keyframes toastSlideUp {
-      from { opacity: 0; transform: translate(-50%, 10px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
     }
-    .toast-animate { animation: toastSlideUp 0.2s ease-out forwards; }
-    .fb-shadow-card { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1); }
-    .fb-story-shadow { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16); }
-    .dark-shell { background-color: #18191a !important; color: #e4e6eb !important; }
-    .dark-shell .bg-white { background-color: #242526 !important; color: #e4e6eb !important; border-color: #3a3b3c !important; }
-    .dark-shell .bg-\[\#f0f2f5\], .dark-shell .bg-\[\#e4e6eb\] { background-color: #3a3b3c !important; color: #e4e6eb !important; }
-    .dark-shell .bg-\[\#c9ccd1\] { background-color: #18191a !important; }
-    .dark-shell .text-\[\#050505\] { color: #e4e6eb !important; }
-    .dark-shell .text-\[\#65676b\] { color: #b0b3b8 !important; }
-    .dark-shell .border-\[\#e4e6eb\], .dark-shell .border-\[\#dadde1\], .dark-shell .border-\[\#ccd0d5\], .dark-shell .border-\[\#ced0d4\] { border-color: #3a3b3c !important; }
-    body.auth-locked { background: linear-gradient(180deg, #0866ff 0%, #0866ff 64px, #f0f2f5 64px, #e4e6eb 100%) !important; }
-    #fb-auth-modal { background: linear-gradient(180deg, #0866ff 0%, #0866ff 64px, #f0f2f5 64px, #e4e6eb 100%) !important; }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+    }
+    .brand {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.5px;
+    }
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: #e4e6eb;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Navigation Tabs (5 Tabs: Home, Video, Friends, Notifications, Menu) */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-top: 1px solid #f0f2f5;
+    }
+    .nav-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 10px 0;
+      font-size: 18px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .nav-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Container & Panels */
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    .card {
+      background: var(--card);
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    /* Composer */
+    .composer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #1877f2;
+      color: #fff;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .composer input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 10px 14px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    /* Stories */
+    .stories {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .story-card {
+      min-width: 96px;
+      height: 150px;
+      border-radius: 12px;
+      padding: 10px;
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .story-dark { background: linear-gradient(180deg, #1f2937, #111827); }
+    .story-blue { background: linear-gradient(180deg, #0078ff, #0051cc); }
+    .story-green { background: linear-gradient(180deg, #064e3b, #022c22); }
+
+    /* Filter Chips */
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 0;
+    }
+    .chip {
+      border: none;
+      background: #e4e6eb;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 18px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: #e7f3ff;
+      color: var(--primary);
+    }
+
+    /* Poll */
+    .poll-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .poll-option {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      margin-top: 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f7f8fa;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .poll-option.selected {
+      border-color: var(--primary);
+      background: #e7f3ff;
+    }
+
+    /* Profile Tab */
+    .profile-cover {
+      height: 140px;
+      background: linear-gradient(135deg, #1877f2, #0052cc);
+      border-radius: 8px 8px 0 0;
+    }
+    .profile-info {
+      padding: 0 14px 14px;
+      position: relative;
+    }
+    .profile-avatar {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      background: #111827;
+      color: #fff;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: -39px;
+      margin-bottom: 8px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .grid-box {
+      height: 82px;
+      border-radius: 8px;
+      background: #e4e6eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Menu Drawer (Three-line icon) */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.35);
+      z-index: 200;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open {
+      display: flex;
+    }
+    .menu-drawer {
+      width: 82%;
+      max-width: 320px;
+      background: #f0f2f5;
+      height: 100%;
+      padding: 16px;
+      overflow-y: auto;
+      box-shadow: -4px 0 16px rgba(0,0,0,0.15);
+    }
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .menu-item {
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .menu-item strong { font-size: 15px; color: var(--text); }
+    .menu-item small { font-size: 12px; color: var(--muted); }
+
+    /* Bottom Chat Bar */
+    .chat-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 90;
+    }
+    .chat-btn {
+      border: none;
+      background: #e4e6eb;
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 18px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Install Button */
+    #pwa-install-btn {
+      display: none;
+      position: fixed;
+      bottom: 66px;
+      right: 16px;
+      z-index: 150;
+      padding: 10px 18px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 24px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      cursor: pointer;
+    }
   </style>
 </head>
-<body class="min-h-screen flex justify-center items-start sm:py-4 auth-locked">
-  <div id="mobile-app-shell" class="hidden w-full max-w-[430px] min-h-screen sm:min-h-[850px] bg-[#c9ccd1] sm:rounded-3xl sm:shadow-2xl relative flex flex-col overflow-x-hidden border border-[#b0b3b8]/40">
-    <!-- Top Header -->
-    <header class="sticky top-0 z-30 bg-white px-3 py-2 flex items-center justify-between gap-2">
-      <button type="button" onclick="switchNavTab('home')" class="flex items-center gap-1 leading-none focus:outline-none cursor-pointer min-w-0 shrink" aria-label="DuluConnect Home">
-        <span class="text-[26px] font-black tracking-[-1.1px] text-[#0866ff] truncate">duluconnect</span>
-        <span id="net-status-badge" class="w-2 h-2 rounded-full bg-[#31a24c] shrink-0" title="Online"></span>
-      </button>
-      <div class="flex items-center gap-2 relative shrink-0">
-        <div class="relative">
-          <button id="plus-menu-btn" type="button" onclick="togglePlusMenu(event)" class="w-9 h-9 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] flex items-center justify-center cursor-pointer transition-colors" title="Create">
-            <svg id="plus-icon-svg" class="w-5 h-5 text-[#050505] transition-transform duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-          </button>
-          <div id="plus-dropdown-menu" class="hidden popover-animate absolute right-0 top-[42px] w-48 bg-white rounded-2xl shadow-xl border border-[#e4e6eb] py-1.5 z-50">
-            <button type="button" onclick="selectCreateOption('Post')" class="w-full px-3 py-2 flex items-center gap-2.5 text-left text-[13.5px] font-semibold hover:bg-[#f0f2f5] cursor-pointer"><span>Post</span></button>
-            <button type="button" onclick="selectCreateOption('Story')" class="w-full px-3 py-2 flex items-center gap-2.5 text-left text-[13.5px] font-semibold hover:bg-[#f0f2f5] cursor-pointer"><span>Story</span></button>
-            <button type="button" onclick="selectCreateOption('Reel')" class="w-full px-3 py-2 flex items-center gap-2.5 text-left text-[13.5px] font-semibold hover:bg-[#f0f2f5] cursor-pointer"><span>Reel</span></button>
-            <button type="button" onclick="openPollComposer()" class="w-full px-3 py-2 flex items-center gap-2.5 text-left text-[13.5px] font-semibold hover:bg-[#f0f2f5] cursor-pointer"><span>New Poll</span></button>
-          </div>
-        </div>
-        <button type="button" onclick="toggleSearchBar()" aria-label="Search" class="w-9 h-9 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] flex items-center justify-center cursor-pointer transition-colors">
-          <svg class="w-5 h-5 text-[#050505]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>
-        </button>
-        <button type="button" onclick="openChatDrawer()" aria-label="Messenger" class="w-9 h-9 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] flex items-center justify-center cursor-pointer transition-colors">
-          <svg class="w-5 h-5 text-[#050505]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.145 2 11.243c0 2.91 1.454 5.51 3.726 7.213V22l3.405-1.869c.909.252 1.871.388 2.869.388 5.523 0 10-4.145 10-9.276C22 6.145 17.523 2 12 2zm1.003 12.444l-2.548-2.717-4.97 2.717 5.467-5.802 2.61 2.717 4.908-2.717-5.467 5.802z"/></svg>
-        </button>
-      </div>
-    </header>
+<body>
 
-    <!-- Notifications Popover -->
-    <div id="notif-popover" class="hidden popover-animate fixed top-[56px] right-3 w-72 max-w-[90vw] bg-white rounded-2xl shadow-2xl border border-[#e4e6eb] p-3 z-50">
-      <div class="flex items-center justify-between pb-2 border-b border-[#f0f2f5]">
-        <span class="text-[14px] font-extrabold">Notifications</span>
-        <div class="flex gap-2">
-          <button type="button" onclick="markAllNotifsRead()" class="text-[11px] font-bold text-[#0866ff] cursor-pointer">Mark read</button>
-          <button type="button" onclick="clearNotifications()" class="text-[11px] font-bold text-[#65676b] cursor-pointer">Clear</button>
-        </div>
-      </div>
-      <div id="notif-list" class="mt-2 space-y-1.5 max-h-56 overflow-y-auto text-[12px]"></div>
-    </div>
-
-    <!-- Search Bar -->
-    <div id="collapsible-search-box" class="hidden bg-white px-3 py-2 border-b border-[#e4e6eb]">
-      <div class="flex items-center gap-2 bg-[#f0f2f5] rounded-full px-3 py-1.5">
-        <svg class="w-4 h-4 text-[#65676b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>
-        <input id="search-input" type="text" placeholder="Search posts, reels, friends..." oninput="handleGlobalSearch(this.value)" class="bg-transparent border-none outline-none text-[14px] w-full" />
-        <button type="button" onclick="toggleSearchBar()" class="text-xs font-bold text-[#65676b] cursor-pointer">X</button>
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">duluconnect•</div>
+      <div class="top-actions">
+        <button class="icon-btn" title="Create">+</button>
+        <button class="icon-btn" title="Search">Q</button>
+        <button class="icon-btn" title="Messenger">M</button>
       </div>
     </div>
 
-    <!-- 6-Tab Navigation -->
-    <nav class="bg-white border-b border-[#dadde1] grid grid-cols-6 sticky top-[52px] z-20 h-[44px]">
-      <button id="tab-home" type="button" onclick="switchNavTab('home')" class="nav-tab-btn relative flex items-center justify-center border-b-[3px] border-[#0866ff] text-[#0866ff] cursor-pointer" title="Home">
-        <svg class="w-[24px] h-[24px]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.1L1 10.6h2.7V21h6.3v-6.5h4V21h6.3V10.6H23L12 2.1z"/></svg>
-      </button>
-      <button id="tab-reels" type="button" onclick="switchNavTab('reels')" class="nav-tab-btn relative flex items-center justify-center border-b-[3px] border-transparent text-[#65676b] cursor-pointer" title="Reels">
-        <svg class="w-[24px] h-[24px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="15" rx="3"></rect><polygon points="10 8.5 15.5 11.5 10 14.5 10 8.5" fill="currentColor" stroke="none"></polygon></svg>
-      </button>
-      <button id="tab-friends" type="button" onclick="switchNavTab('friends')" class="nav-tab-btn relative flex items-center justify-center border-b-[3px] border-transparent text-[#65676b] cursor-pointer" title="Friends">
-        <svg class="w-[24px] h-[24px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 19.5c0-3.2 2.9-5.5 6.5-5.5s6.5 2.3 6.5 5.5"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M16.5 14.2c2.7.2 5 2 5 4.8"></path></svg>
-      </button>
-      <button id="tab-profile" type="button" onclick="switchNavTab('profile')" class="nav-tab-btn relative flex items-center justify-center border-b-[3px] border-transparent text-[#65676b] cursor-pointer" title="Profile">
-        <svg class="w-[24px] h-[24px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 20c0-3.8 3.4-6.5 7.5-6.5s7.5 2.7 7.5 6.5"></path></svg>
-      </button>
-      <button id="tab-notifs" type="button" onclick="toggleNotifPopover(event)" class="nav-tab-btn relative flex items-center justify-center border-b-[3px] border-transparent text-[#65676b] cursor-pointer" title="Notifications">
-        <svg class="w-[23px] h-[23px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-        <span id="notif-badge" class="hidden top-1.5 right-3 min-w-[16px] h-4 px-1 rounded-full bg-[#e41e3f] text-white text-[10px] font-extrabold flex items-center justify-center absolute">0</span>
-      </button>
-      <button id="tab-menu" type="button" onclick="openFbMenuDrawer()" class="nav-tab-btn relative flex items-center justify-center border-b-[3px] border-transparent text-[#65676b] cursor-pointer" title="Menu">
-        <svg class="w-[24px] h-[24px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6.5" x2="20" y2="6.5"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17.5" x2="20" y2="17.5"></line></svg>
-      </button>
+    <!-- 5 Navigation Tabs (Profile moved inside Menu ☰) -->
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="home" onclick="switchTab('home')" title="Home">Home</button>
+      <button class="nav-tab" data-tab="reels" onclick="switchTab('reels')" title="Reels">Reels</button>
+      <button class="nav-tab" data-tab="friends" onclick="switchTab('friends')" title="Friends">Friends</button>
+      <button class="nav-tab" data-tab="notifications" onclick="switchTab('notifications')" title="Notifications">Alerts</button>
+      <button class="nav-tab" data-tab="menu" onclick="openMenuDrawer()" title="Menu">☰</button>
     </nav>
+  </header>
 
-    <!-- Main Content -->
-    <main id="feed-container" class="flex-1 pb-24">
-      <!-- Composer -->
-      <section class="bg-white px-3 py-3 flex items-center gap-2.5 mb-2">
-        <div class="relative w-10 h-10 shrink-0 cursor-pointer" onclick="switchNavTab('profile')">
-          <div class="w-10 h-10 rounded-full bg-[#0866ff] text-white font-extrabold text-sm flex items-center justify-center overflow-hidden border border-[#dadde1]">
-            <img id="composer-avatar-img" src="" alt="Dulu Vai" class="hidden w-full h-full object-cover" />
-            <span id="composer-avatar-fallback">DC</span>
-          </div>
-          <span class="w-3 h-3 rounded-full bg-[#31a24c] border-2 border-white absolute bottom-0 right-0"></span>
-        </div>
-        <button type="button" onclick="selectCreateOption('Post')" class="flex-1 text-left bg-white hover:bg-[#f0f2f5] border border-[#ced0d4] text-[#050505] text-[15px] px-4 py-2 rounded-full cursor-pointer truncate">What's on your mind?</button>
-        <button type="button" onclick="selectCreateOption('Photo')" class="w-9 h-9 rounded-full hover:bg-[#f0f2f5] flex items-center justify-center cursor-pointer shrink-0" title="Photo">
-          <svg class="w-6 h-6 text-[#45bd62]" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 14H6l3-3.86 2.14 2.58 3-3.87L18 17zm-9-8a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg>
-        </button>
-      </section>
-
-      <!-- Stories Row -->
-      <section class="bg-white px-3 py-3 mb-2">
-        <div id="stories-row" class="flex gap-2 overflow-x-auto no-scrollbar">
-          <div onclick="openStoryComposer()" class="w-[106px] h-[186px] rounded-[14px] overflow-hidden border border-[#dadde1] bg-white shrink-0 flex flex-col cursor-pointer fb-story-shadow">
-            <div class="h-[128px] w-full bg-gradient-to-b from-[#334155] to-[#1e293b] text-white flex items-center justify-center px-2 text-center relative">
-              <span class="text-[12.5px] font-bold leading-snug">Bike &amp; Rider</span>
-            </div>
-            <div class="flex-1 bg-white relative flex items-end justify-center pb-2 px-1">
-              <span class="w-9 h-9 rounded-full bg-[#0866ff] text-white border-[3px] border-white flex items-center justify-center text-xl font-bold absolute -top-4.5 left-1/2 -translate-x-1/2" style="top:-18px;">+</span>
-              <span class="text-[12px] font-semibold text-[#050505] text-center leading-tight">Create story</span>
-            </div>
-          </div>
-          <div onclick="openStoryViewer(0)" class="w-[106px] h-[186px] rounded-[14px] overflow-hidden shrink-0 cursor-pointer bg-gradient-to-b from-[#16241d] to-[#0b120e] flex flex-col justify-between p-2 text-white fb-story-shadow relative">
-            <div class="w-9 h-9 rounded-full bg-[#0866ff] border-[2.5px] border-[#0866ff] flex items-center justify-center text-xs font-extrabold ring-2 ring-white/20">M</div>
-            <div class="text-center text-[#84cc16] font-extrabold text-[14px]">Story 1</div>
-            <span class="text-[12px] font-semibold leading-tight drop-shadow truncate">Md Lemon mia</span>
-          </div>
-          <div onclick="openStoryViewer(1)" class="w-[106px] h-[186px] rounded-[14px] overflow-hidden shrink-0 cursor-pointer bg-gradient-to-b from-[#0866ff] to-[#0b57d0] flex flex-col justify-between p-2 text-white fb-story-shadow relative">
-            <div class="w-9 h-9 rounded-full bg-white text-[#0866ff] border-[2.5px] border-[#0866ff] flex items-center justify-center text-sm font-black">d</div>
-            <div class="text-center font-black text-2xl">d</div>
-            <span class="text-[12px] font-semibold leading-tight drop-shadow truncate">DuluConnect</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Reels Section -->
-      <section id="reels-hub-section" class="hidden bg-white px-3.5 py-3 mb-2">
-        <div class="flex items-center justify-between mb-2.5">
-          <h2 class="text-[16px] font-extrabold">Reels</h2>
-          <button type="button" onclick="openReelComposer()" class="px-3 py-1 rounded-full bg-[#0866ff] text-white text-[12px] font-bold cursor-pointer">+ Create Reel</button>
-        </div>
-        <div id="reels-list" class="space-y-3"></div>
-      </section>
-
-      <!-- Feed Filters -->
-      <div class="bg-white px-3 py-2 mb-2">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            <button id="filter-all" type="button" onclick="setFeedFilter('all')" class="px-3 py-1.5 rounded-full text-[12px] font-bold bg-[#ebf5ff] text-[#0866ff] cursor-pointer shrink-0">All</button>
-            <button id="filter-photo" type="button" onclick="setFeedFilter('photo')" class="px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#e4e6eb] text-[#050505] cursor-pointer shrink-0">Photos</button>
-            <button id="filter-pinned" type="button" onclick="setFeedFilter('pinned')" class="px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#e4e6eb] text-[#050505] cursor-pointer shrink-0">Pinned</button>
-            <button id="filter-saved" type="button" onclick="setFeedFilter('saved')" class="px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#e4e6eb] text-[#050505] cursor-pointer shrink-0">Saved</button>
-            <button id="filter-ride" type="button" onclick="setFeedFilter('Ride')" class="px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#e4e6eb] text-[#050505] cursor-pointer shrink-0">Ride</button>
-            <button id="filter-farming" type="button" onclick="setFeedFilter('Farming')" class="px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#e4e6eb] text-[#050505] cursor-pointer shrink-0">Farming</button>
-            <button id="filter-family" type="button" onclick="setFeedFilter('Family')" class="px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#e4e6eb] text-[#050505] cursor-pointer shrink-0">Family</button>
-          </div>
-          <button type="button" onclick="openSavedModal()" class="px-2.5 py-1.5 rounded-full bg-[#e4e6eb] text-[#050505] text-[12px] font-semibold cursor-pointer shrink-0">Saved</button>
-        </div>
-        <div class="mt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
-          <input id="tag-location-filter" type="text" placeholder="#tag or location..." oninput="tagLocationQuery=this.value.trim().toLowerCase(); renderFeed();" class="bg-[#f0f2f5] rounded-full px-3 py-1 text-[11.5px] outline-none w-36 shrink-0" />
-          <button type="button" onclick="applyQuickTag('#Lalmonirhat')" class="px-2.5 py-1 rounded-full bg-[#ebf5ff] text-[#0866ff] font-bold cursor-pointer shrink-0">#Lalmonirhat</button>
-          <button type="button" onclick="applyQuickTag('#Ride')" class="px-2.5 py-1 rounded-full bg-[#f0f2f5] font-semibold cursor-pointer shrink-0">#Ride</button>
-          <button type="button" onclick="applyQuickTag('#Farming')" class="px-2.5 py-1 rounded-full bg-[#f0f2f5] font-semibold cursor-pointer shrink-0">#Farming</button>
-          <button type="button" onclick="applyQuickTag('')" class="px-2.5 py-1 rounded-full bg-[#f0f2f5] text-[#65676b] font-semibold cursor-pointer shrink-0">Reset</button>
+  <main class="container">
+    <!-- HOME TAB -->
+    <section id="tab-home" class="tab-panel active">
+      <div class="card">
+        <div class="composer">
+          <div class="avatar">D</div>
+          <input type="text" placeholder="What's on your mind?" />
         </div>
       </div>
 
-      <!-- Scheduled Posts Strip -->
-      <section id="scheduled-posts-card" class="hidden bg-white px-3.5 py-2.5 mb-2">
-        <div class="flex items-center justify-between mb-1">
-          <span class="text-[13px] font-extrabold">Scheduled Posts</span>
-          <span id="scheduled-count-badge" class="text-[11px] font-bold text-[#0866ff]">0</span>
-        </div>
-        <div id="scheduled-posts-list" class="space-y-1.5 text-[12px]"></div>
-      </section>
-
-      <!-- Poll Card -->
-      <section id="poll-card" class="bg-white px-3.5 py-3 mb-2">
-        <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[14.5px] font-extrabold">Community Poll</span>
-          <div class="flex items-center gap-2">
-            <span id="poll-total-votes" class="text-[11.5px] text-[#65676b] font-semibold">0 votes</span>
-            <button type="button" onclick="openPollComposer()" class="text-[12px] font-bold text-[#0866ff] cursor-pointer">+ New</button>
+      <div class="card">
+        <div class="stories">
+          <div class="story-card story-dark">
+            <span>Bike & Rider</span>
+            <span>+ Create story</span>
           </div>
-        </div>
-        <p id="poll-question" class="text-[13.5px] mb-2">Which feature should DuluConnect build next?</p>
-        <div id="poll-options" class="space-y-1.5"></div>
-      </section>
-
-      <!-- People You May Know -->
-      <section id="pymk-section" class="bg-white px-3.5 py-3 mb-2">
-        <div class="flex items-center justify-between mb-2.5">
-          <h2 class="text-[16px] font-bold text-[#050505]">People you may know</h2>
-          <button type="button" onclick="document.getElementById('pymk-section').classList.toggle('hidden')" class="text-sm font-bold text-[#65676b] cursor-pointer">X</button>
-        </div>
-        <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
-          <div class="pymk-card w-[195px] shrink-0 rounded-xl border border-[#dadde1] bg-white overflow-hidden fb-shadow-card">
-            <div class="h-[140px] bg-[#bce3fa] flex items-center justify-center font-extrabold text-[#102a43] text-sm p-2 text-center">Restart your life</div>
-            <div class="p-2.5">
-              <div class="text-[15px] font-bold truncate">sumonmia</div>
-              <div id="status-sumonmia" class="text-[12px] text-[#65676b] mb-2">Request sent</div>
-              <button id="btn-req-sumonmia" type="button" onclick="toggleFriendRequest('sumonmia')" class="w-full py-1.5 rounded-lg bg-[#e4e6eb] text-[#050505] text-[13px] font-semibold cursor-pointer">Cancel request</button>
-            </div>
+          <div class="story-card story-blue">
+            <span>Hi</span>
+            <span>Dulu Vai</span>
           </div>
-          <div class="pymk-card w-[195px] shrink-0 rounded-xl border border-[#dadde1] bg-white overflow-hidden fb-shadow-card">
-            <div class="h-[140px] bg-[#0866ff] flex items-center justify-center text-white font-black text-5xl">M</div>
-            <div class="p-2.5">
-              <div class="text-[15px] font-bold truncate">Md Lemon mia</div>
-              <div id="status-lemon" class="text-[12px] text-[#65676b] mb-2">Request sent</div>
-              <button id="btn-req-lemon" type="button" onclick="toggleFriendRequest('lemon')" class="w-full py-1.5 rounded-lg bg-[#e4e6eb] text-[#050505] text-[13px] font-semibold cursor-pointer">Cancel request</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Friends Hub -->
-      <section id="friends-hub-section" class="hidden bg-white px-3.5 py-3 mb-2">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-[16px] font-bold">Friends &amp; Requests</h2>
-          <span id="friends-count-badge" class="text-[11.5px] font-bold px-2.5 py-0.5 rounded-full bg-[#ebf5ff] text-[#0866ff]">2 Friends</span>
-        </div>
-        <div id="friend-requests-incoming" class="mb-3 space-y-1.5"></div>
-        <div id="friends-hub-list" class="space-y-2 text-[13px]"></div>
-      </section>
-
-      <!-- Profile Hub -->
-      <section id="profile-hub-section" class="hidden bg-white mb-2 overflow-hidden">
-        <div class="relative w-full h-44 bg-gradient-to-r from-[#0866ff] via-[#0a58ca] to-[#0b57d0]">
-          <img id="profile-cover-img" src="" alt="Cover" class="hidden w-full h-full object-cover" />
-          <div id="profile-cover-placeholder" class="w-full h-full flex items-center justify-center text-white/90 text-xs font-bold">Add cover photo</div>
-          <div class="absolute bottom-2.5 right-2.5 flex gap-1.5">
-            <label class="px-2.5 py-1.5 rounded-lg bg-white/95 text-[#050505] text-[12px] font-bold cursor-pointer shadow">Edit cover <input type="file" accept="image/*" class="hidden" onchange="handleCoverUpload(event)" /></label>
-            <button type="button" onclick="removeCoverPhoto()" class="px-2 py-1.5 rounded-lg bg-black/60 text-white text-[12px] font-bold cursor-pointer">X</button>
-          </div>
-        </div>
-        <div class="px-3.5 pb-3">
-          <div class="relative -mt-16 mb-2 flex items-end justify-between">
-            <div class="relative w-32 h-32 rounded-full border-4 border-white bg-[#0866ff] text-white font-black text-3xl flex items-center justify-center overflow-hidden shadow-md">
-              <img id="profile-avatar-img" src="" alt="Avatar" class="hidden w-full h-full object-cover" />
-              <span id="profile-avatar-fallback">DC</span>
-              <label class="absolute bottom-1 right-1 w-9 h-9 rounded-full bg-[#e4e6eb] border-2 border-white text-[#050505] flex items-center justify-center text-sm cursor-pointer shadow" title="Change profile picture">+<input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" /></label>
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <h2 id="profile-display-name" class="text-[24px] font-black leading-tight tracking-tight">Dulu Vai</h2>
-            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#0866ff] text-white text-[11px] font-bold">OK</span>
-          </div>
-          <div id="profile-friends-summary" class="text-[13.5px] font-semibold text-[#65676b] mt-0.5">2 friends</div>
-          <p id="profile-bio-display" class="text-[14px] text-[#050505] mt-1.5 leading-snug"></p>
-
-          <div class="grid grid-cols-12 gap-1.5 mt-3">
-            <button type="button" onclick="selectCreateOption('Post')" class="col-span-5 h-9 rounded-lg bg-[#0866ff] text-white text-[13.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">+ Add to story</button>
-            <button type="button" onclick="openEditProfileModal()" class="col-span-5 h-9 rounded-lg bg-[#e4e6eb] text-[#050505] text-[13.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">Edit profile</button>
-            <button type="button" onclick="openSettingsModal()" class="col-span-2 h-9 rounded-lg bg-[#e4e6eb] text-[#050505] text-[14px] font-bold flex items-center justify-center cursor-pointer" title="Settings">...</button>
-          </div>
-
-          <div id="profile-bio-editor" class="hidden flex gap-2 mt-2.5">
-            <input id="profile-bio-input" type="text" placeholder="Write bio..." class="flex-1 bg-[#f0f2f5] rounded-xl px-3 py-1.5 text-[13px] outline-none" />
-            <button type="button" onclick="saveProfileBio()" class="px-3 py-1.5 rounded-xl bg-[#0866ff] text-white text-[12px] font-bold cursor-pointer">Save</button>
-          </div>
-
-          <div class="flex items-center gap-1 border-t border-b border-[#e4e6eb] mt-3 py-1.5 text-[13.5px] font-bold overflow-x-auto no-scrollbar">
-            <button id="profile-subtab-posts" type="button" onclick="switchProfileSubtab('posts')" class="px-3 py-1.5 rounded-full bg-[#ebf5ff] text-[#0866ff] cursor-pointer shrink-0">Posts</button>
-            <button id="profile-subtab-about" type="button" onclick="switchProfileSubtab('about')" class="px-3 py-1.5 rounded-full text-[#65676b] hover:bg-[#f0f2f5] cursor-pointer shrink-0">About</button>
-            <button id="profile-subtab-photos" type="button" onclick="switchProfileSubtab('photos')" class="px-3 py-1.5 rounded-full text-[#65676b] hover:bg-[#f0f2f5] cursor-pointer shrink-0">Photos</button>
-          </div>
-
-          <div id="profile-details-card" class="mt-3 space-y-2 text-[13.5px] text-[#050505]">
-            <div class="font-extrabold text-[15px]">Details</div>
-            <div class="flex items-center gap-2 text-[#65676b]"><span>Lives in <b id="profile-city-label" class="text-[#050505]">Lalmonirhat, Bangladesh</b></span></div>
-            <div class="flex items-center gap-2 text-[#65676b]"><span>Privacy: <b id="profile-privacy-label" class="text-[#050505]">friends</b></span></div>
-            <div class="grid grid-cols-4 gap-1.5 text-center text-[11.5px] pt-1">
-              <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="stat-posts" class="font-extrabold">0</div><div class="text-[#65676b]">Posts</div></div>
-              <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="stat-reels" class="font-extrabold">0</div><div class="text-[#65676b]">Reels</div></div>
-              <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="stat-saved" class="font-extrabold">0</div><div class="text-[#65676b]">Saved</div></div>
-              <div class="bg-[#f0f2f5] rounded-xl p-2"><div id="stat-pending" class="font-extrabold">0</div><div class="text-[#65676b]">Pending</div></div>
-            </div>
-          </div>
-
-          <div id="profile-photos-grid" class="hidden mt-3 grid grid-cols-3 gap-1.5"></div>
-          <div id="profile-posts-feed" class="mt-3 space-y-2 border-t border-[#e4e6eb] pt-3"></div>
-
-          <div class="mt-3 border-t border-[#e4e6eb] pt-3">
-            <div class="flex items-center justify-between mb-2">
-              <div>
-                <div class="font-extrabold text-[15px]">Friends</div>
-                <div id="profile-friends-count-sub" class="text-[12px] text-[#65676b]">2 friends</div>
-              </div>
-              <button type="button" onclick="switchNavTab('friends')" class="text-[12.5px] font-bold text-[#0866ff] cursor-pointer">See all friends</button>
-            </div>
-            <div id="profile-friends-grid" class="grid grid-cols-3 gap-2"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Edit Profile Modal -->
-      <div id="edit-profile-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3" onclick="closeEditProfileModal()">
-        <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl space-y-2.5" onclick="event.stopPropagation()">
-          <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
-            <h3 class="text-[16px] font-extrabold">Edit Profile</h3>
-            <button type="button" onclick="closeEditProfileModal()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">X</button>
-          </div>
-          <div>
-            <label class="text-[12px] font-bold text-[#65676b]">Name</label>
-            <input id="edit-profile-name" type="text" class="w-full mt-1 bg-[#f0f2f5] rounded-xl px-3 py-2 text-[13.5px] outline-none" />
-          </div>
-          <div>
-            <label class="text-[12px] font-bold text-[#65676b]">Bio</label>
-            <textarea id="edit-profile-bio" rows="2" class="w-full mt-1 bg-[#f0f2f5] rounded-xl px-3 py-2 text-[13.5px] outline-none"></textarea>
-          </div>
-          <div>
-            <label class="text-[12px] font-bold text-[#65676b]">City / Location</label>
-            <input id="edit-profile-city" type="text" class="w-full mt-1 bg-[#f0f2f5] rounded-xl px-3 py-2 text-[13.5px] outline-none" />
-          </div>
-          <div class="flex justify-end gap-2 pt-1">
-            <button type="button" onclick="closeEditProfileModal()" class="px-4 py-2 rounded-lg bg-[#e4e6eb] text-[13px] font-bold cursor-pointer">Cancel</button>
-            <button type="button" onclick="saveFullProfileEdit()" class="px-4 py-2 rounded-lg bg-[#0866ff] text-white text-[13px] font-bold cursor-pointer">Save</button>
+          <div class="story-card story-green">
+            <span>Story 1</span>
+            <span>Md Lemon mia</span>
           </div>
         </div>
       </div>
 
-      <!-- Events Reminder Strip -->
-      <section id="events-reminder-card" class="bg-white px-3.5 py-2.5 mb-2">
-        <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[14px] font-bold">Community Events</span>
-          <button type="button" onclick="addQuickEvent()" class="text-[12px] font-bold text-[#0866ff] cursor-pointer">+ Add</button>
-        </div>
-        <div id="events-list" class="flex gap-2 overflow-x-auto no-scrollbar text-[12px]"></div>
-      </section>
-
-      <!-- Dynamic Feed Posts -->
-      <div id="dynamic-posts-area" class="space-y-2"></div>
-    </main>
-
-    <!-- Floating Chat Bar -->
-    <div id="floating-chat-bar" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-white border-t border-[#dadde1] px-3 py-2 flex items-center justify-between z-30">
-      <div onclick="openChatDrawer()" class="flex items-center gap-2.5 cursor-pointer min-w-0">
-        <div class="w-9 h-9 rounded-full bg-[#0866ff] text-white font-extrabold text-sm flex items-center justify-center shrink-0">M</div>
-        <div class="min-w-0">
-          <div id="chat-bar-name" class="text-[13.5px] font-bold truncate">Md Lemon mia</div>
-          <div class="text-[11px] text-[#31a24c] font-semibold">Online • Messenger</div>
+      <div class="card">
+        <div class="chips">
+          <button class="chip active">All</button>
+          <button class="chip">Photos</button>
+          <button class="chip">Pinned</button>
+          <button class="chip">Saved</button>
+          <button class="chip">Ride</button>
         </div>
       </div>
-      <button type="button" onclick="openChatDrawer()" class="px-3 py-1 rounded-full bg-[#e4e6eb] text-[12px] font-bold cursor-pointer">Chat</button>
-    </div>
 
-    <!-- Create Post Modal -->
-    <div id="create-action-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3" onclick="closeCreateModal()">
-      <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl max-h-[92vh] overflow-y-auto" onclick="event.stopPropagation()">
-        <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
-          <h3 id="create-modal-title" class="text-[16px] font-extrabold">Create Post</h3>
-          <button type="button" onclick="closeCreateModal()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">X</button>
+      <div class="card">
+        <div class="poll-header">
+          <strong>Community Poll</strong>
+          <small style="color:var(--muted)">17 votes</small>
         </div>
-        <textarea id="create-modal-input" rows="3" placeholder="Write something (#tags)..." class="w-full mt-3 rounded-xl border border-[#ccd0d5] p-3 text-[14px] outline-none"></textarea>
-        <div class="mt-2 grid grid-cols-2 gap-2">
-          <input id="create-location-input" type="text" placeholder="Location (optional)" class="rounded-xl border border-[#ccd0d5] px-2.5 py-1.5 text-[12.5px]" />
-          <select id="create-filter-select" onchange="applyPreviewFilter()" class="rounded-xl border border-[#ccd0d5] px-2 py-1.5 text-[12.5px] bg-white">
-            <option value="">Filter: Normal</option>
-            <option value="contrast(1.15) saturate(1.25)">Vivid</option>
-            <option value="sepia(0.35)">Warm</option>
-            <option value="grayscale(1)">B&amp;W</option>
-          </select>
-        </div>
-        <div class="mt-2 flex gap-2">
-          <input id="create-overlay-input" type="text" placeholder="Overlay text (optional)" class="flex-1 rounded-xl border border-[#ccd0d5] px-2.5 py-1.5 text-[12.5px]" />
-          <select id="create-category-select" class="rounded-xl border border-[#ccd0d5] px-2 py-1.5 text-[12.5px] bg-white">
-            <option value="General">General</option>
-            <option value="Ride">Ride</option>
-            <option value="Farming">Farming</option>
-            <option value="Family">Family</option>
-          </select>
-        </div>
-        <div class="mt-2 grid grid-cols-2 gap-2">
-          <select id="create-overlay-pos" class="rounded-xl border border-[#ccd0d5] px-2 py-1.5 text-[12.5px] bg-white">
-            <option value="bottom">Text: Bottom</option>
-            <option value="center">Text: Center</option>
-            <option value="top">Text: Top</option>
-          </select>
-          <select id="create-rotate-select" onchange="applyPreviewFilter()" class="rounded-xl border border-[#ccd0d5] px-2 py-1.5 text-[12.5px] bg-white">
-            <option value="0">Rotate: 0 deg</option>
-            <option value="90">Rotate: 90 deg</option>
-            <option value="180">Rotate: 180 deg</option>
-            <option value="270">Rotate: 270 deg</option>
-          </select>
-        </div>
-        <div class="mt-2 grid grid-cols-2 gap-2">
-          <select id="create-aspect-select" onchange="applyPreviewFilter()" class="rounded-xl border border-[#ccd0d5] px-2 py-1.5 text-[12.5px] bg-white">
-            <option value="auto">Frame: Auto</option>
-            <option value="1/1">Frame: 1:1</option>
-            <option value="4/5">Frame: 4:5</option>
-            <option value="16/9">Frame: 16:9</option>
-          </select>
-          <button type="button" onclick="saveCurrentPostAsDraft()" class="rounded-xl bg-[#f0f2f5] px-2.5 py-1.5 text-[12.5px] font-bold cursor-pointer">Save Draft</button>
-        </div>
-        <div class="mt-2 flex gap-2">
-          <input id="create-schedule-label" type="text" placeholder="Schedule time (e.g. Tonight 9 PM)" class="flex-1 rounded-xl border border-[#ccd0d5] px-2.5 py-1.5 text-[12px]" />
-          <button type="button" onclick="scheduleCurrentPost()" class="rounded-xl bg-[#ebf5ff] text-[#0866ff] px-2.5 py-1.5 text-[12px] font-bold cursor-pointer shrink-0">Schedule</button>
-        </div>
-        <div id="drafts-bar" class="mt-2 space-y-1"></div>
-        <div class="mt-2 flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
-          <label for="create-image-input" class="text-[13px] font-bold cursor-pointer">Add Photo</label>
-          <input id="create-image-input" type="file" accept="image/*" class="hidden" onchange="handleCreateImageChange(event)" />
-          <button id="clear-image-btn" type="button" onclick="clearSelectedImage()" class="hidden text-[11px] font-bold text-[#d93025] cursor-pointer">Remove</button>
-        </div>
-        <div id="create-image-preview-wrap" class="hidden mt-2 rounded-xl overflow-hidden border border-[#e4e6eb]">
-          <img id="create-image-preview" src="" alt="Preview" class="w-full max-h-48 object-cover" />
-        </div>
-        <div class="mt-3 flex justify-end gap-2">
-          <button type="button" onclick="closeCreateModal()" class="px-4 py-2 rounded-lg bg-[#e4e6eb] text-[13px] font-bold cursor-pointer">Cancel</button>
-          <button type="button" onclick="submitCreateModal()" class="px-4 py-2 rounded-lg bg-[#0866ff] text-white text-[13px] font-bold cursor-pointer">Publish</button>
+        <p style="font-size:14px; margin-bottom:6px;">DuluConnect-এর পরের কোন ফিচারটি সবচেয়ে বেশি দরকার?</p>
+        <button class="poll-option"><span>Reels Editor</span><span>24% (4)</span></button>
+        <button class="poll-option selected"><span>Voice & Video Call OK</span><span>47% (8)</span></button>
+        <button class="poll-option"><span>Local Groups</span><span>29% (5)</span></button>
+      </div>
+    </section>
+
+    <!-- REELS TAB -->
+    <section id="tab-reels" class="tab-panel">
+      <div class="card">
+        <h3>Reels</h3>
+        <p style="color:var(--muted); margin-top:6px;">Short videos and clips appear here.</p>
+      </div>
+    </section>
+
+    <!-- FRIENDS TAB -->
+    <section id="tab-friends" class="tab-panel">
+      <div class="card">
+        <h3>People you may know</h3>
+        <p style="color:var(--muted); margin-top:6px;">Md Lemon mia and others are active.</p>
+      </div>
+    </section>
+
+    <!-- NOTIFICATIONS TAB -->
+    <section id="tab-notifications" class="tab-panel">
+      <div class="card">
+        <h3>Notifications</h3>
+        <p style="color:var(--muted); margin-top:6px;">You have no new alerts.</p>
+      </div>
+    </section>
+
+    <!-- PROFILE TAB (Opened from inside Menu ☰) -->
+    <section id="tab-profile" class="tab-panel">
+      <div class="card" style="padding:0; overflow:hidden;">
+        <div class="profile-cover"></div>
+        <div class="profile-info">
+          <div class="profile-avatar">D</div>
+          <h2>Dulu Vai</h2>
+          <p style="color:var(--muted); font-size:14px;">Lalmonirhat • Rider & Creator</p>
         </div>
       </div>
-    </div>
 
-    <!-- Edit Post Modal -->
-    <div id="edit-post-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3" onclick="closeEditPostModal()">
-      <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl" onclick="event.stopPropagation()">
-        <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
-          <h3 class="text-[16px] font-extrabold">Edit Post</h3>
-          <button type="button" onclick="closeEditPostModal()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">X</button>
-        </div>
-        <textarea id="edit-post-textarea" rows="3" class="w-full mt-3 rounded-xl border border-[#ccd0d5] p-3 text-[14px] outline-none"></textarea>
-        <div class="mt-3 flex justify-end gap-2">
-          <button type="button" onclick="closeEditPostModal()" class="px-4 py-2 rounded-lg bg-[#e4e6eb] text-[13px] font-bold cursor-pointer">Cancel</button>
-          <button type="button" onclick="saveEditedPost()" class="px-4 py-2 rounded-lg bg-[#0866ff] text-white text-[13px] font-bold cursor-pointer">Save</button>
+      <div class="card">
+        <strong>Posts, Photos & Friends</strong>
+        <div class="grid-3">
+          <div class="grid-box">Photo 1</div>
+          <div class="grid-box">Photo 2</div>
+          <div class="grid-box">Photo 3</div>
+          <div class="grid-box">Friend 1</div>
+          <div class="grid-box">Friend 2</div>
+          <div class="grid-box">Friend 3</div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Reel Composer Modal -->
-    <div id="reel-composer-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3" onclick="closeReelComposer()">
-      <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl" onclick="event.stopPropagation()">
-        <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
-          <h3 class="text-[16px] font-extrabold">New Reel</h3>
-          <button type="button" onclick="closeReelComposer()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">X</button>
-        </div>
-        <input id="reel-title-input" type="text" placeholder="Reel caption..." class="w-full mt-3 rounded-xl border border-[#ccd0d5] px-3 py-2 text-[14px]" />
-        <label class="mt-2 flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2 text-[13px] font-bold cursor-pointer">
-          <span>Select Video / Photo</span>
-          <input id="reel-file-input" type="file" accept="video/*,image/*" class="hidden" onchange="handleReelFileChange(event)" />
-        </label>
-        <div class="mt-3 flex justify-end gap-2">
-          <button type="button" onclick="closeReelComposer()" class="px-4 py-2 rounded-lg bg-[#e4e6eb] text-[13px] font-bold cursor-pointer">Cancel</button>
-          <button type="button" onclick="publishReel()" class="px-4 py-2 rounded-lg bg-[#0866ff] text-white text-[13px] font-bold cursor-pointer">Post Reel</button>
-        </div>
+    <!-- SETTINGS TAB -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="card">
+        <h3>Settings</h3>
+        <p style="color:var(--muted); margin-top:6px;">Privacy, Display, Block List & Backup/Restore options.</p>
       </div>
-    </div>
+    </section>
+  </main>
 
-    <!-- Poll Composer Modal -->
-    <div id="poll-composer-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3" onclick="closePollComposer()">
-      <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl" onclick="event.stopPropagation()">
-        <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
-          <h3 class="text-[16px] font-extrabold">Create Poll</h3>
-          <button type="button" onclick="closePollComposer()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">X</button>
-        </div>
-        <input id="poll-q-input" type="text" placeholder="Question..." class="w-full mt-3 rounded-xl border border-[#ccd0d5] px-3 py-2 text-[14px]" />
-        <input id="poll-opt1-input" type="text" placeholder="Option 1" class="w-full mt-2 rounded-xl border border-[#ccd0d5] px-3 py-2 text-[13.5px]" />
-        <input id="poll-opt2-input" type="text" placeholder="Option 2" class="w-full mt-2 rounded-xl border border-[#ccd0d5] px-3 py-2 text-[13.5px]" />
-        <input id="poll-opt3-input" type="text" placeholder="Option 3 (optional)" class="w-full mt-2 rounded-xl border border-[#ccd0d5] px-3 py-2 text-[13.5px]" />
-        <div class="mt-3 flex justify-end gap-2">
-          <button type="button" onclick="closePollComposer()" class="px-4 py-2 rounded-lg bg-[#e4e6eb] text-[13px] font-bold cursor-pointer">Cancel</button>
-          <button type="button" onclick="createNewPoll()" class="px-4 py-2 rounded-lg bg-[#0866ff] text-white text-[13px] font-bold cursor-pointer">Create</button>
-        </div>
+  <!-- MENU DRAWER (☰) -->
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="if(event.target === this) closeMenuDrawer()">
+    <aside class="menu-drawer">
+      <div class="drawer-header">
+        <h3>Menu</h3>
+        <button class="icon-btn" onclick="closeMenuDrawer()">✕</button>
       </div>
-    </div>
 
-    <!-- Add Approval Modal -->
-    <div id="add-approval-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3" onclick="closeAddApprovalModal()">
-      <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl" onclick="event.stopPropagation()">
-        <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
-          <h3 class="text-[16px] font-extrabold">Submit Add / Tag</h3>
-          <button type="button" onclick="closeAddApprovalModal()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">X</button>
-        </div>
-        <input id="add-author-input" type="text" placeholder="Your name" class="w-full mt-3 rounded-xl border border-[#ccd0d5] px-3 py-2 text-[14px]" />
-        <textarea id="add-note-input" rows="3" placeholder="Write a note..." class="w-full mt-2 rounded-xl border border-[#ccd0d5] p-3 text-[14px]"></textarea>
-        <div class="mt-3 flex justify-end gap-2">
-          <button type="button" onclick="closeAddApprovalModal()" class="px-4 py-2 rounded-lg bg-[#e4e6eb] text-[13px] font-bold cursor-pointer">Cancel</button>
-          <button type="button" onclick="submitAddOrTag()" class="px-4 py-2 rounded-lg bg-[#0866ff] text-white text-[13px] font-bold cursor-pointer">Submit</button>
-        </div>
-      </div>
-    </div>
+      <!-- Profile moved inside Menu ☰ -->
+      <button type="button" class="menu-item" onclick="openProfileFromMenu()">
+        <strong>Profile</strong>
+        <small>Cover, avatar, bio, posts, photos & friends</small>
+      </button>
 
-    <!-- Story Viewer Modal -->
-    <div id="story-viewer-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4" onclick="closeStoryViewer()">
-      <div id="story-viewer-card" class="w-full max-w-[360px] h-[500px] rounded-3xl bg-gradient-to-b from-[#0866ff] to-[#0b57d0] text-white p-5 flex flex-col justify-between" onclick="event.stopPropagation()">
-        <div class="flex items-center justify-between">
-          <div id="story-viewer-author" class="font-extrabold text-[15px]">Story</div>
-          <button type="button" onclick="closeStoryViewer()" class="w-8 h-8 rounded-full bg-white/20 text-white font-bold cursor-pointer">X</button>
-        </div>
-        <div id="story-viewer-body" class="text-center text-2xl font-extrabold px-3">Story</div>
-        <div class="space-y-2">
-          <div class="flex justify-center gap-2 text-xl">
-            <button type="button" onclick="reactStory('Like')" class="px-2 py-1 rounded bg-white/20 text-xs font-bold cursor-pointer">Like</button>
-            <button type="button" onclick="reactStory('Haha')" class="px-2 py-1 rounded bg-white/20 text-xs font-bold cursor-pointer">Haha</button>
-            <button type="button" onclick="reactStory('Fire')" class="px-2 py-1 rounded bg-white/20 text-xs font-bold cursor-pointer">Fire</button>
-          </div>
-          <div class="flex gap-1.5">
-            <input id="story-reply-input" type="text" placeholder="Reply to story..." class="flex-1 bg-white/20 placeholder-white/75 rounded-full px-3 py-1.5 text-[13px] outline-none" onkeydown="if(event.key==='Enter') sendStoryReply()" />
-            <button type="button" onclick="sendStoryReply()" class="px-3 py-1.5 rounded-full bg-white text-[#0866ff] text-[12px] font-bold cursor-pointer">Send</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Story Composer Modal -->
-    <div id="story-composer-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3" onclick="closeStoryComposer()">
-      <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl" onclick="event.stopPropagation()">
-        <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
-          <h3 class="text-[16px] font-extrabold">New Story</h3>
-          <button type="button" onclick="closeStoryComposer()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">X</button>
-        </div>
-        <input id="story-composer-text" type="text" placeholder="Story text..." class="w-full mt-3 rounded-xl border border-[#ccd0d5] px-3 py-2 text-[14px]" />
-        <div class="mt-2 flex gap-2">
-          <button type="button" onclick="selectedStoryTheme='from-[#0866ff] to-[#0b57d0]'" class="flex-1 h-7 rounded-lg bg-gradient-to-r from-[#0866ff] to-[#0b57d0] cursor-pointer"></button>
-          <button type="button" onclick="selectedStoryTheme='from-[#ec4899] to-[#8b5cf6]'" class="flex-1 h-7 rounded-lg bg-gradient-to-r from-[#ec4899] to-[#8b5cf6] cursor-pointer"></button>
-          <button type="button" onclick="selectedStoryTheme='from-[#10b981] to-[#047857]'" class="flex-1 h-7 rounded-lg bg-gradient-to-r from-[#10b981] to-[#047857] cursor-pointer"></button>
-        </div>
-        <div class="mt-3 flex justify-end gap-2">
-          <button type="button" onclick="closeStoryComposer()" class="px-4 py-2 rounded-lg bg-[#e4e6eb] text-[13px] font-bold cursor-pointer">Cancel</button>
-          <button type="button" onclick="publishCustomStory()" class="px-4 py-2 rounded-lg bg-[#0866ff] text-white text-[13px] font-bold cursor-pointer">Add Story</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Multi-Thread Chat Drawer -->
-    <div id="chat-drawer-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end justify-center" onclick="closeChatDrawer()">
-      <div class="w-full max-w-[430px] bg-white rounded-t-3xl p-4 shadow-2xl" onclick="event.stopPropagation()">
-        <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
-          <select id="chat-thread-select" onchange="switchChatThread(this.value)" class="font-extrabold text-[14.5px] bg-[#f0f2f5] rounded-xl px-2.5 py-1.5">
-            <option value="lemon">Md Lemon mia</option>
-            <option value="sumonmia">sumonmia</option>
-            <option value="mamun">Mamun</option>
-            <option value="azjul">Azjul</option>
-          </select>
-          <div class="flex gap-1.5">
-            <button type="button" onclick="clearChatHistory()" class="px-2.5 py-1 rounded-full bg-[#f0f2f5] text-[11px] font-bold cursor-pointer">Clear</button>
-            <button type="button" onclick="closeChatDrawer()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">X</button>
-          </div>
-        </div>
-        <div class="mt-2 flex gap-1.5">
-          <input id="chat-search-input" type="text" placeholder="Search chat..." oninput="chatSearchQuery=this.value.trim().toLowerCase(); renderChat();" class="flex-1 bg-[#f0f2f5] rounded-full px-3 py-1 text-[12px] outline-none" />
-          <button type="button" onclick="unhideHiddenPosts()" class="px-2.5 py-1 rounded-full bg-[#ebf5ff] text-[#0866ff] text-[11px] font-bold cursor-pointer">Unhide</button>
-        </div>
-        <div id="chat-pinned-banner" class="hidden mt-1.5 bg-[#fff8e6] border border-[#f5d061] rounded-xl px-2.5 py-1 text-[11.5px] font-bold truncate"></div>
-        <div id="chat-messages-box" class="my-3 space-y-2 max-h-52 overflow-y-auto text-[13px]"></div>
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar mb-2 text-[11px]">
-          <button type="button" onclick="sendQuickReply('Sounds good')" class="px-2.5 py-1 rounded-full bg-[#f0f2f5] font-bold cursor-pointer shrink-0">Sounds good</button>
-          <button type="button" onclick="sendQuickReply('Talk soon')" class="px-2.5 py-1 rounded-full bg-[#f0f2f5] font-bold cursor-pointer shrink-0">Talk soon</button>
-          <button type="button" onclick="sendQuickReply('Send location')" class="px-2.5 py-1 rounded-full bg-[#f0f2f5] font-bold cursor-pointer shrink-0">Send location</button>
-        </div>
-        <div class="flex gap-1.5 items-center">
-          <button id="voice-rec-btn" type="button" onclick="toggleVoiceRecording()" class="px-2.5 py-2 rounded-full bg-[#f0f2f5] text-[12px] font-bold cursor-pointer shrink-0" title="Voice Note">Mic</button>
-          <input id="chat-reply-input" type="text" placeholder="Type a message..." class="flex-1 bg-[#f0f2f5] rounded-full px-3.5 py-2 text-[13px] outline-none" onkeydown="if(event.key==='Enter') sendChatReply()" />
-          <button type="button" onclick="sendChatReply()" class="px-4 py-2 rounded-full bg-[#0866ff] text-white text-[13px] font-bold cursor-pointer shrink-0">Send</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Saved Modal -->
-    <div id="saved-posts-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3" onclick="closeSavedModal()">
-      <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl" onclick="event.stopPropagation()">
-        <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
-          <h3 class="text-[16px] font-extrabold">Saved Posts</h3>
-          <button type="button" onclick="closeSavedModal()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">X</button>
-        </div>
-        <div id="saved-posts-list" class="mt-3 space-y-2 max-h-72 overflow-y-auto text-[13px]"></div>
-      </div>
-    </div>
-
-    <!-- Settings Modal (Full English Options) -->
-    <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3" onclick="closeSettingsModal()">
-      <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
-        <div class="flex items-center justify-between pb-2 border-b border-[#e4e6eb]">
-          <h3 class="text-[16px] font-extrabold">Settings</h3>
-          <button type="button" onclick="closeSettingsModal()" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold cursor-pointer">X</button>
-        </div>
-        <div class="mt-3 space-y-2.5 text-[13px]">
-          <div class="bg-[#ebf5ff] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-            <span id="settings-auth-user" class="text-[12px] font-bold truncate text-[#0866ff]">Dulu Vai</span>
-            <div class="flex items-center gap-1.5">
-              <button id="settings-login-btn" type="button" onclick="closeSettingsModal(); openAuthModal('login');" class="px-2.5 py-1 rounded-lg bg-[#0866ff] text-white text-[11.5px] font-bold cursor-pointer">Log In</button>
-              <button type="button" onclick="handleFbLogout()" class="px-2.5 py-1 rounded-lg bg-[#fce8e6] text-[#d93025] text-[11.5px] font-bold cursor-pointer">Log Out</button>
-            </div>
-          </div>
-
-          <div class="text-[11px] font-extrabold uppercase text-[#65676b]">Display &amp; Feed</div>
-          <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
-            <span>Dark Mode</span>
-            <input type="checkbox" id="opt-dark-mode" onchange="toggleSetting('darkMode', this.checked)" class="w-4 h-4 accent-[#0866ff]" />
-          </label>
-          <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
-            <span>Compact Feed</span>
-            <input type="checkbox" id="opt-compact-feed" onchange="toggleSetting('compactFeed', this.checked)" class="w-4 h-4 accent-[#0866ff]" />
-          </label>
-          <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
-            <span>Mute Notifications</span>
-            <input type="checkbox" id="opt-mute-notifs" onchange="toggleSetting('muteNotifs', this.checked)" class="w-4 h-4 accent-[#0866ff]" />
-          </label>
-          <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
-            <span>Reels Auto-Scroll</span>
-            <input type="checkbox" id="opt-reels-autoscroll" onchange="toggleReelAutoScroll()" class="w-4 h-4 accent-[#0866ff]" />
-          </label>
-
-          <div class="text-[11px] font-extrabold uppercase text-[#65676b]">Privacy &amp; Security</div>
-          <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
-            <span>Profile Lock</span>
-            <input type="checkbox" id="lockProfileToggle" onchange="savePrivacySettingsFromUI()" class="w-4 h-4 accent-[#0866ff]" />
-          </label>
-          <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
-            <span>Post Visibility</span>
-            <select id="postVisibilitySelect" onchange="savePrivacySettingsFromUI()" class="bg-white border border-[#ccd0d5] rounded-lg px-2 py-1 text-[12px] font-semibold">
-              <option value="friends">Friends</option>
-              <option value="public">Public</option>
-              <option value="only_me">Only me</option>
-            </select>
-          </label>
-          <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
-            <span>Friend Request Policy</span>
-            <select id="friendRequestPolicySelect" onchange="savePrivacySettingsFromUI()" class="bg-white border border-[#ccd0d5] rounded-lg px-2 py-1 text-[12px] font-semibold">
-              <option value="everyone">Everyone</option>
-              <option value="friends_of_friends">Friends of friends</option>
-            </select>
-          </label>
-          <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
-            <span>Tag Approval</span>
-            <input type="checkbox" id="tagApprovalToggle" checked onchange="savePrivacySettingsFromUI()" class="w-4 h-4 accent-[#0866ff]" />
-          </label>
-          <label class="flex items-center justify-between bg-[#ebf5ff] rounded-xl px-3 py-2">
-            <span class="font-bold text-[#0866ff]">Viewer Mode</span>
-            <select id="viewerModeSelect" onchange="changeViewerMode(this.value)" class="bg-white border border-[#bcd9ff] rounded-lg px-2 py-1 text-[12px] font-bold">
-              <option value="owner">Owner</option>
-              <option value="friend">Friend</option>
-              <option value="public">Public</option>
-            </select>
-          </label>
-          <div class="flex gap-2">
-            <button type="button" onclick="openAddApprovalModal()" class="flex-1 py-2 rounded-xl bg-[#f0f2f5] font-bold cursor-pointer">Tag Queue</button>
-            <button type="button" onclick="unhideHiddenPosts()" class="flex-1 py-2 rounded-xl bg-[#f0f2f5] font-bold cursor-pointer">Unhide Posts</button>
-          </div>
-          <div id="pending-add-queue" class="space-y-1.5"></div>
-
-          <div class="bg-[#f0f2f5] rounded-xl p-2.5 space-y-1.5">
-            <div class="text-[12px] font-extrabold">Blocked / Muted Users</div>
-            <div class="flex gap-1.5">
-              <input id="block-user-input" type="text" placeholder="Enter name..." class="flex-1 bg-white border border-[#ccd0d5] rounded-lg px-2.5 py-1 text-[12px]" />
-              <button type="button" onclick="addBlockedUser()" class="px-2.5 py-1 rounded-lg bg-[#0866ff] text-white text-[11.5px] font-bold cursor-pointer">Block</button>
-            </div>
-            <div id="blocked-users-list" class="flex flex-wrap gap-1.5"></div>
-          </div>
-
-          <div class="text-[11px] font-extrabold uppercase text-[#65676b]">Data &amp; Backup</div>
-          <div class="flex gap-2">
-            <button type="button" onclick="exportDuluBackup()" class="flex-1 py-2 rounded-xl bg-[#f0f2f5] font-bold cursor-pointer">Export JSON</button>
-            <label class="flex-1 py-2 rounded-xl bg-[#f0f2f5] font-bold text-center cursor-pointer">Import JSON <input type="file" accept="application/json" class="hidden" onchange="importDuluBackup(event)" /></label>
-          </div>
-          <button type="button" onclick="copyFeedSummary()" class="w-full py-2 rounded-xl bg-[#f0f2f5] font-bold cursor-pointer">Copy Feed Summary</button>
-          <div id="storage-meter-box" class="bg-[#f0f2f5] rounded-xl px-3 py-2 text-[11.5px] font-bold text-[#65676b]">Calculating storage...</div>
-          <button type="button" onclick="restoreFromIDB()" class="w-full py-2 rounded-xl bg-[#ebf5ff] text-[#0866ff] font-bold cursor-pointer">Restore from IndexedDB</button>
-          <button type="button" onclick="resetAllDuluData()" class="w-full py-2 rounded-xl bg-[#fce8e6] text-[#d93025] font-bold cursor-pointer">Reset All Data</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Menu Drawer (Settings Only - Profile Removed) -->
-    <div id="fb-menu-drawer" class="hidden fixed inset-0 z-50 bg-black/45 flex justify-end" onclick="closeFbMenuDrawer()">
-      <div class="w-full max-w-[380px] h-full bg-[#f0f2f5] shadow-2xl flex flex-col overflow-hidden" onclick="event.stopPropagation()">
-        <div class="flex items-center justify-between bg-white px-4 py-3 border-b border-[#e4e6eb] shrink-0">
-          <div class="flex items-center gap-2"><span class="text-[22px] font-extrabold">Settings Menu</span></div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="closeFbMenuDrawer(); switchNavTab('home');" class="px-2.5 py-1 rounded-full bg-[#ebf5ff] text-[#0866ff] text-[12px] font-bold cursor-pointer">Home</button>
-            <button type="button" onclick="closeFbMenuDrawer()" class="w-8 h-8 rounded-full bg-[#e4e6eb] font-bold cursor-pointer">X</button>
-          </div>
-        </div>
-        <div class="flex-1 overflow-y-auto p-3.5 space-y-3">
-          <div id="menu-panel-settings" class="space-y-2.5">
-            <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb] space-y-2 text-[13px]">
-              <div class="text-[14px] font-extrabold pb-1 border-b border-[#f0f2f5]">Account &amp; Session</div>
-              <div id="drawer-settings-auth-user" class="text-[12px] font-bold text-[#0866ff] bg-[#ebf5ff] rounded-xl px-3 py-2 truncate">Dulu Vai</div>
-              <div class="grid grid-cols-2 gap-2">
-                <button id="drawer-login-btn" type="button" onclick="closeFbMenuDrawer(); openAuthModal('login');" class="h-10 rounded-xl bg-[#0866ff] text-white font-extrabold cursor-pointer">Log In</button>
-                <button type="button" onclick="closeFbMenuDrawer(); openSettingsModal();" class="h-10 rounded-xl bg-[#f0f2f5] font-extrabold cursor-pointer">All Settings</button>
-              </div>
-              <button type="button" onclick="closeFbMenuDrawer(); handleFbLogout();" class="w-full h-10 rounded-xl bg-[#fce8e6] text-[#d93025] font-extrabold cursor-pointer">Log Out</button>
-            </div>
-            <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb] space-y-2 text-[13px]">
-              <div class="text-[14px] font-extrabold pb-1 border-b border-[#f0f2f5]">Display &amp; Notifications</div>
-              <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2"><span>Dark Mode</span><input type="checkbox" id="drawer-opt-dark-mode" onchange="toggleSetting('darkMode', this.checked)" class="w-4 h-4 accent-[#0866ff]" /></label>
-              <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2"><span>Compact Feed</span><input type="checkbox" id="drawer-opt-compact-feed" onchange="toggleSetting('compactFeed', this.checked)" class="w-4 h-4 accent-[#0866ff]" /></label>
-              <label class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2"><span>Mute Notifications</span><input type="checkbox" id="drawer-opt-mute-notifs" onchange="toggleSetting('muteNotifs', this.checked)" class="w-4 h-4 accent-[#0866ff]" /></label>
-            </div>
-            <div class="bg-white rounded-2xl p-3 border border-[#e4e6eb] space-y-2 text-[13px]">
-              <div class="text-[14px] font-extrabold pb-1 border-b border-[#f0f2f5]">Quick Privacy &amp; Data</div>
-              <button type="button" onclick="closeFbMenuDrawer(); exportDuluBackup();" class="w-full py-2 rounded-xl bg-[#f0f2f5] font-bold cursor-pointer">Export JSON Backup</button>
-              <button type="button" onclick="closeFbMenuDrawer(); restoreFromIDB();" class="w-full py-2 rounded-xl bg-[#ebf5ff] text-[#0866ff] font-bold cursor-pointer">Restore from IndexedDB</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div id="app-toast" class="hidden toast-animate fixed bottom-16 left-1/2 -translate-x-1/2 bg-[#1c1e21] text-white text-[12.5px] font-semibold px-4 py-2 rounded-full shadow-lg z-50 whitespace-nowrap"></div>
+      <button type="button" class="menu-item" onclick="openTabFromMenu('settings')">
+        <strong>Settings</strong>
+        <small>Privacy, Display, Block List, Backup & Restore</small>
+      </button>
+    </aside>
   </div>
 
-  <!-- Auth Modal -->
-  <div id="fb-auth-modal" class="hidden fixed inset-0 z-50 bg-[#f0f2f5]/95 flex items-center justify-center p-4" onclick="handleAuthBackdropClick()">
-    <div class="w-full max-w-[390px] bg-white rounded-2xl shadow-2xl border border-[#dddfe2] p-5" onclick="event.stopPropagation()">
-      <div class="text-center mb-3">
-        <div class="inline-flex items-center gap-2">
-          <span class="w-8 h-8 rounded-full bg-[#0866ff] text-white font-black text-xl flex items-center justify-center">d</span>
-          <span class="text-[28px] font-black text-[#0866ff]">DuluConnect</span>
-        </div>
-        <div id="auth-lock-banner" class="mt-2.5 bg-[#ebf5ff] border border-[#bcd9ff] text-[#0866ff] rounded-xl px-3 py-2 text-[12px] font-bold">
-          Account required - sign in or create an account to continue.
-        </div>
-      </div>
-      <div id="auth-login-view" class="space-y-2.5">
-        <input id="login-identifier" type="text" placeholder="Phone number or email" class="w-full h-11 px-3 rounded-xl border border-[#ccd0d5] text-[14px]" />
-        <input id="login-password" type="password" placeholder="Password" class="w-full h-11 px-3 rounded-xl border border-[#ccd0d5] text-[14px]" />
-        <p id="login-error-msg" class="hidden text-[12px] text-[#d93025] bg-[#fce8e6] px-3 py-2 rounded-lg"></p>
-        <button type="button" onclick="handleFbLogin()" class="w-full h-11 rounded-xl bg-[#0866ff] text-white text-[15px] font-extrabold cursor-pointer">Log In</button>
-        <div class="flex items-center justify-between pt-1 text-[13px] font-bold">
-          <button type="button" onclick="switchAuthView('forgot')" class="text-[#0866ff] cursor-pointer">Forgot password?</button>
-          <button type="button" onclick="switchAuthView('signup')" class="px-3.5 h-9 rounded-xl bg-[#42b72a] text-white cursor-pointer">Create account</button>
-        </div>
-      </div>
-      <div id="auth-forgot-view" class="hidden space-y-2.5">
-        <div id="forgot-step-1" class="space-y-2.5">
-          <input id="forgot-identifier" type="text" placeholder="Phone number or email" class="w-full h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px]" />
-          <p id="forgot-error-msg" class="hidden text-[12px] text-[#d93025] bg-[#fce8e6] px-3 py-1.5 rounded-lg"></p>
-          <button type="button" onclick="sendForgotCode()" class="w-full h-10 rounded-xl bg-[#0866ff] text-white text-[14px] font-bold cursor-pointer">Send Code</button>
-        </div>
-        <div id="forgot-step-2" class="hidden space-y-2.5">
-          <div class="bg-[#ebf5ff] rounded-xl p-2.5 text-[12px] text-[#0866ff]">Demo code: <strong id="forgot-demo-code">123456</strong></div>
-          <input id="forgot-code-input" type="text" maxlength="6" placeholder="6-digit code" class="w-full h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px]" />
-          <input id="forgot-new-password" type="password" placeholder="New password" class="w-full h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px]" />
-          <button type="button" onclick="resetForgotPassword()" class="w-full h-10 rounded-xl bg-[#42b72a] text-white text-[14px] font-bold cursor-pointer">Reset Password</button>
-        </div>
-        <button type="button" onclick="switchAuthView('login')" class="w-full text-center text-[13px] font-bold text-[#0866ff] cursor-pointer">Back to Log In</button>
-      </div>
-      <div id="auth-signup-view" class="hidden space-y-2.5">
-        <input id="signup-first-name" type="text" placeholder="First name" class="w-full h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px]" />
-        <input id="signup-last-name" type="text" placeholder="Last name" class="w-full h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px]" />
-        <input id="signup-contact" type="text" placeholder="Phone number or email" class="w-full h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px]" />
-        <input id="signup-password" type="password" placeholder="New password" class="w-full h-10 px-3 rounded-lg border border-[#ccd0d5] text-[14px]" />
-        <p id="signup-error-msg" class="hidden text-[12px] text-[#d93025] bg-[#fce8e6] px-3 py-1.5 rounded-lg"></p>
-        <button type="button" onclick="handleFbSignup()" class="w-full h-10 rounded-xl bg-[#42b72a] text-white text-[14px] font-extrabold cursor-pointer">Sign Up</button>
-        <button type="button" onclick="switchAuthView('login')" class="w-full text-center text-[13px] font-bold text-[#0866ff] cursor-pointer">Back to Log In</button>
+  <!-- Bottom Chat Bar -->
+  <div class="chat-bar">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div class="avatar" style="width:34px; height:34px; font-size:14px;">M</div>
+      <div>
+        <div style="font-weight:700; font-size:14px;">Md Lemon mia</div>
+        <div style="font-size:12px; color:#16a34a;">Online • Messenger</div>
       </div>
     </div>
+    <button class="chat-btn">Chat</button>
   </div>
+
+  <!-- PWA Install Button -->
+  <button id="pwa-install-btn">Install DuluConnect</button>
 
   <script>
-    const DuluIDB = (function() {
-      const DB_NAME = 'DuluConnectDB_v1', STORE_NAME = 'kv_store';
-      let dbPromise = null;
-      function open() {
-        if (dbPromise) return dbPromise;
-        dbPromise = new Promise((resolve) => {
-          if (!('indexedDB' in window)) { resolve(null); return; }
-          try {
-            const req = indexedDB.open(DB_NAME, 1);
-            req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME);
-            req.onsuccess = () => resolve(req.result);
-            req.onerror = () => resolve(null);
-          } catch (_) { resolve(null); }
-        });
-        return dbPromise;
-      }
-      async function set(key, value) {
-        const db = await open(); if (!db) return false;
-        return new Promise((resolve) => {
-          try { const tx = db.transaction(STORE_NAME, 'readwrite'); tx.objectStore(STORE_NAME).put(value, key); tx.oncomplete = () => resolve(true); tx.onerror = () => resolve(false); } catch (_) { resolve(false); }
-        });
-      }
-      async function get(key) {
-        const db = await open(); if (!db) return null;
-        return new Promise((resolve) => {
-          try { const tx = db.transaction(STORE_NAME, 'readonly'); const req = tx.objectStore(STORE_NAME).get(key); req.onsuccess = () => resolve(req.result ?? null); req.onerror = () => resolve(null); } catch (_) { resolve(null); }
-        });
-      }
-      return { set, get };
-    })();
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('tab-' + tabName);
+      if (target) target.classList.add('active');
 
-    const STORAGE = {
-      privacy: 'duluconnect_privacy_v2', pending: 'duluconnect_pending_adds_v2', posts: 'duluconnect_posts_v2',
-      reels: 'duluconnect_reels_v2', chats: 'duluconnect_chats_v2', notifs: 'duluconnect_notifs_v2',
-      saved: 'duluconnect_saved_v2', savedNotes: 'duluconnect_saved_notes_v2', bio: 'duluconnect_bio_v2',
-      poll: 'duluconnect_poll_v2', stories: 'duluconnect_stories_v2', cover: 'duluconnect_cover_v2',
-      avatar: 'duluconnect_avatar_v2', settings: 'duluconnect_settings_v2', users: 'duluconnect_users_v2',
-      session: 'duluconnect_session_v2', requests: 'duluconnect_requests_v2', blocked: 'duluconnect_blocked_v2',
-      drafts: 'duluconnect_drafts_v2', scheduled: 'duluconnect_scheduled_v2', hiddenPosts: 'duluconnect_hidden_posts_v2',
-      pinnedMsgs: 'duluconnect_pinned_msgs_v2', events: 'duluconnect_events_v2', eventGoing: 'duluconnect_event_going_v2'
-    };
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = (tabName === 'profile' || tabName === 'settings')
+          ? btn.dataset.tab === 'menu'
+          : btn.dataset.tab === tabName;
+        btn.classList.toggle('active', isActive);
+      });
+    }
 
-    const defaultPrivacy = { isProfileLocked: false, postVisibility: 'friends', friendRequestPolicy: 'everyone', requireTagApproval: true };
-    const friendRequestState = { sumonmia: true, lemon: true };
-    let isPlusMenuOpen = false, isNotifOpen = false, activeCreateType = 'Post', selectedPostImageDataUrl = '', selectedReelMedia = '', selectedStoryTheme = 'from-[#0866ff] to-[#0b57d0]', activeStoryIdx = 0;
-    let editingPostId = null, feedFilterMode = 'all', activeViewerMode = 'owner', searchQuery = '', tagLocationQuery = '', activeChatThread = 'lemon', toastTimer = null;
+    function openMenuDrawer() {
+      document.getElementById('drawer-backdrop').classList.add('open');
+    }
 
-    let currentProfile = { id: 'dulu_vai', name: 'Dulu Vai', friends: ['sumonmia', 'lemon'], privacy: loadJSON(STORAGE.privacy, defaultPrivacy) };
-    let profileCity = localStorage.getItem('duluconnect_city_v2') || 'Lalmonirhat, Bangladesh';
-    let incomingRequests = loadJSON(STORAGE.requests, ['Mamun', 'Azjul']);
-    let pendingAddQueue = loadJSON(STORAGE.pending, []);
-    let postsList = loadJSON(STORAGE.posts, [
-      { id: 'post_1', author: 'Dulu Vai', badge: 'Post', location: 'Lalmonirhat', pinned: true, text: 'Welcome to DuluConnect! #Lalmonirhat #Ride #Farming', imageDataUrl: '', filterCss: '', createdAt: 'Just now', reaction: '', reactionsCount: 5, comments: [] }
-    ]);
-    let reelsList = loadJSON(STORAGE.reels, [
-      { id: 'reel_1', author: 'Dulu Vai', title: 'Morning Lalmonirhat Ride', mediaUrl: '', isVideo: false, bg: 'from-[#0f172a] to-[#1d4ed8]', likes: 12, liked: false, comments: ['Great ride!'] }
-    ]);
-    let chatThreads = loadJSON(STORAGE.chats, {
-      lemon: [{ sender: 'incoming', text: 'Hey! How is DuluConnect going?' }],
-      sumonmia: [{ sender: 'incoming', text: 'Saw the new poll.' }],
-      mamun: [{ sender: 'incoming', text: 'Meet up this afternoon?' }],
-      azjul: [{ sender: 'incoming', text: 'Photos look awesome!' }]
+    function closeMenuDrawer() {
+      document.getElementById('drawer-backdrop').classList.remove('open');
+    }
+
+    function openProfileFromMenu() {
+      closeMenuDrawer();
+      switchTab('profile');
+    }
+
+    function openTabFromMenu(tabName) {
+      closeMenuDrawer();
+      switchTab(tabName);
+    }
+
+    // Service Worker Registration
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('Service Worker registered:', reg.scope))
+          .catch(err => console.log('Service Worker registration failed:', err));
+      });
+    }
+
+    // PWA Install Prompt
+    let deferredPrompt;
+    const installBtn = document.getElementById('pwa-install-btn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'block';
     });
-    const threadNames = { lemon: 'Md Lemon mia', sumonmia: 'sumonmia', mamun: 'Mamun', azjul: 'Azjul' };
-    let notificationsList = loadJSON(STORAGE.notifs, [{ id: 'n_init', text: 'DuluConnect UI ready', time: 'Now', read: false }]);
-    let savedPostIds = loadJSON(STORAGE.saved, []);
-    let savedNotes = loadJSON(STORAGE.savedNotes, {});
-    let profileBio = localStorage.getItem(STORAGE.bio) || 'Dulu Vai • Lalmonirhat, Bangladesh';
-    let pollData = loadJSON(STORAGE.poll, { question: 'Which feature should DuluConnect build next?', voted: null, options: [{ id: 'reels', label: 'Reels Editor', votes: 4 }, { id: 'calls', label: 'Voice & Video Call', votes: 7 }, { id: 'groups', label: 'Local Groups', votes: 5 }] });
-    let customStories = loadJSON(STORAGE.stories, []);
-    let appSettings = loadJSON(STORAGE.settings, { darkMode: false, compactFeed: false, muteNotifs: false });
-    let pendingResetUserIndex = -1, pendingResetCode = '';
-    let blockedUsers = loadJSON(STORAGE.blocked, []);
-    let reelAutoScroll = false, reelAutoTimer = null, mediaRecorder = null, voiceChunks = [], isRecordingVoice = false;
-    let draftsList = loadJSON(STORAGE.drafts, []);
-    let scheduledPosts = loadJSON(STORAGE.scheduled, []);
-    let hiddenPostIds = loadJSON(STORAGE.hiddenPosts, []);
-    let pinnedChatMsgs = loadJSON(STORAGE.pinnedMsgs, {});
-    let eventsList = loadJSON(STORAGE.events, [
-      { id: 'ev_1', title: 'Lalmonirhat Ride Meetup', date: 'Friday 4 PM', tag: 'Ride' },
-      { id: 'ev_2', title: 'Harvest & Fertilizer Update', date: 'Sunday 8 AM', tag: 'Farming' }
-    ]);
-    let eventGoingIds = loadJSON(STORAGE.eventGoing, []);
-    let chatSearchQuery = '';
 
-    function loadJSON(k, f) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : f; } catch (_) { return f; } }
-    function saveJSON(k, v) {
-      try { localStorage.setItem(k, JSON.stringify(v)); DuluIDB.set(k, v); return true; }
-      catch (_) { showToast('Storage full or unable to save'); return false; }
-    }
-    function escapeHTML(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-    function showToast(msg) { const el = document.getElementById('app-toast'); if (!el) return; el.textContent = msg; el.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 2000); }
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      console.log('Install prompt outcome:', outcome);
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+    });
 
-    function pushNotification(text) {
-      if (appSettings.muteNotifs) return;
-      notificationsList.unshift({ id: 'n_' + Date.now(), text, time: 'Just now', read: false });
-      notificationsList = notificationsList.slice(0, 25);
-      saveJSON(STORAGE.notifs, notificationsList); renderNotifications();
-    }
-    function markAllNotifsRead() { notificationsList.forEach((n) => n.read = true); saveJSON(STORAGE.notifs, notificationsList); renderNotifications(); }
-    function clearNotifications() { notificationsList = []; saveJSON(STORAGE.notifs, notificationsList); renderNotifications(); }
-    function renderNotifications() {
-      const unread = notificationsList.filter((n) => !n.read).length;
-      const badge = document.getElementById('notif-badge');
-      if (badge) { badge.textContent = String(unread); badge.classList.toggle('hidden', unread === 0); }
-      const list = document.getElementById('notif-list');
-      if (list) list.innerHTML = notificationsList.length ? notificationsList.map((n) => `<div class="rounded-xl px-2.5 py-2 ${n.read ? 'bg-[#f0f2f5]' : 'bg-[#ebf5ff]'}"><div class="font-semibold">${escapeHTML(n.text)}</div><div class="text-[10px] text-[#65676b]">${escapeHTML(n.time)}</div></div>`).join('') : '<div class="text-[#65676b] py-2 text-center">No notifications</div>';
-    }
-    function toggleNotifPopover(e) { e.stopPropagation(); closePlusMenu(); isNotifOpen = !isNotifOpen; document.getElementById('notif-popover')?.classList.toggle('hidden', !isNotifOpen); }
-    function closeNotifPopover() { isNotifOpen = false; document.getElementById('notif-popover')?.classList.add('hidden'); }
-    function togglePlusMenu(e) { e.stopPropagation(); closeNotifPopover(); isPlusMenuOpen = !isPlusMenuOpen; document.getElementById('plus-dropdown-menu')?.classList.toggle('hidden', !isPlusMenuOpen); document.getElementById('plus-icon-svg')?.classList.toggle('rotate-45', isPlusMenuOpen); }
-    function closePlusMenu() { isPlusMenuOpen = false; document.getElementById('plus-dropdown-menu')?.classList.add('hidden'); document.getElementById('plus-icon-svg')?.classList.remove('rotate-45'); }
-    document.addEventListener('click', () => { closePlusMenu(); closeNotifPopover(); });
-
-    function toggleSearchBar() { const b = document.getElementById('collapsible-search-box'); if (!b) return; const s = b.classList.contains('hidden'); b.classList.toggle('hidden', !s); if (!s) { searchQuery = ''; renderFeed(); } else document.getElementById('search-input')?.focus(); }
-    function handleGlobalSearch(q) {
-      searchQuery = (q || '').trim().toLowerCase();
-      document.querySelectorAll('.pymk-card').forEach((c) => c.classList.toggle('hidden', !!searchQuery && !c.textContent.toLowerCase().includes(searchQuery)));
-      renderFeed();
-    }
-    function applyQuickTag(tag) {
-      const inp = document.getElementById('tag-location-filter');
-      if (inp) inp.value = tag;
-      tagLocationQuery = tag.toLowerCase();
-      renderFeed();
-    }
-
-    function switchNavTab(tab) {
-      if (!enforceAuthGuard('login')) return;
-      ['home', 'reels', 'friends', 'profile'].forEach((t) => {
-        const b = document.getElementById('tab-' + t); if (!b) return;
-        const a = t === tab;
-        b.classList.toggle('border-[#0866ff]', a); b.classList.toggle('text-[#0866ff]', a);
-        b.classList.toggle('border-transparent', !a); b.classList.toggle('text-[#65676b]', !a);
-      });
-      document.getElementById('reels-hub-section')?.classList.toggle('hidden', tab !== 'reels');
-      document.getElementById('friends-hub-section')?.classList.toggle('hidden', tab !== 'friends');
-      const prof = document.getElementById('profile-hub-section');
-      if (prof) prof.classList.toggle('hidden', tab !== 'profile');
-      if (tab === 'reels') renderReels();
-      if (tab === 'friends') renderFriendsHub();
-      if (tab === 'profile') { updateProfileStats(); renderMediaAssets(); setTimeout(() => prof?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); }
-      if (tab === 'chat') openChatDrawer();
-    }
-
-    function toggleFriendRequest(key) {
-      friendRequestState[key] = !friendRequestState[key]; const sent = friendRequestState[key];
-      document.getElementById('status-' + key).textContent = sent ? 'Request sent' : 'Suggested for you';
-      const btn = document.getElementById('btn-req-' + key);
-      btn.textContent = sent ? 'Cancel request' : 'Add friend';
-      btn.className = sent ? 'w-full py-1.5 rounded-lg bg-[#e4e6eb] text-[#050505] text-[13px] font-semibold cursor-pointer' : 'w-full py-1.5 rounded-lg bg-[#0866ff] text-white text-[13px] font-semibold cursor-pointer';
-      showToast(sent ? 'Request sent' : 'Request canceled');
-    }
-
-    function selectCreateOption(type) {
-      if (type === 'Reel') { closePlusMenu(); openReelComposer(); return; }
-      closePlusMenu(); activeCreateType = type; clearSelectedImage();
-      document.getElementById('create-modal-title').textContent = 'Create ' + type;
-      document.getElementById('create-modal-input').value = '';
-      document.getElementById('create-location-input').value = '';
-      document.getElementById('create-schedule-label').value = '';
-      document.getElementById('create-filter-select').value = '';
-      document.getElementById('create-action-modal').classList.remove('hidden');
-    }
-    function closeCreateModal() { document.getElementById('create-action-modal')?.classList.add('hidden'); }
-    function applyPreviewFilter() {
-      const img = document.getElementById('create-image-preview'); if (!img) return;
-      img.style.filter = document.getElementById('create-filter-select').value || 'none';
-      const deg = Number(document.getElementById('create-rotate-select')?.value || 0);
-      img.style.transform = deg ? `rotate(${deg}deg)` : 'none';
-      const asp = document.getElementById('create-aspect-select')?.value || 'auto';
-      img.style.aspectRatio = asp === 'auto' ? '' : asp;
-    }
-    function compressImageFile(file, maxWidth = 800, quality = 0.72) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onerror = () => resolve('');
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onerror = () => resolve(ev.target.result || '');
-          img.onload = () => {
-            let w = img.width, h = img.height;
-            if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
-            const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            if (!ctx) { resolve(ev.target.result || ''); return; }
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.src = ev.target.result || '';
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-    async function handleCreateImageChange(e) {
-      const f = e.target.files?.[0]; if (!f) return;
-      const compressed = await compressImageFile(f, 800, 0.72);
-      if (!compressed) { showToast('Failed to load image'); return; }
-      selectedPostImageDataUrl = compressed;
-      const img = document.getElementById('create-image-preview');
-      img.src = selectedPostImageDataUrl; applyPreviewFilter();
-      document.getElementById('create-image-preview-wrap').classList.remove('hidden');
-      document.getElementById('clear-image-btn').classList.remove('hidden');
-    }
-    function clearSelectedImage() { selectedPostImageDataUrl = ''; const inp = document.getElementById('create-image-input'); if (inp) inp.value = ''; document.getElementById('create-image-preview-wrap')?.classList.add('hidden'); document.getElementById('clear-image-btn')?.classList.add('hidden'); }
-    function submitCreateModal() {
-      const text = (document.getElementById('create-modal-input')?.value || '').trim();
-      const loc = (document.getElementById('create-location-input')?.value || '').trim();
-      const overlayText = (document.getElementById('create-overlay-input')?.value || '').trim();
-      const category = document.getElementById('create-category-select')?.value || 'General';
-      const filterCss = document.getElementById('create-filter-select')?.value || '';
-      const img = selectedPostImageDataUrl; closeCreateModal();
-      if (!text && !img && !overlayText) return;
-      const overlayPos = document.getElementById('create-overlay-pos')?.value || 'bottom';
-      const rotateDeg = Number(document.getElementById('create-rotate-select')?.value || 0);
-      const aspectRatio = document.getElementById('create-aspect-select')?.value || 'auto';
-      const newPost = { id: 'post_' + Date.now(), author: currentProfile.name, badge: activeCreateType, category, location: loc, overlayText, overlayPos, rotateDeg, aspectRatio, pinned: false, text, imageDataUrl: img, filterCss, createdAt: 'Just now', reaction: '', reactionsCount: 0, comments: [] };
-      postsList.unshift(newPost);
-      if (!saveJSON(STORAGE.posts, postsList)) { postsList.shift(); return; }
-      if (feedFilterMode !== 'all') setFeedFilter('all'); else renderFeed();
-      updateProfileStats(); pushNotification('New ' + activeCreateType + ' published'); showToast('Post published');
-    }
-    function scheduleCurrentPost() {
-      const text = (document.getElementById('create-modal-input')?.value || '').trim();
-      const when = (document.getElementById('create-schedule-label')?.value || '').trim() || 'Later';
-      const category = document.getElementById('create-category-select')?.value || 'General';
-      if (!text && !selectedPostImageDataUrl) { showToast('Enter text or image to schedule'); return; }
-      scheduledPosts.unshift({ id: 'sch_' + Date.now(), text, when, category, imageDataUrl: selectedPostImageDataUrl });
-      scheduledPosts = scheduledPosts.slice(0, 10);
-      saveJSON(STORAGE.scheduled, scheduledPosts);
-      closeCreateModal(); renderScheduledPosts(); showToast('Post scheduled');
-    }
-    function publishScheduledPost(id) {
-      const item = scheduledPosts.find((x) => x.id === id); if (!item) return;
-      scheduledPosts = scheduledPosts.filter((x) => x.id !== id);
-      saveJSON(STORAGE.scheduled, scheduledPosts);
-      postsList.unshift({ id: 'post_' + Date.now(), author: currentProfile.name, badge: 'Scheduled', category: item.category || 'General', location: '', pinned: false, text: item.text, imageDataUrl: item.imageDataUrl || '', filterCss: '', createdAt: 'Just now', reaction: '', reactionsCount: 0, comments: [] });
-      saveJSON(STORAGE.posts, postsList);
-      renderScheduledPosts(); renderFeed(); updateProfileStats(); showToast('Scheduled post published');
-    }
-    function renderScheduledPosts() {
-      const card = document.getElementById('scheduled-posts-card');
-      const box = document.getElementById('scheduled-posts-list');
-      const badge = document.getElementById('scheduled-count-badge');
-      if (!card || !box) return;
-      card.classList.toggle('hidden', scheduledPosts.length === 0);
-      if (badge) badge.textContent = String(scheduledPosts.length);
-      box.innerHTML = scheduledPosts.map((s) => `<div class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-2.5 py-1.5"><span class="truncate pr-2"><b>${escapeHTML(s.when)}:</b> ${escapeHTML(s.text || '(Photo)')}</span><button type="button" onclick="publishScheduledPost('${s.id}')" class="text-[#0866ff] font-bold cursor-pointer shrink-0">Publish</button></div>`).join('');
-    }
-    function togglePinPost(id) { const p = postsList.find((x) => x.id === id); if (!p) return; p.pinned = !p.pinned; saveJSON(STORAGE.posts, postsList); renderFeed(); showToast(p.pinned ? 'Post pinned' : 'Unpinned'); }
-    function openEditPostModal(id) { const p = postsList.find((x) => x.id === id); if (!p) return; editingPostId = id; document.getElementById('edit-post-textarea').value = p.text || ''; document.getElementById('edit-post-modal').classList.remove('hidden'); }
-    function closeEditPostModal() { editingPostId = null; document.getElementById('edit-post-modal')?.classList.add('hidden'); }
-    function saveEditedPost() { const p = postsList.find((x) => x.id === editingPostId); if (p) { p.text = (document.getElementById('edit-post-textarea')?.value || '').trim(); saveJSON(STORAGE.posts, postsList); renderFeed(); showToast('Post updated'); } closeEditPostModal(); }
-    function setPostReaction(id, emoji) {
-      const p = postsList.find((x) => x.id === id); if (!p) return;
-      if (p.reaction === emoji) { p.reaction = ''; p.reactionsCount = Math.max(0, (p.reactionsCount || 0) - 1); }
-      else { if (!p.reaction) p.reactionsCount = (p.reactionsCount || 0) + 1; p.reaction = emoji; }
-      saveJSON(STORAGE.posts, postsList); renderFeed();
-    }
-    function deletePost(id) { postsList = postsList.filter((x) => x.id !== id); saveJSON(STORAGE.posts, postsList); renderFeed(); showToast('Post deleted'); }
-    function toggleSavePost(id) { if (savedPostIds.includes(id)) savedPostIds = savedPostIds.filter((x) => x !== id); else savedPostIds.push(id); saveJSON(STORAGE.saved, savedPostIds); renderFeed(); updateProfileStats(); }
-    function setFeedFilter(mode) {
-      feedFilterMode = mode;
-      ['all', 'photo', 'pinned', 'saved', 'Ride', 'Farming', 'Family'].forEach((m) => {
-        const b = document.getElementById('filter-' + m.toLowerCase());
-        if (b) b.className = m === mode ? 'px-3 py-1.5 rounded-full text-[12px] font-bold bg-[#ebf5ff] text-[#0866ff] cursor-pointer shrink-0' : 'px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#e4e6eb] text-[#050505] cursor-pointer shrink-0';
-      });
-      renderFeed();
-    }
-    function toggleCommentSection(id) { const b = document.getElementById('comments-box-' + id); if (!b) return; b.classList.toggle('hidden'); document.getElementById('comment-input-' + id)?.focus(); }
-    function addCommentToPost(id) {
-      const inp = document.getElementById('comment-input-' + id); const txt = (inp?.value || '').trim(); if (!txt) return;
-      const p = postsList.find((x) => x.id === id); if (!p) return;
-      p.comments = p.comments || []; p.comments.push({ author: currentProfile.name, text: txt });
-      saveJSON(STORAGE.posts, postsList); renderFeed(); document.getElementById('comments-box-' + id)?.classList.remove('hidden');
-    }
-    function canViewFeed() {
-      if (activeViewerMode === 'owner') return true;
-      const isFriend = activeViewerMode === 'friend';
-      if (currentProfile.privacy.isProfileLocked) return isFriend;
-      if (currentProfile.privacy.postVisibility === 'only_me') return false;
-      if (currentProfile.privacy.postVisibility === 'friends') return isFriend;
-      return true;
-    }
-    function renderFeed() {
-      const area = document.getElementById('dynamic-posts-area'); if (!area) return;
-      if (!canViewFeed()) { area.innerHTML = '<div class="bg-white px-4 py-6 text-center"><div class="font-extrabold text-[15px]">Content hidden in this viewer mode</div></div>'; return; }
-      let list = [...postsList].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
-      if (feedFilterMode === 'photo') list = list.filter((p) => !!p.imageDataUrl);
-      if (feedFilterMode === 'pinned') list = list.filter((p) => !!p.pinned);
-      if (feedFilterMode === 'saved') list = list.filter((p) => savedPostIds.includes(p.id));
-      if (['Ride', 'Farming', 'Family'].includes(feedFilterMode)) list = list.filter((p) => (p.category || 'General') === feedFilterMode);
-      if (blockedUsers.length) list = list.filter((p) => !blockedUsers.includes((p.author || '').toLowerCase()));
-      if (hiddenPostIds.length) list = list.filter((p) => !hiddenPostIds.includes(p.id));
-      if (tagLocationQuery) list = list.filter((p) => ((p.text || '') + ' ' + (p.location || '') + ' ' + (p.category || '')).toLowerCase().includes(tagLocationQuery));
-      if (searchQuery) list = list.filter((p) => (p.text || '').toLowerCase().includes(searchQuery) || (p.author || '').toLowerCase().includes(searchQuery));
-      area.innerHTML = list.map((post) => {
-        const comments = post.comments || [];
-        return `
-          <article class="bg-white px-3.5 ${appSettings.compactFeed ? 'py-2' : 'py-3'}">
-            <div class="flex items-center justify-between mb-2">
-              <div class="flex items-center gap-2.5">
-                <span class="w-10 h-10 rounded-full bg-[#0866ff] text-white font-extrabold text-sm flex items-center justify-center">DC</span>
-                <div>
-                  <div class="text-[14.5px] font-bold leading-tight">${escapeHTML(post.author)} ${post.pinned ? '<span class="text-[11px] text-[#0866ff]">Pinned</span>' : ''}</div>
-                  <div class="text-[12px] text-[#65676b]">${escapeHTML(post.createdAt)}${post.location ? ' • ' + escapeHTML(post.location) : ''}</div>
-                </div>
-              </div>
-              <div class="flex items-center gap-1">
-                <button type="button" onclick="togglePinPost('${post.id}')" class="px-1.5 py-0.5 rounded text-xs cursor-pointer">Pin</button>
-                <button type="button" onclick="toggleSavePost('${post.id}')" class="px-1.5 py-0.5 rounded text-xs cursor-pointer">${savedPostIds.includes(post.id) ? 'Saved' : 'Save'}</button>
-                <button type="button" onclick="openEditPostModal('${post.id}')" class="px-1.5 py-0.5 rounded text-xs cursor-pointer">Edit</button>
-                <button type="button" onclick="hidePost('${post.id}')" class="px-1.5 py-0.5 rounded text-xs text-[#65676b] cursor-pointer">Hide</button>
-                <button type="button" onclick="deletePost('${post.id}')" class="px-1.5 py-0.5 rounded text-xs text-[#65676b] cursor-pointer">X</button>
-              </div>
-            </div>
-            ${post.text ? `<p class="text-[15px] whitespace-pre-wrap mb-2 leading-snug">${escapeHTML(post.text)}</p>` : ''}
-            ${post.imageDataUrl ? `<div class="relative -mx-3.5 mb-2 overflow-hidden"><img src="${post.imageDataUrl}" alt="Post" style="filter:${escapeHTML(post.filterCss || 'none')};transform:${post.rotateDeg ? `rotate(${post.rotateDeg}deg)` : 'none'};${post.aspectRatio && post.aspectRatio !== 'auto' ? `aspect-ratio:${post.aspectRatio};` : ''}" class="w-full max-h-96 object-cover" />${post.overlayText ? `<div class="absolute inset-x-0 ${post.overlayPos === 'top' ? 'top-0' : post.overlayPos === 'center' ? 'top-1/2 -translate-y-1/2' : 'bottom-0'} bg-black/55 text-white text-center font-extrabold text-[14px] px-3 py-2">${escapeHTML(post.overlayText)}</div>` : ''}</div>` : ''}
-            <div class="flex justify-between text-[13px] text-[#65676b] pb-2 border-b border-[#e4e6eb]">
-              <span>${post.reactionsCount || 0} reactions</span>
-              <span>${comments.length} comments</span>
-            </div>
-            <div class="grid grid-cols-3 pt-1 text-[13px] font-semibold text-[#65676b]">
-              <button type="button" onclick="setPostReaction('${post.id}','Like')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] cursor-pointer flex items-center justify-center gap-1.5 ${post.reaction ? 'text-[#0866ff]' : ''}"><span>${post.reaction || 'Like'}</span></button>
-              <button type="button" onclick="toggleCommentSection('${post.id}')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] cursor-pointer flex items-center justify-center gap-1.5"><span>Comment</span></button>
-              <button type="button" onclick="showToast('Link copied')" class="py-1.5 rounded-lg hover:bg-[#f0f2f5] cursor-pointer flex items-center justify-center gap-1.5"><span>Share</span></button>
-            </div>
-            <div id="comments-box-${post.id}" class="hidden mt-2 pt-2 border-t border-[#f0f2f5] space-y-1.5">
-              ${comments.map((c) => `<div class="bg-[#f0f2f5] rounded-xl px-2.5 py-1.5 text-[12.5px]"><b>${escapeHTML(c.author)}:</b> ${escapeHTML(c.text)}</div>`).join('')}
-              <div class="flex gap-1.5">
-                <input id="comment-input-${post.id}" type="text" placeholder="Write a comment..." class="flex-1 bg-[#f0f2f5] rounded-full px-3 py-1.5 text-[12.5px] outline-none" onkeydown="if(event.key==='Enter') addCommentToPost('${post.id}')" />
-                <button type="button" onclick="addCommentToPost('${post.id}')" class="px-3 py-1.5 rounded-full bg-[#0866ff] text-white text-[12px] font-bold cursor-pointer">Send</button>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join('');
-    }
-
-    function openReelComposer() { selectedReelMedia = ''; document.getElementById('reel-title-input').value = ''; document.getElementById('reel-composer-modal')?.classList.remove('hidden'); }
-    function closeReelComposer() { document.getElementById('reel-composer-modal')?.classList.add('hidden'); }
-    function handleReelFileChange(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => { selectedReelMedia = ev.target.result || ''; }; r.readAsDataURL(f); }
-    function publishReel() {
-      const title = (document.getElementById('reel-title-input')?.value || '').trim(); if (!title && !selectedReelMedia) return;
-      reelsList.unshift({ id: 'reel_' + Date.now(), author: currentProfile.name, title: title || 'New Reel', mediaUrl: selectedReelMedia, bg: 'from-[#0866ff] to-[#7c3aed]', likes: 0, liked: false, comments: [] });
-      saveJSON(STORAGE.reels, reelsList); closeReelComposer(); renderReels(); updateProfileStats(); showToast('Reel published');
-    }
-    function toggleReelLike(id) { const r = reelsList.find((x) => x.id === id); if (!r) return; r.liked = !r.liked; r.likes += r.liked ? 1 : -1; saveJSON(STORAGE.reels, reelsList); renderReels(); }
-    function addReelComment(id) { const inp = document.getElementById('reel-c-' + id); const t = (inp?.value || '').trim(); if (!t) return; const r = reelsList.find((x) => x.id === id); if (!r) return; r.comments.push(t); saveJSON(STORAGE.reels, reelsList); renderReels(); }
-    function renderReels() {
-      const box = document.getElementById('reels-list'); if (!box) return;
-      const ctrl = `<div class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-1.5 mb-2 text-[12px] font-bold text-[#050505]"><span>Total: ${reelsList.length} Reels</span><button type="button" onclick="toggleReelAutoScroll()" class="px-2.5 py-1 rounded-full ${reelAutoScroll ? 'bg-[#0866ff] text-white' : 'bg-white text-[#050505]'} cursor-pointer">${reelAutoScroll ? 'Auto-Scroll ON' : 'Auto-Scroll'}</button></div>`;
-      box.innerHTML = ctrl + reelsList.map((r) => `
-        <div class="rounded-2xl overflow-hidden bg-gradient-to-b ${r.bg} text-white p-4">
-          <div class="flex justify-between items-center text-xs font-bold mb-2"><span>${escapeHTML(r.author)}</span><div class="flex items-center gap-2"><span>${r.likes} Likes</span><button type="button" onclick="deleteReel('${r.id}')" class="px-2 py-0.5 rounded bg-black/35 cursor-pointer">X</button></div></div>
-          ${r.mediaUrl ? `<img src="${r.mediaUrl}" alt="Reel" class="w-full h-52 object-cover rounded-xl mb-2" />` : `<div class="h-36 flex items-center justify-center text-center text-lg font-extrabold px-2">${escapeHTML(r.title)}</div>`}
-          <div class="text-sm font-bold mb-2">${escapeHTML(r.title)}</div>
-          <div class="flex gap-2 mb-2"><button type="button" onclick="toggleReelLike('${r.id}')" class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold cursor-pointer">${r.liked ? 'Liked' : 'Like'}</button></div>
-          <div class="space-y-1 mb-2">${(r.comments || []).map((c) => `<div class="bg-black/30 rounded-lg px-2.5 py-1 text-xs">${escapeHTML(c)}</div>`).join('')}</div>
-          <div class="flex gap-1.5">
-            <input id="reel-c-${r.id}" type="text" placeholder="Comment..." class="flex-1 bg-white/20 placeholder-white/75 rounded-full px-3 py-1 text-xs outline-none" onkeydown="if(event.key==='Enter') addReelComment('${r.id}')" />
-            <button type="button" onclick="addReelComment('${r.id}')" class="px-3 py-1 rounded-full bg-white text-[#0866ff] text-xs font-bold cursor-pointer">Send</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function renderPoll() {
-      document.getElementById('poll-question').textContent = pollData.question;
-      const optsEl = document.getElementById('poll-options'); if (!optsEl) return;
-      const total = pollData.options.reduce((a, o) => a + (o.votes || 0), 0);
-      document.getElementById('poll-total-votes').textContent = `${total} votes`;
-      optsEl.innerHTML = pollData.options.map((o) => {
-        const pct = total ? Math.round((o.votes / total) * 100) : 0; const picked = pollData.voted === o.id;
-        return `<button type="button" onclick="votePoll('${o.id}')" class="w-full text-left rounded-xl border ${picked ? 'border-[#0866ff] bg-[#ebf5ff]' : 'border-[#e4e6eb] bg-[#f0f2f5]'} px-3 py-2 cursor-pointer"><div class="flex justify-between text-[12.5px] font-bold"><span>${escapeHTML(o.label)} ${picked ? 'OK' : ''}</span><span>${pct}% (${o.votes})</span></div></button>`;
-      }).join('');
-    }
-    function votePoll(id) {
-      if (pollData.voted === id) return;
-      if (pollData.voted) { const p = pollData.options.find((o) => o.id === pollData.voted); if (p) p.votes = Math.max(0, p.votes - 1); }
-      const n = pollData.options.find((o) => o.id === id); if (n) n.votes = (n.votes || 0) + 1;
-      pollData.voted = id; saveJSON(STORAGE.poll, pollData); renderPoll(); showToast('Vote recorded');
-    }
-    function openPollComposer() { closePlusMenu(); document.getElementById('poll-composer-modal')?.classList.remove('hidden'); }
-    function closePollComposer() { document.getElementById('poll-composer-modal')?.classList.add('hidden'); }
-    function createNewPoll() {
-      const q = (document.getElementById('poll-q-input')?.value || '').trim();
-      const o1 = (document.getElementById('poll-opt1-input')?.value || '').trim();
-      const o2 = (document.getElementById('poll-opt2-input')?.value || '').trim();
-      const o3 = (document.getElementById('poll-opt3-input')?.value || '').trim();
-      if (!q || !o1 || !o2) return;
-      const options = [{ id: 'o1', label: o1, votes: 0 }, { id: 'o2', label: o2, votes: 0 }];
-      if (o3) options.push({ id: 'o3', label: o3, votes: 0 });
-      pollData = { question: q, voted: null, options }; saveJSON(STORAGE.poll, pollData); closePollComposer(); renderPoll(); showToast('Poll created');
-    }
-
-    function openStoryViewer(idx) {
-      activeStoryIdx = idx;
-      const all = [{ author: 'Md Lemon mia', text: 'Story 1', theme: 'from-[#16241d] to-[#0b120e]' }, { author: 'DuluConnect', text: 'Welcome to DuluConnect', theme: 'from-[#0866ff] to-[#0b57d0]' }, ...customStories];
-      const st = all[idx] || all[0];
-      document.getElementById('story-viewer-card').className = `w-full max-w-[360px] h-[500px] rounded-3xl bg-gradient-to-b ${st.theme} text-white p-5 flex flex-col justify-between`;
-      document.getElementById('story-viewer-author').textContent = st.author;
-      document.getElementById('story-viewer-body').textContent = st.text;
-      document.getElementById('story-viewer-modal').classList.remove('hidden');
-    }
-    function closeStoryViewer() { document.getElementById('story-viewer-modal')?.classList.add('hidden'); }
-    function reactStory(em) { pushNotification(`Story reaction: ${em}`); showToast(`Sent ${em}`); }
-    function sendStoryReply() { const inp = document.getElementById('story-reply-input'); const t = (inp?.value || '').trim(); if (!t) return; chatThreads.lemon.push({ sender: 'outgoing', text: 'Story reply: ' + t }); saveJSON(STORAGE.chats, chatThreads); inp.value = ''; showToast('Reply sent'); }
-    function openStoryComposer() { document.getElementById('story-composer-modal')?.classList.remove('hidden'); }
-    function closeStoryComposer() { document.getElementById('story-composer-modal')?.classList.add('hidden'); }
-    function publishCustomStory() {
-      const txt = (document.getElementById('story-composer-text')?.value || '').trim(); if (!txt) return;
-      customStories.unshift({ author: currentProfile.name, text: txt, theme: selectedStoryTheme });
-      customStories = customStories.slice(0, 6); saveJSON(STORAGE.stories, customStories);
-      document.getElementById('story-composer-text').value = ''; closeStoryComposer(); renderCustomStories(); showToast('Story added');
-    }
-    function renderCustomStories() {
-      const row = document.getElementById('stories-row'); if (!row) return;
-      row.querySelectorAll('.custom-story').forEach((e) => e.remove());
-      customStories.forEach((st, i) => {
-        const div = document.createElement('div');
-        div.className = `custom-story w-[106px] h-[186px] rounded-[14px] overflow-hidden shrink-0 cursor-pointer bg-gradient-to-b ${st.theme} flex flex-col justify-between p-2 text-white fb-story-shadow`;
-        div.onclick = () => openStoryViewer(i + 2);
-        div.innerHTML = `<div class="w-8 h-8 rounded-full bg-white/25 border-2 border-white flex items-center justify-center text-xs font-bold">*</div><div class="text-center font-extrabold text-[13px]">${escapeHTML(st.text)}</div><span class="text-[11.5px] font-semibold truncate">${escapeHTML(st.author)}</span>`;
-        row.insertBefore(div, row.children[1] || null);
-      });
-    }
-
-    function openChatDrawer() { document.getElementById('chat-thread-select').value = activeChatThread; renderChat(); document.getElementById('chat-drawer-modal')?.classList.remove('hidden'); }
-    function closeChatDrawer() { document.getElementById('chat-drawer-modal')?.classList.add('hidden'); }
-    function switchChatThread(key) { activeChatThread = key; document.getElementById('chat-bar-name').textContent = threadNames[key] || key; renderChat(); }
-    function clearChatHistory() { chatThreads[activeChatThread] = []; saveJSON(STORAGE.chats, chatThreads); renderChat(); }
-    function renderChat() {
-      const box = document.getElementById('chat-messages-box'); if (!box) return;
-      const pinBanner = document.getElementById('chat-pinned-banner');
-      const pinnedText = pinnedChatMsgs[activeChatThread] || '';
-      if (pinBanner) { pinBanner.textContent = pinnedText ? 'Pinned: ' + pinnedText : ''; pinBanner.classList.toggle('hidden', !pinnedText); }
-      let msgs = chatThreads[activeChatThread] || [];
-      if (chatSearchQuery) msgs = msgs.filter((m) => (m.text || '').toLowerCase().includes(chatSearchQuery));
-      box.innerHTML = msgs.length ? msgs.map((m, i) => {
-        const body = m.audioDataUrl ? `<audio controls src="${m.audioDataUrl}" class="max-w-[220px] h-8"></audio>` : `${escapeHTML(m.text)}`;
-        const react = m.reaction ? ` <span class="text-[11px]">${escapeHTML(m.reaction)}</span>` : '';
-        const actions = `<div class="flex gap-1 mt-0.5 text-[10px] opacity-80"><button type="button" onclick="reactChatMsg(${i},'Like')" class="cursor-pointer">Like</button><button type="button" onclick="pinChatMsg(${i})" class="cursor-pointer">Pin</button></div>`;
-        return m.sender === 'outgoing' ? `<div class="bg-[#0866ff] text-white rounded-2xl px-3 py-2 w-fit ml-auto">${body}${react}${actions}</div>` : `<div class="bg-[#f0f2f5] rounded-2xl px-3 py-2 w-fit">${body}${react}${actions}</div>`;
-      }).join('') : '<div class="text-center text-[#65676b] py-4">Start a conversation</div>';
-    }
-    function sendChatReply() {
-      const inp = document.getElementById('chat-reply-input'); const txt = (inp?.value || '').trim(); if (!txt) return;
-      chatThreads[activeChatThread] = chatThreads[activeChatThread] || [];
-      chatThreads[activeChatThread].push({ sender: 'outgoing', text: txt });
-      saveJSON(STORAGE.chats, chatThreads); inp.value = ''; renderChat();
-    }
-    function sendQuickReply(txt) {
-      chatThreads[activeChatThread] = chatThreads[activeChatThread] || [];
-      chatThreads[activeChatThread].push({ sender: 'outgoing', text: txt });
-      saveJSON(STORAGE.chats, chatThreads); renderChat();
-    }
-
-    function openSavedModal() {
-      const box = document.getElementById('saved-posts-list');
-      const saved = postsList.filter((p) => savedPostIds.includes(p.id));
-      box.innerHTML = saved.length ? saved.map((p) => `
-        <div class="bg-[#f0f2f5] rounded-xl p-2.5 space-y-1.5">
-          <div class="font-semibold">${escapeHTML(p.text || '(Photo)')}</div>
-          <div class="flex gap-1.5">
-            <input type="text" value="${escapeHTML(savedNotes[p.id] || '')}" placeholder="Note..." onchange="saveBookmarkNote('${p.id}', this.value)" class="flex-1 bg-white border border-[#ccd0d5] rounded-lg px-2 py-1 text-[11.5px]" />
-          </div>
-        </div>
-      `).join('') : '<div class="text-center text-[#65676b] py-4">No saved posts</div>';
-      document.getElementById('saved-posts-modal')?.classList.remove('hidden');
-    }
-    function saveBookmarkNote(id, val) { savedNotes[id] = val.trim(); saveJSON(STORAGE.savedNotes, savedNotes); showToast('Note saved'); }
-    function closeSavedModal() { document.getElementById('saved-posts-modal')?.classList.add('hidden'); }
-
-    function renderMenuDrawerData() {
-      const dm = document.getElementById('drawer-opt-dark-mode'); if (dm) dm.checked = !!appSettings.darkMode;
-      const cf = document.getElementById('drawer-opt-compact-feed'); if (cf) cf.checked = !!appSettings.compactFeed;
-      const mn = document.getElementById('drawer-opt-mute-notifs'); if (mn) mn.checked = !!appSettings.muteNotifs;
-      const s = loadJSON(STORAGE.session, null);
-      const authLabel = s?.fullName ? `${s.fullName} (${s.contact})` : currentProfile.name;
-      const au = document.getElementById('drawer-settings-auth-user'); if (au) au.textContent = authLabel;
-      const dl = document.getElementById('drawer-login-btn'); if (dl) dl.textContent = s?.fullName ? s.fullName.split(' ')[0] : 'Log In';
-    }
-    function openFbMenuDrawer() { renderMenuDrawerData(); document.getElementById('fb-menu-drawer')?.classList.remove('hidden'); }
-    function closeFbMenuDrawer() { document.getElementById('fb-menu-drawer')?.classList.add('hidden'); }
-    function openSettingsModal() { updateStorageMeter(); syncPrivacyUI(); renderPendingQueue(); renderBlockedUsers(); document.getElementById('opt-dark-mode').checked = !!appSettings.darkMode; document.getElementById('opt-compact-feed').checked = !!appSettings.compactFeed; document.getElementById('opt-mute-notifs').checked = !!appSettings.muteNotifs; document.getElementById('opt-reels-autoscroll').checked = !!reelAutoScroll; document.getElementById('settings-modal')?.classList.remove('hidden'); }
-    function closeSettingsModal() { document.getElementById('settings-modal')?.classList.add('hidden'); }
-    function toggleSetting(k, v) { appSettings[k] = !!v; saveJSON(STORAGE.settings, appSettings); applySettings(); renderFeed(); }
-    function applySettings() { document.getElementById('mobile-app-shell')?.classList.toggle('dark-shell', !!appSettings.darkMode); }
-    function copyFeedSummary() {
-      const txt = `DuluConnect Summary: ${postsList.length} Posts, ${reelsList.length} Reels, ${scheduledPosts.length} Scheduled, ${eventsList.length} Events.`;
-      navigator.clipboard?.writeText(txt).catch(() => {});
-      showToast('Feed summary copied');
-    }
-
-    function syncPrivacyUI() {
-      const p = currentProfile.privacy;
-      const lp = document.getElementById('lockProfileToggle'); if (lp) lp.checked = !!p.isProfileLocked;
-      const pv = document.getElementById('postVisibilitySelect'); if (pv) pv.value = p.postVisibility || 'friends';
-      const fr = document.getElementById('friendRequestPolicySelect'); if (fr) fr.value = p.friendRequestPolicy || 'everyone';
-      const ta = document.getElementById('tagApprovalToggle'); if (ta) ta.checked = p.requireTagApproval !== false;
-    }
-    function changeViewerMode(m) { activeViewerMode = m; renderFeed(); showToast('Viewer mode: ' + m); }
-    function savePrivacySettingsFromUI() {
-      currentProfile.privacy = {
-        isProfileLocked: !!document.getElementById('lockProfileToggle')?.checked,
-        postVisibility: document.getElementById('postVisibilitySelect')?.value || 'friends',
-        friendRequestPolicy: document.getElementById('friendRequestPolicySelect')?.value || 'everyone',
-        requireTagApproval: document.getElementById('tagApprovalToggle')?.checked !== false
-      };
-      saveJSON(STORAGE.privacy, currentProfile.privacy); syncPrivacyUI(); updateProfileStats(); renderFeed(); showToast('Privacy saved');
-    }
-    function openAddApprovalModal() { document.getElementById('add-approval-modal')?.classList.remove('hidden'); }
-    function closeAddApprovalModal() { document.getElementById('add-approval-modal')?.classList.add('hidden'); }
-    function submitAddOrTag() {
-      const author = (document.getElementById('add-author-input')?.value || '').trim() || 'Guest';
-      const note = (document.getElementById('add-note-input')?.value || '').trim(); closeAddApprovalModal(); if (!note) return;
-      pendingAddQueue.unshift({ id: 'add_' + Date.now(), author, note }); saveJSON(STORAGE.pending, pendingAddQueue); renderPendingQueue(); updateProfileStats(); showToast('Submitted for approval');
-    }
-    function approvePendingAdd(id) {
-      const item = pendingAddQueue.find((x) => x.id === id); pendingAddQueue = pendingAddQueue.filter((x) => x.id !== id); saveJSON(STORAGE.pending, pendingAddQueue);
-      if (item) { postsList.unshift({ id: 'post_' + Date.now(), author: item.author, badge: 'Tag', text: item.note, imageDataUrl: '', createdAt: 'Just now', reaction: '', reactionsCount: 0, comments: [] }); saveJSON(STORAGE.posts, postsList); }
-      renderPendingQueue(); renderFeed(); updateProfileStats();
-    }
-    function rejectPendingAdd(id) { pendingAddQueue = pendingAddQueue.filter((x) => x.id !== id); saveJSON(STORAGE.pending, pendingAddQueue); renderPendingQueue(); updateProfileStats(); }
-    function renderPendingQueue() {
-      const box = document.getElementById('pending-add-queue'); if (!box) return;
-      box.innerHTML = pendingAddQueue.map((i) => `<div class="bg-[#fff8e6] border border-[#f5d061] rounded-xl p-2 text-[12px] text-[#050505]"><b>${escapeHTML(i.author)}:</b> ${escapeHTML(i.note)}<div class="mt-1.5 flex gap-2"><button type="button" onclick="approvePendingAdd('${i.id}')" class="px-2.5 py-0.5 rounded bg-[#0866ff] text-white font-bold cursor-pointer">Approve</button><button type="button" onclick="rejectPendingAdd('${i.id}')" class="px-2.5 py-0.5 rounded bg-[#e4e6eb] font-bold cursor-pointer">Reject</button></div></div>`).join('');
-    }
-
-    function acceptIncomingRequest(name) { incomingRequests = incomingRequests.filter((x) => x !== name); if (!currentProfile.friends.includes(name)) currentProfile.friends.push(name); saveJSON(STORAGE.requests, incomingRequests); renderFriendsHub(); updateProfileStats(); showToast(name + ' added'); }
-    function declineIncomingRequest(name) { incomingRequests = incomingRequests.filter((x) => x !== name); saveJSON(STORAGE.requests, incomingRequests); renderFriendsHub(); }
-    function renderFriendsHub() {
-      const inc = document.getElementById('friend-requests-incoming');
-      if (inc) inc.innerHTML = incomingRequests.length ? incomingRequests.map((n) => `<div class="flex items-center justify-between bg-[#ebf5ff] rounded-xl px-3 py-2 text-[12.5px] text-[#0866ff]"><span class="font-bold">Request: ${escapeHTML(n)}</span><div class="flex gap-1.5"><button type="button" onclick="acceptIncomingRequest('${n}')" class="px-2.5 py-1 rounded-lg bg-[#0866ff] text-white font-bold cursor-pointer">Accept</button><button type="button" onclick="declineIncomingRequest('${n}')" class="px-2.5 py-1 rounded-lg bg-white text-[#050505] font-bold cursor-pointer">Decline</button></div></div>`).join('') : '';
-      const list = document.getElementById('friends-hub-list'); if (!list) return;
-      const people = ['sumonmia', 'lemon', 'Mamun', 'Azjul'];
-      document.getElementById('friends-count-badge').textContent = `${currentProfile.friends.length} Friends`;
-      list.innerHTML = people.map((p) => { const isF = currentProfile.friends.includes(p); return `<div class="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2"><span class="font-bold">${escapeHTML(p)}</span><button type="button" onclick="toggleHubFriend('${p}')" class="px-3 py-1 rounded-lg text-[12px] font-bold cursor-pointer ${isF ? 'bg-[#e4e6eb]' : 'bg-[#0866ff] text-white'}">${isF ? 'Remove' : 'Add'}</button></div>`; }).join('');
-    }
-    function toggleHubFriend(p) { if (currentProfile.friends.includes(p)) currentProfile.friends = currentProfile.friends.filter((x) => x !== p); else currentProfile.friends.push(p); renderFriendsHub(); updateProfileStats(); }
-
-    function openEditProfileModal() {
-      document.getElementById('edit-profile-name').value = currentProfile.name || 'Dulu Vai';
-      document.getElementById('edit-profile-bio').value = profileBio || '';
-      document.getElementById('edit-profile-city').value = profileCity || 'Lalmonirhat, Bangladesh';
-      document.getElementById('edit-profile-modal')?.classList.remove('hidden');
-    }
-    function closeEditProfileModal() { document.getElementById('edit-profile-modal')?.classList.add('hidden'); }
-    function saveFullProfileEdit() {
-      const n = (document.getElementById('edit-profile-name')?.value || '').trim();
-      const b = (document.getElementById('edit-profile-bio')?.value || '').trim();
-      const c = (document.getElementById('edit-profile-city')?.value || '').trim();
-      if (n) currentProfile.name = n;
-      if (b) { profileBio = b; localStorage.setItem(STORAGE.bio, profileBio); }
-      if (c) { profileCity = c; localStorage.setItem('duluconnect_city_v2', profileCity); }
-      closeEditProfileModal(); updateProfileStats(); renderMenuDrawerData(); showToast('Profile updated');
-    }
-    function renderProfileFriendsGrid() {
-      const grid = document.getElementById('profile-friends-grid');
-      const sub = document.getElementById('profile-friends-count-sub');
-      const friends = currentProfile.friends || [];
-      if (sub) sub.textContent = `${friends.length} friends`;
-      if (!grid) return;
-      grid.innerHTML = friends.length
-        ? friends.slice(0, 6).map((f) => `<div class="rounded-xl overflow-hidden border border-[#e4e6eb] bg-[#f0f2f5]"><div class="h-20 bg-[#0866ff] text-white font-black text-xl flex items-center justify-center">${escapeHTML(f.slice(0,1).toUpperCase())}</div><div class="p-1.5 text-[11.5px] font-bold truncate">${escapeHTML(f)}</div></div>`).join('')
-        : '<div class="col-span-3 text-xs text-[#65676b] py-2">No friends</div>';
-    }
-    function renderProfilePosts() {
-      const box = document.getElementById('profile-posts-feed');
-      if (!box) return;
-      const mine = postsList.filter((p) => !hiddenPostIds.includes(p.id));
-      box.innerHTML = mine.length
-        ? mine.map((p) => `<div class="bg-[#f0f2f5] rounded-xl p-2.5"><div class="flex justify-between text-[11px] text-[#65676b] mb-1"><span class="font-bold text-[#050505]">${escapeHTML(p.author)}</span><span>${escapeHTML(p.createdAt)}</span></div><div class="text-[13px] whitespace-pre-wrap">${escapeHTML(p.text || '(Photo)')}</div>${p.imageDataUrl ? `<img src="${p.imageDataUrl}" class="w-full h-36 object-cover rounded-lg mt-2" />` : ''}</div>`).join('')
-        : '<div class="text-center text-[#65676b] text-xs py-3">No posts</div>';
-    }
-    function switchProfileSubtab(tab) {
-      ['posts', 'about', 'photos'].forEach((t) => {
-        const btn = document.getElementById('profile-subtab-' + t);
-        if (!btn) return;
-        const active = t === tab;
-        btn.className = active
-          ? 'px-3 py-1.5 rounded-full bg-[#ebf5ff] text-[#0866ff] cursor-pointer shrink-0'
-          : 'px-3 py-1.5 rounded-full text-[#65676b] hover:bg-[#f0f2f5] cursor-pointer shrink-0';
-      });
-      const details = document.getElementById('profile-details-card');
-      const photos = document.getElementById('profile-photos-grid');
-      const postsFeed = document.getElementById('profile-posts-feed');
-      if (details) details.classList.toggle('hidden', tab === 'photos');
-      if (photos) photos.classList.toggle('hidden', tab !== 'photos');
-      if (postsFeed) postsFeed.classList.toggle('hidden', tab !== 'posts');
-      if (tab === 'photos' && photos) {
-        const imgs = postsList.filter((p) => p.imageDataUrl).map((p) => p.imageDataUrl);
-        photos.innerHTML = imgs.length
-          ? imgs.map((u) => `<img src="${u}" alt="Photo" class="w-full h-24 object-cover rounded-lg" />`).join('')
-          : '<div class="col-span-3 text-center text-[#65676b] text-xs py-4">No photos</div>';
-      }
-      if (tab === 'posts') renderProfilePosts();
-    }
-    function saveProfileBio() { const v = (document.getElementById('profile-bio-input')?.value || '').trim(); if (!v) return; profileBio = v; localStorage.setItem(STORAGE.bio, profileBio); document.getElementById('profile-bio-input').value = ''; updateProfileStats(); showToast('Bio saved'); }
-    function updateProfileStats() {
-      document.getElementById('profile-bio-display').textContent = profileBio;
-      document.getElementById('stat-posts').textContent = String(postsList.length);
-      document.getElementById('stat-reels').textContent = String(reelsList.length);
-      document.getElementById('stat-saved').textContent = String(savedPostIds.length);
-      document.getElementById('stat-pending').textContent = String(pendingAddQueue.length);
-      const fc = (currentProfile.friends || []).length;
-      const fs = document.getElementById('profile-friends-summary');
-      if (fs) fs.textContent = `${fc} friends`;
-      const pl = document.getElementById('profile-privacy-label');
-      if (pl) pl.textContent = currentProfile.privacy?.postVisibility || 'friends';
-      const dn = document.getElementById('profile-display-name');
-      if (dn) dn.textContent = currentProfile.name || 'Dulu Vai';
-      const cl = document.getElementById('profile-city-label');
-      if (cl) cl.textContent = profileCity || 'Lalmonirhat, Bangladesh';
-      renderProfileFriendsGrid();
-      renderProfilePosts();
-    }
-
-    function renderMediaAssets() {
-      const cover = localStorage.getItem(STORAGE.cover) || ''; const avatar = localStorage.getItem(STORAGE.avatar) || '';
-      const cImg = document.getElementById('profile-cover-img'); const cPh = document.getElementById('profile-cover-placeholder');
-      if (cImg && cPh) { cImg.src = cover; cImg.classList.toggle('hidden', !cover); cPh.classList.toggle('hidden', !!cover); }
-      [['profile-avatar-img', 'profile-avatar-fallback'], ['composer-avatar-img', 'composer-avatar-fallback']].forEach(([imgId, fbId]) => {
-        const img = document.getElementById(imgId); const fb = document.getElementById(fbId);
-        if (img && fb) { img.src = avatar; img.classList.toggle('hidden', !avatar); fb.classList.toggle('hidden', !!avatar); }
-      });
-    }
-    function handleCoverUpload(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => { localStorage.setItem(STORAGE.cover, ev.target.result || ''); renderMediaAssets(); }; r.readAsDataURL(f); }
-    function removeCoverPhoto() { localStorage.removeItem(STORAGE.cover); renderMediaAssets(); }
-    function handleAvatarUpload(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => { localStorage.setItem(STORAGE.avatar, ev.target.result || ''); renderMediaAssets(); }; r.readAsDataURL(f); }
-    function exportDuluBackup() { const blob = new Blob([JSON.stringify({ privacy: currentProfile.privacy, bio: profileBio, city: profileCity, posts: postsList, reels: reelsList, savedPostIds, savedNotes, scheduledPosts, pendingAddQueue, pollData, chatThreads }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'duluconnect-backup.json'; a.click(); }
-    function importDuluBackup(e) {
-      const f = e.target.files?.[0]; if (!f) return; const r = new FileReader();
-      r.onload = (ev) => {
-        try {
-          const d = JSON.parse(ev.target.result || '{}');
-          if (Array.isArray(d.posts)) { postsList = d.posts; saveJSON(STORAGE.posts, postsList); }
-          if (Array.isArray(d.reels)) { reelsList = d.reels; saveJSON(STORAGE.reels, reelsList); }
-          if (Array.isArray(d.savedPostIds)) { savedPostIds = d.savedPostIds; saveJSON(STORAGE.saved, savedPostIds); }
-          if (d.savedNotes) { savedNotes = d.savedNotes; saveJSON(STORAGE.savedNotes, savedNotes); }
-          if (Array.isArray(d.scheduledPosts)) { scheduledPosts = d.scheduledPosts; saveJSON(STORAGE.scheduled, scheduledPosts); }
-          if (Array.isArray(d.pendingAddQueue)) { pendingAddQueue = d.pendingAddQueue; saveJSON(STORAGE.pending, pendingAddQueue); }
-          if (d.pollData) { pollData = d.pollData; saveJSON(STORAGE.poll, pollData); }
-          if (d.chatThreads) { chatThreads = d.chatThreads; saveJSON(STORAGE.chats, chatThreads); }
-          if (d.privacy) { currentProfile.privacy = { ...defaultPrivacy, ...d.privacy }; saveJSON(STORAGE.privacy, currentProfile.privacy); syncPrivacyUI(); }
-          if (d.bio) { profileBio = d.bio; localStorage.setItem(STORAGE.bio, profileBio); }
-          if (d.city) { profileCity = d.city; localStorage.setItem('duluconnect_city_v2', profileCity); }
-          renderPendingQueue(); renderScheduledPosts(); renderFeed(); renderReels(); renderPoll(); updateProfileStats(); showToast('Backup imported');
-        } catch (_) { showToast('Invalid JSON file'); }
-      };
-      r.readAsText(f);
-    }
-    function resetAllDuluData() { Object.values(STORAGE).forEach((k) => { try { localStorage.removeItem(k); } catch (_) {} }); localStorage.removeItem('duluconnect_city_v2'); showToast('All data reset'); setTimeout(() => location.reload(), 600); }
-
-    function openAuthModal(v = 'login') { switchAuthView(v); document.getElementById('fb-auth-modal')?.classList.remove('hidden'); }
-    function closeAuthModal() { document.getElementById('fb-auth-modal')?.classList.add('hidden'); }
-    function switchAuthView(v) {
-      document.getElementById('auth-login-view')?.classList.toggle('hidden', v !== 'login');
-      document.getElementById('auth-forgot-view')?.classList.toggle('hidden', v !== 'forgot');
-      document.getElementById('auth-signup-view')?.classList.toggle('hidden', v !== 'signup');
-      if (v === 'forgot') { document.getElementById('forgot-step-1')?.classList.remove('hidden'); document.getElementById('forgot-step-2')?.classList.add('hidden'); }
-    }
-    function hasValidSession() {
-      const s = loadJSON(STORAGE.session, null);
-      const users = getUsers();
-      if (!s || !s.id || !s.contact) return false;
-      return users.some((u) => u.id === s.id && u.contact.toLowerCase() === String(s.contact).toLowerCase());
-    }
-    function enforceAuthGuard(preferredView = 'login') {
-      const shell = document.getElementById('mobile-app-shell');
-      const modal = document.getElementById('fb-auth-modal');
-      if (hasValidSession()) {
-        document.body.classList.remove('auth-locked');
-        shell?.classList.remove('hidden');
-        modal?.classList.add('hidden');
-        return true;
-      }
-      document.body.classList.add('auth-locked');
-      shell?.classList.add('hidden');
-      closeFbMenuDrawer(); closeSettingsModal(); closeChatDrawer(); closeCreateModal();
-      switchAuthView(getUsers().length ? preferredView : 'signup');
-      modal?.classList.remove('hidden');
-      return false;
-    }
-    function handleAuthBackdropClick() { if (hasValidSession()) closeAuthModal(); }
-    function getUsers() { const u = loadJSON(STORAGE.users, []); return Array.isArray(u) ? u : []; }
-    function handleFbLogin() {
-      const id = (document.getElementById('login-identifier')?.value || '').trim().toLowerCase();
-      const pw = document.getElementById('login-password')?.value || '';
-      const users = getUsers();
-      const err = document.getElementById('login-error-msg');
-      if (!users.length) { err.textContent = 'No account found. Create one first.'; err.classList.remove('hidden'); return; }
-      const f = users.find((u) => u.contact.toLowerCase() === id && u.password === pw);
-      if (!f) { err.textContent = 'Invalid credentials.'; err.classList.remove('hidden'); return; }
-      err.classList.add('hidden');
-      saveJSON(STORAGE.session, { id: f.id, fullName: f.fullName, contact: f.contact });
-      currentProfile.name = f.fullName; updateAuthUI(); enforceAuthGuard('login'); renderFeed(); showToast('Welcome, ' + f.fullName);
-    }
-    function handleFbSignup() {
-      const first = (document.getElementById('signup-first-name')?.value || '').trim();
-      const last = (document.getElementById('signup-last-name')?.value || '').trim();
-      const contact = (document.getElementById('signup-contact')?.value || '').trim();
-      const pw = document.getElementById('signup-password')?.value || '';
-      const err = document.getElementById('signup-error-msg');
-      if (!first || !contact || pw.length < 4) { err.textContent = 'Fill all fields (min 4 char password).'; err.classList.remove('hidden'); return; }
-      const users = getUsers();
-      if (users.some((u) => u.contact.toLowerCase() === contact.toLowerCase())) { err.textContent = 'Account already exists. Please log in.'; err.classList.remove('hidden'); return; }
-      err.classList.add('hidden');
-      const nu = { id: 'u_' + Date.now(), fullName: (first + ' ' + last).trim(), contact, password: pw };
-      users.unshift(nu); saveJSON(STORAGE.users, users); saveJSON(STORAGE.session, { id: nu.id, fullName: nu.fullName, contact: nu.contact });
-      currentProfile.name = nu.fullName; updateAuthUI(); enforceAuthGuard('login'); renderFeed(); showToast('Account created');
-    }
-    function sendForgotCode() { const id = (document.getElementById('forgot-identifier')?.value || '').trim().toLowerCase(); const users = getUsers(); const idx = users.findIndex((u) => u.contact.toLowerCase() === id); const err = document.getElementById('forgot-error-msg'); if (idx === -1) { err.textContent = 'Account not found.'; err.classList.remove('hidden'); return; } err.classList.add('hidden'); pendingResetUserIndex = idx; pendingResetCode = String(Math.floor(100000 + Math.random() * 900000)); document.getElementById('forgot-demo-code').textContent = pendingResetCode; document.getElementById('forgot-step-1').classList.add('hidden'); document.getElementById('forgot-step-2').classList.remove('hidden'); }
-    function resetForgotPassword() { const code = (document.getElementById('forgot-code-input')?.value || '').trim(); const pw = document.getElementById('forgot-new-password')?.value || ''; if (code !== pendingResetCode || pendingResetUserIndex < 0 || pw.length < 4) { showToast('Enter valid code and password'); return; } const users = getUsers(); users[pendingResetUserIndex].password = pw; saveJSON(STORAGE.users, users); pendingResetUserIndex = -1; pendingResetCode = ''; switchAuthView('login'); showToast('Password reset'); }
-    function handleFbLogout() { localStorage.removeItem(STORAGE.session); updateAuthUI(); enforceAuthGuard('login'); }
-    function updateAuthUI() {
-      const s = hasValidSession() ? loadJSON(STORAGE.session, null) : null;
-      if (s?.fullName) currentProfile.name = s.fullName;
-      const authText = s?.fullName ? `${s.fullName} (${s.contact})` : 'Not logged in';
-      const su = document.getElementById('settings-auth-user'); if (su) su.textContent = authText;
-      const du = document.getElementById('drawer-settings-auth-user'); if (du) du.textContent = authText;
-      const sl = document.getElementById('settings-login-btn'); if (sl) sl.textContent = s?.fullName ? s.fullName.split(' ')[0] : 'Log In';
-      const dl = document.getElementById('drawer-login-btn'); if (dl) dl.textContent = s?.fullName ? s.fullName.split(' ')[0] : 'Log In';
-    }
-
-    function renderBlockedUsers() { const box = document.getElementById('blocked-users-list'); if (!box) return; box.innerHTML = blockedUsers.map((u) => `<span class="px-2 py-0.5 rounded-full bg-[#fce8e6] text-[#d93025] text-[11px] font-bold flex items-center gap-1">${escapeHTML(u)} <button type="button" onclick="removeBlockedUser('${escapeHTML(u)}')" class="cursor-pointer">X</button></span>`).join(''); }
-    function addBlockedUser() { const inp = document.getElementById('block-user-input'); const name = (inp?.value || '').trim().toLowerCase(); if (!name) return; if (!blockedUsers.includes(name)) { blockedUsers.push(name); saveJSON(STORAGE.blocked, blockedUsers); } inp.value = ''; renderBlockedUsers(); renderFeed(); showToast(name + ' blocked'); }
-    function removeBlockedUser(name) { blockedUsers = blockedUsers.filter((x) => x !== name); saveJSON(STORAGE.blocked, blockedUsers); renderBlockedUsers(); renderFeed(); }
-    function deleteReel(id) { reelsList = reelsList.filter((r) => r.id !== id); saveJSON(STORAGE.reels, reelsList); renderReels(); updateProfileStats(); showToast('Reel deleted'); }
-    function toggleReelAutoScroll() {
-      reelAutoScroll = !reelAutoScroll; clearInterval(reelAutoTimer);
-      if (reelAutoScroll) { reelAutoTimer = setInterval(() => { const box = document.getElementById('reels-list'); if (box && box.scrollHeight > box.clientHeight) box.scrollTop = (box.scrollTop + 160) % box.scrollHeight; }, 2200); }
-      const cb = document.getElementById('opt-reels-autoscroll'); if (cb) cb.checked = reelAutoScroll;
-      renderReels();
-    }
-    async function toggleVoiceRecording() {
-      const btn = document.getElementById('voice-rec-btn');
-      if (!isRecordingVoice) {
-        if (!navigator.mediaDevices || !window.MediaRecorder) { showToast('Voice recording unsupported'); return; }
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          voiceChunks = []; mediaRecorder = new MediaRecorder(stream);
-          mediaRecorder.ondataavailable = (ev) => { if (ev.data.size) voiceChunks.push(ev.data); };
-          mediaRecorder.onstop = () => {
-            const blob = new Blob(voiceChunks, { type: 'audio/webm' }); const reader = new FileReader();
-            reader.onload = () => { chatThreads[activeChatThread] = chatThreads[activeChatThread] || []; chatThreads[activeChatThread].push({ sender: 'outgoing', text: 'Voice note', audioDataUrl: reader.result }); saveJSON(STORAGE.chats, chatThreads); renderChat(); showToast('Voice note sent'); };
-            reader.readAsDataURL(blob); stream.getTracks().forEach((t) => t.stop());
-          };
-          mediaRecorder.start(); isRecordingVoice = true;
-          if (btn) { btn.textContent = 'Stop'; btn.className = 'px-2.5 py-2 rounded-full bg-[#fce8e6] text-[#d93025] text-[12px] font-bold cursor-pointer shrink-0'; }
-          showToast('Recording...');
-        } catch (_) { showToast('Microphone permission denied'); }
-      } else {
-        isRecordingVoice = false;
-        if (btn) { btn.textContent = 'Mic'; btn.className = 'px-2.5 py-2 rounded-full bg-[#f0f2f5] text-[12px] font-bold cursor-pointer shrink-0'; }
-        try { mediaRecorder?.stop(); } catch (_) {}
-      }
-    }
-    function updateNetBadge() {
-      const el = document.getElementById('net-status-badge'); if (!el) return;
-      const online = navigator.onLine !== false;
-      el.title = online ? 'Online' : 'Offline';
-      el.className = online ? 'w-2 h-2 rounded-full bg-[#31a24c] shrink-0' : 'w-2 h-2 rounded-full bg-[#e41e3f] shrink-0';
-    }
-    window.addEventListener('online', updateNetBadge);
-    window.addEventListener('offline', updateNetBadge);
-    window.addEventListener('storage', (e) => { if (e.key === STORAGE.session || e.key === STORAGE.users) { updateAuthUI(); enforceAuthGuard('login'); } });
-    async function restoreFromIDB() {
-      const p = await DuluIDB.get(STORAGE.posts); const r = await DuluIDB.get(STORAGE.reels);
-      if (Array.isArray(p) && p.length) { postsList = p; localStorage.setItem(STORAGE.posts, JSON.stringify(p)); }
-      if (Array.isArray(r) && r.length) { reelsList = r; localStorage.setItem(STORAGE.reels, JSON.stringify(r)); }
-      renderFeed(); renderReels(); updateProfileStats(); showToast('Restored from IndexedDB');
-    }
-
-    function saveCurrentPostAsDraft() {
-      const text = (document.getElementById('create-modal-input')?.value || '').trim();
-      const loc = (document.getElementById('create-location-input')?.value || '').trim();
-      if (!text && !selectedPostImageDataUrl) { showToast('Enter text or image for draft'); return; }
-      draftsList.unshift({ id: 'dr_' + Date.now(), text, loc, img: selectedPostImageDataUrl });
-      draftsList = draftsList.slice(0, 8); saveJSON(STORAGE.drafts, draftsList); renderDraftsBar(); showToast('Draft saved');
-    }
-    function renderDraftsBar() { const box = document.getElementById('drafts-bar'); if (!box) return; box.innerHTML = draftsList.map((d) => `<div class="flex items-center justify-between bg-[#fff8e6] rounded-xl px-2.5 py-1.5 text-[11.5px]"><span class="truncate pr-2">${escapeHTML(d.text || '(Photo)')}</span><button type="button" onclick="loadDraft('${d.id}')" class="text-[#0866ff] font-bold cursor-pointer shrink-0">Load</button></div>`).join(''); }
-    function loadDraft(id) { const d = draftsList.find((x) => x.id === id); if (!d) return; document.getElementById('create-modal-input').value = d.text || ''; document.getElementById('create-location-input').value = d.loc || ''; if (d.img) { selectedPostImageDataUrl = d.img; document.getElementById('create-image-preview').src = d.img; document.getElementById('create-image-preview-wrap').classList.remove('hidden'); } showToast('Draft loaded'); }
-    function hidePost(id) { if (!hiddenPostIds.includes(id)) { hiddenPostIds.push(id); saveJSON(STORAGE.hiddenPosts, hiddenPostIds); } renderFeed(); showToast('Post hidden'); }
-    function unhideHiddenPosts() { hiddenPostIds = []; saveJSON(STORAGE.hiddenPosts, hiddenPostIds); renderFeed(); showToast('Hidden posts restored'); }
-    function reactChatMsg(idx, em) { const msgs = chatThreads[activeChatThread] || []; if (!msgs[idx]) return; msgs[idx].reaction = msgs[idx].reaction === em ? '' : em; saveJSON(STORAGE.chats, chatThreads); renderChat(); }
-    function pinChatMsg(idx) { const msgs = chatThreads[activeChatThread] || []; if (!msgs[idx]) return; pinnedChatMsgs[activeChatThread] = msgs[idx].text || 'Voice note'; saveJSON(STORAGE.pinnedMsgs, pinnedChatMsgs); renderChat(); showToast('Message pinned'); }
-    function renderEvents() {
-      const box = document.getElementById('events-list'); if (!box) return;
-      box.innerHTML = eventsList.map((ev) => {
-        const going = eventGoingIds.includes(ev.id);
-        return `<div class="shrink-0 bg-[#f0f2f5] rounded-xl px-3 py-1.5 border border-[#e4e6eb]"><div class="font-bold text-[12px]">${escapeHTML(ev.title)}</div><div class="text-[10.5px] text-[#65676b] mb-1">${escapeHTML(ev.date)} • ${escapeHTML(ev.tag)}</div><button type="button" onclick="toggleEventGoing('${ev.id}')" class="px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer ${going ? 'bg-[#0866ff] text-white' : 'bg-white text-[#050505]'}">${going ? 'Going' : 'RSVP'}</button></div>`;
-      }).join('');
-    }
-    function toggleEventGoing(id) {
-      if (eventGoingIds.includes(id)) eventGoingIds = eventGoingIds.filter((x) => x !== id);
-      else eventGoingIds.push(id);
-      saveJSON(STORAGE.eventGoing, eventGoingIds); renderEvents();
-    }
-    function addQuickEvent() { const title = prompt('Enter event name:'); if (!title || !title.trim()) return; eventsList.unshift({ id: 'ev_' + Date.now(), title: title.trim(), date: 'Soon', tag: 'Event' }); eventsList = eventsList.slice(0, 8); saveJSON(STORAGE.events, eventsList); renderEvents(); showToast('Event added'); }
-    function updateStorageMeter() { const box = document.getElementById('storage-meter-box'); if (!box) return; let bytes = 0; Object.values(STORAGE).forEach((k) => { const v = localStorage.getItem(k); if (v) bytes += v.length * 2; }); box.textContent = `localStorage: ~${(bytes / 1024).toFixed(1)} KB • IndexedDB active`; }
-
-    (async function init() {
-      if (!localStorage.getItem(STORAGE.posts)) { const p = await DuluIDB.get(STORAGE.posts); if (Array.isArray(p) && p.length) postsList = p; }
-      if (!localStorage.getItem(STORAGE.reels)) { const r = await DuluIDB.get(STORAGE.reels); if (Array.isArray(r) && r.length) reelsList = r; }
-      updateAuthUI(); applySettings(); syncPrivacyUI(); renderPendingQueue(); renderScheduledPosts();
-      renderCustomStories(); renderPoll(); renderReels(); renderMediaAssets();
-      updateNetBadge(); renderBlockedUsers(); renderDraftsBar(); renderEvents(); updateStorageMeter(); renderFeed(); renderNotifications(); updateProfileStats();
-      enforceAuthGuard(getUsers().length ? 'login' : 'signup');
-    })();
+    window.addEventListener('appinstalled', () => {
+      console.log('DuluConnect installed successfully');
+      installBtn.style.display = 'none';
+    });
   </script>
 </body>
 </html>
