@@ -879,13 +879,53 @@
     function cloneDefaultState() {
       return typeof structuredClone === 'function' ? structuredClone(defaultState) : JSON.parse(JSON.stringify(defaultState));
     }
+    function normalizeState(parsed) {
+      const base = cloneDefaultState();
+      if (!parsed || typeof parsed !== 'object') return base;
+      return {
+        ...base,
+        ...parsed,
+        auth: { ...base.auth, ...(parsed.auth || {}) },
+        profile: { ...base.profile, ...(parsed.profile || {}) },
+        settings: { ...base.settings, ...(parsed.settings || {}) },
+        posts: Array.isArray(parsed.posts) ? parsed.posts : base.posts,
+        stories: Array.isArray(parsed.stories) ? parsed.stories : base.stories,
+        groups: Array.isArray(parsed.groups) ? parsed.groups : base.groups,
+        reels: Array.isArray(parsed.reels) ? parsed.reels : base.reels,
+        friends: Array.isArray(parsed.friends) ? parsed.friends : base.friends,
+        notifications: Array.isArray(parsed.notifications) ? parsed.notifications : base.notifications,
+        events: Array.isArray(parsed.events) ? parsed.events : base.events,
+        notes: Array.isArray(parsed.notes) ? parsed.notes : base.notes,
+        chats: (parsed.chats && typeof parsed.chats === 'object') ? parsed.chats : base.chats
+      };
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? { ...defaultState, ...JSON.parse(raw) } : cloneDefaultState();
+        return raw ? normalizeState(JSON.parse(raw)) : cloneDefaultState();
       } catch { return cloneDefaultState(); }
     }
     let state = loadState();
+
+    async function hydrateStateFromDB() {
+      try {
+        const db = await openDB();
+        const raw = await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+          req.onsuccess = () => resolve(req.result || '');
+          req.onerror = () => resolve('');
+        });
+        if (!raw) return;
+        const dbState = normalizeState(JSON.parse(raw));
+        if ((dbState.updatedAt || 0) > (state.updatedAt || 0)) {
+          state = dbState;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+          renderAll();
+        }
+      } catch {}
+    }
 
     function openDB() {
       return new Promise((resolve, reject) => {
@@ -994,30 +1034,42 @@
     async function quickCreatePost() {
       const text = quickPostInput.value.trim();
       if (!text) return;
+      const tag = quickTagInput.value.trim() || 'General';
       state.posts.unshift({
         id: Date.now(), author: state.profile.name, text,
-        tag: quickTagInput.value.trim() || 'General', photo: '', pinned: false, saved: false, likes: 0, shared: 0, comments: []
+        tag, photo: '', pinned: false, saved: false, likes: 0, shared: 0, comments: []
       });
+      if (state.postFilter === 'Photos' || state.postFilter === 'Pinned' || state.postFilter === 'Saved' || (state.postFilter === 'Ride' && !tag.toLowerCase().includes('ride'))) {
+        state.postFilter = 'All';
+      }
       quickPostInput.value = ''; quickTagInput.value = '';
       addNotification('New post published.');
-      await saveState(); switchTab('home');
+      await saveState();
+      switchTab('home');
+      renderPosts();
     }
 
     async function createPostFromModal() {
       const text = modalPostText.value.trim();
       if (!text && !pendingPostPhotoData) return;
+      const tag = modalPostTag.value.trim() || (pendingPostPhotoData ? 'Photos' : 'General');
       state.posts.unshift({
         id: Date.now(), author: state.profile.name, text: text || 'Shared a photo',
-        photo: pendingPostPhotoData, tag: modalPostTag.value.trim() || (pendingPostPhotoData ? 'Photos' : 'General'),
+        photo: pendingPostPhotoData, tag,
         pinned: false, saved: false, likes: 0, shared: 0, comments: []
       });
+      if (state.postFilter === 'Pinned' || state.postFilter === 'Saved' || (state.postFilter === 'Ride' && !tag.toLowerCase().includes('ride'))) {
+        state.postFilter = 'All';
+      }
       modalPostText.value = ''; modalPostTag.value = ''; pendingPostPhotoData = ''; postPhotoName.textContent = 'No photo';
       closeModal('postModal');
       addNotification('New post published.');
-      await saveState(); switchTab('home');
+      await saveState();
+      switchTab('home');
+      renderPosts();
     }
 
-    function setPostFilter(f) { state.postFilter = f; saveState(); renderPosts(); }
+    async function setPostFilter(f) { state.postFilter = f; await saveState(); renderPosts(); }
     function toggleLikePost(id) { const p = state.posts.find(x => x.id === id); if (p) { p.likes++; saveState(); renderAll(); } }
     function togglePinPost(id) { const p = state.posts.find(x => x.id === id); if (p) { p.pinned = !p.pinned; saveState(); renderAll(); } }
     function toggleSavePost(id) { const p = state.posts.find(x => x.id === id); if (p) { p.saved = !p.saved; saveState(); renderAll(); } }
@@ -1339,6 +1391,11 @@
       renderProfile(); renderMenuShortcuts(); renderSettings();
     }
     renderAll();
+    hydrateStateFromDB();
+    window.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveState();
+      else hydrateStateFromDB();
+    });
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
