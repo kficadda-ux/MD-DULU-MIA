@@ -415,16 +415,20 @@
   <header class="topbar">
     <div class="topbar-row">
       <div class="row" style="gap:10px;">
-        <button class="icon-btn" style="background:transparent;" onclick="openMenuDrawer()" title="Menu">☰</button>
+        
         <div class="brand-wrap" onclick="switchTab('home')">
           <div class="brand-word" id="topBrandTitle">DuluConnect</div>
         </div>
       </div>
       <div class="top-actions">
-        <button class="icon-btn" onclick="openModal('postModal')" title="Create">+</button>
-        <button class="icon-btn" onclick="openModal('searchModal')" title="Search">Q</button>
+        <button class="icon-btn" onclick="openModal('postModal')" title="Create">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button class="icon-btn" onclick="openModal('searchModal')" title="Search">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
         <button class="icon-btn" onclick="openModal('chatModal')" title="Messenger">
-          M
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.2 5.42 3.15 7.16.16.15.26.35.27.57l.05 1.78c.02.57.61.94 1.13.71l1.98-.87c.17-.08.36-.1.55-.05 1.07.3 2.22.46 3.39.46 5.64 0 10-4.13 10-9.7S17.64 2 12 2zm1.01 13.06-2.54-2.71-4.96 2.71 5.46-5.79 2.6 2.71 4.9-2.71-5.4 5.79z"/></svg>
           <span class="top-badge" id="msgBadge">1</span>
         </button>
       </div>
@@ -1066,6 +1070,7 @@
       state.profile.name = editProfileName.value.trim() || 'Dulu Vai';
       state.profile.bio = editProfileBio.value.trim();
       state.posts.forEach(p => { if (p.author === old) p.author = state.profile.name; });
+      state.stories.forEach(s => { if (s.author === old) s.author = state.profile.name; });
       closeModal('profileModal'); saveState(); renderAll();
     }
     function loginUser() { const u = authUsernameInput.value.trim(); if (!u) return; state.auth = { loggedIn: true, username: u }; state.profile.name = u; authUsernameInput.value = ''; closeModal('authModal'); saveState(); renderAll(); }
@@ -1079,9 +1084,10 @@
     function renderChat() {
       const names = Object.keys(state.chats);
       if (!names.includes(state.activeThread)) state.activeThread = names[0] || 'Md Lemon mia';
-      chatThreadsBar.innerHTML = names.map(n => `<button class="chip ${n===state.activeThread?'active':''}" onclick="state.activeThread='${n}';renderChat()">${n}</button>`).join('');
+      chatThreadsBar.innerHTML = names.map((n, i) => `<button class="chip ${n===state.activeThread?'active':''}" onclick="selectChatThread(${i})">${escapeAttr(n)}</button>`).join('');
       chatMessages.innerHTML = (state.chats[state.activeThread] || []).map(m => `<div class="msg ${m.sender}">${m.text}</div>`).join('');
     }
+    function selectChatThread(i) { const names = Object.keys(state.chats); if (names[i]) { state.activeThread = names[i]; renderChat(); } }
     function sendChatMessage() {
       const t = chatInput.value.trim(); if (!t) return;
       state.chats[state.activeThread] = state.chats[state.activeThread] || [];
@@ -1094,23 +1100,44 @@
       searchResults.innerHTML = pm.map(p => `<div class="card mt-2"><strong>${p.author}</strong>: ${p.text}</div>`).join('') || '<div class="muted mt-2">No results.</div>';
     }
 
+    function escapeAttr(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function getPersonAvatar(name, sizeClass = 'avatar') {
+      const cleanName = String(name || 'U').trim();
+      const meName = String(state.profile.name || '').trim();
+      if (cleanName && meName && cleanName.toLowerCase() === meName.toLowerCase() && state.profile.avatar) {
+        return `<img src="${state.profile.avatar}" alt="${escapeAttr(cleanName)}" />`;
+      }
+      const friendObj = (state.friends || []).find(f => String(f.name || '').trim().toLowerCase() === cleanName.toLowerCase());
+      if (friendObj && friendObj.avatar) {
+        return `<img src="${friendObj.avatar}" alt="${escapeAttr(cleanName)}" />`;
+      }
+      const initial = (cleanName.match(/[\p{L}\p{N}]/u)?.[0] || cleanName[0] || 'U').toUpperCase();
+      return initial;
+    }
+
     function renderStories() {
-      const av = state.profile.avatar ? `<img src="${state.profile.avatar}" />` : (state.profile.name[0] || 'D');
       const createCard = `
         <div class="story-tile" onclick="openModal('storyModal')">
           <div class="story-create-top" style="${state.profile.avatar ? `background-image:url('${state.profile.avatar}')` : ''}"></div>
           <div class="story-create-bottom"><div class="story-plus">+</div>Create story</div>
         </div>
       `;
-      const items = state.stories.map(s => `
-        <div class="story-tile" onclick="alert('${s.author}: ${s.text}')">
-          <div class="story-bg ${s.theme}" style="${s.photo ? `background-image:url('${s.photo}')` : ''}"></div>
+      const items = (state.stories || []).map(s => {
+        const author = String(s.author || 'User');
+        const ring = getPersonAvatar(author);
+        const safeText = escapeAttr(`${author}: ${s.text || ''}`);
+        return `
+        <div class="story-tile" onclick="alert('${safeText}')">
+          <div class="story-bg ${s.theme || 'story-blue'}" style="${s.photo ? `background-image:url('${s.photo}')` : ''}"></div>
           <div class="story-overlay">
-            <div class="story-ring">${av}</div>
-            <div class="story-name">${s.author}</div>
+            <div class="story-ring">${ring}</div>
+            <div class="story-name">${escapeAttr(author)}</div>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
       storiesList.innerHTML = createCard + items;
     }
 
@@ -1126,7 +1153,7 @@
         <article class="card">
           <div class="row-between">
             <div class="row">
-              <div class="avatar">${p.author[0] || 'D'}</div>
+              <div class="avatar">${getPersonAvatar(p.author)}</div>
               <div><strong>${p.author}</strong><div class="muted">#${p.tag} ${p.pinned ? '• Pinned' : ''}</div></div>
             </div>
             <button class="btn btn-sm" onclick="deletePost(${p.id})">✕</button>
@@ -1152,23 +1179,45 @@
     }
 
     function renderFriends() {
-      let list = state.friends;
+      let list = state.friends || [];
       if (friendFilter === 'online') list = list.filter(f => f.online);
       if (friendFilter === 'requests') list = list.filter(f => f.status === 'Requested');
-      friendsList.innerHTML = list.map(f => `
+      friendsList.innerHTML = list.map((f, idx) => {
+        const safeName = escapeAttr(f.name);
+        return `
         <div class="friend-row">
-          <div class="friend-avatar">${f.name[0]}</div>
+          <div class="friend-avatar">${getPersonAvatar(f.name)}</div>
           <div style="flex:1;">
-            <strong>${f.name}</strong>
-            <div class="muted">${f.mutual} mutual friends • ${f.status}</div>
+            <strong>${safeName}</strong>
+            <div class="muted">${f.mutual} mutual friends • ${escapeAttr(f.status)}</div>
             <div class="friend-btns">
               ${f.status === 'Requested'
-                ? `<button class="btn btn-primary btn-sm" onclick="confirmFriend('${f.name}')">Confirm</button><button class="btn btn-sm" onclick="removeFriend('${f.name}')">Remove</button>`
-                : `<button class="btn ${f.status==='Friend'?'':'btn-primary'} btn-sm" onclick="toggleFriend('${f.name}')">${f.status==='Friend'?'Friends':'Add friend'}</button><button class="btn btn-sm" onclick="removeFriend('${f.name}')">Remove</button>`}
+                ? `<button class="btn btn-primary btn-sm" onclick="confirmFriendByIndex(${idx})">Confirm</button><button class="btn btn-sm" onclick="removeFriendByIndex(${idx})">Remove</button>`
+                : `<button class="btn ${f.status==='Friend'?'':'btn-primary'} btn-sm" onclick="toggleFriendByIndex(${idx})">${f.status==='Friend'?'Friends':'Add friend'}</button><button class="btn btn-sm" onclick="removeFriendByIndex(${idx})">Remove</button>`}
             </div>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('') || '<div class="muted">No friends in this filter.</div>';
+    }
+    async function confirmFriendByIndex(idx) {
+      const f = state.friends[idx];
+      if (!f) return;
+      f.status = 'Friend';
+      addNotification(`Accepted ${f.name}'s friend request.`);
+      await saveState(); renderAll();
+    }
+    async function removeFriendByIndex(idx) {
+      const f = state.friends[idx];
+      if (!f) return;
+      f.status = 'Add Friend';
+      await saveState(); renderAll();
+    }
+    async function toggleFriendByIndex(idx) {
+      const f = state.friends[idx];
+      if (!f) return;
+      f.status = f.status === 'Friend' ? 'Add Friend' : 'Friend';
+      await saveState(); renderAll();
     }
 
     function renderGroups() {
@@ -1217,9 +1266,10 @@
           <div class="muted" style="font-size:11px;">${f.name.split(' ')[0]}</div>
         </div>
       `).join('');
-      contactsRail.innerHTML = state.friends.map(f => `<button class="side-link" onclick="state.activeThread='${f.name}';openModal('chatModal')">${f.name}</button>`).join('');
+      contactsRail.innerHTML = state.friends.map((f, i) => `<button class="side-link" onclick="openChatWithFriend(${i})">${escapeAttr(f.name)}</button>`).join('');
     }
 
+    function openChatWithFriend(i) { const f = state.friends[i]; if (!f) return; if (!state.chats[f.name]) state.chats[f.name] = []; state.activeThread = f.name; openModal('chatModal'); }
     function renderSettings() {
       authStatusText.textContent = state.auth.loggedIn ? `Signed in as ${state.auth.username}` : 'Signed out';
       displayDarkMode.checked = !!state.settings.darkMode;
