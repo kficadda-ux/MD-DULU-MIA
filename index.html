@@ -555,25 +555,45 @@
             <input type="file" id="directAvatarInput" accept="image/*" style="display:none" onchange="uploadProfileImage(event,'avatar')" />
           </div>
           <div style="padding:0 14px 14px;">
-            <h2 id="profileName" style="text-align:center;">Dulu Vai</h2>
-            <p class="muted" id="profileBio" style="text-align:center;">Lalmonirhat • Rider & Creator</p>
+            <h2 id="profileName" style="text-align:center;">Maruf Rana Dulu</h2>
+            <p class="muted" id="profileRole" style="text-align:center; font-weight:600;">Writer</p>
+            <div class="muted" id="profileCounts" style="text-align:center; margin-top:4px;">5.1K followers • 8.9K following</div>
+            <p class="muted" id="profileBio" style="text-align:center; margin-top:6px;">Every injury teaches something in life. • Lalmonirhat</p>
             <div class="profile-stats-row">
-              <button class="btn btn-primary" onclick="openModal('profileModal')">Edit Profile</button>
-              <button class="btn" onclick="openModal('postModal')">+ Create Post</button>
+              <button class="btn btn-primary" onclick="switchTab('settings')">Dashboard</button>
+              <button class="btn" onclick="openModal('postModal')">+ Create</button>
+            </div>
+            <div class="chips mt-3">
+              <button class="chip active" onclick="switchTab('home')">All</button>
+              <button class="chip" onclick="switchTab('reels')">Reels</button>
+              <button class="chip" onclick="openModal('postModal')">Photos</button>
+              <button class="chip" onclick="openModal('profileModal')">Edit Profile</button>
             </div>
           </div>
         </div>
 
         <div class="card">
-          <strong>Photos</strong>
-          <div class="grid-3" id="profilePhotosGrid"></div>
+          <div class="row-between"><strong>At a glance</strong><button class="btn btn-sm" onclick="openModal('profileModal')">Edit</button></div>
+          <div class="mt-2" id="profileAboutList" style="display:grid; gap:6px; font-size:13px;"></div>
         </div>
+
         <div class="card">
-          <strong>Friends</strong>
+          <div class="row-between"><strong>Friends</strong><button class="btn btn-sm" onclick="switchTab('friends')">See all</button></div>
           <div class="grid-3" id="profileFriendsGrid"></div>
         </div>
+
         <div class="card">
-          <strong>My Posts</strong>
+          <div class="row-between"><strong>Highlights</strong><button class="btn btn-sm" onclick="openModal('storyModal')">+ Add</button></div>
+          <div class="stories mt-2" id="profileHighlightsList"></div>
+        </div>
+
+        <div class="card">
+          <div class="row-between"><strong>Photos</strong><button class="btn btn-sm" onclick="openModal('postModal')">+ Upload</button></div>
+          <div class="grid-3" id="profilePhotosGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="row-between"><strong>All posts</strong><button class="btn btn-sm" onclick="openModal('postModal')">+ Post</button></div>
           <div id="profilePostsList" class="mt-2"></div>
         </div>
       </section>
@@ -757,7 +777,11 @@
     <div class="modal-box">
       <h3>Edit Profile</h3>
       <input id="editProfileName" type="text" class="mt-2" placeholder="Name" />
+      <input id="editProfileRole" type="text" class="mt-2" placeholder="Category (e.g. Writer, Creator)" />
       <input id="editProfileBio" type="text" class="mt-2" placeholder="Bio" />
+      <input id="editProfileWork" type="text" class="mt-2" placeholder="Works at..." />
+      <input id="editProfileEdu" type="text" class="mt-2" placeholder="Studied at..." />
+      <input id="editProfileFollowers" type="text" class="mt-2" placeholder="Followers (e.g. 5.1K followers • 8.9K following)" />
       <div class="row mt-3">
         <button class="btn btn-primary" onclick="saveProfile()">Save</button>
         <button class="btn" onclick="closeModal('profileModal')">Cancel</button>
@@ -811,7 +835,7 @@
     const defaultState = {
       updatedAt: 0,
       auth: { loggedIn: true, username: 'Dulu Vai' },
-      profile: { name: 'Dulu Vai', bio: 'Lalmonirhat • Rider & Creator', cover: '', avatar: '' },
+      profile: { name: 'Maruf Rana Dulu', role: 'Writer', bio: 'Every injury teaches something in life. • Lalmonirhat', work: 'Grameenphone', edu: 'Lalmonirhat Government College', counts: '5.1K followers • 8.9K following', cover: '', avatar: '' },
       settings: { darkMode: false, blocked: [] },
       postFilter: 'All',
       posts: [
@@ -951,7 +975,14 @@
     function closeMenuDrawer() { document.getElementById('drawer-backdrop').classList.remove('open'); }
     function openTabFromMenu(tab) { closeMenuDrawer(); switchTab(tab); }
     function openModal(id) {
-      if (id === 'profileModal') { editProfileName.value = state.profile.name; editProfileBio.value = state.profile.bio; }
+      if (id === 'profileModal') {
+        editProfileName.value = state.profile.name || '';
+        editProfileRole.value = state.profile.role || '';
+        editProfileBio.value = state.profile.bio || '';
+        editProfileWork.value = state.profile.work || '';
+        editProfileEdu.value = state.profile.edu || '';
+        editProfileFollowers.value = state.profile.counts || '';
+      }
       if (id === 'chatModal') renderChat();
       if (id === 'searchModal') renderSearchResults();
       document.getElementById(id).classList.add('open');
@@ -1067,8 +1098,12 @@
     function deleteNote(id) { state.notes = state.notes.filter(n => n.id !== id); saveState(); renderNotes(); }
     function saveProfile() {
       const old = state.profile.name;
-      state.profile.name = editProfileName.value.trim() || 'Dulu Vai';
+      state.profile.name = editProfileName.value.trim() || 'Maruf Rana Dulu';
+      state.profile.role = editProfileRole.value.trim() || 'Writer';
       state.profile.bio = editProfileBio.value.trim();
+      state.profile.work = editProfileWork.value.trim();
+      state.profile.edu = editProfileEdu.value.trim();
+      state.profile.counts = editProfileFollowers.value.trim() || '5.1K followers • 8.9K following';
       state.posts.forEach(p => { if (p.author === old) p.author = state.profile.name; });
       state.stories.forEach(s => { if (s.author === old) s.author = state.profile.name; });
       closeModal('profileModal'); saveState(); renderAll();
@@ -1249,14 +1284,36 @@
     function renderProfile() {
       profileName.textContent = state.profile.name;
       menuName.textContent = state.profile.name;
+      if (typeof profileRole !== 'undefined') profileRole.textContent = state.profile.role || 'Creator';
+      if (typeof profileCounts !== 'undefined') profileCounts.textContent = state.profile.counts || '0 followers';
       profileBio.textContent = state.profile.bio;
       profileCover.style.backgroundImage = state.profile.cover ? `url(${state.profile.cover})` : '';
-      const av = state.profile.avatar ? `<img src="${state.profile.avatar}" />` : (state.profile.name[0] || 'D');
+      const av = state.profile.avatar ? `<img src="${state.profile.avatar}" />` : getPersonAvatar(state.profile.name);
       profileAvatar.innerHTML = av; composerAvatar.innerHTML = av; menuAvatar.innerHTML = av; bnavAvatar.innerHTML = av;
+
+      if (typeof profileAboutList !== 'undefined') {
+        const rows = [
+          '🎂 Born December 10, 1998',
+          '📍 Lalmonirhat, Bangladesh',
+          state.profile.work ? `💼 Works at ${escapeAttr(state.profile.work)}` : '',
+          state.profile.edu ? `🎓 Studied at ${escapeAttr(state.profile.edu)}` : ''
+        ].filter(Boolean);
+        profileAboutList.innerHTML = rows.map(r => `<div>${r}</div>`).join('');
+      }
+
+      if (typeof profileHighlightsList !== 'undefined') {
+        profileHighlightsList.innerHTML = (state.stories || []).map(s => `
+          <div class="story-tile" onclick="alert('${escapeAttr(s.author)}: ${escapeAttr(s.text)}')">
+            <div class="story-bg ${s.theme || 'story-blue'}" style="${s.photo ? `background-image:url('${s.photo}')` : ''}"></div>
+            <div class="story-overlay"><div class="story-name">${escapeAttr(s.text || 'Highlight')}</div></div>
+          </div>
+        `).join('') || '<div class="muted">No highlights yet.</div>';
+      }
+
       const photos = state.posts.filter(p => p.photo);
       profilePhotosGrid.innerHTML = (photos.length ? photos.map(p => `<div class="grid-box"><img src="${p.photo}" /></div>`) : ['Photo 1','Photo 2','Photo 3'].map(t => `<div class="grid-box">${t}</div>`)).join('');
-      profileFriendsGrid.innerHTML = state.friends.map(f => `<div class="grid-box">${f.name}</div>`).join('');
-      profilePostsList.innerHTML = state.posts.filter(p => p.author === state.profile.name).map(p => `<div class="card"><strong>${p.author}</strong><p class="mt-2">${p.text}</p></div>`).join('') || '<div class="muted">No posts yet.</div>';
+      profileFriendsGrid.innerHTML = state.friends.map(f => `<div class="grid-box" style="flex-direction:column;gap:4px;"><span>${getPersonAvatar(f.name)}</span><span style="font-size:11px;">${escapeAttr(f.name)}</span></div>`).join('');
+      profilePostsList.innerHTML = state.posts.filter(p => p.author === state.profile.name).map(p => `<div class="card"><strong>${escapeAttr(p.author)}</strong><p class="mt-2">${escapeAttr(p.text)}</p></div>`).join('') || '<div class="muted">No posts yet.</div>';
     }
 
     function renderMenuShortcuts() {
