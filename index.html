@@ -1057,7 +1057,7 @@
 
     const defaultState = {
       updatedAt: 0,
-      auth: { loggedIn: true, username: 'Dulu Vai' },
+      auth: { loggedIn: false, verified: false, username: '', emailOrPhone: '' },
       profile: { name: 'Maruf Rana Dulu', role: 'Writer', bio: 'Every injury teaches something in life. • Lalmonirhat', work: 'Grameenphone', edu: 'Lalmonirhat Government College', counts: '5.1K followers • 8.9K following', cover: '', avatar: '' },
       settings: { darkMode: false, blocked: [] },
       postFilter: 'All',
@@ -1227,6 +1227,7 @@
     }
 
     function switchTab(tab) {
+      if (!isAccountVerified()) { applyPrivacyLock(); return; }
       document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
       const t = document.getElementById('tab-' + tab);
       if (t) t.classList.add('active');
@@ -1237,8 +1238,30 @@
     function openMenuDrawer() { document.getElementById('drawer-backdrop').classList.add('open'); }
     function closeMenuDrawer() { document.getElementById('drawer-backdrop').classList.remove('open'); }
     function openTabFromMenu(tab) { closeMenuDrawer(); switchTab(tab); }
-    function openLoginScreen() { document.getElementById('loginScreen').classList.add('open'); }
-    function closeLoginScreen() { document.getElementById('loginScreen').classList.remove('open'); }
+    function isAccountVerified() {
+      return Boolean(state && state.auth && state.auth.loggedIn && state.auth.verified);
+    }
+
+    function applyPrivacyLock() {
+      const shellEl = document.querySelector('.shell');
+      const navEl = document.querySelector('.bottom-nav');
+      const verified = isAccountVerified();
+      if (shellEl) shellEl.style.display = verified ? '' : 'none';
+      if (navEl) navEl.style.display = verified ? '' : 'none';
+      if (!verified) {
+        openLoginScreen();
+      }
+    }
+
+    function openLoginScreen() {
+      document.getElementById('loginScreen').classList.add('open');
+    }
+
+    function closeLoginScreen() {
+      if (!isAccountVerified()) return;
+      document.getElementById('loginScreen').classList.remove('open');
+    }
+
     function toggleLoginLang() {
       const btn = document.getElementById('loginLangBtn');
       const isEn = btn.textContent.includes('English');
@@ -1246,164 +1269,72 @@
       authUsernameInput.placeholder = isEn ? 'মোবাইল নম্বর বা ইমেইল' : 'Mobile number or email';
       authPasswordInput.placeholder = isEn ? 'পাসওয়ার্ড' : 'Password';
     }
+
     function createAccountFromLogin() {
-      const u = authUsernameInput.value.trim() || 'Dulu Vai';
-      state.auth = { loggedIn: true, username: u };
-      state.profile.name = u;
+      const rawUser = (authUsernameInput.value || '').trim();
+      const rawPass = (authPasswordInput.value || '').trim();
+      if (!rawUser) {
+        authUsernameInput.focus();
+        alert('মোবাইল নম্বর বা ইমেইল দিন।');
+        return;
+      }
+      if (!rawPass || rawPass.length < 4) {
+        authPasswordInput.focus();
+        alert('অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন।');
+        return;
+      }
+      const displayName = rawUser.includes('@') ? rawUser.split('@')[0] : rawUser;
+      state.auth = {
+        loggedIn: true,
+        verified: true,
+        username: displayName,
+        emailOrPhone: rawUser
+      };
+      state.profile.name = displayName;
       authPasswordInput.value = '';
-      closeLoginScreen();
-      saveState(); renderAll();
-    }
-    function openModal(id) {
-      if (id === 'authModal') { openLoginScreen(); return; }
-      if (id === 'profileModal') {
-        editProfileName.value = state.profile.name || '';
-        editProfileRole.value = state.profile.role || '';
-        editProfileBio.value = state.profile.bio || '';
-        editProfileWork.value = state.profile.work || '';
-        editProfileEdu.value = state.profile.edu || '';
-        editProfileFollowers.value = state.profile.counts || '';
-      }
-      if (id === 'chatModal') renderChat();
-      if (id === 'searchModal') renderSearchResults();
-      document.getElementById(id).classList.add('open');
-    }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-    function addNotification(text) { state.notifications.unshift({ id: Date.now(), text }); }
-
-    async function quickCreatePost() {
-      const text = quickPostInput.value.trim();
-      if (!text) return;
-      const tag = quickTagInput.value.trim() || 'General';
-      state.posts.unshift({
-        id: Date.now(), author: state.profile.name, text,
-        tag, photo: '', pinned: false, saved: false, likes: 0, shared: 0, comments: []
-      });
-      if (state.postFilter === 'Photos' || state.postFilter === 'Pinned' || state.postFilter === 'Saved' || (state.postFilter === 'Ride' && !tag.toLowerCase().includes('ride'))) {
-        state.postFilter = 'All';
-      }
-      quickPostInput.value = ''; quickTagInput.value = '';
-      addNotification('New post published.');
-      await saveState();
+      addNotification('Account verified. Welcome to DuluConnect.');
+      saveState();
+      document.getElementById('loginScreen').classList.remove('open');
+      applyPrivacyLock();
       switchTab('home');
-      renderPosts();
+      renderAll();
     }
 
-    async function createPostFromModal() {
-      const text = modalPostText.value.trim();
-      if (!text && !pendingPostPhotoData) return;
-      const tag = modalPostTag.value.trim() || (pendingPostPhotoData ? 'Photos' : 'General');
-      state.posts.unshift({
-        id: Date.now(), author: state.profile.name, text: text || 'Shared a photo',
-        photo: pendingPostPhotoData, tag,
-        pinned: false, saved: false, likes: 0, shared: 0, comments: []
-      });
-      if (state.postFilter === 'Pinned' || state.postFilter === 'Saved' || (state.postFilter === 'Ride' && !tag.toLowerCase().includes('ride'))) {
-        state.postFilter = 'All';
+    function loginUser() {
+      const rawUser = (authUsernameInput.value || '').trim();
+      const rawPass = (authPasswordInput.value || '').trim();
+      if (!rawUser || !rawPass) {
+        (rawUser ? authPasswordInput : authUsernameInput).focus();
+        alert('অ্যাকাউন্টে ঢুকতে মোবাইল/ইমেইল এবং পাসওয়ার্ড দিন।');
+        return;
       }
-      modalPostText.value = ''; modalPostTag.value = ''; pendingPostPhotoData = ''; postPhotoName.textContent = 'No photo';
-      closeModal('postModal');
-      addNotification('New post published.');
-      await saveState();
+      const displayName = rawUser.includes('@') ? rawUser.split('@')[0] : rawUser;
+      state.auth = {
+        loggedIn: true,
+        verified: true,
+        username: displayName,
+        emailOrPhone: rawUser
+      };
+      state.profile.name = displayName;
+      authPasswordInput.value = '';
+      saveState();
+      document.getElementById('loginScreen').classList.remove('open');
+      applyPrivacyLock();
       switchTab('home');
-      renderPosts();
+      renderAll();
     }
 
-    async function setPostFilter(f) { state.postFilter = f; await saveState(); renderPosts(); }
-    function toggleLikePost(id) { const p = state.posts.find(x => x.id === id); if (p) { p.likes++; saveState(); renderAll(); } }
-    function togglePinPost(id) { const p = state.posts.find(x => x.id === id); if (p) { p.pinned = !p.pinned; saveState(); renderAll(); } }
-    function toggleSavePost(id) { const p = state.posts.find(x => x.id === id); if (p) { p.saved = !p.saved; saveState(); renderAll(); } }
-    function sharePost(id) { const p = state.posts.find(x => x.id === id); if (p) { p.shared = (p.shared || 0) + 1; addNotification(`Shared ${p.author}'s post.`); saveState(); renderAll(); } }
-    function deletePost(id) { state.posts = state.posts.filter(x => x.id !== id); saveState(); renderAll(); }
-    function addComment(id) {
-      const el = document.getElementById('comment-' + id);
-      const val = el?.value.trim(); if (!val) return;
-      const p = state.posts.find(x => x.id === id); if (p) { p.comments.push(val); el.value = ''; saveState(); renderAll(); }
+    function logoutUser() {
+      state.auth = { loggedIn: false, verified: false, username: '', emailOrPhone: '' };
+      saveState();
+      applyPrivacyLock();
+      renderSettings();
     }
 
-    async function createStory() {
-      const text = storyTextInput.value.trim();
-      if (!text && !pendingStoryPhotoData) return;
-      state.stories.unshift({ id: Date.now(), author: state.profile.name, text: text || 'Story', photo: pendingStoryPhotoData, theme: storyThemeInput.value });
-      storyTextInput.value = ''; pendingStoryPhotoData = ''; storyPhotoName.textContent = 'No photo';
-      closeModal('storyModal');
-      await saveState(); renderStories();
+    function logoutFromMenu() {
+      closeMenuDrawer();
+      logoutUser();
     }
-
-    function setFriendFilter(f) {
-      friendFilter = f;
-      fChipOnline.classList.toggle('active', f === 'online');
-      fChipRequests.classList.toggle('active', f === 'requests');
-      fChipAll.classList.toggle('active', f === 'all');
-      renderFriends();
-    }
-    async function confirmFriend(name) {
-      const f = state.friends.find(x => x.name === name);
-      if (!f) return;
-      f.status = 'Friend';
-      addNotification(`Accepted ${name}'s friend request.`);
-      await saveState(); renderAll();
-    }
-    async function removeFriend(name) {
-      const f = state.friends.find(x => x.name === name);
-      if (!f) return;
-      f.status = 'Add Friend';
-      await saveState(); renderAll();
-    }
-    async function toggleFriend(name) {
-      const f = state.friends.find(x => x.name === name);
-      if (!f) return;
-      f.status = f.status === 'Friend' ? 'Add Friend' : 'Friend';
-      await saveState(); renderAll();
-    }
-    async function addCustomFriend() {
-      const name = newFriendInput.value.trim();
-      if (!name) return;
-      state.friends.unshift({ name, status: 'Friend', mutual: 1, online: true });
-      newFriendInput.value = '';
-      await saveState(); renderAll();
-    }
-
-    async function addGroup() {
-      const name = groupNameInput.value.trim();
-      if (!name) return;
-      state.groups.unshift({ id: Date.now(), name, members: '1 member', joined: true });
-      groupNameInput.value = ''; closeModal('groupModal');
-      await saveState(); renderGroups();
-    }
-    function toggleJoinGroup(id) { const g = state.groups.find(x => x.id === id); if (g) { g.joined = !g.joined; saveState(); renderGroups(); } }
-
-    async function addReel() {
-      const title = reelTitleInput.value.trim();
-      if (!title && !pendingReelVideoUrl) return;
-      state.reels.unshift({ id: Date.now(), title: title || 'New Reel', url: pendingReelVideoUrl, likes: 0 });
-      reelTitleInput.value = ''; pendingReelVideoUrl = ''; reelVideoName.textContent = 'No video';
-      closeModal('reelModal');
-      await saveState(); renderReels(); switchTab('reels');
-    }
-    function likeReel(id) { const r = state.reels.find(x => x.id === id); if (r) { r.likes++; saveState(); renderReels(); } }
-
-    function clearNotifications() { state.notifications = []; saveState(); renderNotifications(); }
-    function addEvent() { const t = eventTitleInput.value.trim(); if (!t) return; state.events.unshift({ id: Date.now(), title: t, date: eventDateInput.value.trim() || 'Upcoming', going: true }); eventTitleInput.value = ''; eventDateInput.value = ''; closeModal('eventModal'); saveState(); renderEvents(); }
-    function toggleGoing(id) { const e = state.events.find(x => x.id === id); if (e) { e.going = !e.going; saveState(); renderEvents(); } }
-    function addNote() { const t = noteInput.value.trim(); if (!t) return; state.notes.unshift({ id: Date.now(), text: t }); noteInput.value = ''; saveState(); renderNotes(); }
-    function deleteNote(id) { state.notes = state.notes.filter(n => n.id !== id); saveState(); renderNotes(); }
-    function saveProfile() {
-      const old = state.profile.name;
-      state.profile.name = editProfileName.value.trim() || 'Maruf Rana Dulu';
-      state.profile.role = editProfileRole.value.trim() || 'Writer';
-      state.profile.bio = editProfileBio.value.trim();
-      state.profile.work = editProfileWork.value.trim();
-      state.profile.edu = editProfileEdu.value.trim();
-      state.profile.counts = editProfileFollowers.value.trim() || '5.1K followers • 8.9K following';
-      state.posts.forEach(p => { if (p.author === old) p.author = state.profile.name; });
-      state.stories.forEach(s => { if (s.author === old) s.author = state.profile.name; });
-      closeModal('profileModal'); saveState(); renderAll();
-    }
-    function loginUser() { const u = authUsernameInput.value.trim(); if (!u) { authUsernameInput.focus(); return; } state.auth = { loggedIn: true, username: u }; state.profile.name = u; authPasswordInput.value = ''; closeLoginScreen(); saveState(); renderAll(); }
-    function logoutUser() { state.auth.loggedIn = false; saveState(); renderAll(); }
-    function logoutFromMenu() { closeMenuDrawer(); logoutUser(); openLoginScreen(); }
     function toggleDarkMode() { state.settings.darkMode = displayDarkMode.checked; document.body.classList.toggle('dark', state.settings.darkMode); saveState(); }
     function exportBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'duluconnect-backup.json'; a.click(); }
     function importBackup(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { state = { ...defaultState, ...JSON.parse(r.result) }; saveState(); renderAll(); }; r.readAsText(f); }
@@ -1627,6 +1558,8 @@
     }
 
     function renderAll() {
+      if (!isAccountVerified()) { applyPrivacyLock(); renderSettings(); return; }
+      applyPrivacyLock();
       renderStories(); renderPosts(); renderFriends(); renderGroups();
       renderReels(); renderNotifications(); renderEvents(); renderNotes();
       renderProfile(); renderMenuShortcuts(); renderSettings();
