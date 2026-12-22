@@ -409,6 +409,60 @@
     .side-link.active, .side-link:hover { background: var(--primary-soft); color: var(--primary); }
 
 
+
+    /* FB-style Onboarding & Signup Flow */
+    .signup-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 450;
+      background: #ffffff;
+      color: #050505;
+      flex-direction: column;
+      padding: 18px 20px 26px;
+      overflow-y: auto;
+    }
+    body.dark .signup-screen {
+      background: #18191a;
+      color: #e4e6eb;
+    }
+    .signup-screen.open { display: flex; }
+    .signup-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .signup-card { width: 100%; max-width: 440px; margin: 0 auto; flex: 1; display: flex; flex-direction: column; }
+    .signup-icons {
+      display: flex; align-items: center; justify-content: center; gap: 14px;
+      margin: 26px 0 30px; font-size: 28px; font-weight: 800;
+    }
+    .signup-orb {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: linear-gradient(135deg, #1877f2, #06b6d4);
+      color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px;
+    }
+    .signup-title { font-size: 26px; font-weight: 800; line-height: 1.2; margin-bottom: 10px; }
+    .signup-sub { font-size: 15px; color: var(--muted); margin-bottom: 22px; }
+    .signup-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .signup-field {
+      width: 100%; border: 1.5px solid #ccd0d5; border-radius: 14px;
+      padding: 15px; font-size: 16px; background: var(--card); color: var(--text); outline: none;
+    }
+    .signup-field:focus { border-color: #1877f2; }
+    .signup-primary {
+      width: 100%; border: none; border-radius: 999px; padding: 14px 18px;
+      font-size: 16px; font-weight: 700; background: #1877f2; color: #fff; cursor: pointer;
+      margin-top: 16px;
+    }
+    .signup-secondary {
+      width: 100%; border: none; border-radius: 999px; padding: 13px 18px;
+      font-size: 15px; font-weight: 700; background: var(--soft); color: var(--text); cursor: pointer;
+      margin-top: 10px;
+    }
+    .signup-footer-link {
+      margin-top: auto; padding-top: 20px; text-align: center;
+      color: #1877f2; font-weight: 700; font-size: 15px; background: none; border: none; cursor: pointer;
+    }
+    .signup-step { display: none; flex-direction: column; flex: 1; }
+    .signup-step.active { display: flex; }
+
     /* Full-screen FB-style Login Page */
     .login-screen {
       display: none;
@@ -1056,6 +1110,64 @@
   </div>
 
 
+  
+  <!-- Multi-step Signup / Onboarding Screen (FB-style) -->
+  <div id="signupScreen" class="signup-screen" aria-modal="true" role="dialog">
+    <div class="signup-top">
+      <button class="login-back" onclick="signupBack()" title="Back">&#8592;</button>
+      <span class="muted" id="signupStepLabel" style="font-weight:700;">Step 1 of 4</span>
+    </div>
+
+    <div class="signup-card">
+      <div id="signupError" class="login-msg" role="alert"></div>
+
+      <!-- Step 1: Get started -->
+      <div id="signupStep1" class="signup-step active">
+        <div class="signup-icons" aria-hidden="true">
+          <div class="signup-orb">DC</div>
+          <svg width="54" height="30" viewBox="0 0 36 20" fill="none" stroke="#1877f2" stroke-width="3.2">
+            <path d="M9 17c-4 0-7-3-7-7s3-7 7-7c3.3 0 5.5 2.4 9 7 3.5 4.6 5.7 7 9 7 4 0 7-3 7-7s-3-7-7-7c-3.3 0-5.5 2.4-9 7-3.5 4.6-5.7 7-9 7z"/>
+          </svg>
+        </div>
+        <div class="signup-title">Get started on DuluConnect</div>
+        <div class="signup-sub">Create your own DuluConnect account with your real name, mobile or email, password, and OTP.</div>
+        <button type="button" class="signup-primary" onclick="goSignupStep(2)">Get started</button>
+        <button type="button" class="signup-secondary" onclick="closeSignupToLogin()">Already have an account? Log in</button>
+      </div>
+
+      <!-- Step 2: Name -->
+      <div id="signupStep2" class="signup-step">
+        <div class="signup-title">What's your name?</div>
+        <div class="signup-sub">Enter the name you use in real life.</div>
+        <div class="signup-two-col">
+          <input id="regFirstName" class="signup-field" type="text" placeholder="First name" onkeydown="if(event.key==='Enter') goSignupStep(3)" />
+          <input id="regLastName" class="signup-field" type="text" placeholder="Last name" onkeydown="if(event.key==='Enter') goSignupStep(3)" />
+        </div>
+        <button type="button" class="signup-primary" onclick="goSignupStep(3)">Next</button>
+      </div>
+
+      <!-- Step 3: Mobile/Email & Password -->
+      <div id="signupStep3" class="signup-step">
+        <div class="signup-title">Mobile number or email</div>
+        <div class="signup-sub">Use a unique number or email so your account stays separate.</div>
+        <input id="regContact" class="signup-field" type="text" placeholder="Mobile number or email" style="margin-bottom:12px;" />
+        <input id="regPassword" class="signup-field" type="password" placeholder="Create password (min 4 chars)" onkeydown="if(event.key==='Enter') sendSignupOtp()" />
+        <button type="button" class="signup-primary" onclick="sendSignupOtp()">Next</button>
+      </div>
+
+      <!-- Step 4: OTP Verification -->
+      <div id="signupStep4" class="signup-step">
+        <div class="signup-title">Confirm your account</div>
+        <div class="signup-sub" id="signupOtpHint">Enter the 6-digit OTP code.</div>
+        <input id="regOtpInput" class="signup-field" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" onkeydown="if(event.key==='Enter') finishSignupWithOtp()" />
+        <button type="button" class="signup-primary" onclick="finishSignupWithOtp()">Create account</button>
+        <button type="button" class="signup-secondary" onclick="sendSignupOtp(true)">Resend OTP</button>
+      </div>
+
+      <button type="button" class="signup-footer-link" onclick="closeSignupToLogin()">Find my account / Log in</button>
+    </div>
+  </div>
+
   <div id="searchModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('searchModal')">
     <div class="modal-box">
       <h3>Search DuluConnect</h3>
@@ -1355,28 +1467,124 @@
       openOtpBox(String(Math.floor(100000 + Math.random() * 900000)));
     }
 
-    function createAccountFromLogin() {
-      clearLoginMsg();
-      const rawUser = (authUsernameInput.value || '').trim();
-      const rawPass = (authPasswordInput.value || '').trim();
-      if (!rawUser) {
-        authUsernameInput.focus();
-        showLoginMsg('মোবাইল নম্বর বা ইমেইল দিন।', 'error');
+    let signupStep = 1;
+    let signupDraft = { firstName: '', lastName: '', contact: '', password: '', otp: '' };
+
+    function showSignupError(msg, type = 'error') {
+      const el = document.getElementById('signupError');
+      if (!el) return;
+      el.className = 'login-msg ' + type;
+      el.textContent = msg;
+    }
+    function clearSignupError() {
+      const el = document.getElementById('signupError');
+      if (!el) return;
+      el.className = 'login-msg';
+      el.textContent = '';
+    }
+    function goSignupStep(step) {
+      clearSignupError();
+      if (step === 3) {
+        const fn = (document.getElementById('regFirstName')?.value || '').trim();
+        const ln = (document.getElementById('regLastName')?.value || '').trim();
+        if (!fn) {
+          showSignupError('First name দিন।', 'error');
+          document.getElementById('regFirstName')?.focus();
+          return;
+        }
+        signupDraft.firstName = fn;
+        signupDraft.lastName = ln;
+      }
+      signupStep = step;
+      [1,2,3,4].forEach(n => {
+        document.getElementById('signupStep' + n)?.classList.toggle('active', n === step);
+      });
+      const lbl = document.getElementById('signupStepLabel');
+      if (lbl) lbl.textContent = `Step ${step} of 4`;
+    }
+    function signupBack() {
+      if (signupStep > 1) goSignupStep(signupStep - 1);
+      else closeSignupToLogin();
+    }
+    function closeSignupToLogin() {
+      document.getElementById('signupScreen')?.classList.remove('open');
+      openLoginScreen();
+    }
+    function sendSignupOtp(isResend = false) {
+      clearSignupError();
+      const contact = (document.getElementById('regContact')?.value || '').trim();
+      const pass = (document.getElementById('regPassword')?.value || '').trim();
+      if (!contact) {
+        showSignupError('মোবাইল নম্বর বা ইমেইল দিন।', 'error');
+        document.getElementById('regContact')?.focus();
         return;
       }
-      if (!rawPass || rawPass.length < 4) {
-        authPasswordInput.focus();
-        showLoginMsg('অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন।', 'error');
+      if (!pass || pass.length < 4) {
+        showSignupError('অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন।', 'error');
+        document.getElementById('regPassword')?.focus();
         return;
       }
-      const userKey = makeUserKey(rawUser);
+      const userKey = makeUserKey(contact);
       const reg = loadRegistry();
       if (reg[userKey]) {
-        showLoginMsg('এই মোবাইল/ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে। Log in করুন।', 'error');
+        showSignupError('এই মোবাইল/ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে। Log in করুন।', 'error');
         return;
       }
-      pendingAuthDraft = { rawUser, rawPass, userKey };
-      openOtpBox(String(Math.floor(100000 + Math.random() * 900000)));
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      signupDraft.contact = contact;
+      signupDraft.password = pass;
+      signupDraft.otp = code;
+      goSignupStep(4);
+      const otpInp = document.getElementById('regOtpInput');
+      if (otpInp) { otpInp.value = ''; otpInp.focus(); }
+      const hint = document.getElementById('signupOtpHint');
+      if (hint) hint.textContent = `Demo OTP for ${contact}: ${code}`;
+      showSignupError((isResend ? 'নতুন OTP পাঠানো হয়েছে: ' : 'ডেমো OTP: ') + code, 'info');
+    }
+    async function finishSignupWithOtp() {
+      clearSignupError();
+      const entered = (document.getElementById('regOtpInput')?.value || '').trim();
+      if (!signupDraft.otp || entered !== signupDraft.otp) {
+        showSignupError('OTP কোড মেলেনি। সঠিক ৬-সংখ্যার কোড দিন।', 'error');
+        return;
+      }
+      const fullName = `${signupDraft.firstName} ${signupDraft.lastName}`.trim() || signupDraft.contact;
+      const rawUser = signupDraft.contact;
+      const userKey = makeUserKey(rawUser);
+      const reg = loadRegistry();
+      reg[userKey] = {
+        userKey,
+        emailOrPhone: rawUser.toLowerCase(),
+        username: fullName,
+        passwordHash: simpleHash(signupDraft.password),
+        createdAt: Date.now()
+      };
+      saveRegistry(reg);
+
+      activeUserKey = userKey;
+      state = createFreshUserState(rawUser, fullName);
+      signupDraft = { firstName: '', lastName: '', contact: '', password: '', otp: '' };
+      document.getElementById('signupScreen')?.classList.remove('open');
+      document.getElementById('loginScreen')?.classList.remove('open');
+      saveAuthSession();
+      await saveState();
+      applyPrivacyLock();
+      switchTab('home');
+      renderAll();
+    }
+    function createAccountFromLogin() {
+      clearLoginMsg();
+      const prefill = (authUsernameInput?.value || '').trim();
+      const prepass = (authPasswordInput?.value || '').trim();
+      signupDraft = { firstName: '', lastName: '', contact: prefill, password: prepass, otp: '' };
+      if (document.getElementById('regFirstName')) document.getElementById('regFirstName').value = '';
+      if (document.getElementById('regLastName')) document.getElementById('regLastName').value = '';
+      if (document.getElementById('regContact')) document.getElementById('regContact').value = prefill;
+      if (document.getElementById('regPassword')) document.getElementById('regPassword').value = prepass;
+      clearSignupError();
+      document.getElementById('loginScreen')?.classList.remove('open');
+      document.getElementById('signupScreen')?.classList.add('open');
+      goSignupStep(1);
     }
 
     async function verifyAccountOtp() {
