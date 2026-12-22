@@ -1098,12 +1098,17 @@
 
     let state = loadState();
 
+    function cloneDefaultState() {
+      if (typeof structuredClone === 'function') return cloneDefaultState();
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? { ...defaultState, ...JSON.parse(raw) } : structuredClone(defaultState);
+        return raw ? { ...defaultState, ...JSON.parse(raw) } : cloneDefaultState();
       } catch {
-        return structuredClone(defaultState);
+        return cloneDefaultState();
       }
     }
 
@@ -1129,8 +1134,13 @@
     async function saveStateIDB(serialized) {
       try {
         const db = await openStateDB();
-        const tx = db.transaction(IDB_STORE, 'readwrite');
-        tx.objectStore(IDB_STORE).put(serialized, STORAGE_KEY);
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(serialized, STORAGE_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error);
+        });
       } catch {}
     }
 
@@ -1231,7 +1241,7 @@
           const parsed = JSON.parse(idbRaw);
           const currentTs = Number(state.updatedAt || 0);
           const idbTs = Number(parsed?.updatedAt || 0);
-          if (parsed && Array.isArray(parsed.posts) && idbTs >= currentTs) {
+          if (parsed && Array.isArray(parsed.posts) && idbTs > currentTs) {
             if (!Array.isArray(parsed.friends) || parsed.friends.length === 0) {
               parsed.friends = defaultState.friends;
             }
@@ -1338,7 +1348,6 @@
       addNotification('New post published to Home & Profile.');
       await saveState();
       switchTab('home');
-      renderAll();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1367,7 +1376,6 @@
       addNotification('New post published to Home & Profile.');
       await saveState();
       switchTab('home');
-      renderAll();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1480,9 +1488,15 @@
       return decodeURIComponent(encoded);
     }
 
+    function findFriendByParam(param) {
+      let decoded = param;
+      try { decoded = decodeURIComponent(param); } catch {}
+      return state.friends.find(x => x.name === decoded || x.name === param);
+    }
+
     async function confirmFriend(encodedName) {
-      const name = decodeFriendName(encodedName);
-      const f = state.friends.find(x => x.name === name);
+      const f = findFriendByParam(encodedName);
+      const name = f ? f.name : decodeFriendName(encodedName);
       if (!f) return;
       f.status = 'Friend';
       if (!state.chats[name]) {
@@ -1494,8 +1508,8 @@
     }
 
     async function declineFriend(encodedName) {
-      const name = decodeFriendName(encodedName);
-      const f = state.friends.find(x => x.name === name);
+      const f = findFriendByParam(encodedName);
+      const name = f ? f.name : decodeFriendName(encodedName);
       if (!f) return;
       f.status = 'Add Friend';
       addNotification(`Declined ${name}'s friend request.`);
@@ -1504,8 +1518,8 @@
     }
 
     async function toggleFriend(encodedName) {
-      const name = decodeFriendName(encodedName);
-      const f = state.friends.find(x => x.name === name);
+      const f = findFriendByParam(encodedName);
+      const name = f ? f.name : decodeFriendName(encodedName);
       if (!f) return;
       if (f.status === 'Requested') {
         confirmFriend(encodedName);
@@ -1654,7 +1668,7 @@
     }
     function resetDemoData() {
       localStorage.removeItem(STORAGE_KEY);
-      state = structuredClone(defaultState);
+      state = cloneDefaultState();
       renderAll();
     }
 
