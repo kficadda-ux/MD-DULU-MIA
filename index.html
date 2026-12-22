@@ -492,6 +492,18 @@
     }
     .login-msg.error { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
     .login-msg.info { display: block; background: #e7f3ff; color: #1877f2; border: 1px solid #bfdbfe; }
+    .otp-box {
+      width: 100%;
+      margin-top: 8px;
+      margin-bottom: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      display: none;
+    }
+    .otp-box.open { display: block; }
+    .otp-actions { display: flex; gap: 8px; margin-top: 8px; }
     .login-field {
       width: 100%;
       border: 1px solid #ccd0d5;
@@ -1020,12 +1032,20 @@
       <div id="loginMsg" class="login-msg" role="alert"></div>
       <input id="authUsernameInput" class="login-field" type="text" placeholder="Mobile number or email" onkeydown="if(event.key==='Enter') loginUser()" />
       <input id="authPasswordInput" class="login-field" type="password" placeholder="Password" onkeydown="if(event.key==='Enter') loginUser()" />
-      <button class="login-submit" onclick="loginUser()">Log in</button>
+      <button type="button" class="login-submit" onclick="loginUser()">Log in</button>
+      <div id="otpBox" class="otp-box" aria-live="polite">
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px;">OTP Verification (6-digit code)</div>
+        <input id="otpCodeInput" class="login-field" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" style="margin-bottom:8px;padding:12px;" onkeydown="if(event.key==='Enter') verifyAccountOtp()" />
+        <div class="otp-actions">
+          <button type="button" class="login-submit" style="margin-top:0;padding:11px 14px;font-size:14px;" onclick="verifyAccountOtp()">Verify &amp; Enter ID</button>
+          <button type="button" class="btn" onclick="resendAccountOtp()">Resend</button>
+        </div>
+      </div>
       <button class="login-forgot" onclick="showLoginMsg('Demo account: যেকোনো মোবাইল/ইমেইল ও কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিয়ে লগইন বা অ্যাকাউন্ট ক্রিয়েট করুন।', 'info')">Forgot password?</button>
     </div>
 
     <div class="login-bottom">
-      <button class="login-create-btn" onclick="createAccountFromLogin()">Create new account</button>
+      <button type="button" class="login-create-btn" onclick="createAccountFromLogin()">Create new account</button>
       <div class="login-footer-brand">
         <svg width="20" height="12" viewBox="0 0 36 20" fill="none" stroke="#1877f2" stroke-width="3">
           <path d="M9 17c-4 0-7-3-7-7s3-7 7-7c3.3 0 5.5 2.4 9 7 3.5 4.6 5.7 7 9 7 4 0 7-3 7-7s-3-7-7-7c-3.3 0-5.5 2.4-9 7-3.5 4.6-5.7 7-9 7z"/>
@@ -1143,6 +1163,7 @@
       } catch { return cloneDefaultState(); }
     }
     let state = loadState();
+    restoreAuthSessionIfValid();
 
     async function hydrateStateFromDB() {
       try {
@@ -1156,7 +1177,9 @@
         if (!raw) return;
         const dbState = normalizeState(JSON.parse(raw));
         if ((dbState.updatedAt || 0) > (state.updatedAt || 0)) {
+          const keepAuth = isAccountVerified() ? state.auth : null;
           state = dbState;
+          if (keepAuth && (!state.auth || !state.auth.verified)) state.auth = keepAuth;
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
           renderAll();
         }
@@ -1251,8 +1274,51 @@
     function openMenuDrawer() { document.getElementById('drawer-backdrop').classList.add('open'); }
     function closeMenuDrawer() { document.getElementById('drawer-backdrop').classList.remove('open'); }
     function openTabFromMenu(tab) { closeMenuDrawer(); switchTab(tab); }
+    const AUTH_SESSION_KEY = 'duluconnect_auth_session_v1';
+    let pendingOtpCode = '';
+    let pendingAuthDraft = null;
+
+    function saveAuthSession() {
+      try {
+        if (state && state.auth && state.auth.loggedIn && state.auth.verified) {
+          const payload = {
+            loggedIn: true,
+            verified: true,
+            username: state.auth.username || '',
+            emailOrPhone: state.auth.emailOrPhone || '',
+            sessionExpiresAt: state.auth.sessionExpiresAt || (Date.now() + 7 * 24 * 60 * 60 * 1000)
+          };
+          localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(payload));
+        } else {
+          localStorage.removeItem(AUTH_SESSION_KEY);
+        }
+      } catch {}
+    }
+
+    function restoreAuthSessionIfValid() {
+      try {
+        const raw = localStorage.getItem(AUTH_SESSION_KEY);
+        if (!raw) return;
+        const sess = JSON.parse(raw);
+        if (sess && sess.loggedIn && sess.verified && (!sess.sessionExpiresAt || Date.now() < sess.sessionExpiresAt)) {
+          state.auth = {
+            loggedIn: true,
+            verified: true,
+            username: sess.username || state.auth.username || 'Dulu Vai',
+            emailOrPhone: sess.emailOrPhone || state.auth.emailOrPhone || '',
+            sessionExpiresAt: sess.sessionExpiresAt
+          };
+          if (sess.username && (!state.profile.name || state.profile.name === 'Maruf Rana Dulu')) {
+            state.profile.name = sess.username;
+          }
+        }
+      } catch {}
+    }
+
     function isAccountVerified() {
-      return Boolean(state && state.auth && state.auth.loggedIn && state.auth.verified);
+      const exp = state?.auth?.sessionExpiresAt;
+      const notExpired = !exp || Date.now() < exp;
+      return Boolean(state && state.auth && state.auth.loggedIn && state.auth.verified && notExpired);
     }
 
     function applyPrivacyLock() {
@@ -1263,6 +1329,8 @@
       if (navEl) navEl.style.display = verified ? '' : 'none';
       if (!verified) {
         openLoginScreen();
+      } else {
+        document.getElementById('loginScreen').classList.remove('open');
       }
     }
 
@@ -1296,6 +1364,23 @@
       el.textContent = '';
     }
 
+    function openOtpBox(code) {
+      pendingOtpCode = String(code);
+      const box = document.getElementById('otpBox');
+      const input = document.getElementById('otpCodeInput');
+      if (box) box.classList.add('open');
+      if (input) { input.value = ''; input.focus(); }
+      showLoginMsg('ডেমো OTP পাঠানো হয়েছে: ' + pendingOtpCode + ' (আসল SMS/Email OTP-এর জন্য ব্যাকএন্ড/Firebase যুক্ত করুন)', 'info');
+    }
+
+    function resendAccountOtp() {
+      if (!pendingAuthDraft) {
+        showLoginMsg('আগে মোবাইল/ইমেইল ও পাসওয়ার্ড দিয়ে Create new account চাপুন।', 'error');
+        return;
+      }
+      openOtpBox(String(Math.floor(100000 + Math.random() * 900000)));
+    }
+
     function createAccountFromLogin() {
       clearLoginMsg();
       const rawUser = (authUsernameInput.value || '').trim();
@@ -1310,24 +1395,44 @@
         showLoginMsg('অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন।', 'error');
         return;
       }
+      pendingAuthDraft = { rawUser, rawPass };
+      openOtpBox(String(Math.floor(100000 + Math.random() * 900000)));
+    }
+
+    async function verifyAccountOtp() {
+      const codeInput = (document.getElementById('otpCodeInput')?.value || '').trim();
+      if (!pendingAuthDraft || !pendingOtpCode) {
+        showLoginMsg('আগে Create new account চাপুন।', 'error');
+        return;
+      }
+      if (codeInput !== pendingOtpCode) {
+        showLoginMsg('OTP কোড মেলেনি। সঠিক ৬-সংখ্যার কোড দিন।', 'error');
+        return;
+      }
+      const rawUser = pendingAuthDraft.rawUser;
       const displayName = rawUser.includes('@') ? rawUser.split('@')[0] : rawUser;
       state.auth = {
         loggedIn: true,
         verified: true,
         username: displayName,
-        emailOrPhone: rawUser
+        emailOrPhone: rawUser,
+        sessionExpiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000
       };
       state.profile.name = displayName;
+      pendingAuthDraft = null;
+      pendingOtpCode = '';
       authPasswordInput.value = '';
-      addNotification('Account verified. Welcome to DuluConnect.');
-      saveState();
-      document.getElementById('loginScreen').classList.remove('open');
+      document.getElementById('otpBox')?.classList.remove('open');
+      clearLoginMsg();
+      addNotification('OTP verified. Welcome to DuluConnect.');
+      saveAuthSession();
+      await saveState();
       applyPrivacyLock();
       switchTab('home');
       renderAll();
     }
 
-    function loginUser() {
+    async function loginUser() {
       clearLoginMsg();
       const rawUser = (authUsernameInput.value || '').trim();
       const rawPass = (authPasswordInput.value || '').trim();
@@ -1346,25 +1451,31 @@
         loggedIn: true,
         verified: true,
         username: displayName,
-        emailOrPhone: rawUser
+        emailOrPhone: rawUser,
+        sessionExpiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000
       };
       state.profile.name = displayName;
       authPasswordInput.value = '';
-      saveState();
-      document.getElementById('loginScreen').classList.remove('open');
+      document.getElementById('otpBox')?.classList.remove('open');
+      saveAuthSession();
+      await saveState();
       applyPrivacyLock();
       switchTab('home');
       renderAll();
     }
 
-    function logoutUser() {
-      state.auth = { loggedIn: false, verified: false, username: '', emailOrPhone: '' };
-      saveState();
+    async function logoutUser() {
+      state.auth = { loggedIn: false, verified: false, username: '', emailOrPhone: '', sessionExpiresAt: 0 };
+      saveAuthSession();
+      await saveState();
       applyPrivacyLock();
       renderSettings();
     }
 
     function logoutFromMenu() {
+      closeMenuDrawer();
+      logoutUser();
+    }
       closeMenuDrawer();
       logoutUser();
     }
