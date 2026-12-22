@@ -408,6 +408,147 @@
     }
     .side-link.active, .side-link:hover { background: var(--primary-soft); color: var(--primary); }
 
+
+    /* Full-screen FB-style Login Page */
+    .login-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 400;
+      background: #ffffff;
+      color: #050505;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 20px 26px;
+      overflow-y: auto;
+    }
+    body.dark .login-screen {
+      background: #18191a;
+      color: #e4e6eb;
+    }
+    .login-screen.open { display: flex; }
+    .login-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .login-back {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-size: 22px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-lang {
+      font-size: 14px;
+      color: #65676b;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .login-center {
+      width: 100%;
+      max-width: 400px;
+      margin: 24px auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .login-logo-ring {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 1.5px solid #d8dadf;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 34px;
+      background: #fff;
+    }
+    .login-brand-label {
+      font-size: 18px;
+      font-weight: 800;
+      color: #1877f2;
+      letter-spacing: -0.4px;
+      margin-top: -22px;
+      margin-bottom: 24px;
+    }
+    .login-field {
+      width: 100%;
+      border: 1px solid #ccd0d5;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 16px;
+      background: #ffffff;
+      color: #050505;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    body.dark .login-field {
+      background: #242526;
+      color: #e4e6eb;
+      border-color: #3a3b3c;
+    }
+    .login-field:focus { border-color: #1877f2; }
+    .login-submit {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 18px;
+      font-size: 16px;
+      font-weight: 700;
+      background: #1877f2;
+      color: #ffffff;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .login-forgot {
+      margin-top: 18px;
+      background: none;
+      border: none;
+      color: #050505;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    body.dark .login-forgot { color: #e4e6eb; }
+    .login-bottom {
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .login-create-btn {
+      width: 100%;
+      border: 1.5px solid #1877f2;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      background: transparent;
+      color: #1877f2;
+      cursor: pointer;
+    }
+    .login-footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #4b4f56;
+    }
+    body.dark .login-footer-brand { color: #b0b3b8; }
+
     /* Mobile overflow & layout lock */
     html, body {
       width: 100%;
@@ -835,16 +976,39 @@
     </div>
   </div>
 
-  <div id="authModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('authModal')">
-    <div class="modal-box">
-      <h3>Log in to DuluConnect</h3>
-      <input id="authUsernameInput" type="text" class="mt-2" placeholder="Mobile number, email or name" />
-      <div class="row mt-3">
-        <button class="btn btn-primary" onclick="loginUser()">Log in</button>
-        <button class="btn" onclick="closeModal('authModal')">Cancel</button>
+
+  <!-- Full-Screen Login Page (DuluConnect) -->
+  <div id="loginScreen" class="login-screen" aria-modal="true" role="dialog">
+    <div class="login-top">
+      <button class="login-back" onclick="closeLoginScreen()" title="Back">&#8592;</button>
+      <button class="login-lang" id="loginLangBtn" onclick="toggleLoginLang()">English (US) &#8964;</button>
+    </div>
+
+    <div class="login-center">
+      <div class="login-logo-ring" aria-hidden="true">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="#1877f2">
+          <path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.7v3.2h2.8V21h3z"/>
+        </svg>
+      </div>
+      <div class="login-brand-label">DuluConnect</div>
+
+      <input id="authUsernameInput" class="login-field" type="text" placeholder="Mobile number or email" onkeydown="if(event.key==='Enter') loginUser()" />
+      <input id="authPasswordInput" class="login-field" type="password" placeholder="Password" onkeydown="if(event.key==='Enter') loginUser()" />
+      <button class="login-submit" onclick="loginUser()">Log in</button>
+      <button class="login-forgot" onclick="alert('Demo account: enter any name/email and Password to log in.')">Forgot password?</button>
+    </div>
+
+    <div class="login-bottom">
+      <button class="login-create-btn" onclick="createAccountFromLogin()">Create new account</button>
+      <div class="login-footer-brand">
+        <svg width="20" height="12" viewBox="0 0 36 20" fill="none" stroke="#1877f2" stroke-width="3">
+          <path d="M9 17c-4 0-7-3-7-7s3-7 7-7c3.3 0 5.5 2.4 9 7 3.5 4.6 5.7 7 9 7 4 0 7-3 7-7s-3-7-7-7c-3.3 0-5.5 2.4-9 7-3.5 4.6-5.7 7-9 7z"/>
+        </svg>
+        <span>DuluConnect</span>
       </div>
     </div>
   </div>
+
 
   <div id="searchModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('searchModal')">
     <div class="modal-box">
@@ -1060,7 +1224,25 @@
     function openMenuDrawer() { document.getElementById('drawer-backdrop').classList.add('open'); }
     function closeMenuDrawer() { document.getElementById('drawer-backdrop').classList.remove('open'); }
     function openTabFromMenu(tab) { closeMenuDrawer(); switchTab(tab); }
+    function openLoginScreen() { document.getElementById('loginScreen').classList.add('open'); }
+    function closeLoginScreen() { document.getElementById('loginScreen').classList.remove('open'); }
+    function toggleLoginLang() {
+      const btn = document.getElementById('loginLangBtn');
+      const isEn = btn.textContent.includes('English');
+      btn.innerHTML = isEn ? 'বাংলা &#8964;' : 'English (US) &#8964;';
+      authUsernameInput.placeholder = isEn ? 'মোবাইল নম্বর বা ইমেইল' : 'Mobile number or email';
+      authPasswordInput.placeholder = isEn ? 'পাসওয়ার্ড' : 'Password';
+    }
+    function createAccountFromLogin() {
+      const u = authUsernameInput.value.trim() || 'Dulu Vai';
+      state.auth = { loggedIn: true, username: u };
+      state.profile.name = u;
+      authPasswordInput.value = '';
+      closeLoginScreen();
+      saveState(); renderAll();
+    }
     function openModal(id) {
+      if (id === 'authModal') { openLoginScreen(); return; }
       if (id === 'profileModal') {
         editProfileName.value = state.profile.name || '';
         editProfileRole.value = state.profile.role || '';
@@ -1206,9 +1388,9 @@
       state.stories.forEach(s => { if (s.author === old) s.author = state.profile.name; });
       closeModal('profileModal'); saveState(); renderAll();
     }
-    function loginUser() { const u = authUsernameInput.value.trim(); if (!u) return; state.auth = { loggedIn: true, username: u }; state.profile.name = u; authUsernameInput.value = ''; closeModal('authModal'); saveState(); renderAll(); }
+    function loginUser() { const u = authUsernameInput.value.trim(); if (!u) { authUsernameInput.focus(); return; } state.auth = { loggedIn: true, username: u }; state.profile.name = u; authPasswordInput.value = ''; closeLoginScreen(); saveState(); renderAll(); }
     function logoutUser() { state.auth.loggedIn = false; saveState(); renderAll(); }
-    function logoutFromMenu() { closeMenuDrawer(); logoutUser(); openModal('authModal'); }
+    function logoutFromMenu() { closeMenuDrawer(); logoutUser(); openLoginScreen(); }
     function toggleDarkMode() { state.settings.darkMode = displayDarkMode.checked; document.body.classList.toggle('dark', state.settings.darkMode); saveState(); }
     function exportBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'duluconnect-backup.json'; a.click(); }
     function importBackup(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { state = { ...defaultState, ...JSON.parse(r.result) }; saveState(); renderAll(); }; r.readAsText(f); }
