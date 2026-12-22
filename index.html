@@ -1096,7 +1096,7 @@
           <button type="button" class="btn" onclick="resendAccountOtp()">Resend</button>
         </div>
       </div>
-      <button class="login-forgot" onclick="showLoginMsg('Demo account: যেকোনো মোবাইল/ইমেইল ও কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিয়ে লগইন বা অ্যাকাউন্ট ক্রিয়েট করুন।', 'info')">Forgot password?</button>
+      <button type="button" class="login-forgot" onclick="openResetPasswordModal()">Forgot password?</button>
     </div>
 
     <div class="login-bottom">
@@ -1188,6 +1188,25 @@
       <div class="row">
         <input id="chatInput" type="text" placeholder="Message..." style="flex:1" onkeydown="if(event.key==='Enter') sendChatMessage()" />
         <button class="btn btn-primary" onclick="sendChatMessage()">Send</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Reset Password Modal -->
+  <div id="resetPassModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('resetPassModal')">
+    <div class="modal-box">
+      <h3>Reset Password</h3>
+      <p class="muted mt-2" id="resetPassHint">আপনার ইমেইলে রিসেট লিংক পাঠানো হবে অথবা সরাসরি নতুন পাসওয়ার্ড সেট করতে পারবেন।</p>
+      <input id="resetEmailInput" type="email" class="mt-2" placeholder="Enter your email" />
+      <div id="newPassSection" style="display:none;" class="mt-2">
+        <input id="newPasswordInput" type="password" placeholder="Enter new password (min 6 chars)" />
+        <button class="btn btn-primary mt-2" onclick="updateRecoveredPassword()">Update Password</button>
+      </div>
+      <div id="resetPassMsg" class="login-msg mt-2" role="alert"></div>
+      <div class="row mt-3">
+        <button class="btn btn-primary" onclick="sendPasswordResetEmail()">Send Reset Link</button>
+        <button class="btn" onclick="closeModal('resetPassModal')">Close</button>
       </div>
     </div>
   </div>
