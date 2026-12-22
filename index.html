@@ -117,22 +117,6 @@
       position: relative;
     }
     .icon-btn:hover { background: var(--hover); }
-    .count-pill {
-      position: absolute;
-      top: -3px;
-      right: -3px;
-      background: var(--danger);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 700;
-      min-width: 17px;
-      height: 17px;
-      border-radius: 999px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 4px;
-    }
 
     /* 5 Main Navigation Tabs (Notifications + Menu ☰) */
     .nav-tabs {
@@ -1125,7 +1109,7 @@
     }
 
     function getCurrentAuthor() {
-      return state.auth.loggedIn ? (state.auth.username || state.profile.name) : state.profile.name;
+      return state.profile.name || (state.auth.loggedIn ? state.auth.username : 'Dulu Vai') || 'Dulu Vai';
     }
 
     function uploadProfileImage(e, type) {
@@ -1235,10 +1219,11 @@
       quickPostInput.value = '';
       quickTagInput.value = '';
       state.postFilter = 'All';
-      addNotification('New post published to Home & Profile.');
       saveState();
-      renderAll();
+      addNotification('New post published to Home & Profile.');
       switchTab('home');
+      renderPosts();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function createPostFromModal() {
@@ -1263,10 +1248,11 @@
       document.getElementById('modalPostPhotoFile').value = '';
       state.postFilter = 'All';
       closeModal('postModal');
-      addNotification('New post published to Home & Profile.');
       saveState();
-      renderAll();
+      addNotification('New post published to Home & Profile.');
       switchTab('home');
+      renderPosts();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function setPostFilter(filter) {
@@ -1573,7 +1559,8 @@
     function renderPosts() {
       document.querySelectorAll('#filterChips .chip').forEach(c => c.classList.toggle('active', c.dataset.filter === state.postFilter));
       const blocked = state.settings.blocked || [];
-      let list = state.posts.filter(p => !blocked.includes(p.author));
+      const me = getCurrentAuthor();
+      let list = state.posts.filter(p => p.author === me || !blocked.includes(p.author));
       if (state.postFilter === 'Photos') list = list.filter(p => p.photo || p.tag.toLowerCase().includes('photo'));
       if (state.postFilter === 'Pinned') list = list.filter(p => p.pinned);
       if (state.postFilter === 'Saved') list = list.filter(p => p.saved);
