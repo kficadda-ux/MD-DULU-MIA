@@ -1690,8 +1690,8 @@
 
     async function loginUser() {
       clearLoginMsg();
-      const rawUser = (authUsernameInput.value || '').trim();
-      const rawPass = (authPasswordInput.value || '').trim();
+      const rawUser = (document.getElementById('authUsernameInput')?.value || '').trim();
+      const rawPass = (document.getElementById('authPasswordInput')?.value || '').trim();
       if (!rawUser || !rawPass) {
         (rawUser ? authPasswordInput : authUsernameInput).focus();
         showLoginMsg('অ্যাকাউন্টে ঢুকতে মোবাইল/ইমেইল এবং পাসওয়ার্ড দিন।', 'error');
@@ -2217,6 +2217,156 @@
       closeModal('profileModal');
       await saveState();
       renderAll();
+    }
+
+
+    function idbPut(key, value) {
+      return new Promise((resolve) => {
+        try {
+          if (!window.indexedDB) return resolve(false);
+          const req = indexedDB.open(IDB_DB, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+          };
+          req.onsuccess = () => {
+            const db = req.result;
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(value, key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          };
+          req.onerror = () => resolve(false);
+        } catch { resolve(false); }
+      });
+    }
+
+    function idbGet(key) {
+      return new Promise((resolve) => {
+        try {
+          if (!window.indexedDB) return resolve(null);
+          const req = indexedDB.open(IDB_DB, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+          };
+          req.onsuccess = () => {
+            const db = req.result;
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const getReq = tx.objectStore(IDB_STORE).get(key);
+            getReq.onsuccess = () => resolve(getReq.result ?? null);
+            getReq.onerror = () => resolve(null);
+          };
+          req.onerror = () => resolve(null);
+        } catch { resolve(null); }
+      });
+    }
+
+    async function saveState() {
+      try {
+        state.updatedAt = Date.now();
+        if (activeUserKey) {
+          localStorage.setItem(getUserStorageKey(activeUserKey), JSON.stringify(state));
+          await idbPut(getUserStorageKey(activeUserKey), state);
+          saveAuthSession();
+        }
+      } catch {}
+    }
+
+    async function hydrateStateFromDB() {
+      try {
+        if (sbClient && sbClient.auth && typeof sbClient.auth.getSession === 'function') {
+          const { data } = await sbClient.auth.getSession();
+          if (data?.session?.user) {
+            const uid = data.session.user.id;
+            activeUserKey = uid;
+            const localSaved = loadUserState(uid);
+            const idbSaved = await idbGet(getUserStorageKey(uid));
+            const best = (idbSaved && (idbSaved.updatedAt || 0) > (localSaved?.updatedAt || 0))
+              ? normalizeState(idbSaved)
+              : localSaved;
+            if (best) state = best;
+            state.auth = {
+              ...state.auth,
+              loggedIn: true,
+              verified: true,
+              userKey: uid,
+              username: state.profile.name || data.session.user.email || 'Member',
+              emailOrPhone: data.session.user.email || state.auth.emailOrPhone || '',
+              sessionExpiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000
+            };
+            saveAuthSession();
+            renderAll();
+            return;
+          }
+        }
+        if (!activeUserKey) return;
+        const idbSaved = await idbGet(getUserStorageKey(activeUserKey));
+        if (idbSaved && (idbSaved.updatedAt || 0) > (state.updatedAt || 0)) {
+          state = normalizeState(idbSaved);
+          renderAll();
+        }
+      } catch {}
+    }
+
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('tab-' + tabName);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.bnav-btn').forEach(b => b.classList.toggle('active', b.dataset.bnav === tabName));
+      document.querySelectorAll('.side-link').forEach(s => s.classList.toggle('active', s.dataset.rail === tabName));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openMenuDrawer() {
+      document.getElementById('drawer-backdrop')?.classList.add('open');
+    }
+    function closeMenuDrawer() {
+      document.getElementById('drawer-backdrop')?.classList.remove('open');
+    }
+    function openTabFromMenu(tabName) {
+      closeMenuDrawer();
+      switchTab(tabName);
+    }
+
+    function readFileAsDataUrl(file, cb) {
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => cb(String(r.result || ''));
+      r.readAsDataURL(file);
+    }
+    function handlePostPhotoUpload(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      readFileAsDataUrl(f, (url) => {
+        pendingPostPhotoData = url;
+        if (typeof postPhotoName !== 'undefined') postPhotoName.textContent = f.name;
+      });
+    }
+    function handleStoryPhotoUpload(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      readFileAsDataUrl(f, (url) => {
+        pendingStoryPhotoData = url;
+        if (typeof storyPhotoName !== 'undefined') storyPhotoName.textContent = f.name;
+      });
+    }
+    function handleReelVideoUpload(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      pendingReelVideoUrl = URL.createObjectURL(f);
+      if (typeof reelVideoName !== 'undefined') reelVideoName.textContent = f.name;
+    }
+    async function uploadProfileImage(e, kind) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      readFileAsDataUrl(f, async (url) => {
+        if (kind === 'cover') state.profile.cover = url;
+        else state.profile.avatar = url;
+        await saveState();
+        renderProfile();
+      });
     }
 
     function renderAll() {
