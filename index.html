@@ -11,6 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="DuluConnect" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     :root {
@@ -1192,6 +1193,13 @@
   </div>
 
   <script>
+    const SUPABASE_URL = 'https://jjvhqdydhrfqzpgifpzs.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'YOUR_SUPABASE_PUBLISHABLE_KEY';
+    const SUPABASE_REST_URL = `${SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/`;
+    const sbClient = (window.supabase && Boolean(SUPABASE_URL) && !SUPABASE_PUBLISHABLE_KEY.includes('YOUR_SUPABASE_PUBLISHABLE_KEY'))
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+      : null;
+
     const REGISTRY_KEY = 'duluconnect_users_registry_v1';
     const ACTIVE_USER_KEY = 'duluconnect_active_user_key_v1';
     const AUTH_SESSION_KEY = 'duluconnect_auth_session_v1';
@@ -1510,20 +1518,50 @@
       document.getElementById('signupScreen')?.classList.remove('open');
       openLoginScreen();
     }
-    function sendSignupOtp(isResend = false) {
+    async function sendSignupOtp(isResend = false) {
       clearSignupError();
       const contact = (document.getElementById('regContact')?.value || '').trim();
       const pass = (document.getElementById('regPassword')?.value || '').trim();
+      const fullName = `${signupDraft.firstName || ''} ${signupDraft.lastName || ''}`.trim() || contact;
       if (!contact) {
         showSignupError('মোবাইল নম্বর বা ইমেইল দিন।', 'error');
         document.getElementById('regContact')?.focus();
         return;
       }
-      if (!pass || pass.length < 4) {
-        showSignupError('অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন।', 'error');
+      if (!pass || pass.length < (sbClient ? 6 : 4)) {
+        showSignupError(sbClient ? 'Supabase-এ অন্তত ৬ অক্ষরের পাসওয়ার্ড দিন।' : 'অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন।', 'error');
         document.getElementById('regPassword')?.focus();
         return;
       }
+      signupDraft.contact = contact.toLowerCase();
+      signupDraft.password = pass;
+
+      if (sbClient) {
+        if (!contact.includes('@')) {
+          showSignupError('আসল Email OTP-এর জন্য বৈধ ইমেইল দিন।', 'error');
+          return;
+        }
+        const { error } = isResend
+          ? await sbClient.auth.resend({ type: 'signup', email: signupDraft.contact })
+          : await sbClient.auth.signUp({
+              email: signupDraft.contact,
+              password: signupDraft.password,
+              options: { data: { full_name: fullName } }
+            });
+        if (error) {
+          showSignupError(error.message, 'error');
+          return;
+        }
+        signupDraft.otp = '__SUPABASE__';
+        goSignupStep(4);
+        const otpInp = document.getElementById('regOtpInput');
+        if (otpInp) { otpInp.value = ''; otpInp.focus(); }
+        const hint = document.getElementById('signupOtpHint');
+        if (hint) hint.textContent = `আপনার ${signupDraft.contact} ইমেইলে OTP পাঠানো হয়েছে।`;
+        showSignupError(isResend ? 'নতুন OTP ইমেইলে পাঠানো হয়েছে।' : 'ইমেইলের ইনবক্স/স্প্যাম চেক করে ৬-সংখ্যার OTP দিন।', 'info');
+        return;
+      }
+
       const userKey = makeUserKey(contact);
       const reg = loadRegistry();
       if (reg[userKey]) {
@@ -1531,8 +1569,6 @@
         return;
       }
       const code = String(Math.floor(100000 + Math.random() * 900000));
-      signupDraft.contact = contact;
-      signupDraft.password = pass;
       signupDraft.otp = code;
       goSignupStep(4);
       const otpInp = document.getElementById('regOtpInput');
@@ -1544,12 +1580,41 @@
     async function finishSignupWithOtp() {
       clearSignupError();
       const entered = (document.getElementById('regOtpInput')?.value || '').trim();
+      const fullName = `${signupDraft.firstName || ''} ${signupDraft.lastName || ''}`.trim() || signupDraft.contact;
+      const rawUser = signupDraft.contact;
+
+      if (sbClient) {
+        if (!entered) {
+          showSignupError('ইমেইলে আসা OTP কোড দিন।', 'error');
+          return;
+        }
+        const { data, error } = await sbClient.auth.verifyOtp({
+          email: rawUser,
+          token: entered,
+          type: 'email'
+        });
+        if (error || !data?.user) {
+          showSignupError(error?.message || 'OTP কোড মেলেনি।', 'error');
+          return;
+        }
+        activeUserKey = data.user.id;
+        state = createFreshUserState(data.user.email || rawUser, fullName);
+        state.auth.userKey = activeUserKey;
+        signupDraft = { firstName: '', lastName: '', contact: '', password: '', otp: '' };
+        document.getElementById('signupScreen')?.classList.remove('open');
+        document.getElementById('loginScreen')?.classList.remove('open');
+        saveAuthSession();
+        await saveState();
+        applyPrivacyLock();
+        switchTab('home');
+        renderAll();
+        return;
+      }
+
       if (!signupDraft.otp || entered !== signupDraft.otp) {
         showSignupError('OTP কোড মেলেনি। সঠিক ৬-সংখ্যার কোড দিন।', 'error');
         return;
       }
-      const fullName = `${signupDraft.firstName} ${signupDraft.lastName}`.trim() || signupDraft.contact;
-      const rawUser = signupDraft.contact;
       const userKey = makeUserKey(rawUser);
       const reg = loadRegistry();
       reg[userKey] = {
