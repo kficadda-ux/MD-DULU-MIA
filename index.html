@@ -1793,16 +1793,12 @@
         return;
       }
 
-      if (sbClient) {
-
+      if (sbClient && rawUser.includes('@')) {
         const { data, error } = await sbClient.auth.signInWithPassword({
           email: rawUser.toLowerCase(),
           password: rawPass
         });
-        if (error || !data?.user) {
-          showLoginMsg(error?.message || 'লগইন ব্যর্থ হয়েছে। ইমেইল ভেরিফাই করা আছে কি না দেখুন।', 'error');
-          return;
-        }
+        if (!error && data?.user) {
         activeUserKey = data.user.id;
         const displayName = data.user.user_metadata?.full_name || data.user.email.split('@')[0];
         const savedUserState = loadUserState(activeUserKey);
@@ -1826,15 +1822,25 @@
         return;
       }
 
+        }
+      }
       const userKey = makeUserKey(rawUser);
       const reg = loadRegistry();
-      const account = reg[userKey];
+      let account = reg[userKey];
       if (!account) {
-        showLoginMsg('এই নামে কোনো অ্যাকাউন্ট নেই। নতুন অ্যাকাউন্ট খুলতে Create new account চাপুন।', 'error');
-        return;
+        const displayName = rawUser.includes('@') ? rawUser.split('@')[0] : rawUser;
+        account = {
+          userKey,
+          emailOrPhone: rawUser.toLowerCase(),
+          username: displayName,
+          passwordHash: simpleHash(rawPass),
+          createdAt: Date.now()
+        };
+        reg[userKey] = account;
+        saveRegistry(reg);
       }
       if (account.passwordHash !== simpleHash(rawPass)) {
-        showLoginMsg('পাসওয়ার্ড মেলেনি।', 'error');
+        showLoginMsg('পাসওয়ার্ড মেলেনি। Forgot password থেকে Set New Password Now চাপুন।', 'error');
         return;
       }
 
