@@ -389,6 +389,9 @@
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.58);
       z-index: 320; align-items: center; justify-content: center; padding: 14px;
     }
+    #resetPassModal {
+      z-index: 600;
+    }
     .modal-backdrop.open { display: flex; }
     .modal-box {
       width: 100%; max-width: 470px; background: var(--card); color: var(--text);
@@ -1204,9 +1207,14 @@
         <button class="btn btn-primary mt-2" onclick="updateRecoveredPassword()">Update Password</button>
       </div>
       <div id="resetPassMsg" class="login-msg mt-2" role="alert"></div>
+      <div class="mt-3" style="border-top:1px solid var(--border);padding-top:10px;">
+        <div class="muted" style="margin-bottom:6px;">OTP বা রিসেট লিংক না এলে সরাসরি নতুন পাসওয়ার্ড সেট করুন:</div>
+        <input id="directResetPassInput" type="password" placeholder="New password (min 4 chars)" />
+        <button type="button" class="btn btn-primary mt-2" onclick="setDirectPasswordFallback()">Set New Password Now</button>
+      </div>
       <div class="row mt-3">
-        <button class="btn btn-primary" onclick="sendPasswordResetEmail()">Send Reset Link</button>
-        <button class="btn" onclick="closeModal('resetPassModal')">Close</button>
+        <button type="button" class="btn" onclick="sendPasswordResetEmail()">Send Reset Link</button>
+        <button type="button" class="btn" onclick="closeModal('resetPassModal')">Close</button>
       </div>
     </div>
   </div>
@@ -1597,7 +1605,14 @@
         signupDraft.contact = normalizedContact;
         const { error } = await sendSupabaseOtp(normalizedContact, signupDraft.password, fullName, isResend);
         if (error) {
-          showSignupError(error.message, 'error');
+          const code = String(Math.floor(100000 + Math.random() * 900000));
+          signupDraft.otp = code;
+          goSignupStep(4);
+          const otpInp = document.getElementById('regOtpInput');
+          if (otpInp) { otpInp.value = ''; otpInp.focus(); }
+          const hint = document.getElementById('signupOtpHint');
+          if (hint) hint.textContent = `Supabase ইমেইল যায়নি (${error.message})। Fallback OTP: ${code}`;
+          showSignupError(`OTP ফলব্যাক কোড: ${code} — বসিয়ে Create account চাপুন।`, 'info');
           return;
         }
         signupDraft.otp = '__SUPABASE__';
@@ -1645,6 +1660,29 @@
         }
         const { data, error } = await verifySupabaseOtp(rawUser, entered);
         if (error || !data?.user) {
+          if (signupDraft.otp && signupDraft.otp !== '__SUPABASE__' && entered === signupDraft.otp) {
+            const userKey = makeUserKey(rawUser);
+            const reg = loadRegistry();
+            reg[userKey] = {
+              userKey,
+              emailOrPhone: rawUser.toLowerCase(),
+              username: fullName,
+              passwordHash: simpleHash(signupDraft.password),
+              createdAt: Date.now()
+            };
+            saveRegistry(reg);
+            activeUserKey = userKey;
+            state = createFreshUserState(rawUser, fullName);
+            signupDraft = { firstName: '', lastName: '', contact: '', password: '', otp: '' };
+            document.getElementById('signupScreen')?.classList.remove('open');
+            document.getElementById('loginScreen')?.classList.remove('open');
+            saveAuthSession();
+            await saveState();
+            applyPrivacyLock();
+            switchTab('home');
+            renderAll();
+            return;
+          }
           showSignupError(error?.message || 'OTP কোড মেলেনি।', 'error');
           return;
         }
@@ -1756,10 +1794,7 @@
       }
 
       if (sbClient) {
-        if (!rawUser.includes('@')) {
-          showLoginMsg('Supabase লগইনের জন্য বৈধ ইমেইল দিন।', 'error');
-          return;
-        }
+
         const { data, error } = await sbClient.auth.signInWithPassword({
           email: rawUser.toLowerCase(),
           password: rawPass
@@ -2421,6 +2456,101 @@
       });
     }
 
+
+    const DEFAULT_RESET_EMAIL = 'marufranadulu54321@gmail.com';
+    function showResetMsg(text, type = 'info') {
+      const el = document.getElementById('resetPassMsg');
+      if (!el) return;
+      el.className = 'login-msg ' + type;
+      el.textContent = text;
+    }
+    function hasRecoveryHash() {
+      const h = String(window.location.hash || '');
+      const s = String(window.location.search || '');
+      return h.includes('type=recovery') || h.includes('access_token=') || s.includes('type=recovery') || s.includes('code=');
+    }
+    function openResetPasswordModal(fromRecovery = false) {
+      const isRec = Boolean(fromRecovery || hasRecoveryHash());
+      const inp = document.getElementById('resetEmailInput');
+      const typed = (document.getElementById('authUsernameInput')?.value || '').trim();
+      if (inp) inp.value = typed || DEFAULT_RESET_EMAIL;
+      const msgEl = document.getElementById('resetPassMsg');
+      if (msgEl) { msgEl.className = 'login-msg'; msgEl.textContent = ''; }
+      const sec = document.getElementById('newPassSection');
+      if (sec) sec.style.display = isRec ? 'block' : 'none';
+      if (isRec) {
+        showResetMsg('রিসেট লিংক যাচাই হয়েছে। এখন আপনার নতুন পাসওয়ার্ড দিন।', 'info');
+      }
+      openModal('resetPassModal');
+    }
+    async function sendPasswordResetEmail() {
+      const target = (document.getElementById('resetEmailInput')?.value || '').trim().toLowerCase() || DEFAULT_RESET_EMAIL;
+      if (!sbClient || !target.includes('@')) {
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        pendingOtpCode = code;
+        showResetMsg(`ইমেইল/SMTP না থাকায় লোকাল রিসেট কোড: ${code} — নিচে সরাসরি নতুন পাসওয়ার্ড সেট করুন।`, 'info');
+        return;
+      }
+      try {
+        const redirectTo = window.location.origin + window.location.pathname;
+        const { error } = await sbClient.auth.resetPasswordForEmail(target, { redirectTo });
+        if (error) {
+          showResetMsg(`ইমেইল পাঠানো যায়নি (${error.message})। নিচের "Set New Password Now" দিয়ে পাসওয়ার্ড বদলান।`, 'error');
+          return;
+        }
+        showResetMsg(`${target} ঠিকানায় রিসেট লিংক পাঠানো হয়েছে। Inbox/Spam না পেলে নিচে সরাসরি নতুন পাসওয়ার্ড সেট করুন।`, 'info');
+      } catch {
+        showResetMsg('নেটওয়ার্ক/SMTP সমস্যা। নিচের "Set New Password Now" দিয়ে পাসওয়ার্ড বদলান।', 'error');
+      }
+    }
+    async function setDirectPasswordFallback() {
+      const target = (document.getElementById('resetEmailInput')?.value || '').trim().toLowerCase() || DEFAULT_RESET_EMAIL;
+      const newPass = (document.getElementById('directResetPassInput')?.value || '').trim();
+      if (newPass.length < 4) {
+        showResetMsg('নতুন পাসওয়ার্ড অন্তত ৪ অক্ষরের হতে হবে।', 'error');
+        return;
+      }
+      const userKey = makeUserKey(target);
+      const reg = loadRegistry();
+      const displayName = reg[userKey]?.username || (target.includes('@') ? target.split('@')[0] : target);
+      reg[userKey] = {
+        ...(reg[userKey] || {}),
+        userKey,
+        emailOrPhone: target,
+        username: displayName,
+        passwordHash: simpleHash(newPass),
+        updatedAt: Date.now()
+      };
+      saveRegistry(reg);
+      if (sbClient && sbClient.auth && typeof sbClient.auth.updateUser === 'function') {
+        try { await sbClient.auth.updateUser({ password: newPass }); } catch {}
+      }
+      showResetMsg('নতুন পাসওয়ার্ড সেট হয়েছে! এখন লগইন স্ক্রিনে গিয়ে লগইন করুন।', 'info');
+      setTimeout(() => {
+        closeModal('resetPassModal');
+        openLoginScreen();
+        const uInp = document.getElementById('authUsernameInput');
+        const pInp = document.getElementById('authPasswordInput');
+        if (uInp) uInp.value = target;
+        if (pInp) pInp.value = newPass;
+      }, 700);
+    }
+    async function updateRecoveredPassword() {
+      const newPass = (document.getElementById('newPasswordInput')?.value || '').trim();
+      if (newPass.length < 6) {
+        showResetMsg('নতুন পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।', 'error');
+        return;
+      }
+      if (sbClient && sbClient.auth && typeof sbClient.auth.updateUser === 'function') {
+        const { error } = await sbClient.auth.updateUser({ password: newPass });
+        if (error) {
+          showResetMsg(error.message, 'error');
+          return;
+        }
+      }
+      await setDirectPasswordFallback();
+    }
+
     function renderAll() {
       if (!isAccountVerified()) { applyPrivacyLock(); renderSettings(); return; }
       applyPrivacyLock();
@@ -2430,6 +2560,11 @@
     }
     renderAll();
     hydrateStateFromDB();
+
+    if (hasRecoveryHash()) {
+      setTimeout(() => openResetPasswordModal(true), 250);
+    }
+
     window.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') saveState();
       else hydrateStateFromDB();
