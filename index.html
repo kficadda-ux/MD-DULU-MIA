@@ -1300,8 +1300,8 @@
         cover: '',
         avatar: ''
       };
-      base.posts = [];
-      base.stories = [];
+      base.posts = cloneDefaultState().posts;
+      base.stories = cloneDefaultState().stories;
       base.notifications = [{ id: Date.now(), text: `Welcome to DuluConnect, ${displayName}!` }];
       base.notes = [];
       base.chats = {};
@@ -2398,6 +2398,29 @@
         if (idbSaved && (idbSaved.updatedAt || 0) > (state.updatedAt || 0)) {
           state = normalizeState(idbSaved);
           renderAll();
+        }
+        if (sbClient && typeof sbClient.from === 'function') {
+          try {
+            const { data: sbPosts } = await sbClient.from('posts').select('*').order('created_at', { ascending: false }).limit(20);
+            if (Array.isArray(sbPosts) && sbPosts.length > 0) {
+              const mapped = sbPosts.map((row, idx) => ({
+                id: row.id || (idx + 1000),
+                author: row.author_name || row.author || state.profile.name || 'Member',
+                text: row.content || row.text || '',
+                tag: row.tag || 'General',
+                photo: row.photo_url || row.photo || '',
+                pinned: Boolean(row.pinned),
+                saved: false,
+                likes: Number(row.likes || 0),
+                shared: Number(row.shared || 0),
+                comments: Array.isArray(row.comments) ? row.comments : []
+              })).filter(p => p.text);
+              if (mapped.length > 0) {
+                state.posts = mapped;
+                renderPosts();
+              }
+            }
+          } catch {}
         }
       } catch {}
     }
