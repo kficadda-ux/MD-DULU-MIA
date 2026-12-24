@@ -56,8 +56,8 @@
     .header-main { width: min(100% - 32px, 1280px); height: 62px; display: flex; align-items: center; gap: 18px; margin: auto; }
     .header-brand { flex: 0 0 auto; color: var(--blue); font-size: 29px; font-weight: 800; letter-spacing: -.8px; text-decoration: none; }
     .header-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
-    .logout { position: absolute; z-index: 3; top: 96px; right: max(16px, calc((100% - 1280px) / 2)); padding: 10px 16px; border: 0; border-radius: 8px; color: #1c1e21; background: #fff; box-shadow: 0 2px 10px rgb(0 0 0 / 18%); font-weight: 700; }
-    #settingsButton { position: absolute; z-index: 3; top: 52px; right: max(16px, calc((100% - 1280px) / 2)); padding: 10px 16px; border: 0; border-radius: 8px; color: #1c1e21; background: #fff; box-shadow: 0 2px 10px rgb(0 0 0 / 18%); font-weight: 700; }
+    .logout { position: absolute; z-index: 6; top: 122px; right: max(16px, calc((100% - 1280px) / 2)); padding: 10px 16px; border: 0; border-radius: 8px; color: #1c1e21; background: #fff; box-shadow: 0 2px 10px rgb(0 0 0 / 18%); font-weight: 700; }
+    #settingsButton { position: absolute; z-index: 6; top: 122px; right: max(105px, calc((100% - 1280px) / 2 + 88px)); padding: 10px 16px; border: 0; border-radius: 8px; color: #1c1e21; background: #fff; box-shadow: 0 2px 10px rgb(0 0 0 / 18%); font-weight: 700; }
     .settings-field { display: grid; gap: 6px; margin: 0 0 14px; color: #45474b; font-size: 14px; font-weight: 700; }
     .settings-field input, .settings-field textarea { width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; color: #1c1e21; font-weight: 400; }
     .settings-field textarea { min-height: 96px; resize: vertical; }
@@ -113,6 +113,7 @@
     .post-actions { display: flex; gap: 8px; margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--line); }
     .post-actions button { flex: 1; min-height: 36px; border: 0; border-radius: 6px; color: var(--muted); background: transparent; font-weight: 700; }
     .post-actions button:hover, .post-actions button[aria-pressed="true"] { color: var(--blue); background: #edf4ff; }
+    .post-actions button[data-reaction="heart"][aria-pressed="true"] { color: #e11d48; background: #fff1f2; }
     .comment-list { margin-top: 10px; }
     .comment { padding: 8px 10px; border-radius: 12px; background: #f0f2f5; margin: 6px 0; overflow-wrap: anywhere; }
     .comment strong { margin-right: 6px; }
@@ -160,6 +161,7 @@
     .reel-buttons { flex-direction: column; }
     .reel-control { min-width: 44px; min-height: 44px; padding: 8px; border: 0; border-radius: 50%; color: #fff; background: rgb(0 0 0 / 45%); font-size: 13px; font-weight: 700; }
     .reel-control[aria-pressed="true"] { color: #fff; background: var(--blue); }
+    .reel-control[data-reaction="heart"][aria-pressed="true"] { color: #fff; background: #e11d48; }
     .reel-control, .reel-comments { pointer-events: auto; }
     .reel-comments { position: absolute; z-index: 1; right: 0; bottom: 0; left: 0; max-height: 58%; overflow: auto; padding: 14px; border-radius: 16px 16px 0 0; color: #1c1e21; background: #fff; box-shadow: 0 -8px 24px rgb(0 0 0 / 25%); }
     .reel-comments-head { display: flex; align-items: center; justify-content: space-between; }
@@ -593,7 +595,7 @@
       byId("profileSubtitle").textContent = state.profile?.location || state.profile?.website || "";
       byId("profileBio").textContent = state.profile?.bio || state.profile?.about || "Sharing life, memories, and moments with friends.";
       byId("followerCount").textContent = Number(state.profile?.followers_count || 0).toLocaleString();
-      byId("profilePostCount").textContent = state.posts.filter((post) => post.user_id === state.session?.user?.id).length.toLocaleString();
+      byId("profilePostCount").textContent = state.posts.filter((post) => sameId(postAuthorId(post), state.session?.user?.id)).length.toLocaleString();
     }
 
     function renderApp() {
@@ -658,9 +660,41 @@
     }
 
     function postAuthor(post) {
+      const authorId = postAuthorId(post);
       return post.profiles?.display_name || post.profiles?.full_name ||
-        (String(post.user_id) === String(state.session?.user?.id) ? profileName() :
-          personName(state.peopleById.get(String(post.user_id)) || (String(state.viewedProfile?.id) === String(post.user_id) ? state.viewedProfile : {})));
+        (sameId(authorId, state.session?.user?.id) ? profileName() :
+          personName(state.peopleById.get(String(authorId)) || (sameId(state.viewedProfile?.id, authorId) ? state.viewedProfile : {})));
+    }
+
+    function postAuthorId(post) {
+      return post.user_id ?? post.author_id;
+    }
+
+    function sameId(first, second) {
+      return first != null && second != null && String(first) === String(second);
+    }
+
+    function missingColumn(error, column) {
+      return new RegExp(`(?:column [^\\n]*\\b${column}\\b[^\\n]*does not exist|could not find [^\\n]*\\b${column}\\b[^\\n]*column)`, "i")
+        .test(error.message || "");
+    }
+
+    async function loadPostsByAuthor(authorId) {
+      const postsById = new Map();
+      let supportedColumns = 0;
+      for (const column of ["user_id", "author_id"]) {
+        try {
+          const posts = await restAll(`posts?${column}=eq.${encodeURIComponent(authorId)}&select=*&order=created_at.desc`);
+          supportedColumns++;
+          posts.forEach((post) => postsById.set(String(post.id), post));
+        } catch (error) {
+          if (!missingColumn(error, column)) throw error;
+        }
+      }
+      if (!supportedColumns) throw new Error("Posts could not be loaded using user_id or author_id.");
+      return [...postsById.values()].sort((first, second) =>
+        new Date(second.created_at || 0).getTime() - new Date(first.created_at || 0).getTime()
+      );
     }
 
     async function rest(path, options = {}) {
@@ -747,7 +781,7 @@
     async function toggleLike(post, reaction) {
       if (!await ensureSession()) throw new Error("Your session expired. Please log in again.");
       const userId = state.session.user.id;
-      const existing = state.likes.find((like) => like.post_id === post.id && like.user_id === userId);
+      const existing = state.likes.find((like) => sameId(like.post_id, post.id) && sameId(like.user_id, userId));
       const activeReaction = state.reactionTypes[String(post.id)] || "like";
       if (existing && activeReaction === reaction) {
         await rest(`post_likes?id=eq.${encodeURIComponent(existing.id)}`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
@@ -857,12 +891,13 @@
         card.id = `post-${post.id}`;
         const header = document.createElement("div");
         header.className = "post-head";
+        const authorId = postAuthorId(post);
         const avatar = document.createElement("img");
         avatar.className = "mini-avatar";
         avatar.alt = "";
         avatar.src = post.profiles?.avatar_url ||
-          state.peopleById.get(String(post.user_id))?.avatar_url ||
-          (String(post.user_id) === String(state.session?.user?.id) ? state.profile?.avatar_url : "") || DEFAULT_AVATAR;
+          state.peopleById.get(String(authorId))?.avatar_url ||
+          (sameId(authorId, state.session?.user?.id) ? state.profile?.avatar_url : "") || DEFAULT_AVATAR;
         const details = document.createElement("div");
         details.className = "post-details";
         const author = document.createElement("h3");
@@ -871,14 +906,14 @@
         authorButton.className = "post-author-button";
         authorButton.type = "button";
         authorButton.textContent = postAuthor(post);
-        authorButton.addEventListener("click", () => openPublicProfile(post.user_id));
+        authorButton.addEventListener("click", () => openPublicProfile(authorId));
         author.append(authorButton);
         avatar.tabIndex = 0;
         avatar.setAttribute("role", "button");
         avatar.setAttribute("aria-label", `View ${postAuthor(post)}'s profile`);
-        avatar.addEventListener("click", () => openPublicProfile(post.user_id));
+        avatar.addEventListener("click", () => openPublicProfile(authorId));
         avatar.addEventListener("keydown", (event) => {
-          if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openPublicProfile(post.user_id); }
+          if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openPublicProfile(authorId); }
         });
         const date = document.createElement("p");
         date.className = "post-date";
@@ -895,26 +930,30 @@
         body.textContent = post.content || "";
         card.append(header, body);
         addMedia(card, post);
-        const myLike = state.likes.find((like) => like.post_id === post.id && like.user_id === state.session?.user?.id);
+        const myLike = state.likes.find((like) => sameId(like.post_id, post.id) && sameId(like.user_id, state.session?.user?.id));
         const actions = document.createElement("div");
         actions.className = "post-actions";
-        const likeCount = state.likes.filter((like) => like.post_id === post.id).length;
-        const activeReaction = myLike ? state.reactionTypes[String(post.id)] || "like" : "";
-        actions.append(
-          makeButton(`Like · ${likeCount}`, async (event) => {
+        const likeCount = state.likes.filter((like) => sameId(like.post_id, post.id)).length;
+        const activeReaction = myLike ? (["like", "heart"].includes(state.reactionTypes[String(post.id)]) ? state.reactionTypes[String(post.id)] : "like") : "";
+        const likeButton = makeButton(`Like · ${likeCount}`, async (event) => {
             const button = event.currentTarget;
             button.disabled = true;
             try { await toggleLike(post, "like"); }
             catch (error) { byId("appStatus").textContent = `Like could not be updated: ${error.message}`; }
             finally { button.disabled = false; }
-          }, activeReaction === "like"),
-          makeButton(`Heart · ${likeCount}`, async (event) => {
+          }, activeReaction === "like");
+        likeButton.dataset.reaction = "like";
+        const heartButton = makeButton(`Heart · ${likeCount}`, async (event) => {
             const button = event.currentTarget;
             button.disabled = true;
             try { await toggleLike(post, "heart"); }
             catch (error) { byId("appStatus").textContent = `Heart could not be updated: ${error.message}`; }
             finally { button.disabled = false; }
-          }, activeReaction === "heart"),
+          }, activeReaction === "heart");
+        heartButton.dataset.reaction = "heart";
+        actions.append(
+          likeButton,
+          heartButton,
           makeButton("Comment", () => showComments(post, card)),
           makeButton("Share", () => sharePost(post))
         );
@@ -949,7 +988,7 @@
         !query || `${post.content || ""} ${postAuthor(post)}`.toLocaleLowerCase().includes(query)
       );
       renderPostList(byId("postsList"), posts, query ? "No posts match your search." : "Your news feed is empty. Be the first to share something.");
-      const ownPosts = posts.filter((post) => post.user_id === state.session?.user?.id);
+      const ownPosts = posts.filter((post) => sameId(postAuthorId(post), state.session?.user?.id));
       const profilePosts = ownPosts.filter((post) => {
         if (state.postFilter === "reels") return post.media_type === "video" || Boolean(post.video_url);
         if (state.postFilter === "photos") return Boolean(post.image_url || post.photo_url || (post.media_url && post.media_type !== "video"));
@@ -963,10 +1002,11 @@
       document.querySelectorAll(".reel-reaction").forEach((button) => {
         const post = state.posts.find((item) => String(item.id) === button.dataset.postId);
         if (!post) return;
-        const liked = state.likes.some((like) => like.post_id === post.id && like.user_id === state.session?.user?.id);
-        const count = state.likes.filter((like) => like.post_id === post.id).length;
+        const liked = state.likes.some((like) => sameId(like.post_id, post.id) && sameId(like.user_id, state.session?.user?.id));
+        const count = state.likes.filter((like) => sameId(like.post_id, post.id)).length;
         const reaction = button.dataset.reaction;
-        const active = liked && (state.reactionTypes[String(post.id)] || "like") === reaction;
+        const savedReaction = state.reactionTypes[String(post.id)];
+        const active = liked && (["like", "heart"].includes(savedReaction) ? savedReaction : "like") === reaction;
         button.textContent = `${reaction === "heart" ? "Heart" : "Like"} · ${count}`;
         button.setAttribute("aria-pressed", String(active));
       });
@@ -1031,9 +1071,10 @@
         caption.append(author, text);
         const actions = document.createElement("div");
         actions.className = "reel-buttons";
-        const liked = state.likes.some((like) => like.post_id === post.id && like.user_id === state.session?.user?.id);
-        const likeCount = state.likes.filter((like) => like.post_id === post.id).length;
-        const activeReaction = liked ? state.reactionTypes[String(post.id)] || "like" : "";
+        const liked = state.likes.some((like) => sameId(like.post_id, post.id) && sameId(like.user_id, state.session?.user?.id));
+        const likeCount = state.likes.filter((like) => sameId(like.post_id, post.id)).length;
+        const savedReaction = state.reactionTypes[String(post.id)];
+        const activeReaction = liked ? (["like", "heart"].includes(savedReaction) ? savedReaction : "like") : "";
         const reactionButton = (reaction) => {
           const button = makeButton(`${reaction === "heart" ? "Heart" : "Like"} · ${likeCount}`, async (event) => {
             const target = event.currentTarget;
@@ -1107,7 +1148,7 @@
       const rows = await responseData(response);
       if (!Array.isArray(rows)) throw new Error("The news feed response was invalid.");
       state.posts = rows;
-      const authorIds = [...new Set(rows.map((post) => post.user_id).filter(Boolean).map(String))];
+      const authorIds = [...new Set(rows.map(postAuthorId).filter(Boolean).map(String))];
       for (let index = 0; index < authorIds.length; index += 100) {
         const ids = authorIds.slice(index, index + 100);
         const profiles = await rest(`profiles?id=in.(${ids.map(encodeURIComponent).join(",")})&select=*`);
@@ -1165,8 +1206,8 @@
 
     function friendshipSides(row) {
       return {
-        from: row.requester_id || row.user_id || row.sender_id,
-        to: row.addressee_id || row.friend_id || row.receiver_id
+        from: row.requester_id ?? row.user_id ?? row.sender_id,
+        to: row.addressee_id ?? row.friend_id ?? row.receiver_id
       };
     }
 
@@ -1233,14 +1274,18 @@
         const userId = state.session.user.id;
         const relevant = friendships.filter((row) => {
           const sides = friendshipSides(row);
-          return sides.from === userId || sides.to === userId;
+          return sameId(sides.from, userId) || sameId(sides.to, userId);
         });
         const acceptedIds = new Set();
         const incoming = [];
         for (const relation of relevant) {
           const sides = friendshipSides(relation);
-          if (relation.status === "accepted") acceptedIds.add(sides.from === userId ? sides.to : sides.from);
-          else if (relation.status === "pending" && sides.to === userId) incoming.push({ relation, person: people.find((item) => item.id === sides.from) });
+          if (relation.status === "accepted") {
+            const friendId = sameId(sides.from, userId) ? sides.to : sides.from;
+            if (friendId != null) acceptedIds.add(String(friendId));
+          } else if (relation.status === "pending" && sameId(sides.to, userId)) {
+            incoming.push({ relation, person: people.find((item) => sameId(item.id, sides.from)) });
+          }
         }
         state.friendships = relevant;
         byId("friendCount").textContent = acceptedIds.size.toLocaleString();
@@ -1250,7 +1295,7 @@
         content.append(acceptedTitle);
         const acceptedList = document.createElement("div");
         acceptedList.className = "social-list";
-        const acceptedPeople = people.filter((person) => acceptedIds.has(person.id));
+        const acceptedPeople = people.filter((person) => acceptedIds.has(String(person.id)));
         for (const person of acceptedPeople) {
           acceptedList.append(friendRow(person, () => {
             closeDialog();
@@ -1300,10 +1345,11 @@
         peopleList.className = "social-list";
         const known = new Map(relevant.map((row) => {
           const sides = friendshipSides(row);
-          return [sides.from === userId ? sides.to : sides.from, row];
+          const otherId = sameId(sides.from, userId) ? sides.to : sides.from;
+          return [String(otherId), row];
         }));
         for (const person of people) {
-          const relation = known.get(person.id);
+          const relation = known.get(String(person.id));
           const label = relation?.status === "accepted" ? "Friends" :
             relation?.status === "pending" ? "Requested" : "Add friend";
           const disabled = label !== "Add friend";
@@ -1470,7 +1516,7 @@
       try {
         const [profiles, posts, friendships] = await Promise.all([
           rest(`profiles?id=eq.${encodeURIComponent(userId)}&select=*&limit=1`),
-          restAll(`posts?user_id=eq.${encodeURIComponent(userId)}&select=*&order=created_at.desc`),
+          loadPostsByAuthor(userId),
           restAll("friendships?select=*")
         ]);
         if (!Array.isArray(profiles) || !profiles[0] || !Array.isArray(posts) || !Array.isArray(friendships)) {
@@ -1490,21 +1536,21 @@
         const user = state.session.user.id;
         const relation = friendships.find((row) => {
           const sides = friendshipSides(row);
-          return (String(sides.from) === String(user) && String(sides.to) === String(userId)) ||
-            (String(sides.to) === String(user) && String(sides.from) === String(userId));
+          return (sameId(sides.from, user) && sameId(sides.to, userId)) ||
+            (sameId(sides.to, user) && sameId(sides.from, userId));
         });
         state.friendships = friendships.filter((row) => {
           const sides = friendshipSides(row);
-          return String(sides.from) === String(user) || String(sides.to) === String(user);
+          return sameId(sides.from, user) || sameId(sides.to, user);
         });
         byId("userCoverImage").src = profiles[0].cover_url || DEFAULT_COVER;
         byId("userAvatarImage").src = profiles[0].avatar_url || DEFAULT_AVATAR;
         byId("userProfileName").textContent = personName(profiles[0]);
         byId("userProfileBio").textContent = profiles[0].bio || profiles[0].about || "No bio yet.";
         const sides = relation ? friendshipSides(relation) : {};
-        const incoming = relation?.status === "pending" && String(sides.to) === String(user);
+        const incoming = relation?.status === "pending" && sameId(sides.to, user);
         const accepted = relation?.status === "accepted";
-        const outgoing = relation?.status === "pending" && String(sides.from) === String(user);
+        const outgoing = relation?.status === "pending" && sameId(sides.from, user);
         const friendButton = byId("userProfileFriend");
         friendButton.textContent = accepted ? "Friends" : incoming ? "Confirm" : outgoing ? "Requested" : "Add friend";
         friendButton.disabled = accepted || outgoing;
@@ -1593,10 +1639,10 @@
         for (const row of friendships) {
           if (row.status !== "accepted") continue;
           const sides = friendshipSides(row);
-          if (sides.from === state.session.user.id) friendIds.add(sides.to);
-          else if (sides.to === state.session.user.id) friendIds.add(sides.from);
+          if (sameId(sides.from, state.session.user.id)) friendIds.add(String(sides.to));
+          else if (sameId(sides.to, state.session.user.id)) friendIds.add(String(sides.from));
         }
-        const friends = people.filter((person) => friendIds.has(person.id));
+        const friends = people.filter((person) => friendIds.has(String(person.id)));
         content.replaceChildren();
         const layout = document.createElement("div");
         layout.className = "chat-layout";
@@ -1606,11 +1652,11 @@
         chatWindow.className = "chat-window";
         layout.append(peopleList, chatWindow);
         content.append(layout);
-        const selected = (friends.find((person) => person.id === state.selectedChat) || friends[0]);
+        const selected = (friends.find((person) => sameId(person.id, state.selectedChat)) || friends[0]);
         if (selected) state.selectedChat = selected.id;
         for (const person of friends) {
           const button = document.createElement("button");
-          button.className = `chat-person${person.id === state.selectedChat ? " active" : ""}`;
+          button.className = `chat-person${sameId(person.id, state.selectedChat) ? " active" : ""}`;
           button.type = "button";
           const avatar = document.createElement("img");
           avatar.className = "mini-avatar";
@@ -1711,7 +1757,7 @@
       try {
         const userId = state.session.user.id;
         const [ownPosts, friendships] = await Promise.all([
-          rest(`posts?user_id=eq.${encodeURIComponent(userId)}&select=*&order=created_at.desc&limit=100`),
+          loadPostsByAuthor(userId),
           rest("friendships?select=*&limit=1000")
         ]);
         if (!Array.isArray(ownPosts) || !Array.isArray(friendships)) throw new Error("Recent activity response was invalid.");
@@ -1733,13 +1779,13 @@
         }
         for (const relation of friendships) {
           const sides = friendshipSides(relation);
-          if (sides.from !== userId && sides.to !== userId) continue;
-          const incomingRequest = relation.status === "pending" && sides.to === userId;
+          if (!sameId(sides.from, userId) && !sameId(sides.to, userId)) continue;
+          const incomingRequest = relation.status === "pending" && sameId(sides.to, userId);
           const confirmed = relation.status === "accepted";
           if (incomingRequest || confirmed) {
             activities.push({
               type: incomingRequest ? "request" : "friend",
-              actorId: sides.from === userId ? sides.to : sides.from,
+              actorId: sameId(sides.from, userId) ? sides.to : sides.from,
               relation,
               createdAt: relation.updated_at || relation.created_at
             });
@@ -1854,7 +1900,7 @@
           const userId = state.session.user.id;
           const friendIds = new Set(friendships.filter((row) => row.status === "accepted").flatMap((row) => {
             const sides = friendshipSides(row);
-            return sides.from === userId ? [sides.to] : sides.to === userId ? [sides.from] : [];
+            return sameId(sides.from, userId) ? [String(sides.to)] : sameId(sides.to, userId) ? [String(sides.from)] : [];
           }));
           byId("friendCount").textContent = friendIds.size.toLocaleString();
         } catch (error) {
@@ -2130,10 +2176,10 @@
         const userId = state.session.user.id;
         const relation = friendships.find((row) => {
           const sides = friendshipSides(row);
-          return (String(sides.from) === String(userId) && String(sides.to) === String(personId)) ||
-            (String(sides.to) === String(userId) && String(sides.from) === String(personId));
+          return (sameId(sides.from, userId) && sameId(sides.to, personId)) ||
+            (sameId(sides.to, userId) && sameId(sides.from, personId));
         });
-        if (relation?.status === "pending" && String(friendshipSides(relation).to) === String(userId)) {
+        if (relation?.status === "pending" && sameId(friendshipSides(relation).to, userId)) {
           await rest(`friendships?id=eq.${encodeURIComponent(relation.id)}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
