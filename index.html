@@ -32,6 +32,14 @@
     nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-around; padding: 6px 4px; z-index: 10; }
     nav button { background: transparent; color: #4b5563; font-size: 12px; padding: 8px 6px; border-radius: 8px; }
     nav button.active { color: #1877f2; background: #eff6ff; }
+    .auth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .auth-grid input { width: 100%; }
+    .profile-head { display: flex; align-items: center; gap: 12px; }
+    .avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: #dbeafe; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+    .cover { width: 100%; height: 160px; object-fit: cover; border-radius: 10px; background: #dbeafe; margin-bottom: 10px; }
+    .upload-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .upload-row input { width: 100%; border: 0; padding: 8px 0; }
+    @media (max-width: 520px) { .auth-grid { grid-template-columns: 1fr; } .cover { height: 120px; } }
   </style>
 </head>
 <body>
@@ -41,6 +49,33 @@
   </header>
 
   <main class="wrap">
+    <section class="card" id="authCard">
+      <div class="profile-head" id="profileSummary"></div>
+      <div id="authForms" class="auth-grid">
+        <input id="authEmail" type="email" autocomplete="email" placeholder="Email" />
+        <input id="authPassword" type="password" autocomplete="current-password" placeholder="Password" />
+      </div>
+      <div class="row">
+        <button id="signInBtn" type="button">Sign in</button>
+        <button id="signUpBtn" type="button">Sign up</button>
+        <button id="signOutBtn" type="button" hidden>Sign out</button>
+      </div>
+      <div id="authMsg" class="msg" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card" id="profileCard" hidden>
+      <img id="coverPreview" class="cover" alt="Profile cover" />
+      <div class="profile-head">
+        <img id="avatarPreview" class="avatar" alt="Profile avatar" />
+        <strong id="profileName">Dulu Vai</strong>
+      </div>
+      <div class="upload-row">
+        <label>Avatar<input id="avatarInput" type="file" accept="image/*" /></label>
+        <label>Cover<input id="coverInput" type="file" accept="image/*" /></label>
+      </div>
+      <div id="uploadMsg" class="msg" role="status" aria-live="polite"></div>
+    </section>
+
     <section class="card">
       <div class="row">
         <input id="postInput" type="text" placeholder="What's on your mind?" />
@@ -79,6 +114,8 @@
   <script>
     const SUPABASE_URL = "https://jjvhqdydhrfqzpgifpzs.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_cq8BomJ3NmSR4ZUMIYQ8tw_RMFeb4d0";
+    const SESSION_KEY = "dulaconnect.supabase.session";
+    const PROFILE_KEY = "dulaconnect.profile";
 
     const FALLBACK_DATA = {
       stories: [
@@ -95,8 +132,95 @@
       filter: "All",
       stories: [],
       posts: [],
-      usingFallback: false
+      usingFallback: false,
+      session: null,
+      profile: null
     };
+
+    function supabaseHeaders(extra = {}) {
+      const headers = {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${state.session?.access_token || SUPABASE_ANON_KEY}`,
+        ...extra
+      };
+      return headers;
+    }
+
+    function setAuthFeedback(text, type = "") {
+      const el = document.getElementById("authMsg");
+      el.textContent = text;
+      el.className = type ? `msg ${type}` : "msg";
+    }
+
+    function setUploadFeedback(text, type = "") {
+      const el = document.getElementById("uploadMsg");
+      el.textContent = text;
+      el.className = type ? `msg ${type}` : "msg";
+    }
+
+    function getStoredProfile() {
+      try {
+        return JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+      } catch {
+        return null;
+      }
+    }
+
+    function renderAuth() {
+      const signedIn = Boolean(state.session?.access_token);
+      const user = state.session?.user;
+      document.getElementById("authForms").hidden = signedIn;
+      document.getElementById("signInBtn").hidden = signedIn;
+      document.getElementById("signUpBtn").hidden = signedIn;
+      document.getElementById("signOutBtn").hidden = !signedIn;
+      document.getElementById("profileCard").hidden = !signedIn;
+
+      const summary = document.getElementById("profileSummary");
+      summary.replaceChildren();
+      if (signedIn) {
+        const name = document.createElement("strong");
+        name.textContent = state.profile?.displayName || user?.email || "Dulu Vai";
+        summary.append(name);
+        document.getElementById("profileName").textContent = name.textContent;
+      }
+
+      const avatar = document.getElementById("avatarPreview");
+      const cover = document.getElementById("coverPreview");
+      avatar.src = state.profile?.avatarUrl || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Crect width='72' height='72' fill='%23dbeafe'/%3E%3C/svg%3E";
+      cover.src = state.profile?.coverUrl || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='160'%3E%3Crect width='700' height='160' fill='%23dbeafe'/%3E%3C/svg%3E";
+    }
+
+    async function authenticate(mode) {
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      if (!email || !password) {
+        setAuthFeedback("Email এবং password দিন।", "error");
+        return;
+      }
+
+      const endpoint = mode === "signup"
+        ? "/auth/v1/signup"
+        : "/auth/v1/token?grant_type=password";
+
+      setAuthFeedback(mode === "signup" ? "Account তৈরি হচ্ছে..." : "Signing in...");
+      try {
+        const res = await fetch(`${SUPABASE_URL}${endpoint}`, {
+          method: "POST",
+          headers: supabaseHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.msg || data.error_description || `HTTP ${res.status}`);
+        if (!data.access_token) throw new Error("Email confirm করার প্রয়োজন হতে পারে।");
+
+        state.session = { access_token: data.access_token, refresh_token: data.refresh_token, user: data.user };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(state.session));
+        setAuthFeedback(mode === "signup" ? "Account তৈরি হয়েছে।" : "Signed in.", "ok");
+        renderAuth();
+      } catch (err) {
+        setAuthFeedback(`Auth ব্যর্থ: ${err.message}`, "error");
+      }
+    }
 
     function setFeedback(text, type = "") {
       const el = document.getElementById("feedbackMsg");
@@ -180,10 +304,7 @@
       setStatus("Syncing...");
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?select=*&order=created_at.desc`, {
-          headers: {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-          }
+          headers: supabaseHeaders()
         });
 
         if (!res.ok) {
@@ -237,23 +358,33 @@
       btn.disabled = true;
       try {
         if (SUPABASE_URL && SUPABASE_ANON_KEY) {
-          const res = await fetch(`${SUPABASE_URL}/rest/v1/posts`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Prefer: "return=representation",
-              apikey: SUPABASE_ANON_KEY,
-              Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-            },
-            body: JSON.stringify([{ author: payload.author, content: payload.text, tag: payload.tag, saved: payload.saved }])
-          });
-
-          if (!res.ok) {
-            throw new Error(`HTTP ${res.status}`);
+          const payloads = [
+            { author: payload.author, content: payload.text, tag: payload.tag, saved: payload.saved },
+            { author: payload.author, content: payload.text, tag: payload.tag },
+            { content: payload.text, tag: payload.tag, saved: payload.saved },
+            { content: payload.text }
+          ];
+          let inserted = null;
+          let lastError = null;
+          for (const dbPayload of payloads) {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/posts`, {
+              method: "POST",
+              headers: supabaseHeaders({
+                "Content-Type": "application/json",
+                Prefer: "return=representation"
+              }),
+              body: JSON.stringify(dbPayload)
+            });
+            if (res.ok) {
+              inserted = await res.json();
+              break;
+            }
+            const detail = await res.json().catch(() => ({}));
+            lastError = detail.message || detail.error_description || `HTTP ${res.status}`;
           }
+          if (!inserted) throw new Error(lastError || "HTTP 400");
 
-          const inserted = await res.json();
-          const row = Array.isArray(inserted) && inserted[0] ? inserted[0] : payload;
+          const row = (Array.isArray(inserted) && inserted[0]) ? inserted[0] : (inserted?.id ? inserted : payload);
           state.posts.unshift({
             id: row.id ?? `db-${Date.now()}`,
             author: row.author || payload.author,
@@ -277,7 +408,60 @@
       }
     }
 
+    async function uploadProfileImage(kind, file) {
+      if (!state.session?.access_token) {
+        setUploadFeedback("আগে sign in করুন।", "error");
+        return;
+      }
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        setUploadFeedback("শুধুমাত্র image file দিন।", "error");
+        return;
+      }
+
+      const bucket = kind === "avatar" ? "avatars" : "covers";
+      const extension = (file.name.split(".").pop() || "jpg").replace(/[^a-z0-9]/gi, "").toLowerCase();
+      const path = `${state.session.user.id}/${kind}-${Date.now()}.${extension}`;
+      setUploadFeedback(`${kind === "avatar" ? "Avatar" : "Cover"} আপলোড হচ্ছে...`);
+      try {
+        const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${bucket}/${encodeURIComponent(path)}`, {
+          method: "POST",
+          headers: supabaseHeaders({
+            "Content-Type": file.type,
+            "x-upsert": "true"
+          }),
+          body: file
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message || data.error || `HTTP ${res.status}`);
+
+        const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${bucket}/${path}`;
+        state.profile = {
+          ...(state.profile || {}),
+          displayName: state.profile?.displayName || state.session.user.email?.split("@")[0] || "Dulu Vai",
+          [kind === "avatar" ? "avatarUrl" : "coverUrl"]: publicUrl
+        };
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(state.profile));
+        renderAuth();
+        setUploadFeedback(`${kind === "avatar" ? "Avatar" : "Cover"} আপলোড হয়েছে।`, "ok");
+      } catch (err) {
+        setUploadFeedback(`আপলোড ব্যর্থ: ${err.message}`, "error");
+      }
+    }
+
+    function signOut() {
+      state.session = null;
+      localStorage.removeItem(SESSION_KEY);
+      setAuthFeedback("Signed out.", "ok");
+      renderAuth();
+    }
+
     document.getElementById("postBtn").addEventListener("click", createPost);
+    document.getElementById("signInBtn").addEventListener("click", () => authenticate("signin"));
+    document.getElementById("signUpBtn").addEventListener("click", () => authenticate("signup"));
+    document.getElementById("signOutBtn").addEventListener("click", signOut);
+    document.getElementById("avatarInput").addEventListener("change", (e) => uploadProfileImage("avatar", e.target.files[0]));
+    document.getElementById("coverInput").addEventListener("change", (e) => uploadProfileImage("cover", e.target.files[0]));
 
     document.getElementById("filterBar").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-filter]");
@@ -303,6 +487,16 @@
     }
 
     (async function init() {
+      try {
+        state.session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      } catch {
+        state.session = null;
+      }
+      state.profile = getStoredProfile();
+      if (state.session?.access_token) {
+        setAuthFeedback("Signed in.", "ok");
+      }
+      renderAuth();
       renderStories();
       renderPosts();
       await loadPostsFromSupabase();
