@@ -85,6 +85,7 @@
     .composer-actions button { padding: 10px 22px; }
     .feed-heading { margin: 21px 0 12px; font-size: 19px; }
     .stories { display: flex; gap: 10px; overflow-x: auto; padding: 2px 1px 8px; scrollbar-width: thin; }
+    .stories-list { display: flex; gap: 10px; }
     .story { position: relative; width: 116px; height: 185px; flex: 0 0 116px; overflow: hidden; padding: 0; border: 0; border-radius: 12px; color: #fff; background: linear-gradient(145deg, #8cb8f7, #5e83d8 55%, #293b71); box-shadow: var(--card-shadow); text-align: left; }
     .story:not(.story-create)::before { position: absolute; inset: 0; background: linear-gradient(0deg, rgb(0 0 0 / 65%), transparent 58%); content: ""; }
     .story-avatar { position: absolute; z-index: 1; top: 10px; left: 10px; width: 38px; height: 38px; border: 3px solid var(--blue); border-radius: 50%; object-fit: cover; background: #dbeafe; }
@@ -102,6 +103,38 @@
     .post-menu:hover { background: #f0f2f5; }
     .post-text { margin: 0; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
     .post-media { display: block; width: calc(100% + 32px); max-height: 600px; margin: 12px -16px 0; object-fit: cover; }
+    .post-actions { display: flex; gap: 8px; margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--line); }
+    .post-actions button { flex: 1; min-height: 36px; border: 0; border-radius: 6px; color: var(--muted); background: transparent; font-weight: 700; }
+    .post-actions button:hover, .post-actions button[aria-pressed="true"] { color: var(--blue); background: #edf4ff; }
+    .comment-list { margin-top: 10px; }
+    .comment { padding: 8px 10px; border-radius: 12px; background: #f0f2f5; margin: 6px 0; overflow-wrap: anywhere; }
+    .comment strong { margin-right: 6px; }
+    .comment-form { display: flex; gap: 8px; margin-top: 8px; }
+    .comment-form input { min-width: 0; flex: 1; padding: 10px; border: 1px solid var(--line); border-radius: 20px; }
+    .comment-form button { padding: 0 14px; border: 0; border-radius: 20px; color: white; background: var(--blue); font-weight: 700; }
+    .social-backdrop { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 16px; background: rgb(0 0 0 / 48%); }
+    .social-dialog { width: min(100%, 560px); max-height: min(85vh, 760px); overflow: auto; padding: 18px; border-radius: 12px; background: white; box-shadow: 0 12px 40px rgb(0 0 0 / 25%); }
+    .social-dialog.wide { width: min(100%, 760px); }
+    .social-dialog-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .social-dialog-head h2 { flex: 1; margin: 0; font-size: 20px; }
+    .social-close { width: 36px; height: 36px; border: 0; border-radius: 50%; background: #f0f2f5; font-size: 20px; }
+    .social-list { display: grid; gap: 8px; }
+    .person-row { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 8px; background: #f7f8fa; }
+    .person-row .post-details { flex: 1; }
+    .person-row button, .story-viewer button { padding: 9px 13px; border: 0; border-radius: 7px; color: white; background: var(--blue); font-weight: 700; }
+    .person-row button.secondary { color: #1c1e21; background: #e4e6eb; }
+    .chat-layout { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; min-height: 360px; gap: 12px; }
+    .chat-people { overflow: auto; border-right: 1px solid var(--line); padding-right: 8px; }
+    .chat-person { width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px; border: 0; border-radius: 8px; background: transparent; text-align: left; }
+    .chat-person.active, .chat-person:hover { background: #edf4ff; }
+    .chat-window { display: flex; min-width: 0; flex-direction: column; }
+    .chat-messages { flex: 1; max-height: 310px; overflow: auto; padding: 8px; background: #f7f8fa; border-radius: 8px; }
+    .chat-bubble { width: fit-content; max-width: 85%; margin: 6px 0; padding: 9px 12px; border-radius: 14px; background: #e4e6eb; overflow-wrap: anywhere; }
+    .chat-bubble.mine { margin-left: auto; color: white; background: var(--blue); }
+    .chat-form { display: flex; gap: 8px; margin-top: 10px; }
+    .chat-form input { min-width: 0; flex: 1; padding: 10px; border: 1px solid var(--line); border-radius: 20px; }
+    .story-viewer { display: grid; justify-items: center; gap: 12px; }
+    .story-viewer img, .story-viewer video { display: block; max-width: 100%; max-height: 65vh; border-radius: 8px; background: #111; }
     .empty-feed { padding: 28px 16px; color: var(--muted); text-align: center; }
     .profile-card { overflow: hidden; padding: 0 0 18px; }
     .cover-wrap { position: relative; height: clamp(180px, 34vw, 320px); background: linear-gradient(130deg, #c9ddff, #87aff0 55%, #deebff); }
@@ -229,7 +262,9 @@
           Photo
         </button>
         <form id="postForm" class="composer-form" hidden>
-          <textarea id="postText" maxlength="5000" placeholder="What's on your mind?" aria-label="What's on your mind?" required></textarea>
+          <textarea id="postText" maxlength="5000" placeholder="What's on your mind?" aria-label="What's on your mind?"></textarea>
+          <input id="postMediaInput" class="file-input" type="file" accept="image/*,video/*">
+          <p id="postMediaName" class="message" aria-live="polite"></p>
           <div class="composer-actions">
             <button id="cancelPost" class="upload-button" type="button">Cancel</button>
             <button id="postButton" class="primary" type="submit">Post</button>
@@ -242,9 +277,7 @@
         <h2 class="feed-heading">Stories</h2>
         <div class="stories">
           <button id="createStory" class="story story-create" type="button" aria-label="Create story"><span class="story-plus">+</span><span class="story-name">Create story</span></button>
-          <div class="story" style="background-image:linear-gradient(145deg,#6996dc,#2f4779)"><img class="story-avatar" src="./logo.png" alt=""><span class="story-name">Your friends</span></div>
-          <div class="story" style="background-image:linear-gradient(145deg,#dd9c65,#844e6e)"><img class="story-avatar" src="./logo.png" alt=""><span class="story-name">DuluConnect</span></div>
-          <div class="story" style="background-image:linear-gradient(145deg,#6eab8b,#305b70)"><img class="story-avatar" src="./logo.png" alt=""><span class="story-name">Community</span></div>
+          <div id="storiesList" class="stories-list"></div>
         </div>
       </section>
 
@@ -269,8 +302,8 @@
           <h1 id="profileName" class="profile-name"></h1>
           <p id="profileSubtitle" class="profile-subtitle"></p>
           <div class="profile-stats" aria-label="Profile statistics">
+            <div class="profile-stat"><strong id="friendCount">0</strong>Friends</div>
             <div class="profile-stat"><strong id="followerCount">0</strong>Followers</div>
-            <div class="profile-stat"><strong id="followingCount">0</strong>Following</div>
             <div class="profile-stat"><strong id="profilePostCount">0</strong>Posts</div>
           </div>
           <p id="profileBio" class="profile-bio"></p>
@@ -288,7 +321,10 @@
           <button id="profileComposerOpen" class="composer-open" type="button">What's on your mind?</button>
         </div>
         <form id="profilePostForm" class="composer-form" hidden>
-          <textarea id="profilePostText" maxlength="5000" placeholder="What's on your mind?" aria-label="What's on your mind?" required></textarea>
+          <textarea id="profilePostText" maxlength="5000" placeholder="What's on your mind?" aria-label="What's on your mind?"></textarea>
+          <input id="profilePostMediaInput" class="file-input" type="file" accept="image/*,video/*">
+          <button id="profilePhotoAction" class="photo-action" type="button">Photo or video</button>
+          <p id="profilePostMediaName" class="message" aria-live="polite"></p>
           <div class="composer-actions">
             <button id="profileCancelPost" class="upload-button" type="button">Cancel</button>
             <button id="profilePostButton" class="primary" type="submit">Post</button>
@@ -303,6 +339,8 @@
       </nav>
       <section id="profilePostsList" aria-label="Your posts"></section>
     </main>
+    <input id="storyMediaInput" class="file-input" type="file" accept="image/*,video/*">
+    <div id="socialLayer" class="social-backdrop" hidden></div>
   </div>
 
   <script>
@@ -313,7 +351,7 @@
     const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 144'%3E%3Crect width='144' height='144' fill='%23dbeafe'/%3E%3Ccircle cx='72' cy='54' r='27' fill='%2393c5fd'/%3E%3Cpath d='M20 144c4-37 23-55 52-55s48 18 52 55' fill='%2393c5fd'/%3E%3C/svg%3E";
     const DEFAULT_COVER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23c9ddff'/%3E%3Cstop offset='1' stop-color='%2387aff0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='900' height='320' fill='url(%23g)'/%3E%3C/svg%3E";
 
-    const state = { session: null, profile: null, posts: [], signup: false, profileReady: false, postFilter: "all" };
+    const state = { session: null, profile: null, posts: [], stories: [], likes: [], signup: false, profileReady: false, postFilter: "all", selectedChat: null, chatTimer: null };
     const byId = (id) => document.getElementById(id);
 
     document.querySelectorAll(".brand-image, .story-avatar").forEach((image) => {
@@ -442,7 +480,6 @@
       byId("profileSubtitle").textContent = state.profile?.location || state.profile?.website || "";
       byId("profileBio").textContent = state.profile?.bio || state.profile?.about || "Sharing life, memories, and moments with friends.";
       byId("followerCount").textContent = Number(state.profile?.followers_count || 0).toLocaleString();
-      byId("followingCount").textContent = Number(state.profile?.following_count || 0).toLocaleString();
       byId("profilePostCount").textContent = state.posts.filter((post) => post.user_id === state.session?.user?.id).length.toLocaleString();
     }
 
@@ -505,6 +542,150 @@
         (post.user_id === state.session?.user?.id ? profileName() : "DuluConnect member");
     }
 
+    async function rest(path, options = {}) {
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+        ...options,
+        headers: headers(options.headers || {})
+      });
+      return responseData(response);
+    }
+
+    function fileExtension(file) {
+      const extension = file.name.split(".").pop().replace(/[^a-z0-9]/gi, "").toLowerCase();
+      if (extension) return extension;
+      return file.type === "video/mp4" ? "mp4" : file.type === "video/webm" ? "webm" : "jpg";
+    }
+
+    async function uploadMedia(bucket, file) {
+      if (!file || (!file.type.startsWith("image/") && !file.type.startsWith("video/"))) {
+        throw new Error("Choose an image or video file.");
+      }
+      if (file.size > 100 * 1024 * 1024) throw new Error("Media must be 100 MB or smaller.");
+      const path = `${state.session.user.id}/${crypto.randomUUID()}.${fileExtension(file)}`;
+      const upload = await fetch(
+        `${SUPABASE_URL}/storage/v1/object/${bucket}/${path.split("/").map(encodeURIComponent).join("/")}`,
+        { method: "POST", headers: headers({ "Content-Type": file.type, "x-upsert": "false" }), body: file }
+      );
+      await responseData(upload);
+      return `${SUPABASE_URL}/storage/v1/object/public/${bucket}/${path.split("/").map(encodeURIComponent).join("/")}`;
+    }
+
+    function addMedia(card, post) {
+      const mediaUrl = post.media_url || post.image_url || post.photo_url || post.video_url;
+      if (typeof mediaUrl !== "string" || !/^https?:\/\//i.test(mediaUrl)) return;
+      const isVideo = post.media_type === "video" || Boolean(post.video_url) || /\.(mp4|webm|mov|m4v)(?:[?#]|$)/i.test(mediaUrl);
+      const media = document.createElement(isVideo ? "video" : "img");
+      media.className = "post-media";
+      media.src = mediaUrl;
+      if (isVideo) {
+        media.controls = true;
+        media.playsInline = true;
+      } else {
+        media.alt = "Post attachment";
+        media.loading = "lazy";
+      }
+      card.append(media);
+    }
+
+    function makeButton(text, handler, pressed) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = text;
+      if (pressed !== undefined) button.setAttribute("aria-pressed", String(pressed));
+      button.addEventListener("click", handler);
+      return button;
+    }
+
+    async function toggleLike(post) {
+      if (!await ensureSession()) throw new Error("Your session expired. Please log in again.");
+      const userId = state.session.user.id;
+      const existing = state.likes.find((like) => like.post_id === post.id && like.user_id === userId);
+      if (existing) {
+        await rest(`post_likes?id=eq.${encodeURIComponent(existing.id)}`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+        state.likes = state.likes.filter((like) => like !== existing);
+      } else {
+        const inserted = await rest("post_likes", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+          body: JSON.stringify({ post_id: post.id, user_id: userId })
+        });
+        const like = Array.isArray(inserted) ? inserted[0] : inserted;
+        if (like) state.likes.push(like);
+      }
+      renderPosts();
+    }
+
+    async function loadComments(postId, section) {
+      const rows = await rest(`post_comments?post_id=eq.${encodeURIComponent(postId)}&select=*&order=created_at.asc&limit=100`);
+      section.replaceChildren();
+      for (const comment of rows) {
+        const line = document.createElement("div");
+        line.className = "comment";
+        const name = document.createElement("strong");
+        name.textContent = comment.profiles?.display_name || comment.profiles?.full_name ||
+          (comment.user_id === state.session.user.id ? profileName() : "Member");
+        const text = document.createElement("span");
+        text.textContent = comment.content || comment.comment || "";
+        line.append(name, text);
+        section.append(line);
+      }
+      if (!rows.length) {
+        const empty = document.createElement("p");
+        empty.className = "message";
+        empty.textContent = "No comments yet.";
+        section.append(empty);
+      }
+    }
+
+    async function showComments(post, card) {
+      const area = card.querySelector(".post-comments");
+      if (!area.hidden) {
+        area.hidden = true;
+        return;
+      }
+      area.hidden = false;
+      const list = area.querySelector(".comment-list");
+      list.textContent = "Loading comments…";
+      try { await loadComments(post.id, list); }
+      catch (error) { list.textContent = `Comments could not be loaded: ${error.message}`; }
+    }
+
+    async function submitComment(event, post, list, input) {
+      event.preventDefault();
+      const content = input.value.trim();
+      if (!content) return;
+      if (!await ensureSession()) throw new Error("Your session expired. Please log in again.");
+      await rest("post_comments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify({ post_id: post.id, user_id: state.session.user.id, content })
+      });
+      input.value = "";
+      await loadComments(post.id, list);
+    }
+
+    async function sharePost(post) {
+      const url = new URL(`${window.location.pathname}#post-${post.id}`, window.location.origin).href;
+      try {
+        if (navigator.share) await navigator.share({ title: "DuluConnect post", url });
+        else if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url);
+        else {
+          const field = document.createElement("textarea");
+          field.value = url;
+          field.style.position = "fixed";
+          field.style.opacity = "0";
+          document.body.append(field);
+          field.select();
+          const copied = document.execCommand("copy");
+          field.remove();
+          if (!copied) throw new Error("Copy is not available in this browser.");
+        }
+        byId("appStatus").textContent = navigator.share ? "Post shared." : "Post link copied.";
+      } catch (error) {
+        if (error.name !== "AbortError") byId("appStatus").textContent = `Could not share post: ${error.message}`;
+      }
+    }
+
     function renderPostList(container, posts, emptyText) {
       container.replaceChildren();
       if (!posts.length) {
@@ -543,15 +724,43 @@
         body.className = "post-text";
         body.textContent = post.content || "";
         card.append(header, body);
-        const media = post.image_url || post.media_url || post.photo_url;
-        if (typeof media === "string" && /^https?:\/\//i.test(media)) {
-          const image = document.createElement("img");
-          image.className = "post-media";
-          image.src = media;
-          image.alt = "Post attachment";
-          image.loading = "lazy";
-          card.append(image);
-        }
+        addMedia(card, post);
+        const myLike = state.likes.find((like) => like.post_id === post.id && like.user_id === state.session?.user?.id);
+        const actions = document.createElement("div");
+        actions.className = "post-actions";
+        const likeCount = state.likes.filter((like) => like.post_id === post.id).length;
+        actions.append(
+          makeButton(`${myLike ? "Liked" : "Like"} · ${likeCount}`, async (event) => {
+            const button = event.currentTarget;
+            button.disabled = true;
+            try { await toggleLike(post); }
+            catch (error) { byId("appStatus").textContent = `Like could not be updated: ${error.message}`; }
+            finally { button.disabled = false; }
+          }, Boolean(myLike)),
+          makeButton("Comment", () => showComments(post, card)),
+          makeButton("Share", () => sharePost(post))
+        );
+        const comments = document.createElement("div");
+        comments.className = "post-comments";
+        comments.hidden = true;
+        const commentList = document.createElement("div");
+        commentList.className = "comment-list";
+        const commentForm = document.createElement("form");
+        commentForm.className = "comment-form";
+        const input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 2000;
+        input.placeholder = "Write a comment…";
+        input.setAttribute("aria-label", "Write a comment");
+        const send = document.createElement("button");
+        send.type = "submit";
+        send.textContent = "Send";
+        commentForm.append(input, send);
+        commentForm.addEventListener("submit", (event) => submitComment(event, post, commentList, input).catch((error) => {
+          byId("appStatus").textContent = `Comment could not be saved: ${error.message}`;
+        }));
+        comments.append(commentList, commentForm);
+        card.append(actions, comments);
         container.append(card);
       }
     }
@@ -581,9 +790,360 @@
       const rows = await responseData(response);
       if (!Array.isArray(rows)) throw new Error("The news feed response was invalid.");
       state.posts = rows;
+      const ids = rows.map((post) => post.id).filter(Boolean);
+      state.likes = ids.length
+        ? await rest(`post_likes?post_id=in.(${ids.map(encodeURIComponent).join(",")})&select=*`)
+        : [];
       renderProfile();
       renderPosts();
       byId("appStatus").textContent = "";
+    }
+
+    function dialog(title, wide = false) {
+      const layer = byId("socialLayer");
+      layer.replaceChildren();
+      const panel = document.createElement("section");
+      panel.className = `social-dialog${wide ? " wide" : ""}`;
+      panel.setAttribute("role", "dialog");
+      panel.setAttribute("aria-modal", "true");
+      const head = document.createElement("div");
+      head.className = "social-dialog-head";
+      const heading = document.createElement("h2");
+      heading.textContent = title;
+      const close = document.createElement("button");
+      close.className = "social-close";
+      close.type = "button";
+      close.setAttribute("aria-label", "Close");
+      close.textContent = "×";
+      close.addEventListener("click", closeDialog);
+      head.append(heading, close);
+      const content = document.createElement("div");
+      panel.append(head, content);
+      layer.append(panel);
+      layer.hidden = false;
+      layer.onclick = (event) => { if (event.target === layer) closeDialog(); };
+      close.focus();
+      return content;
+    }
+
+    function closeDialog() {
+      byId("socialLayer").hidden = true;
+      byId("socialLayer").replaceChildren();
+      if (state.chatTimer) clearInterval(state.chatTimer);
+      state.chatTimer = null;
+      state.selectedChat = null;
+    }
+
+    function personName(person) {
+      return person.display_name || person.full_name || person.username || "DuluConnect member";
+    }
+
+    function friendshipSides(row) {
+      return {
+        from: row.requester_id || row.user_id || row.sender_id,
+        to: row.addressee_id || row.friend_id || row.receiver_id
+      };
+    }
+
+    async function loadFriendData() {
+      const userId = state.session.user.id;
+      const [people, friendships] = await Promise.all([
+        rest(`profiles?id=neq.${encodeURIComponent(userId)}&select=*&limit=300`),
+        rest("friendships?select=*&limit=1000")
+      ]);
+      if (!Array.isArray(people) || !Array.isArray(friendships)) throw new Error("Friend data response was invalid.");
+      return { people, friendships };
+    }
+
+    function friendRow(person, action, label, secondary = false) {
+      const row = document.createElement("div");
+      row.className = "person-row";
+      const avatar = document.createElement("img");
+      avatar.className = "mini-avatar";
+      avatar.alt = "";
+      avatar.src = person.avatar_url || DEFAULT_AVATAR;
+      const details = document.createElement("div");
+      details.className = "post-details";
+      const name = document.createElement("strong");
+      name.textContent = personName(person);
+      details.append(name);
+      const button = document.createElement("button");
+      if (secondary) button.className = "secondary";
+      button.type = "button";
+      button.textContent = label;
+      button.addEventListener("click", action);
+      row.append(avatar, details, button);
+      return row;
+    }
+
+    async function updateFriendship(row, operation) {
+      const id = encodeURIComponent(row.id);
+      if (operation === "decline") {
+        await rest(`friendships?id=eq.${id}`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+      } else {
+        await rest(`friendships?id=eq.${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+          body: JSON.stringify({ status: "accepted" })
+        });
+      }
+      await openFriends();
+    }
+
+    async function openFriends() {
+      const content = dialog("Friends & requests");
+      content.textContent = "Loading friends…";
+      try {
+        const { people, friendships } = await loadFriendData();
+        const userId = state.session.user.id;
+        const relevant = friendships.filter((row) => {
+          const sides = friendshipSides(row);
+          return sides.from === userId || sides.to === userId;
+        });
+        const acceptedIds = new Set();
+        const incoming = [];
+        for (const relation of relevant) {
+          const sides = friendshipSides(relation);
+          if (relation.status === "accepted") acceptedIds.add(sides.from === userId ? sides.to : sides.from);
+          else if (relation.status === "pending" && sides.to === userId) incoming.push({ relation, person: people.find((item) => item.id === sides.from) });
+        }
+        state.friendships = relevant;
+        byId("friendCount").textContent = acceptedIds.size.toLocaleString();
+        content.replaceChildren();
+        const requestTitle = document.createElement("h3");
+        requestTitle.textContent = `Requests (${incoming.length})`;
+        content.append(requestTitle);
+        const list = document.createElement("div");
+        list.className = "social-list";
+        for (const request of incoming) {
+          if (!request.person) continue;
+          list.append(friendRow(request.person,
+            () => updateFriendship(request.relation, "accept").catch((error) => { content.prepend(errorLine(error)); }),
+            "Confirm"), friendRow(request.person,
+            () => updateFriendship(request.relation, "decline").catch((error) => { content.prepend(errorLine(error)); }),
+            "Decline", true));
+        }
+        if (!incoming.length) list.append(emptyLine("No pending requests."));
+        content.append(list);
+        const heading = document.createElement("h3");
+        heading.textContent = `People you may know (${people.length})`;
+        content.append(heading);
+        const peopleList = document.createElement("div");
+        peopleList.className = "social-list";
+        const known = new Map(relevant.map((row) => {
+          const sides = friendshipSides(row);
+          return [sides.from === userId ? sides.to : sides.from, row];
+        }));
+        for (const person of people) {
+          const relation = known.get(person.id);
+          const label = relation?.status === "accepted" ? "Friends" :
+            relation?.status === "pending" ? (friendshipSides(relation).from === userId ? "Requested" : "Confirm") : "Add friend";
+          const disabled = label === "Friends" || label === "Requested";
+          peopleList.append(friendRow(person, async (event) => {
+            if (disabled) return;
+            const button = event.currentTarget;
+            button.disabled = true;
+            try {
+              if (relation?.status === "pending") {
+                await updateFriendship(relation, "accept");
+                return;
+              }
+              await rest("friendships", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+                body: JSON.stringify({ user_id: userId, friend_id: person.id, status: "pending" })
+              });
+              await openFriends();
+            } catch (error) {
+              button.disabled = false;
+              content.prepend(errorLine(error));
+            }
+          }, label, disabled));
+        }
+        content.append(peopleList);
+      } catch (error) {
+        content.replaceChildren(errorLine(error));
+      }
+    }
+
+    function emptyLine(text) {
+      const line = document.createElement("p");
+      line.className = "message";
+      line.textContent = text;
+      return line;
+    }
+
+    function errorLine(error) {
+      const line = document.createElement("p");
+      line.className = "message error";
+      line.textContent = error.message || String(error);
+      return line;
+    }
+
+    function displayStory(story) {
+      const content = dialog(personName(story.profiles || (story.user_id === state.session.user.id ? state.profile : {})));
+      const viewer = document.createElement("div");
+      viewer.className = "story-viewer";
+      const url = story.media_url || story.image_url || story.video_url;
+      if (url) {
+        const video = story.media_type === "video" || Boolean(story.video_url) || /\.(mp4|webm|mov|m4v)(?:[?#]|$)/i.test(url);
+        const media = document.createElement(video ? "video" : "img");
+        media.src = url;
+        if (video) { media.controls = true; media.playsInline = true; }
+        else media.alt = "Story";
+        viewer.append(media);
+      }
+      content.append(viewer);
+    }
+
+    async function loadStories() {
+      const stories = await rest("stories?select=*&order=created_at.desc&limit=100");
+      const now = Date.now();
+      state.stories = stories.filter((story) => !story.expires_at || new Date(story.expires_at).getTime() > now);
+      const list = byId("storiesList");
+      list.replaceChildren();
+      for (const story of state.stories) {
+        const button = document.createElement("button");
+        button.className = "story";
+        button.type = "button";
+        const mediaUrl = story.media_url || story.image_url || story.video_url;
+        if (mediaUrl) button.style.backgroundImage = `linear-gradient(0deg, rgb(0 0 0 / 65%), transparent 58%), url("${mediaUrl.replaceAll('"', "%22")}")`;
+        const avatar = document.createElement("img");
+        avatar.className = "story-avatar";
+        avatar.alt = "";
+        avatar.src = story.profiles?.avatar_url || DEFAULT_AVATAR;
+        const name = document.createElement("span");
+        name.className = "story-name";
+        name.textContent = personName(story.profiles || (story.user_id === state.session.user.id ? state.profile : {}));
+        button.append(avatar, name);
+        button.addEventListener("click", () => displayStory(story));
+        list.append(button);
+      }
+    }
+
+    async function createStory(file) {
+      if (!file) return;
+      byId("appStatus").textContent = "Uploading story…";
+      try {
+        if (!await ensureSession()) throw new Error("Your session expired. Please log in again.");
+        const mediaUrl = await uploadMedia("stories", file);
+        await rest("stories", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+          body: JSON.stringify({
+            user_id: state.session.user.id,
+            media_url: mediaUrl,
+            media_type: file.type.startsWith("video/") ? "video" : "image",
+            expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+          })
+        });
+        await loadStories();
+        byId("appStatus").textContent = "Your story is live for 24 hours.";
+      } catch (error) {
+        byId("appStatus").textContent = `Story could not be created: ${error.message}`;
+      } finally {
+        byId("storyMediaInput").value = "";
+      }
+    }
+
+    async function openMessages() {
+      const content = dialog("Messages", true);
+      content.textContent = "Loading conversations…";
+      try {
+        const { people, friendships } = await loadFriendData();
+        const friendIds = new Set();
+        for (const row of friendships) {
+          if (row.status !== "accepted") continue;
+          const sides = friendshipSides(row);
+          if (sides.from === state.session.user.id) friendIds.add(sides.to);
+          else if (sides.to === state.session.user.id) friendIds.add(sides.from);
+        }
+        const friends = people.filter((person) => friendIds.has(person.id));
+        content.replaceChildren();
+        const layout = document.createElement("div");
+        layout.className = "chat-layout";
+        const peopleList = document.createElement("div");
+        peopleList.className = "chat-people";
+        const chatWindow = document.createElement("div");
+        chatWindow.className = "chat-window";
+        layout.append(peopleList, chatWindow);
+        content.append(layout);
+        const selected = (friends.find((person) => person.id === state.selectedChat) || friends[0]);
+        if (selected) state.selectedChat = selected.id;
+        for (const person of friends) {
+          const button = document.createElement("button");
+          button.className = `chat-person${person.id === state.selectedChat ? " active" : ""}`;
+          button.type = "button";
+          const avatar = document.createElement("img");
+          avatar.className = "mini-avatar";
+          avatar.alt = "";
+          avatar.src = person.avatar_url || DEFAULT_AVATAR;
+          const label = document.createElement("span");
+          label.textContent = personName(person);
+          button.append(avatar, label);
+          button.addEventListener("click", () => {
+            state.selectedChat = person.id;
+            openMessages();
+          });
+          peopleList.append(button);
+        }
+        if (!friends.length) peopleList.append(emptyLine("Add a friend to start chatting."));
+        if (!selected) {
+          chatWindow.append(emptyLine("Choose a friend to view messages."));
+          return;
+        }
+        const title = document.createElement("strong");
+        title.textContent = personName(selected);
+        const messages = document.createElement("div");
+        messages.className = "chat-messages";
+        const form = document.createElement("form");
+        form.className = "chat-form";
+        const input = document.createElement("input");
+        input.maxLength = 5000;
+        input.placeholder = "Write a message…";
+        input.setAttribute("aria-label", "Write a message");
+        const send = document.createElement("button");
+        send.className = "primary";
+        send.type = "submit";
+        send.textContent = "Send";
+        form.append(input, send);
+        async function refreshMessages() {
+          const me = state.session.user.id;
+          const filter = `or=(and(sender_id.eq.${me},receiver_id.eq.${selected.id}),and(sender_id.eq.${selected.id},receiver_id.eq.${me}))`;
+          const rows = await rest(`messages?${filter}&select=*&order=created_at.asc&limit=300`);
+          messages.replaceChildren();
+          for (const message of rows) {
+            const bubble = document.createElement("div");
+            bubble.className = `chat-bubble${message.sender_id === me ? " mine" : ""}`;
+            bubble.textContent = message.content || message.message || "";
+            messages.append(bubble);
+          }
+          messages.scrollTop = messages.scrollHeight;
+        }
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const message = input.value.trim();
+          if (!message) return;
+          send.disabled = true;
+          try {
+            await rest("messages", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+              body: JSON.stringify({ sender_id: state.session.user.id, receiver_id: selected.id, content: message })
+            });
+            input.value = "";
+            await refreshMessages();
+          } catch (error) {
+            chatWindow.prepend(errorLine(error));
+          } finally { send.disabled = false; }
+        });
+        chatWindow.append(title, messages, form);
+        await refreshMessages();
+        if (state.chatTimer) clearInterval(state.chatTimer);
+        state.chatTimer = window.setInterval(() => refreshMessages().catch((error) => chatWindow.prepend(errorLine(error))), 5000);
+      } catch (error) {
+        content.replaceChildren(errorLine(error));
+      }
     }
 
     async function enterApp() {
@@ -600,7 +1160,18 @@
         byId("profileComposerOpen").disabled = false;
         byId("postButton").disabled = false;
         byId("profilePostButton").disabled = false;
-        await loadPosts();
+        await Promise.all([loadPosts(), loadStories()]);
+        try {
+          const friendships = await rest("friendships?select=*&limit=1000");
+          const userId = state.session.user.id;
+          const friendIds = new Set(friendships.filter((row) => row.status === "accepted").flatMap((row) => {
+            const sides = friendshipSides(row);
+            return sides.from === userId ? [sides.to] : sides.to === userId ? [sides.from] : [];
+          }));
+          byId("friendCount").textContent = friendIds.size.toLocaleString();
+        } catch (error) {
+          byId("appStatus").textContent = `Friends count could not be loaded: ${error.message}`;
+        }
       } catch (error) {
         byId("appStatus").textContent = `Could not load your profile or feed: ${error.message}`;
       }
@@ -613,9 +1184,11 @@
       const formId = isProfileForm ? "profilePostForm" : "postForm";
       const openId = isProfileForm ? "profileComposerOpen" : "composerOpen";
       const messageId = isProfileForm ? "profilePostMessage" : "postMessage";
+      const mediaInput = byId(isProfileForm ? "profilePostMediaInput" : "postMediaInput");
+      const file = mediaInput.files[0];
       const content = byId(textId).value.trim();
-      if (!content) {
-        showMessage(messageId, "Write something before posting.", "error");
+      if (!content && !file) {
+        showMessage(messageId, "Write something or attach a photo or video before posting.", "error");
         return;
       }
       if (!state.profileReady) {
@@ -629,12 +1202,17 @@
       }
       const buttons = [byId("postButton"), byId("profilePostButton")];
       buttons.forEach((button) => { button.disabled = true; });
-      showMessage(messageId, "Publishing…");
+      showMessage(messageId, file ? "Uploading and publishing…" : "Publishing…");
       try {
+        const mediaUrl = file ? await uploadMedia("posts", file) : null;
         const response = await fetch(`${SUPABASE_URL}/rest/v1/posts`, {
           method: "POST",
           headers: headers({ "Content-Type": "application/json", Prefer: "return=representation" }),
-          body: JSON.stringify({ user_id: state.session.user.id, content })
+          body: JSON.stringify({
+            user_id: state.session.user.id,
+            content,
+            ...(mediaUrl ? { media_url: mediaUrl, media_type: file.type.startsWith("video/") ? "video" : "image" } : {})
+          })
         });
         const result = await responseData(response);
         const post = Array.isArray(result) ? result[0] : result;
@@ -643,6 +1221,8 @@
         renderProfile();
         renderPosts();
         byId(textId).value = "";
+        mediaInput.value = "";
+        byId(isProfileForm ? "profilePostMediaName" : "postMediaName").textContent = "";
         byId(formId).hidden = true;
         byId(openId).hidden = false;
         showMessage(messageId);
@@ -795,13 +1375,20 @@
     byId("composerOpen").addEventListener("click", () => openComposer());
     byId("profileComposerOpen").addEventListener("click", () => openComposer(true));
     byId("newPostButton").addEventListener("click", () => openComposer(!byId("profileView").hidden));
-    byId("photoAction").addEventListener("click", () => openComposer());
-    byId("createStory").addEventListener("click", () => {
-      setView("profile");
-      window.location.hash = "profile";
-      openComposer(true);
+    byId("photoAction").addEventListener("click", () => {
+      openComposer();
+      byId("postMediaInput").click();
     });
-    byId("addStoryButton").addEventListener("click", () => openComposer(true));
+    byId("profilePhotoAction").addEventListener("click", () => byId("profilePostMediaInput").click());
+    byId("postMediaInput").addEventListener("change", (event) => {
+      byId("postMediaName").textContent = event.target.files[0]?.name || "";
+    });
+    byId("profilePostMediaInput").addEventListener("change", (event) => {
+      byId("profilePostMediaName").textContent = event.target.files[0]?.name || "";
+    });
+    byId("createStory").addEventListener("click", () => byId("storyMediaInput").click());
+    byId("addStoryButton").addEventListener("click", () => byId("storyMediaInput").click());
+    byId("storyMediaInput").addEventListener("change", (event) => createStory(event.target.files[0]));
     byId("dashboardButton").addEventListener("click", () => {
       setView("home");
       window.location.hash = "home";
@@ -822,8 +1409,12 @@
           return;
         }
         event.preventDefault();
-        setView("home");
-        byId("appStatus").textContent = `${tab.getAttribute("aria-label")} is not available yet.`;
+        if (view === "friends") openFriends();
+        else if (view === "messages") openMessages();
+        else {
+          setView("home");
+          byId("appStatus").textContent = `${tab.getAttribute("aria-label")} is not available yet.`;
+        }
       });
     });
     document.querySelectorAll(".profile-tab").forEach((tab) => {
