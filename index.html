@@ -304,6 +304,7 @@
           <div class="profile-stats" aria-label="Profile statistics">
             <div class="profile-stat"><strong id="friendCount">0</strong>Friends</div>
             <div class="profile-stat"><strong id="followerCount">0</strong>Followers</div>
+            <div class="profile-stat"><strong id="followingCount">0</strong>Following</div>
             <div class="profile-stat"><strong id="profilePostCount">0</strong>Posts</div>
           </div>
           <p id="profileBio" class="profile-bio"></p>
@@ -480,6 +481,7 @@
       byId("profileSubtitle").textContent = state.profile?.location || state.profile?.website || "";
       byId("profileBio").textContent = state.profile?.bio || state.profile?.about || "Sharing life, memories, and moments with friends.";
       byId("followerCount").textContent = Number(state.profile?.followers_count || 0).toLocaleString();
+      byId("followingCount").textContent = Number(state.profile?.following_count || 0).toLocaleString();
       byId("profilePostCount").textContent = state.posts.filter((post) => post.user_id === state.session?.user?.id).length.toLocaleString();
     }
 
