@@ -7,6 +7,7 @@
   <meta name="description" content="Connect with friends and share what matters on DuluConnect.">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
   <title>DuluConnect</title>
   <style>
     :root {
@@ -27,24 +28,30 @@
     button { cursor: pointer; }
     [hidden] { display: none !important; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-    .auth-screen { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
-    .auth-card { width: min(100%, 410px); padding: 28px; border-radius: 12px; background: #fff; box-shadow: 0 2px 14px rgb(0 0 0 / 12%); }
-    .brand { margin: 0 0 8px; color: var(--blue); font-size: 34px; letter-spacing: -1.5px; text-align: center; }
-    .auth-intro { margin: 0 0 22px; color: var(--muted); text-align: center; }
+    .auth-screen { min-height: 100vh; min-height: 100svh; display: flex; justify-content: center; padding: 16px 24px 20px; background: #fff; }
+    .auth-card { width: min(100%, 420px); min-height: calc(100vh - 36px); min-height: calc(100svh - 36px); display: flex; flex-direction: column; padding: 0; background: #fff; }
+    .auth-topbar { display: flex; align-items: center; justify-content: space-between; min-height: 40px; }
+    .auth-back { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; color: #1c1e21; background: transparent; font-size: 28px; line-height: 1; }
+    .auth-back:hover { background: #f0f2f5; }
+    .auth-language { max-width: 190px; padding: 8px 24px 8px 8px; border: 0; color: var(--muted); background: #fff; font-size: 14px; }
+    .auth-logo { display: block; width: 72px; height: 72px; margin: 36px auto 30px; }
     .auth-card input { width: 100%; margin: 0 0 12px; padding: 14px 15px; border: 1px solid #ccd0d5; border-radius: 7px; outline: none; }
     input:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgb(8 102 255 / 15%); }
-    .primary, .secondary, .logout { border: 0; border-radius: 7px; font-weight: 700; }
+    .primary, .logout { border: 0; border-radius: 7px; font-weight: 700; }
     .primary { color: #fff; background: var(--blue); }
     .primary:hover { background: #075ce5; }
-    .auth-submit { width: 100%; padding: 13px; font-size: 18px; }
-    .auth-divider { margin: 20px 0; border: 0; border-top: 1px solid var(--line); }
-    .secondary { display: block; margin: auto; padding: 12px 16px; color: #fff; background: #42b72a; }
-    .secondary:hover { background: #36a420; }
+    .auth-submit { width: 100%; min-height: 48px; margin-top: 18px; padding: 13px; border-radius: 999px; font-size: 17px; }
+    .forgot-link { display: block; margin: 2px 0 0; color: var(--blue); font-size: 14px; font-weight: 600; text-align: center; text-decoration: none; }
+    .forgot-link:hover { text-decoration: underline; }
+    .auth-create { width: 100%; min-height: 46px; margin-top: 22px; padding: 11px 16px; border: 1px solid var(--blue); border-radius: 999px; color: var(--blue); background: #fff; font-weight: 700; }
+    .auth-create:hover { background: #f5f8ff; }
+    .auth-footer { margin: auto 0 0; padding-top: 28px; color: #8a8d91; font-size: 12px; letter-spacing: .2px; text-align: center; }
     .message { min-height: 20px; margin: 12px 0 0; color: var(--muted); font-size: 14px; text-align: center; }
     .message.error { color: #b42318; }
     .message.success { color: #16803c; }
     .app-header { position: sticky; z-index: 5; top: 0; height: 58px; display: flex; align-items: center; gap: 16px; padding: 0 max(20px, calc((100% - 1180px) / 2)); color: #fff; background: var(--blue); box-shadow: 0 1px 4px rgb(0 0 0 / 18%); }
-    .header-brand { flex: 0 0 auto; color: #fff; font-size: 24px; font-weight: 800; letter-spacing: -.8px; text-decoration: none; }
+    .header-brand { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 8px; color: #fff; font-size: 24px; font-weight: 800; letter-spacing: -.8px; text-decoration: none; }
+    .header-logo { display: block; width: 30px; height: 30px; border-radius: 7px; background: #fff; }
     .search { width: min(280px, 30vw); padding: 10px 14px; border: 0; border-radius: 22px; background: #fff; }
     .header-spacer { flex: 1; }
     .header-link { padding: 9px 13px; color: #fff; border-radius: 6px; font-size: 14px; font-weight: 700; text-decoration: none; }
@@ -82,6 +89,7 @@
     @media (max-width: 640px) {
       .app-header { gap: 8px; padding: 0 12px; }
       .header-brand { font-size: 20px; }
+      .header-logo { width: 27px; height: 27px; }
       .search { width: auto; flex: 1; min-width: 60px; }
       .header-link { padding: 8px; }
       .logout { padding: 8px 10px; }
@@ -104,25 +112,33 @@
 <body>
   <main id="authScreen" class="auth-screen">
     <section class="auth-card" aria-labelledby="authTitle">
-      <h1 class="brand">DuluConnect</h1>
-      <p class="auth-intro">Connect with friends and the world around you.</p>
+      <div class="auth-topbar">
+        <button id="authBack" class="auth-back" type="button" aria-label="Back">‹</button>
+        <label class="sr-only" for="authLanguage">Language</label>
+        <select id="authLanguage" class="auth-language" aria-label="Language">
+          <option value="en">English (US)</option>
+          <option value="bn">বাংলা</option>
+        </select>
+      </div>
+      <img class="auth-logo" src="./icon.svg" alt="DuluConnect">
       <form id="authForm">
-        <h2 id="authTitle" class="section-title">Log in to DuluConnect</h2>
-        <label class="sr-only" for="authEmail">Email address</label>
-        <input id="authEmail" type="email" name="email" autocomplete="email" placeholder="Email address" required>
+        <h2 id="authTitle" class="sr-only">Log in to DuluConnect</h2>
+        <label class="sr-only" for="authEmail">Mobile number or email</label>
+        <input id="authEmail" type="text" name="identifier" autocomplete="username" placeholder="Mobile number or email" required>
         <label class="sr-only" for="authPassword">Password</label>
         <input id="authPassword" type="password" name="password" autocomplete="current-password" placeholder="Password" minlength="6" required>
         <button id="authSubmit" class="primary auth-submit" type="submit">Log In</button>
       </form>
+      <a id="forgotPassword" class="forgot-link" href="#">Forgot password?</a>
       <p id="authMessage" class="message" role="status" aria-live="polite"></p>
-      <hr class="auth-divider">
-      <button id="authModeToggle" class="secondary" type="button">Create new account</button>
+      <button id="authModeToggle" class="auth-create" type="button">Create new account</button>
+      <p class="auth-footer">DuluConnect</p>
     </section>
   </main>
 
   <div id="appShell" hidden>
     <header class="app-header">
-      <a class="header-brand" href="#home" aria-label="DuluConnect home">DuluConnect</a>
+      <a class="header-brand" href="#home" aria-label="DuluConnect home"><img class="header-logo" src="./icon.svg" alt="">DuluConnect</a>
       <input id="searchInput" class="search" type="search" placeholder="Search posts" aria-label="Search posts">
       <span class="header-spacer"></span>
       <a class="header-link" href="#home">Home</a>
@@ -219,6 +235,7 @@
     async function authenticate(event) {
       event.preventDefault();
       const email = byId("authEmail").value.trim();
+      const identifier = email.includes("@") ? { email } : { phone: email };
       const password = byId("authPassword").value;
       byId("authSubmit").disabled = true;
       showMessage("authMessage", state.signup ? "Creating your account…" : "Logging in…");
@@ -227,11 +244,11 @@
         const response = await fetch(`${SUPABASE_URL}${endpoint}`, {
           method: "POST",
           headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password })
+          body: JSON.stringify({ ...identifier, password })
         });
         const data = await responseData(response);
         if (!data.access_token || !data.user?.id) {
-          showMessage("authMessage", "Account created. Check your email to confirm it, then log in.", "success");
+          showMessage("authMessage", "Account created. Check your email or phone to confirm it, then log in.", "success");
           return;
         }
         saveSession({
@@ -534,7 +551,35 @@
       }
     }
 
+    async function recoverPassword(event) {
+      event.preventDefault();
+      const value = byId("authEmail").value.trim();
+      if (!value) {
+        byId("authEmail").focus();
+        showMessage("authMessage", "Enter your mobile number or email first.", "error");
+        return;
+      }
+      const identifier = value.includes("@") ? { email: value } : { phone: value };
+      showMessage("authMessage", "Sending password reset instructions…");
+      try {
+        const response = await fetch(`${SUPABASE_URL}/auth/v1/recover`, {
+          method: "POST",
+          headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify(identifier)
+        });
+        await responseData(response);
+        showMessage("authMessage", "If an account exists, password reset instructions have been sent.", "success");
+      } catch (error) {
+        showMessage("authMessage", error.message, "error");
+      }
+    }
+
     byId("authForm").addEventListener("submit", authenticate);
+    byId("forgotPassword").addEventListener("click", recoverPassword);
+    byId("authBack").addEventListener("click", () => {
+      if (window.history.length > 1) window.history.back();
+      else byId("authEmail").focus();
+    });
     byId("authModeToggle").addEventListener("click", () => {
       state.signup = !state.signup;
       byId("authTitle").textContent = state.signup ? "Create your account" : "Log in to DuluConnect";
