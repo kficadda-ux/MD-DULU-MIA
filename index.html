@@ -6,8 +6,9 @@
   <meta name="theme-color" content="#0866ff">
   <meta name="description" content="Connect with friends and share what matters on DuluConnect.">
   <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./logo.png" type="image/png">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./logo.png">
   <title>DuluConnect</title>
   <style>
     :root {
@@ -34,7 +35,7 @@
     .auth-back { position: absolute; left: 0; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; color: #1c1e21; background: transparent; font-size: 24px; line-height: 1; }
     .auth-back:hover { background: #f0f2f5; }
     .auth-language { max-width: 190px; padding: 8px 24px 8px 8px; border: 0; color: var(--muted); background: #fff; font-size: 14px; text-align: center; }
-    .auth-logo { display: block; width: 88px; height: 88px; margin: 34px auto 10px; }
+    .auth-logo { display: block; width: 88px; height: 88px; margin: 34px auto 10px; border-radius: 50%; }
     .auth-brand { margin: 0 0 30px; color: var(--blue); font-size: 26px; font-weight: 700; text-align: center; }
     .auth-card input { width: 100%; min-height: 50px; margin: 0 0 12px; padding: 14px 16px; border: 1px solid #ccd0d5; border-radius: 12px; outline: none; }
     input:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgb(8 102 255 / 15%); }
@@ -47,67 +48,115 @@
     .auth-create { width: 100%; min-height: 46px; margin-top: 22px; padding: 11px 16px; border: 1px solid var(--blue); border-radius: 999px; color: var(--blue); background: #fff; font-weight: 700; }
     .auth-create:hover { background: #f5f8ff; }
     .auth-footer { display: flex; align-items: center; justify-content: center; gap: 7px; margin: auto 0 0; padding-top: 28px; color: #8a8d91; font-size: 12px; letter-spacing: .2px; text-align: center; }
-    .auth-footer-logo { width: 18px; height: 18px; }
+    .auth-footer-logo { width: 18px; height: 18px; border-radius: 50%; }
     .message { min-height: 20px; margin: 12px 0 0; color: var(--muted); font-size: 14px; text-align: center; }
     .message.error { color: #b42318; }
     .message.success { color: #16803c; }
-    .app-header { position: sticky; z-index: 5; top: 0; height: 58px; display: flex; align-items: center; gap: 16px; padding: 0 max(20px, calc((100% - 1180px) / 2)); color: #fff; background: var(--blue); box-shadow: 0 1px 4px rgb(0 0 0 / 18%); }
-    .header-brand { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 8px; color: #fff; font-size: 24px; font-weight: 800; letter-spacing: -.8px; text-decoration: none; }
-    .header-logo { display: block; width: 30px; height: 30px; border-radius: 50%; }
-    .search { width: min(280px, 30vw); padding: 10px 14px; border: 0; border-radius: 22px; background: #fff; }
-    .header-spacer { flex: 1; }
-    .header-link { padding: 9px 13px; color: #fff; border-radius: 6px; font-size: 14px; font-weight: 700; text-decoration: none; }
-    .header-link:hover { background: rgb(255 255 255 / 16%); }
-    .logout { padding: 9px 13px; color: #1c1e21; background: #fff; }
-    .app-content { width: min(100% - 28px, 900px); margin: 20px auto 60px; }
-    .card { margin-bottom: 16px; padding: 16px; border-radius: 9px; background: #fff; box-shadow: var(--card-shadow); }
-    .profile-card { overflow: hidden; padding: 0 0 18px; }
-    .cover-wrap { position: relative; height: clamp(180px, 32vw, 320px); background: linear-gradient(130deg, #c9ddff, #87aff0 55%, #deebff); }
-    .cover { display: block; width: 100%; height: 100%; object-fit: cover; }
-    .cover-upload { position: absolute; right: 16px; bottom: 14px; }
-    .upload-button { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border: 0; border-radius: 6px; color: #1c1e21; background: #fff; font-weight: 700; box-shadow: 0 1px 3px rgb(0 0 0 / 18%); cursor: pointer; }
-    .file-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
-    .profile-row { display: flex; align-items: end; gap: 18px; padding: 0 24px; }
-    .avatar-wrap { position: relative; flex: 0 0 auto; margin-top: -52px; }
-    .avatar { display: block; width: 144px; height: 144px; border: 5px solid #fff; border-radius: 50%; object-fit: cover; background: #dbeafe; }
-    .avatar-upload { position: absolute; right: 4px; bottom: 5px; width: 38px; height: 38px; padding: 0; border: 2px solid #fff; border-radius: 50%; color: #1c1e21; background: #e4e6eb; font-size: 20px; cursor: pointer; }
-    .profile-name { margin: 0 0 12px; font-size: 30px; }
-    .upload-message { margin: 12px 24px 0; text-align: left; }
-    .section-title { margin: 0 0 12px; font-size: 20px; }
+    .app-header { position: sticky; z-index: 5; top: 0; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 13%); }
+    .header-main { width: min(100% - 32px, 1280px); height: 62px; display: flex; align-items: center; gap: 18px; margin: auto; }
+    .header-brand { flex: 0 0 auto; color: var(--blue); font-size: 29px; font-weight: 800; letter-spacing: -.8px; text-decoration: none; }
+    .header-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+    .logout { position: absolute; z-index: 3; top: 52px; right: max(16px, calc((100% - 1280px) / 2)); padding: 10px 16px; border: 0; border-radius: 8px; color: #1c1e21; background: #fff; box-shadow: 0 2px 10px rgb(0 0 0 / 18%); font-weight: 700; }
+    .icon-button { width: 40px; height: 40px; display: inline-grid; place-items: center; border: 0; border-radius: 50%; color: #1c1e21; background: #f0f2f5; }
+    .icon-button:hover { background: #e4e6eb; }
+    .icon-button svg, .tab-link svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .search-wrap { position: relative; }
+    .search { width: 260px; height: 40px; padding: 0 14px 0 40px; border: 0; border-radius: 22px; outline: 0; background: #f0f2f5; }
+    .search-icon { position: absolute; top: 10px; left: 13px; color: var(--muted); pointer-events: none; }
+    .search-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; }
+    .tab-bar { width: min(100% - 32px, 960px); height: 54px; display: flex; justify-content: space-between; margin: auto; border-top: 1px solid #f0f2f5; }
+    .tab-link { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; color: #65676b; background: transparent; text-decoration: none; }
+    .tab-link.active { color: var(--blue); }
+    .tab-link.active::after { position: absolute; right: 12px; bottom: 0; left: 12px; height: 3px; border-radius: 3px 3px 0 0; background: var(--blue); content: ""; }
+    .tab-label { font-size: 13px; font-weight: 600; }
+    .app-content { width: min(100% - 28px, 680px); margin: 20px auto 60px; }
+    .card { margin-bottom: 14px; padding: 16px; border-radius: 10px; background: #fff; box-shadow: var(--card-shadow); }
+    .status-line { min-height: 18px; margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+    .composer-card { padding: 13px 16px 8px; }
     .composer-row { display: flex; align-items: center; gap: 12px; }
-    .mini-avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: #dbeafe; }
-    .composer-open { flex: 1; padding: 13px 17px; border: 0; border-radius: 24px; color: var(--muted); background: #f0f2f5; text-align: left; }
+    .mini-avatar { width: 42px; height: 42px; flex: 0 0 auto; border-radius: 50%; object-fit: cover; background: #dbeafe; }
+    .composer-open { flex: 1; padding: 12px 16px; border: 0; border-radius: 24px; color: var(--muted); background: #f0f2f5; text-align: left; }
+    .composer-divider { height: 1px; margin: 12px 0 6px 54px; background: var(--line); }
+    .photo-action { width: 100%; min-height: 39px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; color: #45a56a; background: transparent; font-weight: 600; }
+    .photo-action svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .composer-form { margin-top: 14px; }
     .composer-form textarea { width: 100%; min-height: 90px; resize: vertical; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
     .composer-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
     .composer-actions button { padding: 10px 22px; }
-    .feed-heading { margin: 20px 0 12px; font-size: 21px; }
+    .feed-heading { margin: 21px 0 12px; font-size: 19px; }
+    .stories { display: flex; gap: 10px; overflow-x: auto; padding: 2px 1px 8px; scrollbar-width: thin; }
+    .story { position: relative; width: 116px; height: 185px; flex: 0 0 116px; overflow: hidden; padding: 0; border: 0; border-radius: 12px; color: #fff; background: linear-gradient(145deg, #8cb8f7, #5e83d8 55%, #293b71); box-shadow: var(--card-shadow); text-align: left; }
+    .story:not(.story-create)::before { position: absolute; inset: 0; background: linear-gradient(0deg, rgb(0 0 0 / 65%), transparent 58%); content: ""; }
+    .story-avatar { position: absolute; z-index: 1; top: 10px; left: 10px; width: 38px; height: 38px; border: 3px solid var(--blue); border-radius: 50%; object-fit: cover; background: #dbeafe; }
+    .story-name { position: absolute; z-index: 1; right: 8px; bottom: 10px; left: 8px; color: #fff; font-size: 13px; font-weight: 700; text-shadow: 0 1px 3px #000; }
+    .story-create { padding-top: 118px; background: linear-gradient(#d8e7ff 0 62%, #fff 62%); text-align: center; }
+    .story-create .story-plus { position: absolute; top: 92px; left: 40px; width: 36px; height: 36px; display: grid; place-items: center; border: 3px solid white; border-radius: 50%; color: white; background: var(--blue); font-size: 24px; line-height: 1; }
+    .story-create .story-name { bottom: 14px; color: #1c1e21; text-shadow: none; }
+    .post-card { padding: 16px 16px 12px; }
     .post-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .post-details { flex: 1; min-width: 0; }
     .post-author { margin: 0; font-size: 15px; }
-    .post-date { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .post-date { display: flex; align-items: center; gap: 4px; margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .post-date svg { width: 13px; height: 13px; fill: currentColor; }
+    .post-menu { width: 36px; height: 36px; border: 0; border-radius: 50%; color: var(--muted); background: transparent; font-size: 22px; }
+    .post-menu:hover { background: #f0f2f5; }
     .post-text { margin: 0; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .post-media { display: block; width: calc(100% + 32px); max-height: 600px; margin: 12px -16px 0; object-fit: cover; }
     .empty-feed { padding: 28px 16px; color: var(--muted); text-align: center; }
-    .status-line { min-height: 18px; margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+    .profile-card { overflow: hidden; padding: 0 0 18px; }
+    .cover-wrap { position: relative; height: clamp(180px, 34vw, 320px); background: linear-gradient(130deg, #c9ddff, #87aff0 55%, #deebff); }
+    .cover { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .cover-upload { position: absolute; right: 16px; bottom: 14px; }
+    .upload-button { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border: 0; border-radius: 6px; color: #1c1e21; background: #fff; font-weight: 700; box-shadow: 0 1px 3px rgb(0 0 0 / 18%); cursor: pointer; }
+    .file-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+    .profile-intro { display: flex; flex-direction: column; align-items: center; padding: 0 20px; text-align: center; }
+    .avatar-wrap { position: relative; margin-top: -66px; }
+    .avatar { display: block; width: 150px; height: 150px; border: 5px solid #fff; border-radius: 50%; object-fit: cover; background: #dbeafe; }
+    .avatar-upload { position: absolute; right: 4px; bottom: 7px; width: 38px; height: 38px; padding: 0; border: 2px solid #fff; border-radius: 50%; color: #1c1e21; background: #e4e6eb; font-size: 18px; cursor: pointer; }
+    .profile-name { margin: 8px 0 5px; font-size: 28px; }
+    .profile-subtitle { margin: 0; color: var(--muted); font-size: 14px; }
+    .profile-stats { width: min(100%, 500px); display: flex; justify-content: center; margin: 17px auto 0; padding: 13px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .profile-stat { flex: 1; color: var(--muted); font-size: 13px; }
+    .profile-stat + .profile-stat { border-left: 1px solid var(--line); }
+    .profile-stat strong { display: block; margin-bottom: 3px; color: #1c1e21; font-size: 17px; }
+    .profile-bio { margin: 15px 0 12px; line-height: 1.45; }
+    .profile-actions { width: min(100%, 500px); display: flex; gap: 10px; }
+    .profile-actions button { flex: 1; min-height: 40px; }
+    .secondary { border: 0; border-radius: 7px; color: #1c1e21; background: #e4e6eb; font-weight: 700; }
+    .profile-tabs { display: flex; gap: 6px; margin: 0 0 14px; padding: 5px; border-radius: 9px; background: #fff; box-shadow: var(--card-shadow); }
+    .profile-tab { flex: 1; padding: 10px; border: 0; border-radius: 7px; color: var(--muted); background: transparent; font-weight: 700; }
+    .profile-tab.active { color: var(--blue); background: #edf4ff; }
+    .upload-message { margin: 12px 20px 0; text-align: left; }
     @media (max-width: 640px) {
-      .app-header { gap: 8px; padding: 0 12px; }
-      .header-brand { font-size: 20px; }
-      .header-logo { width: 27px; height: 27px; }
-      .search { width: auto; flex: 1; min-width: 60px; }
-      .header-link { padding: 8px; }
-      .logout { padding: 8px 10px; }
-      .app-content { width: calc(100% - 20px); margin-top: 12px; }
+      .header-main { width: calc(100% - 22px); height: 56px; gap: 8px; }
+      .header-brand { font-size: 23px; }
+      .header-actions { gap: 7px; }
+      .icon-button { width: 36px; height: 36px; }
+      .search { width: 38px; padding: 0; color: transparent; }
+      .search:not(:focus)::placeholder { color: transparent; }
+      .search:focus { position: absolute; z-index: 2; right: 86px; width: min(230px, calc(100vw - 130px)); padding: 0 14px 0 40px; color: #1c1e21; }
+      .search-wrap { margin-left: auto; }
+      .tab-bar { width: 100%; height: 51px; }
+      .tab-link { gap: 0; }
+      .tab-link svg { width: 22px; height: 22px; }
+      .tab-label { display: none; }
+      .app-content { width: calc(100% - 18px); margin-top: 12px; }
       .card { padding: 13px; }
-      .profile-card { padding: 0 0 16px; }
-      .profile-row { gap: 10px; padding: 0 14px; }
-      .avatar { width: 112px; height: 112px; }
-      .avatar-wrap { margin-top: -42px; }
-      .profile-name { margin-bottom: 10px; font-size: 24px; }
+      .composer-card { padding: 12px 13px 6px; }
+      .post-card { padding: 14px 13px 10px; }
+      .post-media { width: calc(100% + 26px); margin-right: -13px; margin-left: -13px; }
+      .profile-card { padding: 0 0 15px; }
+      .profile-intro { padding: 0 14px; }
+      .avatar { width: 124px; height: 124px; }
+      .avatar-wrap { margin-top: -52px; }
+      .profile-name { font-size: 24px; }
       .upload-message { margin-right: 14px; margin-left: 14px; }
+      .story { width: 104px; height: 168px; flex-basis: 104px; }
+      .story-create { padding-top: 106px; }
+      .story-create .story-plus { top: 81px; left: 34px; }
     }
-    @media (max-width: 390px) {
-      .search { display: none; }
-      .header-spacer { display: none; }
-      .app-header { justify-content: space-between; }
+    @media (prefers-reduced-motion: no-preference) {
+      .icon-button, .tab-link, .profile-tab { transition: background-color .15s ease, color .15s ease; }
     }
   </style>
 </head>
@@ -122,10 +171,7 @@
           <option value="bn">বাংলা</option>
         </select>
       </div>
-      <svg class="auth-logo" viewBox="0 0 96 96" role="img" aria-label="DuluConnect">
-        <circle cx="48" cy="48" r="48" fill="#0866ff"/>
-        <text x="48" y="65" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="700" letter-spacing="-4" text-anchor="middle">DC</text>
-      </svg>
+      <img class="auth-logo brand-image" src="./logo.png" alt="DuluConnect">
       <h1 class="auth-brand">DuluConnect</h1>
       <form id="authForm">
         <h2 id="authTitle" class="sr-only">Log in to DuluConnect</h2>
@@ -138,45 +184,50 @@
       <a id="forgotPassword" class="forgot-link" href="#">Forgot password?</a>
       <p id="authMessage" class="message" role="status" aria-live="polite"></p>
       <button id="authModeToggle" class="auth-create" type="button">Create new account</button>
-      <p class="auth-footer"><img class="auth-footer-logo" src="./icon.svg" alt="">DuluConnect</p>
+      <p class="auth-footer"><img class="auth-footer-logo brand-image" src="./logo.png" alt="">DuluConnect</p>
     </section>
   </main>
 
   <div id="appShell" hidden>
     <header class="app-header">
-      <a class="header-brand" href="#home" aria-label="DuluConnect home"><img class="header-logo" src="./icon.svg" alt="">DuluConnect</a>
-      <input id="searchInput" class="search" type="search" placeholder="Search posts" aria-label="Search posts">
-      <span class="header-spacer"></span>
-      <a class="header-link" href="#home">Home</a>
-      <a class="header-link" href="#profile">Profile</a>
-      <button id="signOutButton" class="logout" type="button">Log Out</button>
+      <div class="header-main">
+        <a class="header-brand" href="#home" aria-label="DuluConnect home">DuluConnect</a>
+        <div class="header-actions">
+          <button id="newPostButton" class="icon-button" type="button" aria-label="Create post" title="Create post">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <label class="search-wrap" aria-label="Search posts">
+            <span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></span>
+            <input id="searchInput" class="search" type="search" placeholder="Search posts" aria-label="Search posts">
+          </label>
+          <button id="menuButton" class="icon-button" type="button" aria-label="Open menu" title="Menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+          </button>
+          <button id="signOutButton" class="logout" type="button" hidden>Log Out</button>
+        </div>
+      </div>
+      <nav class="tab-bar" aria-label="Main navigation">
+        <a class="tab-link active" href="#home" data-view="home" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span class="tab-label">Home</span></a>
+        <button class="tab-link" type="button" data-view="friends" aria-label="Friends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="tab-label">Friends</span></button>
+        <button class="tab-link" type="button" data-view="messages" aria-label="Messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg><span class="tab-label">Messages</span></button>
+        <button class="tab-link" type="button" data-view="reels" aria-label="Reels"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m10 8 6 4-6 4zM3 9h18M8 3l4 6M15 3l4 6"/></svg><span class="tab-label">Reels</span></button>
+        <button class="tab-link" type="button" data-view="notifications" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="tab-label">Notifications</span></button>
+        <a class="tab-link" href="#profile" data-view="profile" aria-label="Profile and menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="tab-label">Profile</span></a>
+      </nav>
     </header>
 
-    <main id="home" class="app-content">
+    <main id="homeView" class="app-content">
       <p id="appStatus" class="status-line" role="status" aria-live="polite"></p>
-      <section id="profile" class="card profile-card" aria-label="Your profile">
-        <div class="cover-wrap">
-          <img id="coverImage" class="cover" alt="Your cover photo">
-          <label class="upload-button cover-upload" for="coverInput">📷 <span>Edit cover photo</span></label>
-          <input id="coverInput" class="file-input" type="file" accept="image/*">
-        </div>
-        <div class="profile-row">
-          <div class="avatar-wrap">
-            <img id="avatarImage" class="avatar" alt="Your profile photo">
-            <label class="avatar-upload" for="avatarInput" aria-label="Change profile photo" title="Change profile photo">📷</label>
-            <input id="avatarInput" class="file-input" type="file" accept="image/*">
-          </div>
-          <h1 id="profileName" class="profile-name"></h1>
-        </div>
-        <p id="uploadMessage" class="message upload-message" role="status" aria-live="polite"></p>
-      </section>
-
-      <section class="card" aria-label="Create a post">
-        <h2 class="section-title">Create post</h2>
+      <section class="card composer-card" aria-label="Create a post">
         <div class="composer-row">
           <img id="composerAvatar" class="mini-avatar" alt="">
           <button id="composerOpen" class="composer-open" type="button">What's on your mind?</button>
         </div>
+        <div class="composer-divider"></div>
+        <button id="photoAction" class="photo-action" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          Photo
+        </button>
         <form id="postForm" class="composer-form" hidden>
           <textarea id="postText" maxlength="5000" placeholder="What's on your mind?" aria-label="What's on your mind?" required></textarea>
           <div class="composer-actions">
@@ -187,8 +238,70 @@
         </form>
       </section>
 
-      <h2 class="feed-heading">News Feed</h2>
+      <section aria-label="Stories">
+        <h2 class="feed-heading">Stories</h2>
+        <div class="stories">
+          <button id="createStory" class="story story-create" type="button" aria-label="Create story"><span class="story-plus">+</span><span class="story-name">Create story</span></button>
+          <div class="story" style="background-image:linear-gradient(145deg,#6996dc,#2f4779)"><img class="story-avatar" src="./logo.png" alt=""><span class="story-name">Your friends</span></div>
+          <div class="story" style="background-image:linear-gradient(145deg,#dd9c65,#844e6e)"><img class="story-avatar" src="./logo.png" alt=""><span class="story-name">DuluConnect</span></div>
+          <div class="story" style="background-image:linear-gradient(145deg,#6eab8b,#305b70)"><img class="story-avatar" src="./logo.png" alt=""><span class="story-name">Community</span></div>
+        </div>
+      </section>
+
+      <h2 class="feed-heading">Posts</h2>
       <section id="postsList" aria-label="News feed"></section>
+    </main>
+
+    <main id="profileView" class="app-content" hidden>
+      <p id="profileStatus" class="status-line" role="status" aria-live="polite"></p>
+      <section class="card profile-card" aria-label="Your profile">
+        <div class="cover-wrap">
+          <img id="coverImage" class="cover" alt="Your cover photo">
+          <label class="upload-button cover-upload" for="coverInput">📷 <span>Edit cover photo</span></label>
+          <input id="coverInput" class="file-input" type="file" accept="image/*">
+        </div>
+        <div class="profile-intro">
+          <div class="avatar-wrap">
+            <img id="avatarImage" class="avatar" alt="Your profile photo">
+            <label class="avatar-upload" for="avatarInput" aria-label="Change profile photo" title="Change profile photo">📷</label>
+            <input id="avatarInput" class="file-input" type="file" accept="image/*">
+          </div>
+          <h1 id="profileName" class="profile-name"></h1>
+          <p id="profileSubtitle" class="profile-subtitle"></p>
+          <div class="profile-stats" aria-label="Profile statistics">
+            <div class="profile-stat"><strong id="followerCount">0</strong>Followers</div>
+            <div class="profile-stat"><strong id="followingCount">0</strong>Following</div>
+            <div class="profile-stat"><strong id="profilePostCount">0</strong>Posts</div>
+          </div>
+          <p id="profileBio" class="profile-bio"></p>
+          <div class="profile-actions">
+            <button id="dashboardButton" class="primary" type="button">Dashboard</button>
+            <button id="addStoryButton" class="secondary" type="button">Add to story</button>
+          </div>
+        </div>
+        <p id="uploadMessage" class="message upload-message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card composer-card" aria-label="Create a status">
+        <div class="composer-row">
+          <img id="profileComposerAvatar" class="mini-avatar" alt="">
+          <button id="profileComposerOpen" class="composer-open" type="button">What's on your mind?</button>
+        </div>
+        <form id="profilePostForm" class="composer-form" hidden>
+          <textarea id="profilePostText" maxlength="5000" placeholder="What's on your mind?" aria-label="What's on your mind?" required></textarea>
+          <div class="composer-actions">
+            <button id="profileCancelPost" class="upload-button" type="button">Cancel</button>
+            <button id="profilePostButton" class="primary" type="submit">Post</button>
+          </div>
+          <p id="profilePostMessage" class="message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+      <nav class="profile-tabs" aria-label="Profile posts filter">
+        <button class="profile-tab active" type="button" data-post-filter="all">All</button>
+        <button class="profile-tab" type="button" data-post-filter="reels">Reels</button>
+        <button class="profile-tab" type="button" data-post-filter="photos">Photos</button>
+      </nav>
+      <section id="profilePostsList" aria-label="Your posts"></section>
     </main>
   </div>
 
@@ -200,8 +313,14 @@
     const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 144'%3E%3Crect width='144' height='144' fill='%23dbeafe'/%3E%3Ccircle cx='72' cy='54' r='27' fill='%2393c5fd'/%3E%3Cpath d='M20 144c4-37 23-55 52-55s48 18 52 55' fill='%2393c5fd'/%3E%3C/svg%3E";
     const DEFAULT_COVER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23c9ddff'/%3E%3Cstop offset='1' stop-color='%2387aff0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='900' height='320' fill='url(%23g)'/%3E%3C/svg%3E";
 
-    const state = { session: null, profile: null, posts: [], signup: false, profileReady: false };
+    const state = { session: null, profile: null, posts: [], signup: false, profileReady: false, postFilter: "all" };
     const byId = (id) => document.getElementById(id);
+
+    document.querySelectorAll(".brand-image, .story-avatar").forEach((image) => {
+      image.addEventListener("error", () => {
+        image.src = "./icon.svg";
+      }, { once: true });
+    });
 
     function showMessage(id, text = "", kind = "") {
       const element = byId(id);
@@ -309,7 +428,8 @@
     function profileName() {
       return state.profile?.display_name || state.profile?.full_name ||
         state.session?.user?.user_metadata?.display_name ||
-        state.session?.user?.email?.split("@")[0] || "DuluConnect member";
+        state.session?.user?.user_metadata?.full_name ||
+        state.session?.user?.email?.split("@")[0] || "Maruf Rana Dulu";
     }
 
     function renderProfile() {
@@ -317,14 +437,33 @@
       byId("profileName").textContent = profileName();
       byId("avatarImage").src = avatar;
       byId("composerAvatar").src = avatar;
+      byId("profileComposerAvatar").src = avatar;
       byId("coverImage").src = state.profile?.cover_url || DEFAULT_COVER;
+      byId("profileSubtitle").textContent = state.profile?.location || state.profile?.website || "";
+      byId("profileBio").textContent = state.profile?.bio || state.profile?.about || "Sharing life, memories, and moments with friends.";
+      byId("followerCount").textContent = Number(state.profile?.followers_count || 0).toLocaleString();
+      byId("followingCount").textContent = Number(state.profile?.following_count || 0).toLocaleString();
+      byId("profilePostCount").textContent = state.posts.filter((post) => post.user_id === state.session?.user?.id).length.toLocaleString();
     }
 
     function renderApp() {
       const signedIn = Boolean(state.session?.access_token);
       byId("authScreen").hidden = signedIn;
       byId("appShell").hidden = !signedIn;
-      if (signedIn) renderProfile();
+      if (signedIn) {
+        renderProfile();
+        const view = window.location.hash === "#profile" ? "profile" : "home";
+        setView(view);
+      }
+    }
+
+    function setView(view) {
+      const profile = view === "profile";
+      byId("homeView").hidden = profile;
+      byId("profileView").hidden = !profile;
+      document.querySelectorAll(".tab-link").forEach((tab) => {
+        tab.classList.toggle("active", tab.dataset.view === (profile ? "profile" : "home"));
+      });
     }
 
     async function loadProfile() {
@@ -366,23 +505,18 @@
         (post.user_id === state.session?.user?.id ? profileName() : "DuluConnect member");
     }
 
-    function renderPosts() {
-      const container = byId("postsList");
-      const query = byId("searchInput").value.trim().toLocaleLowerCase();
-      const posts = state.posts.filter((post) =>
-        !query || `${post.content || ""} ${postAuthor(post)}`.toLocaleLowerCase().includes(query)
-      );
+    function renderPostList(container, posts, emptyText) {
       container.replaceChildren();
       if (!posts.length) {
         const empty = document.createElement("div");
         empty.className = "card empty-feed";
-        empty.textContent = query ? "No posts match your search." : "Your news feed is empty. Be the first to share something.";
+        empty.textContent = emptyText;
         container.append(empty);
         return;
       }
       for (const post of posts) {
         const card = document.createElement("article");
-        card.className = "card";
+        card.className = "card post-card";
         const header = document.createElement("div");
         header.className = "post-head";
         const avatar = document.createElement("img");
@@ -391,20 +525,51 @@
         avatar.src = post.profiles?.avatar_url ||
           (post.user_id === state.session?.user?.id ? state.profile?.avatar_url : "") || DEFAULT_AVATAR;
         const details = document.createElement("div");
+        details.className = "post-details";
         const author = document.createElement("h3");
         author.className = "post-author";
         author.textContent = postAuthor(post);
         const date = document.createElement("p");
         date.className = "post-date";
-        date.textContent = post.created_at ? new Date(post.created_at).toLocaleString() : "Just now";
+        date.innerHTML = `${post.created_at ? new Date(post.created_at).toLocaleString() : "Just now"} <svg viewBox="0 0 16 16" aria-label="Public"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm4.8 6.2h-2.1a11 11 0 0 0-.8-4 5.5 5.5 0 0 1 2.9 4ZM8 2.5c.6.8 1.1 2.5 1.2 4.7H6.8C6.9 5 7.4 3.3 8 2.5ZM5.1 3.2a11 11 0 0 0-.8 4H2.2a5.5 5.5 0 0 1 2.9-4Zm-2.9 5.6h2.1a11 11 0 0 0 .8 4 5.5 5.5 0 0 1-2.9-4Zm5.8 4.7c-.6-.8-1.1-2.5-1.2-4.7h2.4c-.1 2.2-.6 3.9-1.2 4.7Zm2.9-.7a11 11 0 0 0 .8-4h2.1a5.5 5.5 0 0 1-2.9 4Z"/></svg>`;
         details.append(author, date);
-        header.append(avatar, details);
+        const menu = document.createElement("button");
+        menu.className = "post-menu";
+        menu.type = "button";
+        menu.textContent = "⋯";
+        menu.setAttribute("aria-label", "Post options");
+        header.append(avatar, details, menu);
         const body = document.createElement("p");
         body.className = "post-text";
         body.textContent = post.content || "";
         card.append(header, body);
+        const media = post.image_url || post.media_url || post.photo_url;
+        if (typeof media === "string" && /^https?:\/\//i.test(media)) {
+          const image = document.createElement("img");
+          image.className = "post-media";
+          image.src = media;
+          image.alt = "Post attachment";
+          image.loading = "lazy";
+          card.append(image);
+        }
         container.append(card);
       }
+    }
+
+    function renderPosts() {
+      const query = byId("searchInput").value.trim().toLocaleLowerCase();
+      const posts = state.posts.filter((post) =>
+        !query || `${post.content || ""} ${postAuthor(post)}`.toLocaleLowerCase().includes(query)
+      );
+      renderPostList(byId("postsList"), posts, query ? "No posts match your search." : "Your news feed is empty. Be the first to share something.");
+      const ownPosts = posts.filter((post) => post.user_id === state.session?.user?.id);
+      const profilePosts = ownPosts.filter((post) => {
+        if (state.postFilter === "reels") return post.media_type === "video" || Boolean(post.video_url);
+        if (state.postFilter === "photos") return Boolean(post.image_url || post.photo_url || (post.media_url && post.media_type !== "video"));
+        return true;
+      });
+      renderPostList(byId("profilePostsList"), profilePosts, state.postFilter === "all" ? "You haven't shared any posts yet." : `No ${state.postFilter} to show yet.`);
+      byId("profilePostCount").textContent = ownPosts.length.toLocaleString();
     }
 
     async function loadPosts() {
@@ -416,6 +581,7 @@
       const rows = await responseData(response);
       if (!Array.isArray(rows)) throw new Error("The news feed response was invalid.");
       state.posts = rows;
+      renderProfile();
       renderPosts();
       byId("appStatus").textContent = "";
     }
@@ -423,13 +589,17 @@
     async function enterApp() {
       state.profileReady = false;
       byId("composerOpen").disabled = true;
+      byId("profileComposerOpen").disabled = true;
       byId("postButton").disabled = true;
+      byId("profilePostButton").disabled = true;
       renderApp();
       byId("appStatus").textContent = "Loading your profile and feed…";
       try {
         await loadProfile();
         byId("composerOpen").disabled = false;
+        byId("profileComposerOpen").disabled = false;
         byId("postButton").disabled = false;
+        byId("profilePostButton").disabled = false;
         await loadPosts();
       } catch (error) {
         byId("appStatus").textContent = `Could not load your profile or feed: ${error.message}`;
@@ -438,13 +608,18 @@
 
     async function createPost(event) {
       event.preventDefault();
-      const content = byId("postText").value.trim();
+      const isProfileForm = event.currentTarget.id === "profilePostForm";
+      const textId = isProfileForm ? "profilePostText" : "postText";
+      const formId = isProfileForm ? "profilePostForm" : "postForm";
+      const openId = isProfileForm ? "profileComposerOpen" : "composerOpen";
+      const messageId = isProfileForm ? "profilePostMessage" : "postMessage";
+      const content = byId(textId).value.trim();
       if (!content) {
-        showMessage("postMessage", "Write something before posting.", "error");
+        showMessage(messageId, "Write something before posting.", "error");
         return;
       }
       if (!state.profileReady) {
-        showMessage("postMessage", "Your profile is still loading. Try again shortly.", "error");
+        showMessage(messageId, "Your profile is still loading. Try again shortly.", "error");
         return;
       }
       if (!await ensureSession()) {
@@ -452,9 +627,9 @@
         showMessage("authMessage", "Your session expired. Please log in again.", "error");
         return;
       }
-      const button = byId("postButton");
-      button.disabled = true;
-      showMessage("postMessage", "Publishing…");
+      const buttons = [byId("postButton"), byId("profilePostButton")];
+      buttons.forEach((button) => { button.disabled = true; });
+      showMessage(messageId, "Publishing…");
       try {
         const response = await fetch(`${SUPABASE_URL}/rest/v1/posts`, {
           method: "POST",
@@ -465,15 +640,16 @@
         const post = Array.isArray(result) ? result[0] : result;
         if (!post?.id) throw new Error("The post was not returned by the database.");
         state.posts.unshift(post);
+        renderProfile();
         renderPosts();
-        byId("postText").value = "";
-        byId("postForm").hidden = true;
-        byId("composerOpen").hidden = false;
-        showMessage("postMessage");
+        byId(textId).value = "";
+        byId(formId).hidden = true;
+        byId(openId).hidden = false;
+        showMessage(messageId);
       } catch (error) {
-        showMessage("postMessage", `Post could not be published: ${error.message}`, "error");
+        showMessage(messageId, `Post could not be published: ${error.message}`, "error");
       } finally {
-        button.disabled = false;
+        buttons.forEach((button) => { button.disabled = false; });
       }
     }
 
@@ -534,11 +710,15 @@
       localStorage.removeItem(PROFILE_KEY);
       byId("authForm").reset();
       byId("postText").value = "";
+      byId("profilePostText").value = "";
       byId("postForm").hidden = true;
+      byId("profilePostForm").hidden = true;
       byId("composerOpen").hidden = false;
+      byId("profileComposerOpen").hidden = false;
       showMessage("authMessage");
       showMessage("uploadMessage");
       showMessage("postMessage");
+      showMessage("profilePostMessage");
       renderApp();
 
       if (session?.access_token) {
@@ -595,20 +775,67 @@
       showMessage("authMessage");
     });
     byId("signOutButton").addEventListener("click", signOut);
-    byId("composerOpen").addEventListener("click", () => {
-      byId("composerOpen").hidden = true;
-      byId("postForm").hidden = false;
-      byId("postText").focus();
+    byId("menuButton").addEventListener("click", () => {
+      byId("signOutButton").hidden = !byId("signOutButton").hidden;
     });
-    byId("cancelPost").addEventListener("click", () => {
-      byId("postForm").hidden = true;
-      byId("composerOpen").hidden = false;
-      showMessage("postMessage");
+    function openComposer(profile = false) {
+      const form = byId(profile ? "profilePostForm" : "postForm");
+      const open = byId(profile ? "profileComposerOpen" : "composerOpen");
+      form.hidden = false;
+      open.hidden = true;
+      byId(profile ? "profilePostText" : "postText").focus();
+    }
+    function closeComposer(profile = false) {
+      const form = byId(profile ? "profilePostForm" : "postForm");
+      const open = byId(profile ? "profileComposerOpen" : "composerOpen");
+      form.hidden = true;
+      open.hidden = false;
+      showMessage(profile ? "profilePostMessage" : "postMessage");
+    }
+    byId("composerOpen").addEventListener("click", () => openComposer());
+    byId("profileComposerOpen").addEventListener("click", () => openComposer(true));
+    byId("newPostButton").addEventListener("click", () => openComposer(!byId("profileView").hidden));
+    byId("photoAction").addEventListener("click", () => openComposer());
+    byId("createStory").addEventListener("click", () => {
+      setView("profile");
+      window.location.hash = "profile";
+      openComposer(true);
     });
+    byId("addStoryButton").addEventListener("click", () => openComposer(true));
+    byId("dashboardButton").addEventListener("click", () => {
+      setView("home");
+      window.location.hash = "home";
+    });
+    byId("cancelPost").addEventListener("click", () => closeComposer());
+    byId("profileCancelPost").addEventListener("click", () => closeComposer(true));
     byId("postForm").addEventListener("submit", createPost);
+    byId("profilePostForm").addEventListener("submit", createPost);
     byId("searchInput").addEventListener("input", renderPosts);
     byId("avatarInput").addEventListener("change", (event) => updateProfileImage("avatar", event.target.files[0]));
     byId("coverInput").addEventListener("change", (event) => updateProfileImage("cover", event.target.files[0]));
+    document.querySelectorAll(".tab-link[data-view]").forEach((tab) => {
+      tab.addEventListener("click", (event) => {
+        const view = tab.dataset.view;
+        if (view === "home" || view === "profile") {
+          setView(view);
+          if (tab.tagName === "BUTTON") window.location.hash = view;
+          return;
+        }
+        event.preventDefault();
+        setView("home");
+        byId("appStatus").textContent = `${tab.getAttribute("aria-label")} is not available yet.`;
+      });
+    });
+    document.querySelectorAll(".profile-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        state.postFilter = tab.dataset.postFilter;
+        document.querySelectorAll(".profile-tab").forEach((item) => item.classList.toggle("active", item === tab));
+        renderPosts();
+      });
+    });
+    window.addEventListener("hashchange", () => {
+      if (state.session?.access_token) setView(window.location.hash === "#profile" ? "profile" : "home");
+    });
 
     async function init() {
       try {
