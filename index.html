@@ -1,2607 +1,314 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DuluConnect</title>
-
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#1877f2" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="DuluConnect" />
-  <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
   <style>
-    :root {
-      --primary: #1877f2;
-      --primary-soft: #e7f3ff;
-      --bg: #f0f2f5;
-      --card: #ffffff;
-      --text: #050505;
-      --muted: #65676b;
-      --border: #e4e6eb;
-      --soft: #f0f2f5;
-      --hover: #e4e6eb;
-      --danger: #dc2626;
-      --success: #16a34a;
-      --shadow: 0 1px 2px rgba(0,0,0,0.06);
-    }
-    body.dark {
-      --primary-soft: rgba(24,119,242,0.22);
-      --bg: #18191a;
-      --card: #242526;
-      --text: #e4e6eb;
-      --muted: #b0b3b8;
-      --border: #3a3b3c;
-      --soft: #3a3b3c;
-      --hover: #4e4f50;
-      --shadow: 0 1px 2px rgba(0,0,0,0.35);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 72px;
-      line-height: 1.38;
-    }
-
-    /* Top Header (FB Mobile style) */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 120;
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-    }
-    .topbar-row {
-      max-width: 1120px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 12px;
-      gap: 8px;
-    }
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-    }
-    .brand-word {
-      font-size: 26px;
-      font-weight: 800;
-      color: var(--primary);
-      letter-spacing: -0.9px;
-      line-height: 1;
-    }
-    .top-actions { display: flex; gap: 6px; align-items: center; }
-    .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: none;
-      background: var(--soft);
-      color: var(--text);
-      font-size: 18px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-    }
-    .icon-btn:hover { background: var(--hover); }
-    .top-badge {
-      position: absolute;
-      top: -3px;
-      right: -3px;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 4px;
-      border-radius: 999px;
-      background: #e41e3f;
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* Shell */
-    .shell {
-      max-width: 1120px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-    @media (min-width: 920px) {
-      .shell {
-        grid-template-columns: 230px minmax(0, 600px) 230px;
-        align-items: start;
-        padding: 12px;
-      }
-      .side-rail { display: block !important; position: sticky; top: 72px; }
-    }
-    .side-rail { display: none; }
-    .container { width: 100%; max-width: 600px; margin: 0 auto; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    .card {
-      background: var(--card);
-      margin-top: 8px;
-      padding: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-    @media (min-width: 640px) {
-      .card { border-radius: 10px; border: 1px solid var(--border); box-shadow: var(--shadow); }
-    }
-
-    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .mt-2 { margin-top: 8px; }
-    .mt-3 { margin-top: 12px; }
-    .muted { color: var(--muted); font-size: 13px; }
-
-    .avatar {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: var(--primary); color: #fff; font-weight: 700;
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-      overflow: hidden;
-    }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; }
-
-    .pill-input {
-      flex: 1;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 10px 14px;
-      font-size: 14px;
-      background: var(--soft);
-      color: var(--text);
-      outline: none;
-      cursor: pointer;
-    }
-    input, textarea, select {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 14px;
-      background: var(--soft);
-      color: var(--text);
-      outline: none;
-    }
-    .btn {
-      border: none;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      background: var(--soft);
-      color: var(--text);
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; }
-    .file-label {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 7px 12px; border-radius: 8px; background: var(--soft);
-      border: 1px solid var(--border); font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-
-    /* Stories (FB portrait cards) */
-    .stories { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 4px; }
-    .story-tile {
-      min-width: 112px;
-      height: 186px;
-      border-radius: 14px;
-      overflow: hidden;
-      position: relative;
-      flex-shrink: 0;
-      cursor: pointer;
-      background: var(--card);
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-    }
-    .story-create-top { flex: 1; background-size: cover; background-position: center; background-color: #d8dadf; }
-    .story-create-bottom {
-      background: var(--card);
-      padding: 24px 8px 8px;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 700;
-      position: relative;
-    }
-    .story-plus {
-      position: absolute;
-      top: -18px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: var(--primary);
-      color: #fff;
-      border: 3px solid var(--card);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      font-weight: 700;
-    }
-    .story-bg {
-      position: absolute; inset: 0; background-size: cover; background-position: center;
-    }
-    .story-bg.story-blue { background: linear-gradient(180deg, #1877f2, #0047ab); }
-    .story-bg.story-green { background: linear-gradient(180deg, #059669, #064e3b); }
-    .story-bg.story-dark { background: linear-gradient(180deg, #374151, #111827); }
-    .story-overlay {
-      position: relative; z-index: 1; height: 100%; padding: 8px;
-      display: flex; flex-direction: column; justify-content: space-between;
-      color: #fff; background: linear-gradient(180deg, rgba(0,0,0,0.18), rgba(0,0,0,0.62));
-    }
-    .story-ring {
-      width: 32px; height: 32px; border-radius: 50%;
-      border: 3px solid var(--primary); overflow: hidden;
-      background: var(--primary); color: #fff; font-size: 12px; font-weight: 700;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .story-ring img { width: 100%; height: 100%; object-fit: cover; }
-    .story-name { font-size: 12px; font-weight: 700; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
-
-    /* Chips */
-    .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0; }
-    .chip {
-      border: none; background: var(--soft); color: var(--text);
-      padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
-      white-space: nowrap; cursor: pointer;
-    }
-    .chip.active { background: var(--primary-soft); color: var(--primary); }
-
-    /* Post Photo Grid (1 or 2 side-by-side like screenshot) */
-    .post-img { width: 100%; max-height: 420px; object-fit: cover; margin-top: 8px; }
-    .post-stats {
-      display: flex; justify-content: space-between; font-size: 12px; color: var(--muted);
-      padding: 8px 0; border-bottom: 1px solid var(--border); margin-top: 6px;
-    }
-    .post-actions {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding-top: 4px;
-    }
-    .post-action-btn {
-      background: transparent; border: none; border-radius: 6px; padding: 7px 4px;
-      font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer;
-    }
-    .post-action-btn.active { color: var(--primary); }
-
-    /* Friends list row (FB screenshot style) */
-    .friend-row {
-      display: flex; align-items: center; gap: 12px; padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .friend-avatar {
-      width: 72px; height: 72px; border-radius: 50%;
-      background: var(--soft); overflow: hidden; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700;
-    }
-    .friend-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .friend-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-
-    /* Groups list */
-    .group-row {
-      display: flex; align-items: center; gap: 12px; padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .group-thumb {
-      width: 54px; height: 54px; border-radius: 12px; background: var(--primary-soft);
-      color: var(--primary); font-weight: 800; display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
-    }
-
-    /* Profile (FB screenshot style) */
-    .profile-cover {
-      height: 200px; background: linear-gradient(135deg, #1877f2, #0047ab);
-      background-size: cover; background-position: center; position: relative;
-    }
-    .cover-btn {
-      position: absolute; right: 12px; bottom: 12px;
-      background: rgba(0,0,0,0.65); color: #fff; border: none;
-      padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .profile-avatar-wrap {
-      position: relative; width: 132px; height: 132px; margin: -66px auto 8px;
-    }
-    .profile-avatar {
-      width: 132px; height: 132px; border-radius: 50%; border: 4px solid var(--card);
-      background: var(--card); overflow: hidden; display: flex; align-items: center; justify-content: center;
-      font-size: 42px; font-weight: 800;
-    }
-    .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .profile-cam {
-      position: absolute; right: 4px; bottom: 4px; width: 34px; height: 34px;
-      border-radius: 50%; background: var(--soft); border: 2px solid var(--card);
-      display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 700;
-    }
-    .profile-stats-row {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;
-    }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
-    .grid-box {
-      height: 96px; border-radius: 8px; background: var(--soft); overflow: hidden;
-      display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--muted); font-weight: 600;
-    }
-    .grid-box img { width: 100%; height: 100%; object-fit: cover; }
-
-    /* Menu Drawer (FB Menu screenshot style) */
-    .drawer-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 220;
-    }
-    .drawer-backdrop.open { display: block; }
-    .menu-sheet {
-      width: 100%; max-width: 480px; height: 100%; margin: 0 auto;
-      background: var(--bg); overflow-y: auto; padding: 12px;
-    }
-    .shortcuts-row { display: flex; gap: 10px; overflow-x: auto; padding: 6px 0; }
-    .shortcut-card {
-      min-width: 82px; text-align: center; cursor: pointer; flex-shrink: 0;
-    }
-    .shortcut-pic {
-      width: 66px; height: 66px; border-radius: 14px; margin: 0 auto 4px;
-      background: var(--primary-soft); color: var(--primary); font-weight: 800;
-      display: flex; align-items: center; justify-content: center; overflow: hidden;
-    }
-    .shortcut-pic img { width: 100%; height: 100%; object-fit: cover; }
-    .menu-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .menu-tile {
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px; text-align: left; cursor: pointer; color: var(--text);
-    }
-
-    /* Bottom 6-Icon FB Navigation Bar */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 140;
-      background: var(--card); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(6, 1fr);
-    }
-    .bnav-btn {
-      background: transparent; border: none; border-top: 3px solid transparent;
-      padding: 8px 2px; font-size: 11px; font-weight: 700; color: var(--muted);
-      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
-      position: relative;
-    }
-    .bnav-btn.active { color: var(--primary); border-top-color: var(--primary); }
-    .bnav-avatar {
-      width: 24px; height: 24px; border-radius: 50%; overflow: hidden;
-      background: var(--soft); display: flex; align-items: center; justify-content: center; font-size: 11px;
-    }
-    .bnav-avatar img { width: 100%; height: 100%; object-fit: cover; }
-
-    /* Modals */
-    .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.58);
-      z-index: 320; align-items: center; justify-content: center; padding: 14px;
-    }
-    #resetPassModal {
-      z-index: 600;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-box {
-      width: 100%; max-width: 470px; background: var(--card); color: var(--text);
-      border-radius: 12px; padding: 16px; border: 1px solid var(--border); max-height: 88vh; overflow-y: auto;
-    }
-    .chat-messages {
-      max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
-      padding: 8px; background: var(--soft); border-radius: 8px; margin: 8px 0;
-    }
-    .msg { padding: 7px 11px; border-radius: 12px; max-width: 80%; font-size: 13px; }
-    .msg.me { background: var(--primary); color: #fff; align-self: flex-end; }
-    .msg.them { background: var(--card); color: var(--text); align-self: flex-start; border: 1px solid var(--border); }
-    .badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--soft); color: var(--muted); }
-    .reel-video { width: 100%; max-height: 360px; border-radius: 8px; margin-top: 8px; background: #000; }
-    .side-link {
-      width: 100%; text-align: left; background: transparent; border: none; border-radius: 8px;
-      padding: 10px 12px; font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer; margin-bottom: 4px;
-    }
-    .side-link.active, .side-link:hover { background: var(--primary-soft); color: var(--primary); }
-
-
-
-    /* FB-style Onboarding & Signup Flow */
-    .signup-screen {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 450;
-      background: #ffffff;
-      color: #050505;
-      flex-direction: column;
-      padding: 18px 20px 26px;
-      overflow-y: auto;
-    }
-    body.dark .signup-screen {
-      background: #18191a;
-      color: #e4e6eb;
-    }
-    .signup-screen.open { display: flex; }
-    .signup-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
-    .signup-card { width: 100%; max-width: 440px; margin: 0 auto; flex: 1; display: flex; flex-direction: column; }
-    .signup-icons {
-      display: flex; align-items: center; justify-content: center; gap: 14px;
-      margin: 26px 0 30px; font-size: 28px; font-weight: 800;
-    }
-    .signup-orb {
-      width: 56px; height: 56px; border-radius: 50%;
-      background: linear-gradient(135deg, #1877f2, #06b6d4);
-      color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px;
-    }
-    .signup-title { font-size: 26px; font-weight: 800; line-height: 1.2; margin-bottom: 10px; }
-    .signup-sub { font-size: 15px; color: var(--muted); margin-bottom: 22px; }
-    .signup-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .signup-field {
-      width: 100%; border: 1.5px solid #ccd0d5; border-radius: 14px;
-      padding: 15px; font-size: 16px; background: var(--card); color: var(--text); outline: none;
-    }
-    .signup-field:focus { border-color: #1877f2; }
-    .signup-primary {
-      width: 100%; border: none; border-radius: 999px; padding: 14px 18px;
-      font-size: 16px; font-weight: 700; background: #1877f2; color: #fff; cursor: pointer;
-      margin-top: 16px;
-    }
-    .signup-secondary {
-      width: 100%; border: none; border-radius: 999px; padding: 13px 18px;
-      font-size: 15px; font-weight: 700; background: var(--soft); color: var(--text); cursor: pointer;
-      margin-top: 10px;
-    }
-    .signup-footer-link {
-      margin-top: auto; padding-top: 20px; text-align: center;
-      color: #1877f2; font-weight: 700; font-size: 15px; background: none; border: none; cursor: pointer;
-    }
-    .signup-step { display: none; flex-direction: column; flex: 1; }
-    .signup-step.active { display: flex; }
-
-    /* Full-screen FB-style Login Page */
-    .login-screen {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 400;
-      background: #ffffff;
-      color: #050505;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 16px 20px 26px;
-      overflow-y: auto;
-    }
-    body.dark .login-screen {
-      background: #18191a;
-      color: #e4e6eb;
-    }
-    .login-screen.open { display: flex; }
-    .login-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .login-back {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: none;
-      background: transparent;
-      color: inherit;
-      font-size: 22px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .login-lang {
-      font-size: 14px;
-      color: #65676b;
-      background: transparent;
-      border: none;
-      cursor: pointer;
-      font-weight: 500;
-    }
-    .login-center {
-      width: 100%;
-      max-width: 400px;
-      margin: 24px auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .login-logo-ring {
-      width: 66px;
-      height: 66px;
-      border-radius: 50%;
-      border: 1.5px solid #d8dadf;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 34px;
-      background: #fff;
-    }
-    .login-brand-label {
-      font-size: 18px;
-      font-weight: 800;
-      color: #1877f2;
-      letter-spacing: -0.4px;
-      margin-top: -22px;
-      margin-bottom: 24px;
-    }
-    .login-msg {
-      width: 100%;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 12px;
-      display: none;
-      text-align: left;
-    }
-    .login-msg.error { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-    .login-msg.info { display: block; background: #e7f3ff; color: #1877f2; border: 1px solid #bfdbfe; }
-    .otp-box {
-      width: 100%;
-      margin-top: 8px;
-      margin-bottom: 12px;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--soft);
-      display: none;
-    }
-    .otp-box.open { display: block; }
-    .otp-actions { display: flex; gap: 8px; margin-top: 8px; }
-    .login-field {
-      width: 100%;
-      border: 1px solid #ccd0d5;
-      border-radius: 14px;
-      padding: 16px;
-      font-size: 16px;
-      background: #ffffff;
-      color: #050505;
-      margin-bottom: 12px;
-      outline: none;
-    }
-    body.dark .login-field {
-      background: #242526;
-      color: #e4e6eb;
-      border-color: #3a3b3c;
-    }
-    .login-field:focus { border-color: #1877f2; }
-    .login-submit {
-      width: 100%;
-      border: none;
-      border-radius: 999px;
-      padding: 14px 18px;
-      font-size: 16px;
-      font-weight: 700;
-      background: #1877f2;
-      color: #ffffff;
-      cursor: pointer;
-      margin-top: 4px;
-    }
-    .login-forgot {
-      margin-top: 18px;
-      background: none;
-      border: none;
-      color: #050505;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    body.dark .login-forgot { color: #e4e6eb; }
-    .login-bottom {
-      width: 100%;
-      max-width: 400px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 18px;
-    }
-    .login-create-btn {
-      width: 100%;
-      border: 1.5px solid #1877f2;
-      border-radius: 999px;
-      padding: 12px 18px;
-      font-size: 15px;
-      font-weight: 700;
-      background: transparent;
-      color: #1877f2;
-      cursor: pointer;
-    }
-    .login-footer-brand {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 14px;
-      font-weight: 700;
-      color: #4b4f56;
-    }
-    body.dark .login-footer-brand { color: #b0b3b8; }
-
-    /* Mobile overflow & layout lock */
-    html, body {
-      width: 100%;
-      max-width: 100%;
-      overflow-x: hidden;
-    }
-    .topbar-row, .shell, .container, .card, .row, .row-between, .post-stats, .post-actions {
-      min-width: 0;
-      max-width: 100%;
-    }
-    .card {
-      overflow: hidden;
-    }
-    .row, .row-between {
-      flex-wrap: wrap;
-    }
-    .pill-input, input, textarea, select {
-      min-width: 0;
-      max-width: 100%;
-    }
-    .post-stats {
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .post-actions {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-    .bottom-nav {
-      width: 100%;
-      max-width: 100vw;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      overflow: hidden;
-    }
-    .bnav-btn {
-      min-width: 0;
-      overflow: hidden;
-      padding: 6px 1px;
-      font-size: 10px;
-    }
-    .bnav-btn span {
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f3f5f8; color: #111827; }
+    header { background: #1877f2; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 10; }
+    .status { font-size: 12px; background: rgba(255,255,255,.18); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+    .wrap { max-width: 700px; margin: 0 auto; padding: 12px 12px 88px; }
+    .card { background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .row { display: flex; gap: 8px; margin-top: 8px; }
+    .row:first-child { margin-top: 0; }
+    input, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 14px; }
+    input { flex: 1; min-width: 0; }
+    button { background: #1877f2; color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    .msg { margin-top: 8px; font-size: 13px; color: #374151; min-height: 18px; }
+    .msg.error { color: #b91c1c; }
+    .msg.ok { color: #047857; }
+    .stories { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+    .story { min-width: 124px; background: #eff6ff; border: 1px solid #dbeafe; border-radius: 10px; padding: 10px; font-size: 13px; flex-shrink: 0; }
+    .story strong { display: block; margin-bottom: 4px; color: #1e3a8a; }
+    .filters { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 2px; }
+    .chip { background: #e5e7eb; color: #111827; padding: 7px 14px; border-radius: 999px; border: none; white-space: nowrap; }
+    .chip.active { background: #1877f2; color: #fff; }
+    .meta { font-size: 12px; color: #6b7280; margin-bottom: 6px; }
+    .body-text { white-space: pre-wrap; word-break: break-word; line-height: 1.45; }
+    .empty { text-align: center; color: #6b7280; padding: 24px 12px; background: #fff; border-radius: 12px; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-around; padding: 6px 4px; z-index: 10; }
+    nav button { background: transparent; color: #4b5563; font-size: 12px; padding: 8px 6px; border-radius: 8px; }
+    nav button.active { color: #1877f2; background: #eff6ff; }
   </style>
 </head>
 <body>
-
-  <!-- Top Header -->
-  <header class="topbar">
-    <div class="topbar-row">
-      <div class="row" style="gap:10px;">
-        
-        <div class="brand-wrap" onclick="switchTab('home')">
-          <div class="brand-word" id="topBrandTitle">DuluConnect</div>
-        </div>
-      </div>
-      <div class="top-actions">
-        <button class="icon-btn" onclick="openModal('postModal')" title="Create">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
-        <button class="icon-btn" onclick="openModal('searchModal')" title="Search">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        </button>
-        <button class="icon-btn" onclick="openModal('chatModal')" title="Messenger">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.2 5.42 3.15 7.16.16.15.26.35.27.57l.05 1.78c.02.57.61.94 1.13.71l1.98-.87c.17-.08.36-.1.55-.05 1.07.3 2.22.46 3.39.46 5.64 0 10-4.13 10-9.7S17.64 2 12 2zm1.01 13.06-2.54-2.71-4.96 2.71 5.46-5.79 2.6 2.71 4.9-2.71-5.4 5.79z"/></svg>
-          <span class="top-badge" id="msgBadge">1</span>
-        </button>
-        <button class="icon-btn" onclick="openMenuDrawer()" title="Menu">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-        </button>
-      </div>
-    </div>
+  <header>
+    <strong>DuluConnect</strong>
+    <span id="statusBadge" class="status">Ready</span>
   </header>
 
-  <div class="shell">
-    <!-- Desktop Left Rail -->
-    <aside class="side-rail card">
-      <button class="side-link active" data-rail="home" onclick="switchTab('home')">Home</button>
-      <button class="side-link" data-rail="reels" onclick="switchTab('reels')">Reels</button>
-      <button class="side-link" data-rail="friends" onclick="switchTab('friends')">Friends</button>
-      <button class="side-link" data-rail="groups" onclick="switchTab('groups')">Groups</button>
-      <button class="side-link" data-rail="notifications" onclick="switchTab('notifications')">Notifications</button>
-      <button class="side-link" data-rail="profile" onclick="switchTab('profile')">Profile</button>
-      <button class="side-link" data-rail="settings" onclick="switchTab('settings')">Settings</button>
-      <button class="side-link" onclick="openLoginScreen()">Login Page</button>
-    </aside>
-
-    <!-- Main Column -->
-    <main class="container">
-      <!-- HOME -->
-      <section id="tab-home" class="tab-panel active">
-        <!-- Composer Row (FB screenshot style) -->
-        <div class="card">
-          <div class="row">
-            <div class="avatar" id="composerAvatar" onclick="switchTab('profile')" style="cursor:pointer;">D</div>
-            <input id="quickPostInput" class="pill-input" type="text" placeholder="What's on your mind?" onkeydown="if(event.key==='Enter') quickCreatePost()" />
-            <button class="icon-btn" style="background:transparent;" onclick="openModal('postModal')" title="Photo">🖼</button>
-          </div>
-          <div class="row mt-2">
-            <input id="quickTagInput" type="text" placeholder="#tag or location..." style="flex:1" />
-            <button class="btn btn-primary btn-sm" onclick="quickCreatePost()">Post</button>
-          </div>
-        </div>
-
-        <!-- Stories Row -->
-        <div class="card">
-          <div class="stories" id="storiesList"></div>
-        </div>
-
-        <!-- Filter Chips -->
-        <div class="card">
-          <div class="chips" id="filterChips">
-            <button class="chip active" data-filter="All" onclick="setPostFilter('All')">All</button>
-            <button class="chip" data-filter="Photos" onclick="setPostFilter('Photos')">Photos</button>
-            <button class="chip" data-filter="Pinned" onclick="setPostFilter('Pinned')">Pinned</button>
-            <button class="chip" data-filter="Saved" onclick="setPostFilter('Saved')">Saved</button>
-            <button class="chip" data-filter="Ride" onclick="setPostFilter('Ride')">Ride</button>
-          </div>
-        </div>
-
-        <!-- Posts Feed -->
-        <div id="postsFeed"></div>
-      </section>
-
-      <!-- REELS -->
-      <section id="tab-reels" class="tab-panel">
-        <div class="card">
-          <div class="row-between">
-            <h3>Reels</h3>
-            <button class="btn btn-primary btn-sm" onclick="openModal('reelModal')">+ Upload Reel</button>
-          </div>
-          <div id="reelsList" class="mt-2"></div>
-        </div>
-      </section>
-
-      <!-- FRIENDS -->
-      <section id="tab-friends" class="tab-panel">
-        <div class="card">
-          <h3>Friends</h3>
-          <div class="chips mt-2">
-            <button class="chip active" id="fChipOnline" onclick="setFriendFilter('online')">● Online</button>
-            <button class="chip" id="fChipRequests" onclick="setFriendFilter('requests')">Friend requests</button>
-            <button class="chip" id="fChipAll" onclick="setFriendFilter('all')">Your friends</button>
-          </div>
-          <div class="row mt-2">
-            <input id="newFriendInput" type="text" placeholder="Add friend by name..." style="flex:1" onkeydown="if(event.key==='Enter') addCustomFriend()" />
-            <button class="btn btn-primary btn-sm" onclick="addCustomFriend()">+ Add</button>
-          </div>
-        </div>
-        <div class="card">
-          <strong>People you may know</strong>
-          <div id="friendsList" class="mt-2"></div>
-        </div>
-      </section>
-
-      <!-- GROUPS -->
-      <section id="tab-groups" class="tab-panel">
-        <div class="card">
-          <div class="row-between">
-            <h3>Groups</h3>
-            <button class="btn btn-primary btn-sm" onclick="openModal('groupModal')">+ Create Group</button>
-          </div>
-          <div class="chips mt-2">
-            <button class="chip active">For you</button>
-            <button class="chip">Your groups</button>
-            <button class="chip">Discover</button>
-          </div>
-          <div id="groupsList" class="mt-2"></div>
-        </div>
-      </section>
-
-      <!-- NOTIFICATIONS -->
-      <section id="tab-notifications" class="tab-panel">
-        <div class="card">
-          <div class="row-between">
-            <h3>Notifications</h3>
-            <button class="btn btn-sm" onclick="clearNotifications()">Clear</button>
-          </div>
-          <div id="notificationsList" class="mt-2"></div>
-        </div>
-      </section>
-
-      <!-- PROFILE -->
-      <section id="tab-profile" class="tab-panel">
-        <div class="card" style="padding:0; overflow:hidden;">
-          <div class="profile-cover" id="profileCover">
-            <button class="cover-btn" onclick="document.getElementById('directCoverInput').click()">📷 Cover</button>
-            <input type="file" id="directCoverInput" accept="image/*" style="display:none" onchange="uploadProfileImage(event,'cover')" />
-          </div>
-          <div class="profile-avatar-wrap">
-            <div class="profile-avatar" id="profileAvatar">D</div>
-            <button class="profile-cam" onclick="document.getElementById('directAvatarInput').click()">📷</button>
-            <input type="file" id="directAvatarInput" accept="image/*" style="display:none" onchange="uploadProfileImage(event,'avatar')" />
-          </div>
-          <div style="padding:0 14px 14px;">
-            <h2 id="profileName" style="text-align:center;">Maruf Rana Dulu</h2>
-            <p class="muted" id="profileRole" style="text-align:center; font-weight:600;">Writer</p>
-            <div class="muted" id="profileCounts" style="text-align:center; margin-top:4px;">5.1K followers • 8.9K following</div>
-            <p class="muted" id="profileBio" style="text-align:center; margin-top:6px;">Every injury teaches something in life. • Lalmonirhat</p>
-            <div class="profile-stats-row">
-              <button class="btn btn-primary" onclick="switchTab('settings')">Dashboard</button>
-              <button class="btn" onclick="openModal('postModal')">+ Create</button>
-            </div>
-            <div class="chips mt-3">
-              <button class="chip active" onclick="switchTab('home')">All</button>
-              <button class="chip" onclick="switchTab('reels')">Reels</button>
-              <button class="chip" onclick="openModal('postModal')">Photos</button>
-              <button class="chip" onclick="openModal('profileModal')">Edit Profile</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="row-between"><strong>At a glance</strong><button class="btn btn-sm" onclick="openModal('profileModal')">Edit</button></div>
-          <div class="mt-2" id="profileAboutList" style="display:grid; gap:6px; font-size:13px;"></div>
-        </div>
-
-        <div class="card">
-          <div class="row-between"><strong>Friends</strong><button class="btn btn-sm" onclick="switchTab('friends')">See all</button></div>
-          <div class="grid-3" id="profileFriendsGrid"></div>
-        </div>
-
-        <div class="card">
-          <div class="row-between"><strong>Highlights</strong><button class="btn btn-sm" onclick="openModal('storyModal')">+ Add</button></div>
-          <div class="stories mt-2" id="profileHighlightsList"></div>
-        </div>
-
-        <div class="card">
-          <div class="row-between"><strong>Photos</strong><button class="btn btn-sm" onclick="openModal('postModal')">+ Upload</button></div>
-          <div class="grid-3" id="profilePhotosGrid"></div>
-        </div>
-
-        <div class="card">
-          <div class="row-between"><strong>All posts</strong><button class="btn btn-sm" onclick="openModal('postModal')">+ Post</button></div>
-          <div id="profilePostsList" class="mt-2"></div>
-        </div>
-      </section>
-
-      <!-- EVENTS -->
-      <section id="tab-events" class="tab-panel">
-        <div class="card">
-          <div class="row-between">
-            <h3>Events</h3>
-            <button class="btn btn-primary btn-sm" onclick="openModal('eventModal')">+ Create Event</button>
-          </div>
-          <div id="eventsList" class="mt-2"></div>
-        </div>
-      </section>
-
-      <!-- NOTES -->
-      <section id="tab-notes" class="tab-panel">
-        <div class="card">
-          <h3>Saved Notes</h3>
-          <div class="row mt-2">
-            <input id="noteInput" type="text" placeholder="Write a note..." style="flex:1" />
-            <button class="btn btn-primary" onclick="addNote()">Save</button>
-          </div>
-          <div id="notesList" class="mt-2"></div>
-        </div>
-      </section>
-
-      <!-- SETTINGS -->
-      <section id="tab-settings" class="tab-panel">
-        <div class="card">
-          <h3>Account & Auth</h3>
-          <p class="muted mt-2" id="authStatusText"></p>
-          <div class="row mt-2">
-            <button class="btn btn-primary btn-sm" onclick="openModal('authModal')">Login / Switch</button>
-            <button class="btn btn-sm" onclick="logoutUser()">Logout</button>
-          </div>
-        </div>
-        <div class="card">
-          <h3>Display</h3>
-          <label class="row mt-2">
-            <input type="checkbox" id="displayDarkMode" style="width:auto" onchange="toggleDarkMode()" />
-            <span>Dark Mode</span>
-          </label>
-        </div>
-        <div class="card">
-          <h3>Backup & Restore</h3>
-          <div class="row mt-2">
-            <button class="btn btn-primary btn-sm" onclick="exportBackup()">Export JSON</button>
-            <button class="btn btn-sm" onclick="document.getElementById('importFileInput').click()">Import JSON</button>
-            <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importBackup(event)" />
-            <button class="btn btn-danger btn-sm" onclick="resetDemoData()">Reset All</button>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- Desktop Right Rail -->
-    <aside class="side-rail card">
-      <strong>Contacts</strong>
-      <div id="contactsRail" class="mt-2"></div>
-    </aside>
-  </div>
-
-  <!-- Menu Drawer (☰) -->
-  <div id="drawer-backdrop" class="drawer-backdrop" onclick="if(event.target===this) closeMenuDrawer()">
-    <aside class="menu-sheet">
-      <div class="card" style="margin-top:0;">
-        <div class="row-between">
-          <div class="row" onclick="openTabFromMenu('profile')" style="cursor:pointer;">
-            <div class="avatar" id="menuAvatar">D</div>
-            <div><strong id="menuName">Dulu Vai</strong><div class="muted">View your profile</div></div>
-          </div>
-          <button class="icon-btn" onclick="closeMenuDrawer()">✕</button>
-        </div>
-        <div class="shortcuts-row mt-3" id="menuShortcuts"></div>
+  <main class="wrap">
+    <section class="card">
+      <div class="row">
+        <input id="postInput" type="text" placeholder="What's on your mind?" />
+        <button id="postBtn" type="button">Post</button>
       </div>
-
-      <div class="menu-grid-2">
-        <button class="menu-tile" onclick="openTabFromMenu('friends')"><strong>Friends</strong><div class="muted">Requests & suggestions</div></button>
-        <button class="menu-tile" onclick="openTabFromMenu('groups')"><strong>Groups</strong><div class="muted">Communities</div></button>
-        <button class="menu-tile" onclick="openTabFromMenu('reels')"><strong>Reels</strong><div class="muted">Short videos</div></button>
-        <button class="menu-tile" onclick="openTabFromMenu('events')"><strong>Events</strong><div class="muted">Meetups & RSVP</div></button>
-        <button class="menu-tile" onclick="openTabFromMenu('notes')"><strong>Saved Notes</strong><div class="muted">Personal notes</div></button>
-        <button class="menu-tile" onclick="openTabFromMenu('settings')"><strong>Settings</strong><div class="muted">Theme & backup</div></button>
-        <button class="menu-tile" onclick="closeMenuDrawer(); openLoginScreen();"><strong>Login Page</strong><div class="muted">Switch or sign in</div></button>
+      <div class="row">
+        <input id="tagInput" type="text" placeholder="#tag or category (All, Photos, Pinned, Saved, Ride)" />
       </div>
+      <div id="feedbackMsg" class="msg" role="status" aria-live="polite"></div>
+    </section>
 
-      <button class="btn btn-danger mt-3" style="width:100%; padding:12px;" onclick="logoutFromMenu()">Log out</button>
-    </aside>
-  </div>
+    <section class="card">
+      <div id="storiesList" class="stories"></div>
+    </section>
 
-  <!-- Bottom 6-Icon FB Navigation Bar -->
-  <nav class="bottom-nav">
-    <button class="bnav-btn active" data-bnav="home" onclick="switchTab('home')">🏠<span>Home</span></button>
-    <button class="bnav-btn" data-bnav="reels" onclick="switchTab('reels')">🎬<span>Reels</span></button>
-    <button class="bnav-btn" data-bnav="friends" onclick="switchTab('friends')">👥<span>Friends</span></button>
-    <button class="bnav-btn" data-bnav="groups" onclick="switchTab('groups')">👪<span>Groups</span></button>
-    <button class="bnav-btn" data-bnav="notifications" onclick="switchTab('notifications')">
-      🔔<span class="top-badge" id="notifBadge" style="top:2px;right:18%;">0</span><span>Alerts</span>
-    </button>
-    <button class="bnav-btn" data-bnav="profile" onclick="switchTab('profile')">
-      <span class="bnav-avatar" id="bnavAvatar">D</span><span>Profile</span>
-    </button>
+    <div id="filterBar" class="filters">
+      <button class="chip active" data-filter="All" type="button">All</button>
+      <button class="chip" data-filter="Photos" type="button">Photos</button>
+      <button class="chip" data-filter="Pinned" type="button">Pinned</button>
+      <button class="chip" data-filter="Saved" type="button">Saved</button>
+      <button class="chip" data-filter="Ride" type="button">Ride</button>
+    </div>
+
+    <section id="postsList"></section>
+  </main>
+
+  <nav id="bottomNav">
+    <button class="active" data-tab="Home" type="button">Home</button>
+    <button data-tab="Reels" type="button">Reels</button>
+    <button data-tab="Friends" type="button">Friends</button>
+    <button data-tab="Groups" type="button">Groups</button>
+    <button data-tab="Alerts" type="button">Alerts</button>
+    <button data-tab="Profile" type="button">Profile</button>
   </nav>
 
-  <!-- MODALS -->
-  <div id="postModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('postModal')">
-    <div class="modal-box">
-      <h3>Create Post</h3>
-      <textarea id="modalPostText" rows="3" class="mt-2" placeholder="What's on your mind?"></textarea>
-      <div class="row mt-2">
-        <label class="file-label">Upload Photo <input type="file" id="modalPostPhotoFile" accept="image/*" style="display:none" onchange="handlePostPhotoUpload(event)" /></label>
-        <span id="postPhotoName" class="muted">No photo</span>
-      </div>
-      <input id="modalPostTag" type="text" class="mt-2" placeholder="Tag (e.g. Ride, Photos)" />
-      <div class="row mt-3">
-        <button class="btn btn-primary" onclick="createPostFromModal()">Publish</button>
-        <button class="btn" onclick="closeModal('postModal')">Cancel</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="storyModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('storyModal')">
-    <div class="modal-box">
-      <h3>Create Story</h3>
-      <input id="storyTextInput" type="text" class="mt-2" placeholder="Story text..." />
-      <div class="row mt-2">
-        <label class="file-label">Upload Photo <input type="file" id="storyPhotoFile" accept="image/*" style="display:none" onchange="handleStoryPhotoUpload(event)" /></label>
-        <span id="storyPhotoName" class="muted">No photo</span>
-      </div>
-      <select id="storyThemeInput" class="mt-2">
-        <option value="story-blue">Blue</option>
-        <option value="story-green">Green</option>
-        <option value="story-dark">Dark</option>
-      </select>
-      <div class="row mt-3">
-        <button class="btn btn-primary" onclick="createStory()">Add Story</button>
-        <button class="btn" onclick="closeModal('storyModal')">Cancel</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="reelModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('reelModal')">
-    <div class="modal-box">
-      <h3>Upload Reel</h3>
-      <input id="reelTitleInput" type="text" class="mt-2" placeholder="Reel title..." />
-      <div class="row mt-2">
-        <label class="file-label">Choose Video <input type="file" id="reelVideoFile" accept="video/*" style="display:none" onchange="handleReelVideoUpload(event)" /></label>
-        <span id="reelVideoName" class="muted">No video</span>
-      </div>
-      <div class="row mt-3">
-        <button class="btn btn-primary" onclick="addReel()">Publish</button>
-        <button class="btn" onclick="closeModal('reelModal')">Cancel</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="groupModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('groupModal')">
-    <div class="modal-box">
-      <h3>Create Group</h3>
-      <input id="groupNameInput" type="text" class="mt-2" placeholder="Group name..." />
-      <div class="row mt-3">
-        <button class="btn btn-primary" onclick="addGroup()">Create</button>
-        <button class="btn" onclick="closeModal('groupModal')">Cancel</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="eventModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('eventModal')">
-    <div class="modal-box">
-      <h3>Create Event</h3>
-      <input id="eventTitleInput" type="text" class="mt-2" placeholder="Event title..." />
-      <input id="eventDateInput" type="text" class="mt-2" placeholder="Date & location..." />
-      <div class="row mt-3">
-        <button class="btn btn-primary" onclick="addEvent()">Create</button>
-        <button class="btn" onclick="closeModal('eventModal')">Cancel</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="profileModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('profileModal')">
-    <div class="modal-box">
-      <h3>Edit Profile</h3>
-      <input id="editProfileName" type="text" class="mt-2" placeholder="Name" />
-      <input id="editProfileRole" type="text" class="mt-2" placeholder="Category (e.g. Writer, Creator)" />
-      <input id="editProfileBio" type="text" class="mt-2" placeholder="Bio" />
-      <input id="editProfileWork" type="text" class="mt-2" placeholder="Works at..." />
-      <input id="editProfileEdu" type="text" class="mt-2" placeholder="Studied at..." />
-      <input id="editProfileFollowers" type="text" class="mt-2" placeholder="Followers (e.g. 5.1K followers • 8.9K following)" />
-      <div class="row mt-3">
-        <button class="btn btn-primary" onclick="saveProfile()">Save</button>
-        <button class="btn" onclick="closeModal('profileModal')">Cancel</button>
-      </div>
-    </div>
-  </div>
-
-
-  <!-- Full-Screen Login Page (DuluConnect) -->
-  <div id="loginScreen" class="login-screen" aria-modal="true" role="dialog">
-    <div class="login-top">
-      <button class="login-back" onclick="closeLoginScreen()" title="Back">&#8592;</button>
-      <button class="login-lang" id="loginLangBtn" onclick="toggleLoginLang()">English (US) &#8964;</button>
-    </div>
-
-    <div class="login-center">
-      <div class="login-logo-ring" aria-hidden="true">
-        <svg width="46" height="32" viewBox="0 0 120 72" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="dcGrad" x1="20" y1="10" x2="100" y2="62" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#1877f2"/>
-              <stop offset="50%" stop-color="#06b6d4"/>
-              <stop offset="100%" stop-color="#1877f2"/>
-            </linearGradient>
-          </defs>
-          <path d="M14 14h24c13.5 0 23 9.5 23 22s-9.5 22-23 22H14V14zm13 11.5v21h10c7 0 11.5-4.3 11.5-10.5S44 25.5 37 25.5H27z" fill="#1877f2"/>
-          <path d="M105 26.5c-4-7.5-11.2-12.5-20.5-12.5-13.8 0-23.5 9.8-23.5 22s9.7 22 23.5 22c9.3 0 16.5-5 20.5-12.5l-10.8-5.8c-2 3.8-5.2 6.3-9.7 6.3-6.6 0-11-4.3-11-10s4.4-10 11-10c4.5 0 7.7 2.5 9.7 6.3l10.8-5.8z" fill="url(#dcGrad)"/>
-        </svg>
-      </div>
-      <div class="login-brand-label">DuluConnect</div>
-
-      <div id="loginMsg" class="login-msg" role="alert"></div>
-      <input id="authUsernameInput" class="login-field" type="text" placeholder="Mobile number or email" onkeydown="if(event.key==='Enter') loginUser()" />
-      <input id="authPasswordInput" class="login-field" type="password" placeholder="Password" onkeydown="if(event.key==='Enter') loginUser()" />
-      <button type="button" class="login-submit" onclick="loginUser()">Log in</button>
-      <div id="otpBox" class="otp-box" aria-live="polite">
-        <div style="font-size:13px;font-weight:700;margin-bottom:6px;">OTP Verification (6-digit code)</div>
-        <input id="otpCodeInput" class="login-field" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" style="margin-bottom:8px;padding:12px;" onkeydown="if(event.key==='Enter') verifyAccountOtp()" />
-        <div class="otp-actions">
-          <button type="button" class="login-submit" style="margin-top:0;padding:11px 14px;font-size:14px;" onclick="verifyAccountOtp()">Verify &amp; Enter ID</button>
-          <button type="button" class="btn" onclick="resendAccountOtp()">Resend</button>
-        </div>
-      </div>
-      <button type="button" class="login-forgot" onclick="openResetPasswordModal()">Forgot password?</button>
-    </div>
-
-    <div class="login-bottom">
-      <button type="button" class="login-create-btn" onclick="createAccountFromLogin()">Create new account</button>
-      <div class="login-footer-brand">
-        <svg width="20" height="12" viewBox="0 0 36 20" fill="none" stroke="#1877f2" stroke-width="3">
-          <path d="M9 17c-4 0-7-3-7-7s3-7 7-7c3.3 0 5.5 2.4 9 7 3.5 4.6 5.7 7 9 7 4 0 7-3 7-7s-3-7-7-7c-3.3 0-5.5 2.4-9 7-3.5 4.6-5.7 7-9 7z"/>
-        </svg>
-        <span>DuluConnect</span>
-      </div>
-    </div>
-  </div>
-
-
-  
-  <!-- Multi-step Signup / Onboarding Screen (FB-style) -->
-  <div id="signupScreen" class="signup-screen" aria-modal="true" role="dialog">
-    <div class="signup-top">
-      <button class="login-back" onclick="signupBack()" title="Back">&#8592;</button>
-      <span class="muted" id="signupStepLabel" style="font-weight:700;">Step 1 of 4</span>
-    </div>
-
-    <div class="signup-card">
-      <div id="signupError" class="login-msg" role="alert"></div>
-
-      <!-- Step 1: Get started -->
-      <div id="signupStep1" class="signup-step active">
-        <div class="signup-icons" aria-hidden="true">
-          <div class="signup-orb">DC</div>
-          <svg width="54" height="30" viewBox="0 0 36 20" fill="none" stroke="#1877f2" stroke-width="3.2">
-            <path d="M9 17c-4 0-7-3-7-7s3-7 7-7c3.3 0 5.5 2.4 9 7 3.5 4.6 5.7 7 9 7 4 0 7-3 7-7s-3-7-7-7c-3.3 0-5.5 2.4-9 7-3.5 4.6-5.7 7-9 7z"/>
-          </svg>
-        </div>
-        <div class="signup-title">Get started on DuluConnect</div>
-        <div class="signup-sub">Create your own DuluConnect account with your real name, mobile or email, password, and OTP.</div>
-        <button type="button" class="signup-primary" onclick="goSignupStep(2)">Get started</button>
-        <button type="button" class="signup-secondary" onclick="closeSignupToLogin()">Already have an account? Log in</button>
-      </div>
-
-      <!-- Step 2: Name -->
-      <div id="signupStep2" class="signup-step">
-        <div class="signup-title">What's your name?</div>
-        <div class="signup-sub">Enter the name you use in real life.</div>
-        <div class="signup-two-col">
-          <input id="regFirstName" class="signup-field" type="text" placeholder="First name" onkeydown="if(event.key==='Enter') goSignupStep(3)" />
-          <input id="regLastName" class="signup-field" type="text" placeholder="Last name" onkeydown="if(event.key==='Enter') goSignupStep(3)" />
-        </div>
-        <button type="button" class="signup-primary" onclick="goSignupStep(3)">Next</button>
-      </div>
-
-      <!-- Step 3: Mobile/Email & Password -->
-      <div id="signupStep3" class="signup-step">
-        <div class="signup-title">Mobile number or email</div>
-        <div class="signup-sub">Use a unique number or email so your account stays separate.</div>
-        <input id="regContact" class="signup-field" type="text" placeholder="Mobile number or email" style="margin-bottom:12px;" />
-        <input id="regPassword" class="signup-field" type="password" placeholder="Create password (min 4 chars)" onkeydown="if(event.key==='Enter') sendSignupOtp()" />
-        <button type="button" class="signup-primary" onclick="sendSignupOtp()">Next</button>
-      </div>
-
-      <!-- Step 4: OTP Verification -->
-      <div id="signupStep4" class="signup-step">
-        <div class="signup-title">Confirm your account</div>
-        <div class="signup-sub" id="signupOtpHint">Enter the 6-digit OTP code.</div>
-        <input id="regOtpInput" class="signup-field" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" onkeydown="if(event.key==='Enter') finishSignupWithOtp()" />
-        <button type="button" class="signup-primary" onclick="finishSignupWithOtp()">Create account</button>
-        <button type="button" class="signup-secondary" onclick="sendSignupOtp(true)">Resend OTP</button>
-      </div>
-
-      <button type="button" class="signup-footer-link" onclick="closeSignupToLogin()">Find my account / Log in</button>
-    </div>
-  </div>
-
-  <div id="searchModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('searchModal')">
-    <div class="modal-box">
-      <h3>Search DuluConnect</h3>
-      <input id="searchInput" type="text" class="mt-2" placeholder="Search posts, friends..." oninput="renderSearchResults()" />
-      <div id="searchResults" class="mt-2"></div>
-    </div>
-  </div>
-
-  <div id="chatModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('chatModal')">
-    <div class="modal-box">
-      <div class="row-between">
-        <h3>Chats</h3>
-        <button class="btn btn-sm" onclick="closeModal('chatModal')">✕</button>
-      </div>
-      <div class="row mt-2" id="chatThreadsBar"></div>
-      <div class="chat-messages" id="chatMessages"></div>
-      <div class="row">
-        <input id="chatInput" type="text" placeholder="Message..." style="flex:1" onkeydown="if(event.key==='Enter') sendChatMessage()" />
-        <button class="btn btn-primary" onclick="sendChatMessage()">Send</button>
-      </div>
-    </div>
-  </div>
-
-
-  <!-- Reset Password Modal -->
-  <div id="resetPassModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('resetPassModal')">
-    <div class="modal-box">
-      <h3>Reset Password</h3>
-      <p class="muted mt-2" id="resetPassHint">আপনার ইমেইলে রিসেট লিংক পাঠানো হবে অথবা সরাসরি নতুন পাসওয়ার্ড সেট করতে পারবেন।</p>
-      <input id="resetEmailInput" type="email" class="mt-2" placeholder="Enter your email" />
-      <div id="newPassSection" style="display:none;" class="mt-2">
-        <input id="newPasswordInput" type="password" placeholder="Enter new password (min 6 chars)" />
-        <button class="btn btn-primary mt-2" onclick="updateRecoveredPassword()">Update Password</button>
-      </div>
-      <div id="resetPassMsg" class="login-msg mt-2" role="alert"></div>
-      <div class="mt-3" style="border-top:1px solid var(--border);padding-top:10px;">
-        <div class="muted" style="margin-bottom:6px;">OTP বা রিসেট লিংক না এলে সরাসরি নতুন পাসওয়ার্ড সেট করুন:</div>
-        <input id="directResetPassInput" type="password" placeholder="New password (min 4 chars)" />
-        <button type="button" class="btn btn-primary mt-2" onclick="setDirectPasswordFallback()">Set New Password Now</button>
-      </div>
-      <div class="row mt-3">
-        <button type="button" class="btn" onclick="sendPasswordResetEmail()">Send Reset Link</button>
-        <button type="button" class="btn" onclick="closeModal('resetPassModal')">Close</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const SUPABASE_URL = 'https://jjvhqdydhrfqzpgifpzs.supabase.co';
-    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_cq8BomJ3NmSR4ZUMIYQ8tw_RMFeb4d0';
-    const SUPABASE_REST_URL = `${SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/`;
-    const sbClient = (window.supabase && Boolean(SUPABASE_URL) && !SUPABASE_PUBLISHABLE_KEY.includes('YOUR_SUPABASE_PUBLISHABLE_KEY'))
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
-      : null;
+    const SUPABASE_URL = "";       // আপনার Supabase Project URL দিন
+    const SUPABASE_ANON_KEY = "";  // আপনার Supabase anon key দিন
 
-    const REGISTRY_KEY = 'duluconnect_users_registry_v1';
-    const ACTIVE_USER_KEY = 'duluconnect_active_user_key_v1';
-    const AUTH_SESSION_KEY = 'duluconnect_auth_session_v1';
-    const IDB_DB = 'duluconnect_idb';
-    const IDB_STORE = 'state_store';
-
-    let pendingPostPhotoData = '';
-    let pendingStoryPhotoData = '';
-    let pendingReelVideoUrl = '';
-    let friendFilter = 'all';
-    let pendingOtpCode = '';
-    let pendingAuthDraft = null;
-    let activeUserKey = '';
-
-    function makeUserKey(emailOrPhone) {
-      const clean = String(emailOrPhone || '').trim().toLowerCase();
-      if (!clean) return '';
-      let h = 2166136261;
-      for (let i = 0; i < clean.length; i++) {
-        h ^= clean.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      const slug = clean.replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 16) || 'user';
-      return `${slug}_${(h >>> 0).toString(36)}`;
-    }
-
-    function getUserStorageKey(userKey) {
-      return `duluconnect_user_state_${userKey}_v1`;
-    }
-
-    function loadRegistry() {
-      try {
-        const raw = localStorage.getItem(REGISTRY_KEY);
-        const parsed = raw ? JSON.parse(raw) : {};
-        return (parsed && typeof parsed === 'object') ? parsed : {};
-      } catch { return {}; }
-    }
-
-    function saveRegistry(reg) {
-      try { localStorage.setItem(REGISTRY_KEY, JSON.stringify(reg)); } catch {}
-    }
-
-    function simpleHash(str) {
-      let h = 5381;
-      for (let i = 0; i < str.length; i++) {
-        h = ((h << 5) + h) + str.charCodeAt(i);
-        h = h >>> 0;
-      }
-      return h.toString(36);
-    }
-
-    function createFreshUserState(emailOrPhone, displayName) {
-      const base = cloneDefaultState();
-      const userKey = makeUserKey(emailOrPhone);
-      base.updatedAt = Date.now();
-      base.auth = {
-        loggedIn: true,
-        verified: true,
-        userKey,
-        username: displayName,
-        emailOrPhone,
-        sessionExpiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000
-      };
-      base.profile = {
-        name: displayName,
-        role: 'Member',
-        bio: 'New to DuluConnect.',
-        work: '',
-        edu: '',
-        counts: '0 followers • 0 following',
-        cover: '',
-        avatar: ''
-      };
-      base.posts = cloneDefaultState().posts;
-      base.stories = cloneDefaultState().stories;
-      base.notifications = [{ id: Date.now(), text: `Welcome to DuluConnect, ${displayName}!` }];
-      base.notes = [];
-      base.chats = {};
-      base.activeThread = '';
-      return base;
-    }
-
-    const defaultState = {
-      updatedAt: 0,
-      auth: { loggedIn: false, verified: false, userKey: '', username: '', emailOrPhone: '', sessionExpiresAt: 0 },
-      profile: { name: 'Maruf Rana Dulu', role: 'Writer', bio: 'Every injury teaches something in life. • Lalmonirhat', work: 'Grameenphone', edu: 'Lalmonirhat Government College', counts: '5.1K followers • 8.9K following', cover: '', avatar: '' },
-      settings: { darkMode: false, blocked: [] },
-      postFilter: 'All',
-      posts: [
-        { id: 1, author: 'Dulu Vai', text: 'Morning ride around Lalmonirhat!', tag: 'Ride', photo: '', pinned: true, saved: false, likes: 12, shared: 2, comments: ['Nice ride!'] },
-        { id: 2, author: 'Md Lemon mia', text: 'Testing DuluConnect FB layout.', tag: 'Photos', photo: '', pinned: false, saved: true, likes: 7, shared: 1, comments: [] }
-      ],
+    const FALLBACK_DATA = {
       stories: [
-        { id: 1, author: 'Dulu Vai', text: 'Ride time', photo: '', theme: 'story-blue' },
-        { id: 2, author: 'Md Lemon mia', text: 'Hello!', photo: '', theme: 'story-green' }
+        { author: "Dulu Vai", text: "লালমনিরহাট রাইড" },
+        { author: "Family", text: "ফ্যামিলি আউটিং" }
       ],
-      groups: [
-        { id: 1, name: 'Lalmonirhat Riders Club', members: '1.2K members', joined: true },
-        { id: 2, name: 'Rangpur Division Creators', members: '4.5K members', joined: true }
-      ],
-      reels: [
-        { id: 1, title: 'Sunset Bike Clip', url: '', likes: 19 }
-      ],
-      friends: [
-        { name: 'Md Lemon mia', status: 'Friend', mutual: 14, online: true },
-        { name: 'Mamun', status: 'Requested', mutual: 9, online: true },
-        { name: 'Azjul', status: 'Friend', mutual: 6, online: false },
-        { name: 'Rashed', status: 'Requested', mutual: 5, online: true }
-      ],
-      notifications: [
-        { id: 1, text: 'Md Lemon mia liked your post.' },
-        { id: 2, text: 'Mamun sent you a friend request.' }
-      ],
-      events: [
-        { id: 1, title: 'Lalmonirhat Riders Meetup', date: 'Friday, 4:00 PM', going: true }
-      ],
-      notes: [
-        { id: 1, text: 'Check service worker cache before deploy' }
-      ],
-      chats: {
-        'Md Lemon mia': [{ sender: 'them', text: 'Vai, DuluConnect কেমন চলছে?' }],
-        'Mamun': [{ sender: 'them', text: 'আজকে কি বের হবেন?' }]
-      },
-      activeThread: 'Md Lemon mia'
+      posts: [
+        { id: "demo-1", author: "Dulu Vai", text: "অফলাইন/ডেমো ফলব্যাক পোস্ট", tag: "Pinned", saved: true }
+      ]
     };
 
-    function cloneDefaultState() {
-      return typeof structuredClone === 'function' ? structuredClone(defaultState) : JSON.parse(JSON.stringify(defaultState));
-    }
+    const state = {
+      tab: "Home",
+      filter: "All",
+      stories: [],
+      posts: [],
+      usingFallback: false
+    };
 
-    function normalizeState(parsed) {
-      const base = cloneDefaultState();
-      if (!parsed || typeof parsed !== 'object') return base;
-      return {
-        ...base,
-        ...parsed,
-        auth: { ...base.auth, ...(parsed.auth || {}) },
-        profile: { ...base.profile, ...(parsed.profile || {}) },
-        settings: { ...base.settings, ...(parsed.settings || {}) },
-        posts: Array.isArray(parsed.posts) ? parsed.posts : [],
-        stories: Array.isArray(parsed.stories) ? parsed.stories : [],
-        groups: Array.isArray(parsed.groups) ? parsed.groups : base.groups,
-        reels: Array.isArray(parsed.reels) ? parsed.reels : base.reels,
-        friends: Array.isArray(parsed.friends) ? parsed.friends : [],
-        notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
-        events: Array.isArray(parsed.events) ? parsed.events : base.events,
-        notes: Array.isArray(parsed.notes) ? parsed.notes : [],
-        chats: (parsed.chats && typeof parsed.chats === 'object') ? parsed.chats : {}
-      };
-    }
-
-    function loadUserState(userKey) {
-      try {
-        const raw = localStorage.getItem(getUserStorageKey(userKey));
-        return raw ? normalizeState(JSON.parse(raw)) : null;
-      } catch { return null; }
-    }
-
-    function saveAuthSession() {
-      try {
-        if (activeUserKey && state && state.auth && state.auth.loggedIn && state.auth.verified) {
-          const payload = {
-            loggedIn: true,
-            verified: true,
-            userKey: activeUserKey,
-            username: state.auth.username || '',
-            emailOrPhone: state.auth.emailOrPhone || '',
-            sessionExpiresAt: state.auth.sessionExpiresAt || (Date.now() + 7 * 24 * 60 * 60 * 1000)
-          };
-          localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(payload));
-          localStorage.setItem(ACTIVE_USER_KEY, activeUserKey);
-        } else {
-          localStorage.removeItem(AUTH_SESSION_KEY);
-          localStorage.removeItem(ACTIVE_USER_KEY);
-        }
-      } catch {}
-    }
-
-    function restoreAuthSessionIfValid() {
-      try {
-        const raw = localStorage.getItem(AUTH_SESSION_KEY);
-        if (!raw) return false;
-        const sess = JSON.parse(raw);
-        if (!sess || !sess.loggedIn || !sess.verified || !sess.userKey) return false;
-        if (sess.sessionExpiresAt && Date.now() >= sess.sessionExpiresAt) return false;
-
-        activeUserKey = sess.userKey;
-        const savedUserState = loadUserState(activeUserKey);
-        if (savedUserState) {
-          state = savedUserState;
-        } else {
-          state = createFreshUserState(sess.emailOrPhone || activeUserKey, sess.username || 'Member');
-        }
-        state.auth = {
-          ...state.auth,
-          loggedIn: true,
-          verified: true,
-          userKey: activeUserKey,
-          username: sess.username || state.auth.username || state.profile.name,
-          emailOrPhone: sess.emailOrPhone || state.auth.emailOrPhone || '',
-          sessionExpiresAt: sess.sessionExpiresAt
-        };
-        return true;
-      } catch { return false; }
-    }
-
-    let state = cloneDefaultState();
-    restoreAuthSessionIfValid();
-
-    function isAccountVerified() {
-      const exp = state?.auth?.sessionExpiresAt;
-      const notExpired = !exp || Date.now() < exp;
-      return Boolean(state && state.auth && state.auth.loggedIn && state.auth.verified && notExpired);
-    }
-
-    function applyPrivacyLock() {
-      const shellEl = document.querySelector('.shell');
-      const navEl = document.querySelector('.bottom-nav');
-      const verified = isAccountVerified();
-      if (shellEl) shellEl.style.display = verified ? '' : 'none';
-      if (navEl) navEl.style.display = verified ? '' : 'none';
-      if (!verified) {
-        openLoginScreen();
-      } else {
-        document.getElementById('loginScreen').classList.remove('open');
-      }
-    }
-
-    function openLoginScreen() {
-      document.getElementById('loginScreen').classList.add('open');
-    }
-
-    function closeLoginScreen() {
-      if (!isAccountVerified()) return;
-      document.getElementById('loginScreen').classList.remove('open');
-    }
-
-    function toggleLoginLang() {
-      const btn = document.getElementById('loginLangBtn');
-      const isEn = btn.textContent.includes('English');
-      btn.innerHTML = isEn ? 'বাংলা &#8964;' : 'English (US) &#8964;';
-      authUsernameInput.placeholder = isEn ? 'মোবাইল নম্বর বা ইমেইল' : 'Mobile number or email';
-      authPasswordInput.placeholder = isEn ? 'পাসওয়ার্ড' : 'Password';
-    }
-
-    function showLoginMsg(text, type = 'error') {
-      const el = document.getElementById('loginMsg');
-      if (!el) return;
-      el.className = 'login-msg ' + type;
+    function setFeedback(text, type = "") {
+      const el = document.getElementById("feedbackMsg");
       el.textContent = text;
-    }
-    function clearLoginMsg() {
-      const el = document.getElementById('loginMsg');
-      if (!el) return;
-      el.className = 'login-msg';
-      el.textContent = '';
+      el.className = type ? `msg ${type}` : "msg";
     }
 
-    function openOtpBox(code) {
-      pendingOtpCode = String(code);
-      const box = document.getElementById('otpBox');
-      const input = document.getElementById('otpCodeInput');
-      if (box) box.classList.add('open');
-      if (input) { input.value = ''; input.focus(); }
-      showLoginMsg('ডেমো OTP পাঠানো হয়েছে: ' + pendingOtpCode + ' (আসল SMS/Email OTP-এর জন্য ব্যাকএন্ড/Firebase যুক্ত করুন)', 'info');
-    }
-
-    function resendAccountOtp() {
-      if (!pendingAuthDraft) {
-        showLoginMsg('আগে মোবাইল/ইমেইল ও পাসওয়ার্ড দিয়ে Create new account চাপুন।', 'error');
-        return;
-      }
-      openOtpBox(String(Math.floor(100000 + Math.random() * 900000)));
-    }
-
-    let signupStep = 1;
-    let signupDraft = { firstName: '', lastName: '', contact: '', password: '', otp: '' };
-
-    function showSignupError(msg, type = 'error') {
-      const el = document.getElementById('signupError');
-      if (!el) return;
-      el.className = 'login-msg ' + type;
-      el.textContent = msg;
-    }
-    function clearSignupError() {
-      const el = document.getElementById('signupError');
-      if (!el) return;
-      el.className = 'login-msg';
-      el.textContent = '';
-    }
-    function goSignupStep(step) {
-      clearSignupError();
-      if (step === 3) {
-        const fn = (document.getElementById('regFirstName')?.value || '').trim();
-        const ln = (document.getElementById('regLastName')?.value || '').trim();
-        if (!fn) {
-          showSignupError('First name দিন।', 'error');
-          document.getElementById('regFirstName')?.focus();
-          return;
-        }
-        signupDraft.firstName = fn;
-        signupDraft.lastName = ln;
-      }
-      signupStep = step;
-      [1,2,3,4].forEach(n => {
-        document.getElementById('signupStep' + n)?.classList.toggle('active', n === step);
-      });
-      const lbl = document.getElementById('signupStepLabel');
-      if (lbl) lbl.textContent = `Step ${step} of 4`;
-    }
-    function signupBack() {
-      if (signupStep > 1) goSignupStep(signupStep - 1);
-      else closeSignupToLogin();
-    }
-    function closeSignupToLogin() {
-      document.getElementById('signupScreen')?.classList.remove('open');
-      openLoginScreen();
-    }
-
-    function normalizePhoneE164(raw) {
-      const s = String(raw || '').trim().replace(/[\s-]/g, '');
-      if (s.startsWith('+')) return s;
-      if (s.startsWith('880')) return '+' + s;
-      if (/^01\d{9}$/.test(s)) return '+88' + s;
-      return s;
-    }
-
-    async function sendSupabaseOtp(contact, password, fullName, isResend = false) {
-      const isEmail = contact.includes('@');
-      if (isEmail) {
-        return isResend
-          ? await sbClient.auth.resend({ type: 'signup', email: contact })
-          : await sbClient.auth.signUp({
-              email: contact,
-              password,
-              options: { data: { full_name: fullName } }
-            });
-      }
-      const phone = normalizePhoneE164(contact);
-      return await sbClient.auth.signInWithOtp({
-        phone,
-        options: { data: { full_name: fullName } }
-      });
-    }
-
-    async function verifySupabaseOtp(contact, token) {
-      const isEmail = contact.includes('@');
-      if (isEmail) {
-        return await sbClient.auth.verifyOtp({ email: contact, token, type: 'email' });
-      }
-      const phone = normalizePhoneE164(contact);
-      return await sbClient.auth.verifyOtp({ phone, token, type: 'sms' });
-    }
-
-    async function sendSignupOtp(isResend = false) {
-      clearSignupError();
-      const contact = (document.getElementById('regContact')?.value || '').trim();
-      const pass = (document.getElementById('regPassword')?.value || '').trim();
-      const fullName = `${signupDraft.firstName || ''} ${signupDraft.lastName || ''}`.trim() || contact;
-      if (!contact) {
-        showSignupError('মোবাইল নম্বর বা ইমেইল দিন।', 'error');
-        document.getElementById('regContact')?.focus();
-        return;
-      }
-      if (!pass || pass.length < (sbClient ? 6 : 4)) {
-        showSignupError(sbClient ? 'Supabase-এ অন্তত ৬ অক্ষরের পাসওয়ার্ড দিন।' : 'অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন।', 'error');
-        document.getElementById('regPassword')?.focus();
-        return;
-      }
-      signupDraft.contact = contact.toLowerCase();
-      signupDraft.password = pass;
-
-      if (sbClient) {
-        const isEmail = contact.includes('@');
-        const normalizedContact = isEmail ? contact.toLowerCase() : normalizePhoneE164(contact);
-        signupDraft.contact = normalizedContact;
-        const { error } = await sendSupabaseOtp(normalizedContact, signupDraft.password, fullName, isResend);
-        if (error) {
-          const code = String(Math.floor(100000 + Math.random() * 900000));
-          signupDraft.otp = code;
-          goSignupStep(4);
-          const otpInp = document.getElementById('regOtpInput');
-          if (otpInp) { otpInp.value = ''; otpInp.focus(); }
-          const hint = document.getElementById('signupOtpHint');
-          if (hint) hint.textContent = `Supabase ইমেইল যায়নি (${error.message})। Fallback OTP: ${code}`;
-          showSignupError(`OTP ফলব্যাক কোড: ${code} — বসিয়ে Create account চাপুন।`, 'info');
-          return;
-        }
-        signupDraft.otp = '__SUPABASE__';
-        goSignupStep(4);
-        const otpInp = document.getElementById('regOtpInput');
-        if (otpInp) { otpInp.value = ''; otpInp.focus(); }
-        const hint = document.getElementById('signupOtpHint');
-        if (hint) hint.textContent = isEmail
-          ? `আপনার ${normalizedContact} ইমেইলে OTP পাঠানো হয়েছে।`
-          : `আপনার ${normalizedContact} নম্বরে SMS OTP পাঠানো হয়েছে।`;
-        showSignupError(
-          isEmail
-            ? (isResend ? 'নতুন OTP ইমেইলে পাঠানো হয়েছে।' : 'ইমেইলের ইনবক্স/স্প্যাম চেক করে ৬-সংখ্যার OTP দিন।')
-            : (isResend ? 'নতুন SMS OTP পাঠানো হয়েছে।' : 'ফোনের SMS চেক করে ৬-সংখ্যার OTP দিন।'),
-          'info'
-        );
-        return;
-      }
-
-      const userKey = makeUserKey(contact);
-      const reg = loadRegistry();
-      if (reg[userKey]) {
-        showSignupError('এই মোবাইল/ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে। Log in করুন।', 'error');
-        return;
-      }
-      const code = String(Math.floor(100000 + Math.random() * 900000));
-      signupDraft.otp = code;
-      goSignupStep(4);
-      const otpInp = document.getElementById('regOtpInput');
-      if (otpInp) { otpInp.value = ''; otpInp.focus(); }
-      const hint = document.getElementById('signupOtpHint');
-      if (hint) hint.textContent = `Demo OTP for ${contact}: ${code}`;
-      showSignupError((isResend ? 'নতুন OTP পাঠানো হয়েছে: ' : 'ডেমো OTP: ') + code, 'info');
-    }
-    async function finishSignupWithOtp() {
-      clearSignupError();
-      const entered = (document.getElementById('regOtpInput')?.value || '').trim();
-      const fullName = `${signupDraft.firstName || ''} ${signupDraft.lastName || ''}`.trim() || signupDraft.contact;
-      const rawUser = signupDraft.contact;
-
-      if (sbClient) {
-        if (!entered) {
-          showSignupError('OTP কোড দিন।', 'error');
-          return;
-        }
-        const { data, error } = await verifySupabaseOtp(rawUser, entered);
-        if (error || !data?.user) {
-          if (signupDraft.otp && signupDraft.otp !== '__SUPABASE__' && entered === signupDraft.otp) {
-            const userKey = makeUserKey(rawUser);
-            const reg = loadRegistry();
-            reg[userKey] = {
-              userKey,
-              emailOrPhone: rawUser.toLowerCase(),
-              username: fullName,
-              passwordHash: simpleHash(signupDraft.password),
-              createdAt: Date.now()
-            };
-            saveRegistry(reg);
-            activeUserKey = userKey;
-            state = createFreshUserState(rawUser, fullName);
-            signupDraft = { firstName: '', lastName: '', contact: '', password: '', otp: '' };
-            document.getElementById('signupScreen')?.classList.remove('open');
-            document.getElementById('loginScreen')?.classList.remove('open');
-            saveAuthSession();
-            await saveState();
-            applyPrivacyLock();
-            switchTab('home');
-            renderAll();
-            return;
-          }
-          showSignupError(error?.message || 'OTP কোড মেলেনি।', 'error');
-          return;
-        }
-        activeUserKey = data.user.id;
-        const contactId = data.user.email || data.user.phone || rawUser;
-        state = createFreshUserState(contactId, fullName);
-        state.auth.userKey = activeUserKey;
-        signupDraft = { firstName: '', lastName: '', contact: '', password: '', otp: '' };
-        document.getElementById('signupScreen')?.classList.remove('open');
-        document.getElementById('loginScreen')?.classList.remove('open');
-        saveAuthSession();
-        await saveState();
-        applyPrivacyLock();
-        switchTab('home');
-        renderAll();
-        return;
-      }
-
-      if (!signupDraft.otp || entered !== signupDraft.otp) {
-        showSignupError('OTP কোড মেলেনি। সঠিক ৬-সংখ্যার কোড দিন।', 'error');
-        return;
-      }
-      const userKey = makeUserKey(rawUser);
-      const reg = loadRegistry();
-      reg[userKey] = {
-        userKey,
-        emailOrPhone: rawUser.toLowerCase(),
-        username: fullName,
-        passwordHash: simpleHash(signupDraft.password),
-        createdAt: Date.now()
-      };
-      saveRegistry(reg);
-
-      activeUserKey = userKey;
-      state = createFreshUserState(rawUser, fullName);
-      signupDraft = { firstName: '', lastName: '', contact: '', password: '', otp: '' };
-      document.getElementById('signupScreen')?.classList.remove('open');
-      document.getElementById('loginScreen')?.classList.remove('open');
-      saveAuthSession();
-      await saveState();
-      applyPrivacyLock();
-      switchTab('home');
-      renderAll();
-    }
-    function createAccountFromLogin() {
-      clearLoginMsg();
-      const prefill = (authUsernameInput?.value || '').trim();
-      const prepass = (authPasswordInput?.value || '').trim();
-      signupDraft = { firstName: '', lastName: '', contact: prefill, password: prepass, otp: '' };
-      if (document.getElementById('regFirstName')) document.getElementById('regFirstName').value = '';
-      if (document.getElementById('regLastName')) document.getElementById('regLastName').value = '';
-      if (document.getElementById('regContact')) document.getElementById('regContact').value = prefill;
-      if (document.getElementById('regPassword')) document.getElementById('regPassword').value = prepass;
-      clearSignupError();
-      document.getElementById('loginScreen')?.classList.remove('open');
-      document.getElementById('signupScreen')?.classList.add('open');
-      goSignupStep(1);
-    }
-
-    async function verifyAccountOtp() {
-      const codeInput = (document.getElementById('otpCodeInput')?.value || '').trim();
-      if (!pendingAuthDraft || !pendingOtpCode) {
-        showLoginMsg('আগে Create new account চাপুন।', 'error');
-        return;
-      }
-      if (codeInput !== pendingOtpCode) {
-        showLoginMsg('OTP কোড মেলেনি। সঠিক ৬-সংখ্যার কোড দিন।', 'error');
-        return;
-      }
-      const { rawUser, rawPass, userKey } = pendingAuthDraft;
-      const displayName = rawUser.includes('@') ? rawUser.split('@')[0] : rawUser;
-      const reg = loadRegistry();
-      reg[userKey] = {
-        userKey,
-        emailOrPhone: rawUser.toLowerCase(),
-        username: displayName,
-        passwordHash: simpleHash(rawPass),
-        createdAt: Date.now()
-      };
-      saveRegistry(reg);
-
-      activeUserKey = userKey;
-      state = createFreshUserState(rawUser, displayName);
-      pendingAuthDraft = null;
-      pendingOtpCode = '';
-      authPasswordInput.value = '';
-      document.getElementById('otpBox')?.classList.remove('open');
-      clearLoginMsg();
-      saveAuthSession();
-      await saveState();
-      applyPrivacyLock();
-      switchTab('home');
-      renderAll();
-    }
-
-    async function loginUser() {
-      clearLoginMsg();
-      const rawUser = (document.getElementById('authUsernameInput')?.value || '').trim();
-      const rawPass = (document.getElementById('authPasswordInput')?.value || '').trim();
-      if (!rawUser || !rawPass) {
-        (rawUser ? authPasswordInput : authUsernameInput).focus();
-        showLoginMsg('অ্যাকাউন্টে ঢুকতে মোবাইল/ইমেইল এবং পাসওয়ার্ড দিন।', 'error');
-        return;
-      }
-      if (rawPass.length < (sbClient ? 6 : 4)) {
-        authPasswordInput.focus();
-        showLoginMsg(sbClient ? 'Supabase-এ অন্তত ৬ অক্ষরের পাসওয়ার্ড দিন।' : 'অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন।', 'error');
-        return;
-      }
-
-      if (sbClient && rawUser.includes('@')) {
-        const { data, error } = await sbClient.auth.signInWithPassword({
-          email: rawUser.toLowerCase(),
-          password: rawPass
-        });
-        if (!error && data?.user) {
-        activeUserKey = data.user.id;
-        const displayName = data.user.user_metadata?.full_name || data.user.email.split('@')[0];
-        const savedUserState = loadUserState(activeUserKey);
-        state = savedUserState || createFreshUserState(data.user.email, displayName);
-        state.auth = {
-          loggedIn: true,
-          verified: true,
-          userKey: activeUserKey,
-          username: state.profile.name || displayName,
-          emailOrPhone: data.user.email,
-          sessionExpiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000
-        };
-        authPasswordInput.value = '';
-        document.getElementById('otpBox')?.classList.remove('open');
-        clearLoginMsg();
-        saveAuthSession();
-        await saveState();
-        applyPrivacyLock();
-        switchTab('home');
-        renderAll();
-        return;
-      }
-
-        }
-      }
-      const userKey = makeUserKey(rawUser);
-      const reg = loadRegistry();
-      let account = reg[userKey];
-      if (!account) {
-        const displayName = rawUser.includes('@') ? rawUser.split('@')[0] : rawUser;
-        account = {
-          userKey,
-          emailOrPhone: rawUser.toLowerCase(),
-          username: displayName,
-          passwordHash: simpleHash(rawPass),
-          createdAt: Date.now()
-        };
-        reg[userKey] = account;
-        saveRegistry(reg);
-      }
-      if (account.passwordHash !== simpleHash(rawPass)) {
-        showLoginMsg('পাসওয়ার্ড মেলেনি। Forgot password থেকে Set New Password Now চাপুন।', 'error');
-        return;
-      }
-
-      activeUserKey = userKey;
-      const savedUserState = loadUserState(userKey);
-      state = savedUserState || createFreshUserState(rawUser, account.username || rawUser);
-      state.auth = {
-        loggedIn: true,
-        verified: true,
-        userKey,
-        username: account.username || state.profile.name,
-        emailOrPhone: rawUser,
-        sessionExpiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000
-      };
-      authPasswordInput.value = '';
-      document.getElementById('otpBox')?.classList.remove('open');
-      saveAuthSession();
-      await saveState();
-      applyPrivacyLock();
-      switchTab('home');
-      renderAll();
-    }
-
-    async function logoutUser() {
-      if (sbClient) {
-        try { await sbClient.auth.signOut(); } catch {}
-      }
-      if (activeUserKey) {
-        try { localStorage.setItem(getUserStorageKey(activeUserKey), JSON.stringify(state)); } catch {}
-      }
-      activeUserKey = '';
-      state = cloneDefaultState();
-      saveAuthSession();
-      applyPrivacyLock();
-      renderSettings();
-    }
-
-    function logoutFromMenu() {
-      closeMenuDrawer();
-      logoutUser();
-    }
-    function toggleDarkMode() { state.settings.darkMode = displayDarkMode.checked; document.body.classList.toggle('dark', state.settings.darkMode); saveState(); }
-    function exportBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'duluconnect-backup.json'; a.click(); }
-    function importBackup(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { state = { ...defaultState, ...JSON.parse(r.result) }; saveState(); renderAll(); }; r.readAsText(f); }
-    function resetDemoData() { if (activeUserKey) { localStorage.removeItem(getUserStorageKey(activeUserKey)); state = createFreshUserState(state.auth.emailOrPhone || activeUserKey, state.auth.username || 'Member'); saveState(); renderAll(); } }
-
-    function renderChat() {
-      const names = Object.keys(state.chats);
-      if (!names.includes(state.activeThread)) state.activeThread = names[0] || 'Md Lemon mia';
-      chatThreadsBar.innerHTML = names.map((n, i) => `<button class="chip ${n===state.activeThread?'active':''}" onclick="selectChatThread(${i})">${escapeAttr(n)}</button>`).join('');
-      chatMessages.innerHTML = (state.chats[state.activeThread] || []).map(m => `<div class="msg ${m.sender}">${m.text}</div>`).join('');
-    }
-    function selectChatThread(i) { const names = Object.keys(state.chats); if (names[i]) { state.activeThread = names[i]; renderChat(); } }
-    function sendChatMessage() {
-      const t = chatInput.value.trim(); if (!t) return;
-      state.chats[state.activeThread] = state.chats[state.activeThread] || [];
-      state.chats[state.activeThread].push({ sender: 'me', text: t });
-      chatInput.value = ''; saveState(); renderChat();
-    }
-    function renderSearchResults() {
-      const q = (searchInput.value || '').toLowerCase().trim();
-      const pm = state.posts.filter(p => p.text.toLowerCase().includes(q) || p.author.toLowerCase().includes(q));
-      searchResults.innerHTML = pm.map(p => `<div class="card mt-2"><strong>${p.author}</strong>: ${p.text}</div>`).join('') || '<div class="muted mt-2">No results.</div>';
-    }
-
-    function escapeAttr(str) {
-      return String(str || '').replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-    function getPersonAvatar(name, sizeClass = 'avatar') {
-      const cleanName = String(name || 'U').trim();
-      const meName = String(state.profile.name || '').trim();
-      if (cleanName && meName && cleanName.toLowerCase() === meName.toLowerCase() && state.profile.avatar) {
-        return `<img src="${state.profile.avatar}" alt="${escapeAttr(cleanName)}" />`;
-      }
-      const friendObj = (state.friends || []).find(f => String(f.name || '').trim().toLowerCase() === cleanName.toLowerCase());
-      if (friendObj && friendObj.avatar) {
-        return `<img src="${friendObj.avatar}" alt="${escapeAttr(cleanName)}" />`;
-      }
-      const initial = (cleanName.match(/[\p{L}\p{N}]/u)?.[0] || cleanName[0] || 'U').toUpperCase();
-      return initial;
+    function setStatus(text) {
+      document.getElementById("statusBadge").textContent = text;
     }
 
     function renderStories() {
-      const createCard = `
-        <div class="story-tile" onclick="openModal('storyModal')">
-          <div class="story-create-top" style="${state.profile.avatar ? `background-image:url('${state.profile.avatar}')` : ''}"></div>
-          <div class="story-create-bottom"><div class="story-plus">+</div>Create story</div>
-        </div>
-      `;
-      const items = (state.stories || []).map(s => {
-        const author = String(s.author || 'User');
-        const ring = getPersonAvatar(author);
-        const safeText = escapeAttr(`${author}: ${s.text || ''}`);
-        return `
-        <div class="story-tile" onclick="alert('${safeText}')">
-          <div class="story-bg ${s.theme || 'story-blue'}" style="${s.photo ? `background-image:url('${s.photo}')` : ''}"></div>
-          <div class="story-overlay">
-            <div class="story-ring">${ring}</div>
-            <div class="story-name">${escapeAttr(author)}</div>
-          </div>
-        </div>
-      `;
-      }).join('');
-      storiesList.innerHTML = createCard + items;
+      const container = document.getElementById("storiesList");
+      container.replaceChildren();
+      const list = state.stories.length ? state.stories : FALLBACK_DATA.stories;
+
+      for (const s of list) {
+        const card = document.createElement("div");
+        card.className = "story";
+
+        const author = document.createElement("strong");
+        author.textContent = String(s.author || "Dulu Vai");
+
+        const body = document.createElement("div");
+        body.textContent = String(s.text || "");
+
+        card.append(author, body);
+        container.appendChild(card);
+      }
+    }
+
+    function matchesView(post) {
+      const tag = String(post.tag || "").toLowerCase();
+      if (state.tab === "Profile") return true;
+      if (state.tab !== "Home") return tag === state.tab.toLowerCase();
+      if (state.filter === "All") return true;
+      if (state.filter === "Saved") return Boolean(post.saved);
+      return tag === state.filter.toLowerCase();
     }
 
     function renderPosts() {
-      document.querySelectorAll('#filterChips .chip').forEach(c => c.classList.toggle('active', c.dataset.filter === state.postFilter));
-      let list = state.posts;
-      if (state.postFilter === 'Photos') list = list.filter(p => p.photo);
-      if (state.postFilter === 'Pinned') list = list.filter(p => p.pinned);
-      if (state.postFilter === 'Saved') list = list.filter(p => p.saved);
-      if (state.postFilter === 'Ride') list = list.filter(p => p.tag.toLowerCase().includes('ride'));
+      const container = document.getElementById("postsList");
+      container.replaceChildren();
 
-      postsFeed.innerHTML = list.map(p => `
-        <article class="card">
-          <div class="row-between">
-            <div class="row">
-              <div class="avatar">${getPersonAvatar(p.author)}</div>
-              <div><strong>${p.author}</strong><div class="muted">#${p.tag} ${p.pinned ? '• Pinned' : ''}</div></div>
-            </div>
-            <button class="btn btn-sm" onclick="deletePost(${p.id})">✕</button>
-          </div>
-          <p class="mt-2">${p.text}</p>
-          ${p.photo ? `<img class="post-img" src="${p.photo}" alt="post" />` : ''}
-          <div class="post-stats"><span>${p.likes} Likes</span><span>${p.comments.length} Comments • ${p.shared || 0} Shares</span></div>
-          <div class="post-actions">
-            <button class="post-action-btn ${p.likes>0?'active':''}" onclick="toggleLikePost(${p.id})">Like</button>
-            <button class="post-action-btn" onclick="document.getElementById('comment-${p.id}')?.focus()">Comment</button>
-            <button class="post-action-btn" onclick="sharePost(${p.id})">Share</button>
-            <button class="post-action-btn ${p.saved?'active':''}" onclick="toggleSavePost(${p.id})">${p.saved?'Saved':'Save'}</button>
-          </div>
-          <div class="mt-2">
-            ${p.comments.map(c => `<div class="muted">• ${c}</div>`).join('')}
-            <div class="row mt-2">
-              <input id="comment-${p.id}" type="text" placeholder="Write a comment..." style="flex:1" onkeydown="if(event.key==='Enter') addComment(${p.id})" />
-              <button class="btn btn-sm" onclick="addComment(${p.id})">Reply</button>
-            </div>
-          </div>
-        </article>
-      `).join('') || '<div class="card muted">No posts.</div>';
-    }
-
-    function renderFriends() {
-      let list = state.friends || [];
-      if (friendFilter === 'online') list = list.filter(f => f.online);
-      if (friendFilter === 'requests') list = list.filter(f => f.status === 'Requested');
-      friendsList.innerHTML = list.map((f, idx) => {
-        const safeName = escapeAttr(f.name);
-        return `
-        <div class="friend-row">
-          <div class="friend-avatar">${getPersonAvatar(f.name)}</div>
-          <div style="flex:1;">
-            <strong>${safeName}</strong>
-            <div class="muted">${f.mutual} mutual friends • ${escapeAttr(f.status)}</div>
-            <div class="friend-btns">
-              ${f.status === 'Requested'
-                ? `<button class="btn btn-primary btn-sm" onclick="confirmFriendByIndex(${idx})">Confirm</button><button class="btn btn-sm" onclick="removeFriendByIndex(${idx})">Remove</button>`
-                : `<button class="btn ${f.status==='Friend'?'':'btn-primary'} btn-sm" onclick="toggleFriendByIndex(${idx})">${f.status==='Friend'?'Friends':'Add friend'}</button><button class="btn btn-sm" onclick="removeFriendByIndex(${idx})">Remove</button>`}
-            </div>
-          </div>
-        </div>
-      `;
-      }).join('') || '<div class="muted">No friends in this filter.</div>';
-    }
-    async function confirmFriendByIndex(idx) {
-      const f = state.friends[idx];
-      if (!f) return;
-      f.status = 'Friend';
-      addNotification(`Accepted ${f.name}'s friend request.`);
-      await saveState(); renderAll();
-    }
-    async function removeFriendByIndex(idx) {
-      const f = state.friends[idx];
-      if (!f) return;
-      f.status = 'Add Friend';
-      await saveState(); renderAll();
-    }
-    async function toggleFriendByIndex(idx) {
-      const f = state.friends[idx];
-      if (!f) return;
-      f.status = f.status === 'Friend' ? 'Add Friend' : 'Friend';
-      await saveState(); renderAll();
-    }
-
-    function renderGroups() {
-      groupsList.innerHTML = state.groups.map(g => `
-        <div class="group-row">
-          <div class="group-thumb">${g.name[0]}</div>
-          <div style="flex:1;"><strong>${g.name}</strong><div class="muted">${g.members}</div></div>
-          <button class="btn btn-sm ${g.joined?'':'btn-primary'}" onclick="toggleJoinGroup(${g.id})">${g.joined?'Joined':'Join'}</button>
-        </div>
-      `).join('');
-    }
-
-    function renderReels() {
-      reelsList.innerHTML = state.reels.map(r => `
-        <div class="card">
-          <strong>${r.title}</strong>
-          ${r.url ? `<video class="reel-video" src="${r.url}" controls playsinline></video>` : '<div class="muted mt-2">No video uploaded yet.</div>'}
-          <button class="btn btn-sm mt-2" onclick="likeReel(${r.id})">Like (${r.likes})</button>
-        </div>
-      `).join('');
-    }
-    function renderNotifications() {
-      notifBadge.textContent = state.notifications.length;
-      notificationsList.innerHTML = state.notifications.map(n => `<div class="card">${n.text}</div>`).join('') || '<div class="muted">No notifications.</div>';
-    }
-    function renderEvents() { eventsList.innerHTML = state.events.map(e => `<div class="card row-between"><div><strong>${e.title}</strong><div class="muted">${e.date}</div></div><button class="btn btn-sm ${e.going?'btn-primary':''}" onclick="toggleGoing(${e.id})">${e.going?'Going':'RSVP'}</button></div>`).join(''); }
-    function renderNotes() { notesList.innerHTML = state.notes.map(n => `<div class="card row-between"><span>${n.text}</span><button class="btn btn-sm btn-danger" onclick="deleteNote(${n.id})">Delete</button></div>`).join(''); }
-
-    function renderProfile() {
-      profileName.textContent = state.profile.name;
-      menuName.textContent = state.profile.name;
-      if (typeof profileRole !== 'undefined') profileRole.textContent = state.profile.role || 'Creator';
-      if (typeof profileCounts !== 'undefined') profileCounts.textContent = state.profile.counts || '0 followers';
-      profileBio.textContent = state.profile.bio;
-      profileCover.style.backgroundImage = state.profile.cover ? `url(${state.profile.cover})` : '';
-      const av = state.profile.avatar ? `<img src="${state.profile.avatar}" />` : getPersonAvatar(state.profile.name);
-      profileAvatar.innerHTML = av; composerAvatar.innerHTML = av; menuAvatar.innerHTML = av; bnavAvatar.innerHTML = av;
-
-      if (typeof profileAboutList !== 'undefined') {
-        const rows = [
-          '🎂 Born December 10, 1998',
-          '📍 Lalmonirhat, Bangladesh',
-          state.profile.work ? `💼 Works at ${escapeAttr(state.profile.work)}` : '',
-          state.profile.edu ? `🎓 Studied at ${escapeAttr(state.profile.edu)}` : ''
-        ].filter(Boolean);
-        profileAboutList.innerHTML = rows.map(r => `<div>${r}</div>`).join('');
+      const visible = state.posts.filter(matchesView);
+      if (visible.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = `এই ফিল্টার বা ট্যাবে (${state.tab} / ${state.filter}) কোনো পোস্ট নেই।`;
+        container.appendChild(empty);
+        return;
       }
 
-      if (typeof profileHighlightsList !== 'undefined') {
-        profileHighlightsList.innerHTML = (state.stories || []).map(s => `
-          <div class="story-tile" onclick="alert('${escapeAttr(s.author)}: ${escapeAttr(s.text)}')">
-            <div class="story-bg ${s.theme || 'story-blue'}" style="${s.photo ? `background-image:url('${s.photo}')` : ''}"></div>
-            <div class="story-overlay"><div class="story-name">${escapeAttr(s.text || 'Highlight')}</div></div>
-          </div>
-        `).join('') || '<div class="muted">No highlights yet.</div>';
+      for (const p of visible) {
+        const article = document.createElement("article");
+        article.className = "card";
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = `${p.author || "Dulu Vai"} • ${p.tag || "All"}${p.saved ? " • Saved" : ""}`;
+
+        const body = document.createElement("div");
+        body.className = "body-text";
+        body.textContent = String(p.text || "");
+
+        article.append(meta, body);
+        container.appendChild(article);
+      }
+    }
+
+    async function loadPostsFromSupabase() {
+      if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+        state.posts = FALLBACK_DATA.posts.slice();
+        state.stories = FALLBACK_DATA.stories.slice();
+        state.usingFallback = true;
+        setStatus("Demo mode");
+        setFeedback("Supabase কনফিগ দেওয়া নেই; ডেমো ফলব্যাক দেখানো হচ্ছে।", "ok");
+        return;
       }
 
-      const photos = state.posts.filter(p => p.photo);
-      profilePhotosGrid.innerHTML = (photos.length ? photos.map(p => `<div class="grid-box"><img src="${p.photo}" /></div>`) : ['Photo 1','Photo 2','Photo 3'].map(t => `<div class="grid-box">${t}</div>`)).join('');
-      profileFriendsGrid.innerHTML = state.friends.map(f => `<div class="grid-box" style="flex-direction:column;gap:4px;"><span>${getPersonAvatar(f.name)}</span><span style="font-size:11px;">${escapeAttr(f.name)}</span></div>`).join('');
-      profilePostsList.innerHTML = state.posts.filter(p => p.author === state.profile.name).map(p => `<div class="card"><strong>${escapeAttr(p.author)}</strong><p class="mt-2">${escapeAttr(p.text)}</p></div>`).join('') || '<div class="muted">No posts yet.</div>';
-    }
-
-    function renderMenuShortcuts() {
-      menuShortcuts.innerHTML = state.friends.map(f => `
-        <div class="shortcut-card" onclick="openTabFromMenu('friends')">
-          <div class="shortcut-pic">${f.name[0]}</div>
-          <div class="muted" style="font-size:11px;">${f.name.split(' ')[0]}</div>
-        </div>
-      `).join('');
-      contactsRail.innerHTML = state.friends.map((f, i) => `<button class="side-link" onclick="openChatWithFriend(${i})">${escapeAttr(f.name)}</button>`).join('');
-    }
-
-    function openChatWithFriend(i) { const f = state.friends[i]; if (!f) return; if (!state.chats[f.name]) state.chats[f.name] = []; state.activeThread = f.name; openModal('chatModal'); }
-    function renderSettings() {
-      authStatusText.textContent = state.auth.loggedIn ? `Signed in as ${state.auth.username}` : 'Signed out';
-      displayDarkMode.checked = !!state.settings.darkMode;
-      document.body.classList.toggle('dark', !!state.settings.darkMode);
-    }
-
-
-    function openModal(id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      if (id === 'profileModal') {
-        if (typeof editProfileName !== 'undefined') editProfileName.value = state.profile.name || '';
-        if (typeof editProfileRole !== 'undefined') editProfileRole.value = state.profile.role || '';
-        if (typeof editProfileBio !== 'undefined') editProfileBio.value = state.profile.bio || '';
-        if (typeof editProfileWork !== 'undefined') editProfileWork.value = state.profile.work || '';
-        if (typeof editProfileEdu !== 'undefined') editProfileEdu.value = state.profile.edu || '';
-        if (typeof editProfileFollowers !== 'undefined') editProfileFollowers.value = state.profile.counts || '';
-      }
-      if (id === 'chatModal') renderChat();
-      if (id === 'searchModal') renderSearchResults();
-      el.classList.add('open');
-    }
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.remove('open');
-    }
-    function addNotification(text) {
-      state.notifications = state.notifications || [];
-      state.notifications.unshift({ id: Date.now(), text });
-    }
-    function clearNotifications() {
-      state.notifications = [];
-      saveState();
-      renderNotifications();
-    }
-    function setPostFilter(f) {
-      state.postFilter = f;
-      saveState();
-      renderPosts();
-    }
-    function setFriendFilter(f) {
-      friendFilter = f;
-      ['fChipOnline','fChipRequests','fChipAll'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.remove('active');
-      });
-      const activeId = f === 'online' ? 'fChipOnline' : f === 'requests' ? 'fChipRequests' : 'fChipAll';
-      document.getElementById(activeId)?.classList.add('active');
-      renderFriends();
-    }
-    async function addCustomFriend() {
-      const name = (newFriendInput?.value || '').trim();
-      if (!name) return;
-      state.friends.unshift({ name, status: 'Friend', mutual: 1, online: true });
-      newFriendInput.value = '';
-      addNotification(`Added ${name} as a friend.`);
-      await saveState();
-      renderAll();
-    }
-    async function quickCreatePost() {
-      const text = (quickPostInput?.value || '').trim();
-      if (!text) return;
-      const tag = (quickTagInput?.value || '').trim().replace(/^#/, '') || 'General';
-      state.posts.unshift({
-        id: Date.now(),
-        author: state.profile.name || 'Dulu Vai',
-        text,
-        tag,
-        photo: '',
-        pinned: false,
-        saved: false,
-        likes: 0,
-        shared: 0,
-        comments: []
-      });
-      quickPostInput.value = '';
-      if (quickTagInput) quickTagInput.value = '';
-      addNotification('Published a new post.');
-      await saveState();
-      renderAll();
-    }
-    async function createPostFromModal() {
-      const text = (modalPostText?.value || '').trim();
-      const tag = (modalPostTag?.value || '').trim().replace(/^#/, '') || (pendingPostPhotoData ? 'Photos' : 'General');
-      if (!text && !pendingPostPhotoData) return;
-      state.posts.unshift({
-        id: Date.now(),
-        author: state.profile.name || 'Dulu Vai',
-        text: text || 'Shared a photo',
-        tag,
-        photo: pendingPostPhotoData || '',
-        pinned: false,
-        saved: false,
-        likes: 0,
-        shared: 0,
-        comments: []
-      });
-      modalPostText.value = '';
-      if (modalPostTag) modalPostTag.value = '';
-      pendingPostPhotoData = '';
-      if (typeof postPhotoName !== 'undefined') postPhotoName.textContent = 'No photo';
-      closeModal('postModal');
-      addNotification('Published a new post.');
-      await saveState();
-      renderAll();
-    }
-    async function createStory() {
-      const text = (storyTextInput?.value || '').trim() || 'Story';
-      const theme = storyThemeInput?.value || 'story-blue';
-      state.stories.unshift({
-        id: Date.now(),
-        author: state.profile.name || 'Dulu Vai',
-        text,
-        photo: pendingStoryPhotoData || '',
-        theme
-      });
-      storyTextInput.value = '';
-      pendingStoryPhotoData = '';
-      if (typeof storyPhotoName !== 'undefined') storyPhotoName.textContent = 'No photo';
-      closeModal('storyModal');
-      await saveState();
-      renderAll();
-    }
-    async function addReel() {
-      const title = (reelTitleInput?.value || '').trim() || 'New Reel';
-      state.reels.unshift({ id: Date.now(), title, url: pendingReelVideoUrl || '', likes: 0 });
-      reelTitleInput.value = '';
-      pendingReelVideoUrl = '';
-      if (typeof reelVideoName !== 'undefined') reelVideoName.textContent = 'No video';
-      closeModal('reelModal');
-      await saveState();
-      renderReels();
-    }
-    async function likeReel(id) {
-      const r = state.reels.find(x => x.id === id);
-      if (r) { r.likes = (r.likes || 0) + 1; await saveState(); renderReels(); }
-    }
-    async function addGroup() {
-      const name = (groupNameInput?.value || '').trim();
-      if (!name) return;
-      state.groups.unshift({ id: Date.now(), name, members: '1 member', joined: true });
-      groupNameInput.value = '';
-      closeModal('groupModal');
-      await saveState();
-      renderGroups();
-    }
-    async function toggleJoinGroup(id) {
-      const g = state.groups.find(x => x.id === id);
-      if (g) { g.joined = !g.joined; await saveState(); renderGroups(); }
-    }
-    async function addEvent() {
-      const title = (eventTitleInput?.value || '').trim();
-      if (!title) return;
-      const date = (eventDateInput?.value || '').trim() || 'Soon';
-      state.events.unshift({ id: Date.now(), title, date, going: true });
-      eventTitleInput.value = '';
-      eventDateInput.value = '';
-      closeModal('eventModal');
-      await saveState();
-      renderEvents();
-    }
-    async function toggleGoing(id) {
-      const e = state.events.find(x => x.id === id);
-      if (e) { e.going = !e.going; await saveState(); renderEvents(); }
-    }
-    async function addNote() {
-      const text = (noteInput?.value || '').trim();
-      if (!text) return;
-      state.notes.unshift({ id: Date.now(), text });
-      noteInput.value = '';
-      await saveState();
-      renderNotes();
-    }
-    async function deleteNote(id) {
-      state.notes = state.notes.filter(n => n.id !== id);
-      await saveState();
-      renderNotes();
-    }
-    async function toggleLikePost(id) {
-      const p = state.posts.find(x => x.id === id);
-      if (p) { p.likes = (p.likes || 0) + 1; await saveState(); renderPosts(); }
-    }
-    async function sharePost(id) {
-      const p = state.posts.find(x => x.id === id);
-      if (p) { p.shared = (p.shared || 0) + 1; addNotification('Shared a post.'); await saveState(); renderPosts(); }
-    }
-    async function toggleSavePost(id) {
-      const p = state.posts.find(x => x.id === id);
-      if (p) { p.saved = !p.saved; await saveState(); renderPosts(); }
-    }
-    async function addComment(id) {
-      const inp = document.getElementById('comment-' + id);
-      const text = (inp?.value || '').trim();
-      if (!text) return;
-      const p = state.posts.find(x => x.id === id);
-      if (p) { p.comments.push(text); inp.value = ''; await saveState(); renderPosts(); }
-    }
-    async function deletePost(id) {
-      state.posts = state.posts.filter(x => x.id !== id);
-      await saveState();
-      renderAll();
-    }
-    async function saveProfile() {
-      state.profile.name = (editProfileName?.value || '').trim() || state.profile.name;
-      state.profile.role = (editProfileRole?.value || '').trim() || state.profile.role;
-      state.profile.bio = (editProfileBio?.value || '').trim() || state.profile.bio;
-      state.profile.work = (editProfileWork?.value || '').trim();
-      state.profile.edu = (editProfileEdu?.value || '').trim();
-      state.profile.counts = (editProfileFollowers?.value || '').trim() || state.profile.counts;
-      closeModal('profileModal');
-      await saveState();
-      renderAll();
-    }
-
-
-    function idbPut(key, value) {
-      return new Promise((resolve) => {
-        try {
-          if (!window.indexedDB) return resolve(false);
-          const req = indexedDB.open(IDB_DB, 1);
-          req.onupgradeneeded = () => {
-            const db = req.result;
-            if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
-          };
-          req.onsuccess = () => {
-            const db = req.result;
-            const tx = db.transaction(IDB_STORE, 'readwrite');
-            tx.objectStore(IDB_STORE).put(value, key);
-            tx.oncomplete = () => resolve(true);
-            tx.onerror = () => resolve(false);
-          };
-          req.onerror = () => resolve(false);
-        } catch { resolve(false); }
-      });
-    }
-
-    function idbGet(key) {
-      return new Promise((resolve) => {
-        try {
-          if (!window.indexedDB) return resolve(null);
-          const req = indexedDB.open(IDB_DB, 1);
-          req.onupgradeneeded = () => {
-            const db = req.result;
-            if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
-          };
-          req.onsuccess = () => {
-            const db = req.result;
-            const tx = db.transaction(IDB_STORE, 'readonly');
-            const getReq = tx.objectStore(IDB_STORE).get(key);
-            getReq.onsuccess = () => resolve(getReq.result ?? null);
-            getReq.onerror = () => resolve(null);
-          };
-          req.onerror = () => resolve(null);
-        } catch { resolve(null); }
-      });
-    }
-
-    async function saveState() {
+      setStatus("Syncing...");
       try {
-        state.updatedAt = Date.now();
-        if (activeUserKey) {
-          localStorage.setItem(getUserStorageKey(activeUserKey), JSON.stringify(state));
-          await idbPut(getUserStorageKey(activeUserKey), state);
-          saveAuthSession();
-        }
-      } catch {}
-    }
-
-    async function hydrateStateFromDB() {
-      try {
-        if (sbClient && sbClient.auth && typeof sbClient.auth.getSession === 'function') {
-          const { data } = await sbClient.auth.getSession();
-          if (data?.session?.user) {
-            const uid = data.session.user.id;
-            activeUserKey = uid;
-            const localSaved = loadUserState(uid);
-            const idbSaved = await idbGet(getUserStorageKey(uid));
-            const best = (idbSaved && (idbSaved.updatedAt || 0) > (localSaved?.updatedAt || 0))
-              ? normalizeState(idbSaved)
-              : localSaved;
-            if (best) state = best;
-            state.auth = {
-              ...state.auth,
-              loggedIn: true,
-              verified: true,
-              userKey: uid,
-              username: state.profile.name || data.session.user.email || 'Member',
-              emailOrPhone: data.session.user.email || state.auth.emailOrPhone || '',
-              sessionExpiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000
-            };
-            saveAuthSession();
-            renderAll();
-            return;
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?select=*&order=created_at.desc`, {
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`
           }
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
         }
-        if (!activeUserKey) return;
-        const idbSaved = await idbGet(getUserStorageKey(activeUserKey));
-        if (idbSaved && (idbSaved.updatedAt || 0) > (state.updatedAt || 0)) {
-          state = normalizeState(idbSaved);
-          renderAll();
+
+        const rows = await res.json();
+        if (!Array.isArray(rows)) {
+          throw new Error("Invalid response format");
         }
-        if (sbClient && typeof sbClient.from === 'function') {
-          try {
-            const { data: sbPosts } = await sbClient.from('posts').select('*').order('created_at', { ascending: false }).limit(20);
-            if (Array.isArray(sbPosts) && sbPosts.length > 0) {
-              const mapped = sbPosts.map((row, idx) => ({
-                id: row.id || (idx + 1000),
-                author: row.author_name || row.author || state.profile.name || 'Member',
-                text: row.content || row.text || '',
-                tag: row.tag || 'General',
-                photo: row.photo_url || row.photo || '',
-                pinned: Boolean(row.pinned),
-                saved: false,
-                likes: Number(row.likes || 0),
-                shared: Number(row.shared || 0),
-                comments: Array.isArray(row.comments) ? row.comments : []
-              })).filter(p => p.text);
-              if (mapped.length > 0) {
-                state.posts = mapped;
-                renderPosts();
-              }
-            }
-          } catch {}
-        }
-      } catch {}
-    }
 
-
-    function switchTab(tabName) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      const target = document.getElementById('tab-' + tabName);
-      if (target) target.classList.add('active');
-      document.querySelectorAll('.bnav-btn').forEach(b => b.classList.toggle('active', b.dataset.bnav === tabName));
-      document.querySelectorAll('.side-link').forEach(s => s.classList.toggle('active', s.dataset.rail === tabName));
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function openMenuDrawer() {
-      document.getElementById('drawer-backdrop')?.classList.add('open');
-    }
-    function closeMenuDrawer() {
-      document.getElementById('drawer-backdrop')?.classList.remove('open');
-    }
-    function openTabFromMenu(tabName) {
-      closeMenuDrawer();
-      switchTab(tabName);
-    }
-
-    function readFileAsDataUrl(file, cb) {
-      if (!file) return;
-      const r = new FileReader();
-      r.onload = () => cb(String(r.result || ''));
-      r.readAsDataURL(file);
-    }
-    function handlePostPhotoUpload(e) {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      readFileAsDataUrl(f, (url) => {
-        pendingPostPhotoData = url;
-        if (typeof postPhotoName !== 'undefined') postPhotoName.textContent = f.name;
-      });
-    }
-    function handleStoryPhotoUpload(e) {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      readFileAsDataUrl(f, (url) => {
-        pendingStoryPhotoData = url;
-        if (typeof storyPhotoName !== 'undefined') storyPhotoName.textContent = f.name;
-      });
-    }
-    function handleReelVideoUpload(e) {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      pendingReelVideoUrl = URL.createObjectURL(f);
-      if (typeof reelVideoName !== 'undefined') reelVideoName.textContent = f.name;
-    }
-    async function uploadProfileImage(e, kind) {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      readFileAsDataUrl(f, async (url) => {
-        if (kind === 'cover') state.profile.cover = url;
-        else state.profile.avatar = url;
-        await saveState();
-        renderProfile();
-      });
-    }
-
-
-    const DEFAULT_RESET_EMAIL = 'marufranadulu54321@gmail.com';
-    function showResetMsg(text, type = 'info') {
-      const el = document.getElementById('resetPassMsg');
-      if (!el) return;
-      el.className = 'login-msg ' + type;
-      el.textContent = text;
-    }
-    function hasRecoveryHash() {
-      const h = String(window.location.hash || '');
-      const s = String(window.location.search || '');
-      return h.includes('type=recovery') || h.includes('access_token=') || s.includes('type=recovery') || s.includes('code=');
-    }
-    function openResetPasswordModal(fromRecovery = false) {
-      const isRec = Boolean(fromRecovery || hasRecoveryHash());
-      const inp = document.getElementById('resetEmailInput');
-      const typed = (document.getElementById('authUsernameInput')?.value || '').trim();
-      if (inp) inp.value = typed || DEFAULT_RESET_EMAIL;
-      const msgEl = document.getElementById('resetPassMsg');
-      if (msgEl) { msgEl.className = 'login-msg'; msgEl.textContent = ''; }
-      const sec = document.getElementById('newPassSection');
-      if (sec) sec.style.display = isRec ? 'block' : 'none';
-      if (isRec) {
-        showResetMsg('রিসেট লিংক যাচাই হয়েছে। এখন আপনার নতুন পাসওয়ার্ড দিন।', 'info');
+        state.posts = rows.map((r, idx) => ({
+          id: r.id ?? `row-${idx}`,
+          author: r.author || "Dulu Vai",
+          text: r.content ?? r.text ?? "",
+          tag: r.tag || "All",
+          saved: Boolean(r.saved)
+        }));
+        state.stories = FALLBACK_DATA.stories.slice();
+        state.usingFallback = false;
+        setStatus("Live");
+        setFeedback(state.posts.length ? "" : "Supabase public.posts খালি আছে।");
+      } catch (err) {
+        state.posts = FALLBACK_DATA.posts.slice();
+        state.stories = FALLBACK_DATA.stories.slice();
+        state.usingFallback = true;
+        setStatus("Offline/Fallback");
+        setFeedback(`DB লোড ব্যর্থ: ${err.message} (ফলব্যাক দেখানো হচ্ছে)`, "error");
       }
-      openModal('resetPassModal');
     }
-    async function sendPasswordResetEmail() {
-      const target = (document.getElementById('resetEmailInput')?.value || '').trim().toLowerCase() || DEFAULT_RESET_EMAIL;
-      if (!sbClient || !target.includes('@')) {
-        const code = String(Math.floor(100000 + Math.random() * 900000));
-        pendingOtpCode = code;
-        showResetMsg(`ইমেইল/SMTP না থাকায় লোকাল রিসেট কোড: ${code} — নিচে সরাসরি নতুন পাসওয়ার্ড সেট করুন।`, 'info');
+
+    async function createPost() {
+      const input = document.getElementById("postInput");
+      const tagInput = document.getElementById("tagInput");
+      const btn = document.getElementById("postBtn");
+
+      const text = input.value.trim();
+      if (!text) {
+        setFeedback("আগে পোস্টের লেখা দিন।", "error");
         return;
       }
-      try {
-        const redirectTo = window.location.origin + window.location.pathname;
-        const { error } = await sbClient.auth.resetPasswordForEmail(target, { redirectTo });
-        if (error) {
-          showResetMsg(`ইমেইল পাঠানো যায়নি (${error.message})। নিচের "Set New Password Now" দিয়ে পাসওয়ার্ড বদলান।`, 'error');
-          return;
-        }
-        showResetMsg(`${target} ঠিকানায় রিসেট লিংক পাঠানো হয়েছে। Inbox/Spam না পেলে নিচে সরাসরি নতুন পাসওয়ার্ড সেট করুন।`, 'info');
-      } catch {
-        showResetMsg('নেটওয়ার্ক/SMTP সমস্যা। নিচের "Set New Password Now" দিয়ে পাসওয়ার্ড বদলান।', 'error');
-      }
-    }
-    async function setDirectPasswordFallback() {
-      const target = (document.getElementById('resetEmailInput')?.value || '').trim().toLowerCase() || DEFAULT_RESET_EMAIL;
-      const newPass = (document.getElementById('directResetPassInput')?.value || '').trim();
-      if (newPass.length < 4) {
-        showResetMsg('নতুন পাসওয়ার্ড অন্তত ৪ অক্ষরের হতে হবে।', 'error');
-        return;
-      }
-      const userKey = makeUserKey(target);
-      const reg = loadRegistry();
-      const displayName = reg[userKey]?.username || (target.includes('@') ? target.split('@')[0] : target);
-      reg[userKey] = {
-        ...(reg[userKey] || {}),
-        userKey,
-        emailOrPhone: target,
-        username: displayName,
-        passwordHash: simpleHash(newPass),
-        updatedAt: Date.now()
+
+      const cleanTag = (tagInput.value || "All").replace(/^#/, "").trim() || "All";
+      const payload = {
+        author: "Dulu Vai",
+        text,
+        tag: cleanTag,
+        saved: cleanTag.toLowerCase() === "saved"
       };
-      saveRegistry(reg);
-      if (sbClient && sbClient.auth && typeof sbClient.auth.updateUser === 'function') {
-        try { await sbClient.auth.updateUser({ password: newPass }); } catch {}
-      }
-      showResetMsg('নতুন পাসওয়ার্ড সেট হয়েছে! এখন লগইন স্ক্রিনে গিয়ে লগইন করুন।', 'info');
-      setTimeout(() => {
-        closeModal('resetPassModal');
-        openLoginScreen();
-        const uInp = document.getElementById('authUsernameInput');
-        const pInp = document.getElementById('authPasswordInput');
-        if (uInp) uInp.value = target;
-        if (pInp) pInp.value = newPass;
-      }, 700);
-    }
-    async function updateRecoveredPassword() {
-      const newPass = (document.getElementById('newPasswordInput')?.value || '').trim();
-      if (newPass.length < 6) {
-        showResetMsg('নতুন পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।', 'error');
-        return;
-      }
-      if (sbClient && sbClient.auth && typeof sbClient.auth.updateUser === 'function') {
-        const { error } = await sbClient.auth.updateUser({ password: newPass });
-        if (error) {
-          showResetMsg(error.message, 'error');
-          return;
+
+      btn.disabled = true;
+      try {
+        if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/posts`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Prefer: "return=representation",
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+            },
+            body: JSON.stringify([{ author: payload.author, content: payload.text, tag: payload.tag, saved: payload.saved }])
+          });
+
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+
+          const inserted = await res.json();
+          const row = Array.isArray(inserted) && inserted[0] ? inserted[0] : payload;
+          state.posts.unshift({
+            id: row.id ?? `db-${Date.now()}`,
+            author: row.author || payload.author,
+            text: row.content ?? row.text ?? payload.text,
+            tag: row.tag || payload.tag,
+            saved: Boolean(row.saved)
+          });
+          setFeedback("পোস্ট Supabase-এ সেভ হয়েছে।", "ok");
+        } else {
+          state.posts.unshift({ id: `local-${Date.now()}`, ...payload });
+          setFeedback("লোকাল/ডেমো মোডে পোস্ট যোগ হয়েছে (DB কনফিগ নেই)।", "ok");
         }
+
+        input.value = "";
+        tagInput.value = "";
+        renderPosts();
+      } catch (err) {
+        setFeedback(`পোস্ট সেভ হয়নি: ${err.message}`, "error");
+      } finally {
+        btn.disabled = false;
       }
-      await setDirectPasswordFallback();
     }
 
-    function renderAll() {
-      if (!isAccountVerified()) { applyPrivacyLock(); renderSettings(); return; }
-      applyPrivacyLock();
-      renderStories(); renderPosts(); renderFriends(); renderGroups();
-      renderReels(); renderNotifications(); renderEvents(); renderNotes();
-      renderProfile(); renderMenuShortcuts(); renderSettings();
-    }
-    renderAll();
-    hydrateStateFromDB();
+    document.getElementById("postBtn").addEventListener("click", createPost);
 
-    if (hasRecoveryHash()) {
-      setTimeout(() => openResetPasswordModal(true), 250);
-    }
-
-    window.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') saveState();
-      else hydrateStateFromDB();
+    document.getElementById("filterBar").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-filter]");
+      if (!btn) return;
+      state.filter = btn.dataset.filter;
+      document.querySelectorAll("#filterBar .chip").forEach((c) => c.classList.toggle("active", c === btn));
+      renderPosts();
     });
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    document.getElementById("bottomNav").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-tab]");
+      if (!btn) return;
+      state.tab = btn.dataset.tab;
+      document.querySelectorAll("#bottomNav button").forEach((b) => b.classList.toggle("active", b === btn));
+      setStatus(state.tab);
+      renderPosts();
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
     }
+
+    (async function init() {
+      renderStories();
+      renderPosts();
+      await loadPostsFromSupabase();
+      renderStories();
+      renderPosts();
+    })();
   </script>
 </body>
 </html>
