@@ -1,164 +1,193 @@
-<!DOCTYPE html>
-<html lang="bn">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0866ff">
+  <meta name="description" content="Connect with friends and share what matters on DuluConnect.">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <title>DuluConnect</title>
   <style>
+    :root {
+      color-scheme: light;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #1c1e21;
+      background: #f0f2f5;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --blue: #0866ff;
+      --muted: #65676b;
+      --line: #e4e6eb;
+      --card-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f3f5f8; color: #111827; }
-    header { background: #1877f2; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 10; }
-    .status { font-size: 12px; background: rgba(255,255,255,.18); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
-    .wrap { max-width: 700px; margin: 0 auto; padding: 12px 12px 88px; }
-    .card { background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-    .row { display: flex; gap: 8px; margin-top: 8px; }
-    .row:first-child { margin-top: 0; }
-    input, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 14px; }
-    input { flex: 1; min-width: 0; }
-    button { background: #1877f2; color: #fff; border: none; cursor: pointer; font-weight: 600; }
-    button:disabled { opacity: .6; cursor: not-allowed; }
-    .msg { margin-top: 8px; font-size: 13px; color: #374151; min-height: 18px; }
-    .msg.error { color: #b91c1c; }
-    .msg.ok { color: #047857; }
-    .stories { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
-    .story { min-width: 124px; background: #eff6ff; border: 1px solid #dbeafe; border-radius: 10px; padding: 10px; font-size: 13px; flex-shrink: 0; }
-    .story strong { display: block; margin-bottom: 4px; color: #1e3a8a; }
-    .filters { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 2px; }
-    .chip { background: #e5e7eb; color: #111827; padding: 7px 14px; border-radius: 999px; border: none; white-space: nowrap; }
-    .chip.active { background: #1877f2; color: #fff; }
-    .meta { font-size: 12px; color: #6b7280; margin-bottom: 6px; }
-    .body-text { white-space: pre-wrap; word-break: break-word; line-height: 1.45; }
-    .empty { text-align: center; color: #6b7280; padding: 24px 12px; background: #fff; border-radius: 12px; }
-    nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-around; padding: 6px 4px; z-index: 10; }
-    nav button { background: transparent; color: #4b5563; font-size: 12px; padding: 8px 6px; border-radius: 8px; }
-    nav button.active { color: #1877f2; background: #eff6ff; }
-    .auth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .auth-grid input { width: 100%; }
-    .profile-head { display: flex; align-items: center; gap: 12px; }
-    .avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: #dbeafe; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
-    .cover { width: 100%; height: 160px; object-fit: cover; border-radius: 10px; background: #dbeafe; margin-bottom: 10px; }
-    .upload-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .upload-row input { width: 100%; border: 0; padding: 8px 0; }
-    @media (max-width: 520px) { .auth-grid { grid-template-columns: 1fr; } .cover { height: 120px; } }
+    body { margin: 0; min-height: 100vh; background: #f0f2f5; }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .auth-screen { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    .auth-card { width: min(100%, 410px); padding: 28px; border-radius: 12px; background: #fff; box-shadow: 0 2px 14px rgb(0 0 0 / 12%); }
+    .brand { margin: 0 0 8px; color: var(--blue); font-size: 34px; letter-spacing: -1.5px; text-align: center; }
+    .auth-intro { margin: 0 0 22px; color: var(--muted); text-align: center; }
+    .auth-card input { width: 100%; margin: 0 0 12px; padding: 14px 15px; border: 1px solid #ccd0d5; border-radius: 7px; outline: none; }
+    input:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgb(8 102 255 / 15%); }
+    .primary, .secondary, .logout { border: 0; border-radius: 7px; font-weight: 700; }
+    .primary { color: #fff; background: var(--blue); }
+    .primary:hover { background: #075ce5; }
+    .auth-submit { width: 100%; padding: 13px; font-size: 18px; }
+    .auth-divider { margin: 20px 0; border: 0; border-top: 1px solid var(--line); }
+    .secondary { display: block; margin: auto; padding: 12px 16px; color: #fff; background: #42b72a; }
+    .secondary:hover { background: #36a420; }
+    .message { min-height: 20px; margin: 12px 0 0; color: var(--muted); font-size: 14px; text-align: center; }
+    .message.error { color: #b42318; }
+    .message.success { color: #16803c; }
+    .app-header { position: sticky; z-index: 5; top: 0; height: 58px; display: flex; align-items: center; gap: 16px; padding: 0 max(20px, calc((100% - 1180px) / 2)); color: #fff; background: var(--blue); box-shadow: 0 1px 4px rgb(0 0 0 / 18%); }
+    .header-brand { flex: 0 0 auto; color: #fff; font-size: 24px; font-weight: 800; letter-spacing: -.8px; text-decoration: none; }
+    .search { width: min(280px, 30vw); padding: 10px 14px; border: 0; border-radius: 22px; background: #fff; }
+    .header-spacer { flex: 1; }
+    .header-link { padding: 9px 13px; color: #fff; border-radius: 6px; font-size: 14px; font-weight: 700; text-decoration: none; }
+    .header-link:hover { background: rgb(255 255 255 / 16%); }
+    .logout { padding: 9px 13px; color: #1c1e21; background: #fff; }
+    .app-content { width: min(100% - 28px, 900px); margin: 20px auto 60px; }
+    .card { margin-bottom: 16px; padding: 16px; border-radius: 9px; background: #fff; box-shadow: var(--card-shadow); }
+    .profile-card { overflow: hidden; padding: 0 0 18px; }
+    .cover-wrap { position: relative; height: clamp(180px, 32vw, 320px); background: linear-gradient(130deg, #c9ddff, #87aff0 55%, #deebff); }
+    .cover { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .cover-upload { position: absolute; right: 16px; bottom: 14px; }
+    .upload-button { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border: 0; border-radius: 6px; color: #1c1e21; background: #fff; font-weight: 700; box-shadow: 0 1px 3px rgb(0 0 0 / 18%); cursor: pointer; }
+    .file-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+    .profile-row { display: flex; align-items: end; gap: 18px; padding: 0 24px; }
+    .avatar-wrap { position: relative; flex: 0 0 auto; margin-top: -52px; }
+    .avatar { display: block; width: 144px; height: 144px; border: 5px solid #fff; border-radius: 50%; object-fit: cover; background: #dbeafe; }
+    .avatar-upload { position: absolute; right: 4px; bottom: 5px; width: 38px; height: 38px; padding: 0; border: 2px solid #fff; border-radius: 50%; color: #1c1e21; background: #e4e6eb; font-size: 20px; cursor: pointer; }
+    .profile-name { margin: 0 0 12px; font-size: 30px; }
+    .upload-message { margin: 12px 24px 0; text-align: left; }
+    .section-title { margin: 0 0 12px; font-size: 20px; }
+    .composer-row { display: flex; align-items: center; gap: 12px; }
+    .mini-avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: #dbeafe; }
+    .composer-open { flex: 1; padding: 13px 17px; border: 0; border-radius: 24px; color: var(--muted); background: #f0f2f5; text-align: left; }
+    .composer-form { margin-top: 14px; }
+    .composer-form textarea { width: 100%; min-height: 90px; resize: vertical; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+    .composer-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+    .composer-actions button { padding: 10px 22px; }
+    .feed-heading { margin: 20px 0 12px; font-size: 21px; }
+    .post-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .post-author { margin: 0; font-size: 15px; }
+    .post-date { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .post-text { margin: 0; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .empty-feed { padding: 28px 16px; color: var(--muted); text-align: center; }
+    .status-line { min-height: 18px; margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 640px) {
+      .app-header { gap: 8px; padding: 0 12px; }
+      .header-brand { font-size: 20px; }
+      .search { width: auto; flex: 1; min-width: 60px; }
+      .header-link { padding: 8px; }
+      .logout { padding: 8px 10px; }
+      .app-content { width: calc(100% - 20px); margin-top: 12px; }
+      .card { padding: 13px; }
+      .profile-card { padding: 0 0 16px; }
+      .profile-row { gap: 10px; padding: 0 14px; }
+      .avatar { width: 112px; height: 112px; }
+      .avatar-wrap { margin-top: -42px; }
+      .profile-name { margin-bottom: 10px; font-size: 24px; }
+      .upload-message { margin-right: 14px; margin-left: 14px; }
+    }
+    @media (max-width: 390px) {
+      .search { display: none; }
+      .header-spacer { display: none; }
+      .app-header { justify-content: space-between; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <strong>DuluConnect</strong>
-    <span id="statusBadge" class="status">Ready</span>
-  </header>
-
-  <main class="wrap">
-    <section class="card" id="authCard">
-      <div class="profile-head" id="profileSummary"></div>
-      <div id="authForms" class="auth-grid">
-        <input id="authEmail" type="email" autocomplete="email" placeholder="Email" />
-        <input id="authPassword" type="password" autocomplete="current-password" placeholder="Password" />
-      </div>
-      <div class="row">
-        <button id="signInBtn" type="button">Sign in</button>
-        <button id="signUpBtn" type="button">Sign up</button>
-        <button id="signOutBtn" type="button" hidden>Sign out</button>
-      </div>
-      <div id="authMsg" class="msg" role="status" aria-live="polite"></div>
+  <main id="authScreen" class="auth-screen">
+    <section class="auth-card" aria-labelledby="authTitle">
+      <h1 class="brand">DuluConnect</h1>
+      <p class="auth-intro">Connect with friends and the world around you.</p>
+      <form id="authForm">
+        <h2 id="authTitle" class="section-title">Log in to DuluConnect</h2>
+        <label class="sr-only" for="authEmail">Email address</label>
+        <input id="authEmail" type="email" name="email" autocomplete="email" placeholder="Email address" required>
+        <label class="sr-only" for="authPassword">Password</label>
+        <input id="authPassword" type="password" name="password" autocomplete="current-password" placeholder="Password" minlength="6" required>
+        <button id="authSubmit" class="primary auth-submit" type="submit">Log In</button>
+      </form>
+      <p id="authMessage" class="message" role="status" aria-live="polite"></p>
+      <hr class="auth-divider">
+      <button id="authModeToggle" class="secondary" type="button">Create new account</button>
     </section>
-
-    <section class="card" id="profileCard" hidden>
-      <img id="coverPreview" class="cover" alt="Profile cover" />
-      <div class="profile-head">
-        <img id="avatarPreview" class="avatar" alt="Profile avatar" />
-        <strong id="profileName">Dulu Vai</strong>
-      </div>
-      <div class="upload-row">
-        <label>Avatar<input id="avatarInput" type="file" accept="image/*" /></label>
-        <label>Cover<input id="coverInput" type="file" accept="image/*" /></label>
-      </div>
-      <div id="uploadMsg" class="msg" role="status" aria-live="polite"></div>
-    </section>
-
-    <section class="card">
-      <div class="row">
-        <input id="postInput" type="text" placeholder="What's on your mind?" />
-        <button id="postBtn" type="button">Post</button>
-      </div>
-      <div class="row">
-        <input id="tagInput" type="text" placeholder="#tag or category (All, Photos, Pinned, Saved, Ride)" />
-      </div>
-      <div id="feedbackMsg" class="msg" role="status" aria-live="polite"></div>
-    </section>
-
-    <section class="card">
-      <div id="storiesList" class="stories"></div>
-    </section>
-
-    <div id="filterBar" class="filters">
-      <button class="chip active" data-filter="All" type="button">All</button>
-      <button class="chip" data-filter="Photos" type="button">Photos</button>
-      <button class="chip" data-filter="Pinned" type="button">Pinned</button>
-      <button class="chip" data-filter="Saved" type="button">Saved</button>
-      <button class="chip" data-filter="Ride" type="button">Ride</button>
-    </div>
-
-    <section id="postsList"></section>
   </main>
 
-  <nav id="bottomNav">
-    <button class="active" data-tab="Home" type="button">Home</button>
-    <button data-tab="Reels" type="button">Reels</button>
-    <button data-tab="Friends" type="button">Friends</button>
-    <button data-tab="Groups" type="button">Groups</button>
-    <button data-tab="Alerts" type="button">Alerts</button>
-    <button data-tab="Profile" type="button">Profile</button>
-  </nav>
+  <div id="appShell" hidden>
+    <header class="app-header">
+      <a class="header-brand" href="#home" aria-label="DuluConnect home">DuluConnect</a>
+      <input id="searchInput" class="search" type="search" placeholder="Search posts" aria-label="Search posts">
+      <span class="header-spacer"></span>
+      <a class="header-link" href="#home">Home</a>
+      <a class="header-link" href="#profile">Profile</a>
+      <button id="signOutButton" class="logout" type="button">Log Out</button>
+    </header>
+
+    <main id="home" class="app-content">
+      <p id="appStatus" class="status-line" role="status" aria-live="polite"></p>
+      <section id="profile" class="card profile-card" aria-label="Your profile">
+        <div class="cover-wrap">
+          <img id="coverImage" class="cover" alt="Your cover photo">
+          <label class="upload-button cover-upload" for="coverInput">📷 <span>Edit cover photo</span></label>
+          <input id="coverInput" class="file-input" type="file" accept="image/*">
+        </div>
+        <div class="profile-row">
+          <div class="avatar-wrap">
+            <img id="avatarImage" class="avatar" alt="Your profile photo">
+            <label class="avatar-upload" for="avatarInput" aria-label="Change profile photo" title="Change profile photo">📷</label>
+            <input id="avatarInput" class="file-input" type="file" accept="image/*">
+          </div>
+          <h1 id="profileName" class="profile-name"></h1>
+        </div>
+        <p id="uploadMessage" class="message upload-message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card" aria-label="Create a post">
+        <h2 class="section-title">Create post</h2>
+        <div class="composer-row">
+          <img id="composerAvatar" class="mini-avatar" alt="">
+          <button id="composerOpen" class="composer-open" type="button">What's on your mind?</button>
+        </div>
+        <form id="postForm" class="composer-form" hidden>
+          <textarea id="postText" maxlength="5000" placeholder="What's on your mind?" aria-label="What's on your mind?" required></textarea>
+          <div class="composer-actions">
+            <button id="cancelPost" class="upload-button" type="button">Cancel</button>
+            <button id="postButton" class="primary" type="submit">Post</button>
+          </div>
+          <p id="postMessage" class="message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <h2 class="feed-heading">News Feed</h2>
+      <section id="postsList" aria-label="News feed"></section>
+    </main>
+  </div>
 
   <script>
     const SUPABASE_URL = "https://jjvhqdydhrfqzpgifpzs.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_cq8BomJ3NmSR4ZUMIYQ8tw_RMFeb4d0";
     const SESSION_KEY = "dulaconnect.supabase.session";
     const PROFILE_KEY = "dulaconnect.profile";
+    const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 144'%3E%3Crect width='144' height='144' fill='%23dbeafe'/%3E%3Ccircle cx='72' cy='54' r='27' fill='%2393c5fd'/%3E%3Cpath d='M20 144c4-37 23-55 52-55s48 18 52 55' fill='%2393c5fd'/%3E%3C/svg%3E";
+    const DEFAULT_COVER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23c9ddff'/%3E%3Cstop offset='1' stop-color='%2387aff0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='900' height='320' fill='url(%23g)'/%3E%3C/svg%3E";
 
-    const FALLBACK_DATA = {
-      stories: [
-        { author: "Dulu Vai", text: "লালমনিরহাট রাইড" },
-        { author: "Family", text: "ফ্যামিলি আউটিং" }
-      ],
-      posts: [
-        { id: "demo-1", author: "Dulu Vai", text: "অফলাইন/ডেমো ফলব্যাক পোস্ট", tag: "Pinned", saved: true }
-      ]
-    };
+    const state = { session: null, profile: null, posts: [], signup: false, profileReady: false };
+    const byId = (id) => document.getElementById(id);
 
-    const state = {
-      tab: "Home",
-      filter: "All",
-      stories: [],
-      posts: [],
-      usingFallback: false,
-      session: null,
-      profile: null
-    };
-
-    function supabaseHeaders(extra = {}) {
-      const headers = {
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${state.session?.access_token || SUPABASE_ANON_KEY}`,
-        ...extra
-      };
-      return headers;
+    function showMessage(id, text = "", kind = "") {
+      const element = byId(id);
+      element.textContent = text;
+      element.className = `message${kind ? ` ${kind}` : ""}${id === "uploadMessage" ? " upload-message" : ""}`;
     }
 
-    function setAuthFeedback(text, type = "") {
-      const el = document.getElementById("authMsg");
-      el.textContent = text;
-      el.className = type ? `msg ${type}` : "msg";
-    }
-
-    function setUploadFeedback(text, type = "") {
-      const el = document.getElementById("uploadMsg");
-      el.textContent = text;
-      el.className = type ? `msg ${type}` : "msg";
-    }
-
-    function getStoredProfile() {
+    function storedProfile() {
       try {
         return JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
       } catch {
@@ -166,343 +195,386 @@
       }
     }
 
-    function renderAuth() {
-      const signedIn = Boolean(state.session?.access_token);
-      const user = state.session?.user;
-      document.getElementById("authForms").hidden = signedIn;
-      document.getElementById("signInBtn").hidden = signedIn;
-      document.getElementById("signUpBtn").hidden = signedIn;
-      document.getElementById("signOutBtn").hidden = !signedIn;
-      document.getElementById("profileCard").hidden = !signedIn;
-
-      const summary = document.getElementById("profileSummary");
-      summary.replaceChildren();
-      if (signedIn) {
-        const name = document.createElement("strong");
-        name.textContent = state.profile?.displayName || user?.email || "Dulu Vai";
-        summary.append(name);
-        document.getElementById("profileName").textContent = name.textContent;
-      }
-
-      const avatar = document.getElementById("avatarPreview");
-      const cover = document.getElementById("coverPreview");
-      avatar.src = state.profile?.avatarUrl || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Crect width='72' height='72' fill='%23dbeafe'/%3E%3C/svg%3E";
-      cover.src = state.profile?.coverUrl || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='160'%3E%3Crect width='700' height='160' fill='%23dbeafe'/%3E%3C/svg%3E";
+    function headers(extra = {}) {
+      return {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${state.session?.access_token || SUPABASE_ANON_KEY}`,
+        ...extra
+      };
     }
 
-    async function authenticate(mode) {
-      const email = document.getElementById("authEmail").value.trim();
-      const password = document.getElementById("authPassword").value;
-      if (!email || !password) {
-        setAuthFeedback("Email এবং password দিন।", "error");
-        return;
+    async function responseData(response) {
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.msg || data.message || data.error_description || data.error || `HTTP ${response.status}`);
       }
+      return data;
+    }
 
-      const endpoint = mode === "signup"
-        ? "/auth/v1/signup"
-        : "/auth/v1/token?grant_type=password";
+    function saveSession(session) {
+      state.session = session;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    }
 
-      setAuthFeedback(mode === "signup" ? "Account তৈরি হচ্ছে..." : "Signing in...");
+    async function authenticate(event) {
+      event.preventDefault();
+      const email = byId("authEmail").value.trim();
+      const password = byId("authPassword").value;
+      byId("authSubmit").disabled = true;
+      showMessage("authMessage", state.signup ? "Creating your account…" : "Logging in…");
       try {
-        const res = await fetch(`${SUPABASE_URL}${endpoint}`, {
+        const endpoint = state.signup ? "/auth/v1/signup" : "/auth/v1/token?grant_type=password";
+        const response = await fetch(`${SUPABASE_URL}${endpoint}`, {
           method: "POST",
-          headers: supabaseHeaders({ "Content-Type": "application/json" }),
+          headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
           body: JSON.stringify({ email, password })
         });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.msg || data.error_description || `HTTP ${res.status}`);
-        if (!data.access_token) throw new Error("Email confirm করার প্রয়োজন হতে পারে।");
-
-        state.session = { access_token: data.access_token, refresh_token: data.refresh_token, user: data.user };
-        localStorage.setItem(SESSION_KEY, JSON.stringify(state.session));
-        setAuthFeedback(mode === "signup" ? "Account তৈরি হয়েছে।" : "Signed in.", "ok");
-        renderAuth();
-      } catch (err) {
-        setAuthFeedback(`Auth ব্যর্থ: ${err.message}`, "error");
+        const data = await responseData(response);
+        if (!data.access_token || !data.user?.id) {
+          showMessage("authMessage", "Account created. Check your email to confirm it, then log in.", "success");
+          return;
+        }
+        saveSession({
+          access_token: data.access_token,
+          refresh_token: data.refresh_token,
+          expires_at: Math.floor(Date.now() / 1000) + Number(data.expires_in || 3600),
+          user: data.user
+        });
+        byId("authPassword").value = "";
+        showMessage("authMessage");
+        await enterApp();
+      } catch (error) {
+        showMessage("authMessage", error.message, "error");
+      } finally {
+        byId("authSubmit").disabled = false;
       }
     }
 
-    function setFeedback(text, type = "") {
-      const el = document.getElementById("feedbackMsg");
-      el.textContent = text;
-      el.className = type ? `msg ${type}` : "msg";
-    }
-
-    function setStatus(text) {
-      document.getElementById("statusBadge").textContent = text;
-    }
-
-    function renderStories() {
-      const container = document.getElementById("storiesList");
-      container.replaceChildren();
-      const list = state.stories.length ? state.stories : FALLBACK_DATA.stories;
-
-      for (const s of list) {
-        const card = document.createElement("div");
-        card.className = "story";
-
-        const author = document.createElement("strong");
-        author.textContent = String(s.author || "Dulu Vai");
-
-        const body = document.createElement("div");
-        body.textContent = String(s.text || "");
-
-        card.append(author, body);
-        container.appendChild(card);
+    async function refreshSession() {
+      const refreshToken = state.session?.refresh_token;
+      if (!refreshToken) return false;
+      try {
+        const response = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+          method: "POST",
+          headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ refresh_token: refreshToken })
+        });
+        const data = await responseData(response);
+        if (!data.access_token || !data.user?.id) throw new Error("The session could not be refreshed.");
+        saveSession({
+          access_token: data.access_token,
+          refresh_token: data.refresh_token,
+          expires_at: Math.floor(Date.now() / 1000) + Number(data.expires_in || 3600),
+          user: data.user
+        });
+        return true;
+      } catch {
+        state.session = null;
+        localStorage.removeItem(SESSION_KEY);
+        return false;
       }
     }
 
-    function matchesView(post) {
-      const tag = String(post.tag || "").toLowerCase();
-      if (state.tab === "Profile") return true;
-      if (state.tab !== "Home") return tag === state.tab.toLowerCase();
-      if (state.filter === "All") return true;
-      if (state.filter === "Saved") return Boolean(post.saved);
-      return tag === state.filter.toLowerCase();
+    async function ensureSession() {
+      if (!state.session?.access_token || !state.session?.user?.id) return false;
+      if (Number(state.session.expires_at || 0) <= Math.floor(Date.now() / 1000) + 30) {
+        return refreshSession();
+      }
+      return true;
+    }
+
+    function profileName() {
+      return state.profile?.display_name || state.profile?.full_name ||
+        state.session?.user?.user_metadata?.display_name ||
+        state.session?.user?.email?.split("@")[0] || "DuluConnect member";
+    }
+
+    function renderProfile() {
+      const avatar = state.profile?.avatar_url || DEFAULT_AVATAR;
+      byId("profileName").textContent = profileName();
+      byId("avatarImage").src = avatar;
+      byId("composerAvatar").src = avatar;
+      byId("coverImage").src = state.profile?.cover_url || DEFAULT_COVER;
+    }
+
+    function renderApp() {
+      const signedIn = Boolean(state.session?.access_token);
+      byId("authScreen").hidden = signedIn;
+      byId("appShell").hidden = !signedIn;
+      if (signedIn) renderProfile();
+    }
+
+    async function loadProfile() {
+      const userId = state.session.user.id;
+      const cached = storedProfile();
+      state.profile = cached?.id === userId ? cached : {};
+      renderProfile();
+      const url = `${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=*`;
+      const response = await fetch(url, { headers: headers() });
+      const rows = await responseData(response);
+      if (Array.isArray(rows) && rows[0]) {
+        state.profile = { ...state.profile, ...rows[0] };
+      } else {
+        const inserted = await saveProfile({});
+        state.profile = { ...state.profile, id: userId, ...(Array.isArray(inserted) ? inserted[0] : inserted) };
+      }
+      localStorage.setItem(PROFILE_KEY, JSON.stringify({ id: userId, ...state.profile }));
+      state.profileReady = true;
+      renderProfile();
+    }
+
+    async function saveProfile(fields) {
+      const response = await fetch(
+        `${SUPABASE_URL}/rest/v1/profiles?on_conflict=id`,
+        {
+          method: "POST",
+          headers: headers({
+            "Content-Type": "application/json",
+            Prefer: "resolution=merge-duplicates,return=representation"
+          }),
+          body: JSON.stringify({ id: state.session.user.id, ...fields })
+        }
+      );
+      return responseData(response);
+    }
+
+    function postAuthor(post) {
+      return post.profiles?.display_name || post.profiles?.full_name ||
+        (post.user_id === state.session?.user?.id ? profileName() : "DuluConnect member");
     }
 
     function renderPosts() {
-      const container = document.getElementById("postsList");
+      const container = byId("postsList");
+      const query = byId("searchInput").value.trim().toLocaleLowerCase();
+      const posts = state.posts.filter((post) =>
+        !query || `${post.content || ""} ${postAuthor(post)}`.toLocaleLowerCase().includes(query)
+      );
       container.replaceChildren();
-
-      const visible = state.posts.filter(matchesView);
-      if (visible.length === 0) {
+      if (!posts.length) {
         const empty = document.createElement("div");
-        empty.className = "empty";
-        empty.textContent = `এই ফিল্টার বা ট্যাবে (${state.tab} / ${state.filter}) কোনো পোস্ট নেই।`;
-        container.appendChild(empty);
+        empty.className = "card empty-feed";
+        empty.textContent = query ? "No posts match your search." : "Your news feed is empty. Be the first to share something.";
+        container.append(empty);
         return;
       }
-
-      for (const p of visible) {
-        const article = document.createElement("article");
-        article.className = "card";
-
-        const meta = document.createElement("div");
-        meta.className = "meta";
-        meta.textContent = `${p.author || "Dulu Vai"} • ${p.tag || "All"}${p.saved ? " • Saved" : ""}`;
-
-        const body = document.createElement("div");
-        body.className = "body-text";
-        body.textContent = String(p.text || "");
-
-        article.append(meta, body);
-        container.appendChild(article);
+      for (const post of posts) {
+        const card = document.createElement("article");
+        card.className = "card";
+        const header = document.createElement("div");
+        header.className = "post-head";
+        const avatar = document.createElement("img");
+        avatar.className = "mini-avatar";
+        avatar.alt = "";
+        avatar.src = post.profiles?.avatar_url ||
+          (post.user_id === state.session?.user?.id ? state.profile?.avatar_url : "") || DEFAULT_AVATAR;
+        const details = document.createElement("div");
+        const author = document.createElement("h3");
+        author.className = "post-author";
+        author.textContent = postAuthor(post);
+        const date = document.createElement("p");
+        date.className = "post-date";
+        date.textContent = post.created_at ? new Date(post.created_at).toLocaleString() : "Just now";
+        details.append(author, date);
+        header.append(avatar, details);
+        const body = document.createElement("p");
+        body.className = "post-text";
+        body.textContent = post.content || "";
+        card.append(header, body);
+        container.append(card);
       }
     }
 
-    async function loadPostsFromSupabase() {
-      if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-        state.posts = FALLBACK_DATA.posts.slice();
-        state.stories = FALLBACK_DATA.stories.slice();
-        state.usingFallback = true;
-        setStatus("Demo mode");
-        setFeedback("Supabase কনফিগ দেওয়া নেই; ডেমো ফলব্যাক দেখানো হচ্ছে।", "ok");
+    async function loadPosts() {
+      byId("appStatus").textContent = "Loading your feed…";
+      const response = await fetch(
+        `${SUPABASE_URL}/rest/v1/posts?select=*&order=created_at.desc&limit=100`,
+        { headers: headers() }
+      );
+      const rows = await responseData(response);
+      if (!Array.isArray(rows)) throw new Error("The news feed response was invalid.");
+      state.posts = rows;
+      renderPosts();
+      byId("appStatus").textContent = "";
+    }
+
+    async function enterApp() {
+      state.profileReady = false;
+      byId("composerOpen").disabled = true;
+      byId("postButton").disabled = true;
+      renderApp();
+      byId("appStatus").textContent = "Loading your profile and feed…";
+      try {
+        await loadProfile();
+        byId("composerOpen").disabled = false;
+        byId("postButton").disabled = false;
+        await loadPosts();
+      } catch (error) {
+        byId("appStatus").textContent = `Could not load your profile or feed: ${error.message}`;
+      }
+    }
+
+    async function createPost(event) {
+      event.preventDefault();
+      const content = byId("postText").value.trim();
+      if (!content) {
+        showMessage("postMessage", "Write something before posting.", "error");
         return;
       }
-
-      setStatus("Syncing...");
+      if (!state.profileReady) {
+        showMessage("postMessage", "Your profile is still loading. Try again shortly.", "error");
+        return;
+      }
+      if (!await ensureSession()) {
+        renderApp();
+        showMessage("authMessage", "Your session expired. Please log in again.", "error");
+        return;
+      }
+      const button = byId("postButton");
+      button.disabled = true;
+      showMessage("postMessage", "Publishing…");
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?select=*&order=created_at.desc`, {
-          headers: supabaseHeaders()
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/posts`, {
+          method: "POST",
+          headers: headers({ "Content-Type": "application/json", Prefer: "return=representation" }),
+          body: JSON.stringify({ user_id: state.session.user.id, content })
         });
-
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-
-        const rows = await res.json();
-        if (!Array.isArray(rows)) {
-          throw new Error("Invalid response format");
-        }
-
-        state.posts = rows.map((r, idx) => ({
-          id: r.id ?? `row-${idx}`,
-          author: r.author || "Dulu Vai",
-          text: r.content ?? r.text ?? "",
-          tag: r.tag || "All",
-          saved: Boolean(r.saved)
-        }));
-        state.stories = FALLBACK_DATA.stories.slice();
-        state.usingFallback = false;
-        setStatus("Live");
-        setFeedback(state.posts.length ? "" : "Supabase public.posts খালি আছে।");
-      } catch (err) {
-        state.posts = FALLBACK_DATA.posts.slice();
-        state.stories = FALLBACK_DATA.stories.slice();
-        state.usingFallback = true;
-        setStatus("Offline/Fallback");
-        setFeedback(`DB লোড ব্যর্থ: ${err.message} (ফলব্যাক দেখানো হচ্ছে)`, "error");
-      }
-    }
-
-    async function createPost() {
-      const input = document.getElementById("postInput");
-      const tagInput = document.getElementById("tagInput");
-      const btn = document.getElementById("postBtn");
-
-      const text = input.value.trim();
-      if (!text) {
-        setFeedback("আগে পোস্টের লেখা দিন।", "error");
-        return;
-      }
-
-      const cleanTag = (tagInput.value || "All").replace(/^#/, "").trim() || "All";
-      const payload = {
-        author: "Dulu Vai",
-        text,
-        tag: cleanTag,
-        saved: cleanTag.toLowerCase() === "saved"
-      };
-
-      btn.disabled = true;
-      try {
-        if (SUPABASE_URL && SUPABASE_ANON_KEY) {
-          const payloads = [
-            { author: payload.author, content: payload.text, tag: payload.tag, saved: payload.saved },
-            { author: payload.author, content: payload.text, tag: payload.tag },
-            { content: payload.text, tag: payload.tag, saved: payload.saved },
-            { content: payload.text }
-          ];
-          let inserted = null;
-          let lastError = null;
-          for (const dbPayload of payloads) {
-            const res = await fetch(`${SUPABASE_URL}/rest/v1/posts`, {
-              method: "POST",
-              headers: supabaseHeaders({
-                "Content-Type": "application/json",
-                Prefer: "return=representation"
-              }),
-              body: JSON.stringify(dbPayload)
-            });
-            if (res.ok) {
-              inserted = await res.json();
-              break;
-            }
-            const detail = await res.json().catch(() => ({}));
-            lastError = detail.message || detail.error_description || `HTTP ${res.status}`;
-          }
-          if (!inserted) throw new Error(lastError || "HTTP 400");
-
-          const row = (Array.isArray(inserted) && inserted[0]) ? inserted[0] : (inserted?.id ? inserted : payload);
-          state.posts.unshift({
-            id: row.id ?? `db-${Date.now()}`,
-            author: row.author || payload.author,
-            text: row.content ?? row.text ?? payload.text,
-            tag: row.tag || payload.tag,
-            saved: Boolean(row.saved)
-          });
-          setFeedback("পোস্ট Supabase-এ সেভ হয়েছে।", "ok");
-        } else {
-          state.posts.unshift({ id: `local-${Date.now()}`, ...payload });
-          setFeedback("লোকাল/ডেমো মোডে পোস্ট যোগ হয়েছে (DB কনফিগ নেই)।", "ok");
-        }
-
-        input.value = "";
-        tagInput.value = "";
+        const result = await responseData(response);
+        const post = Array.isArray(result) ? result[0] : result;
+        if (!post?.id) throw new Error("The post was not returned by the database.");
+        state.posts.unshift(post);
         renderPosts();
-      } catch (err) {
-        setFeedback(`পোস্ট সেভ হয়নি: ${err.message}`, "error");
+        byId("postText").value = "";
+        byId("postForm").hidden = true;
+        byId("composerOpen").hidden = false;
+        showMessage("postMessage");
+      } catch (error) {
+        showMessage("postMessage", `Post could not be published: ${error.message}`, "error");
       } finally {
-        btn.disabled = false;
+        button.disabled = false;
       }
     }
 
-    async function uploadProfileImage(kind, file) {
-      if (!state.session?.access_token) {
-        setUploadFeedback("আগে sign in করুন।", "error");
-        return;
-      }
+    async function updateProfileImage(kind, file) {
       if (!file) return;
       if (!file.type.startsWith("image/")) {
-        setUploadFeedback("শুধুমাত্র image file দিন।", "error");
+        showMessage("uploadMessage", "Choose an image file.", "error");
         return;
       }
-
+      if (file.size > 10 * 1024 * 1024) {
+        showMessage("uploadMessage", "Images must be 10 MB or smaller.", "error");
+        return;
+      }
+      if (!await ensureSession()) {
+        renderApp();
+        showMessage("authMessage", "Your session expired. Please log in again.", "error");
+        return;
+      }
       const bucket = kind === "avatar" ? "avatars" : "covers";
-      const extension = (file.name.split(".").pop() || "jpg").replace(/[^a-z0-9]/gi, "").toLowerCase();
-      const path = `${state.session.user.id}/${kind}-${Date.now()}.${extension}`;
-      setUploadFeedback(`${kind === "avatar" ? "Avatar" : "Cover"} আপলোড হচ্ছে...`);
+      const extension = file.name.split(".").pop().replace(/[^a-z0-9]/gi, "").toLowerCase() || "jpg";
+      const path = `${state.session.user.id}/${kind}.${extension}`;
+      showMessage("uploadMessage", `Uploading ${kind}…`);
       try {
-        const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${bucket}/${encodeURIComponent(path)}`, {
-          method: "POST",
-          headers: supabaseHeaders({
-            "Content-Type": file.type,
-            "x-upsert": "true"
-          }),
-          body: file
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.message || data.error || `HTTP ${res.status}`);
-
-        const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${bucket}/${path}`;
-        state.profile = {
-          ...(state.profile || {}),
-          displayName: state.profile?.displayName || state.session.user.email?.split("@")[0] || "Dulu Vai",
-          [kind === "avatar" ? "avatarUrl" : "coverUrl"]: publicUrl
+        const upload = await fetch(
+          `${SUPABASE_URL}/storage/v1/object/${bucket}/${path.split("/").map(encodeURIComponent).join("/")}`,
+          {
+            method: "POST",
+            headers: headers({ "Content-Type": file.type, "x-upsert": "true" }),
+            body: file
+          }
+        );
+        await responseData(upload);
+        const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${bucket}/${path.split("/").map(encodeURIComponent).join("/")}?v=${Date.now()}`;
+        const column = kind === "avatar" ? "avatar_url" : "cover_url";
+        const profile = {
+          id: state.session.user.id,
+          [column]: publicUrl
         };
+        const result = await saveProfile({ [column]: publicUrl });
+        const row = Array.isArray(result) ? result[0] : result;
+        state.profile = { ...state.profile, ...profile, ...(row || {}) };
         localStorage.setItem(PROFILE_KEY, JSON.stringify(state.profile));
-        renderAuth();
-        setUploadFeedback(`${kind === "avatar" ? "Avatar" : "Cover"} আপলোড হয়েছে।`, "ok");
-      } catch (err) {
-        setUploadFeedback(`আপলোড ব্যর্থ: ${err.message}`, "error");
+        renderProfile();
+        renderPosts();
+        showMessage("uploadMessage", `${kind === "avatar" ? "Profile photo" : "Cover photo"} updated.`, "success");
+      } catch (error) {
+        showMessage("uploadMessage", `Image could not be saved: ${error.message}`, "error");
       }
     }
 
-    function signOut() {
+    async function signOut() {
+      const session = state.session;
       state.session = null;
+      state.profile = null;
+      state.posts = [];
+      state.profileReady = false;
       localStorage.removeItem(SESSION_KEY);
-      setAuthFeedback("Signed out.", "ok");
-      renderAuth();
+      localStorage.removeItem(PROFILE_KEY);
+      byId("authForm").reset();
+      byId("postText").value = "";
+      byId("postForm").hidden = true;
+      byId("composerOpen").hidden = false;
+      showMessage("authMessage");
+      showMessage("uploadMessage");
+      showMessage("postMessage");
+      renderApp();
+
+      if (session?.access_token) {
+        try {
+          const response = await fetch(`${SUPABASE_URL}/auth/v1/logout`, {
+            method: "POST",
+            headers: {
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${session.access_token}`
+            }
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        } catch (error) {
+          showMessage("authMessage", `Signed out on this device, but server sign-out failed: ${error.message}`, "error");
+        }
+      }
     }
 
-    document.getElementById("postBtn").addEventListener("click", createPost);
-    document.getElementById("signInBtn").addEventListener("click", () => authenticate("signin"));
-    document.getElementById("signUpBtn").addEventListener("click", () => authenticate("signup"));
-    document.getElementById("signOutBtn").addEventListener("click", signOut);
-    document.getElementById("avatarInput").addEventListener("change", (e) => uploadProfileImage("avatar", e.target.files[0]));
-    document.getElementById("coverInput").addEventListener("change", (e) => uploadProfileImage("cover", e.target.files[0]));
-
-    document.getElementById("filterBar").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-filter]");
-      if (!btn) return;
-      state.filter = btn.dataset.filter;
-      document.querySelectorAll("#filterBar .chip").forEach((c) => c.classList.toggle("active", c === btn));
-      renderPosts();
+    byId("authForm").addEventListener("submit", authenticate);
+    byId("authModeToggle").addEventListener("click", () => {
+      state.signup = !state.signup;
+      byId("authTitle").textContent = state.signup ? "Create your account" : "Log in to DuluConnect";
+      byId("authSubmit").textContent = state.signup ? "Sign Up" : "Log In";
+      byId("authPassword").autocomplete = state.signup ? "new-password" : "current-password";
+      byId("authModeToggle").textContent = state.signup ? "Already have an account? Log in" : "Create new account";
+      showMessage("authMessage");
     });
-
-    document.getElementById("bottomNav").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-tab]");
-      if (!btn) return;
-      state.tab = btn.dataset.tab;
-      document.querySelectorAll("#bottomNav button").forEach((b) => b.classList.toggle("active", b === btn));
-      setStatus(state.tab);
-      renderPosts();
+    byId("signOutButton").addEventListener("click", signOut);
+    byId("composerOpen").addEventListener("click", () => {
+      byId("composerOpen").hidden = true;
+      byId("postForm").hidden = false;
+      byId("postText").focus();
     });
+    byId("cancelPost").addEventListener("click", () => {
+      byId("postForm").hidden = true;
+      byId("composerOpen").hidden = false;
+      showMessage("postMessage");
+    });
+    byId("postForm").addEventListener("submit", createPost);
+    byId("searchInput").addEventListener("input", renderPosts);
+    byId("avatarInput").addEventListener("change", (event) => updateProfileImage("avatar", event.target.files[0]));
+    byId("coverInput").addEventListener("change", (event) => updateProfileImage("cover", event.target.files[0]));
 
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
-    }
-
-    (async function init() {
+    async function init() {
       try {
         state.session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
       } catch {
         state.session = null;
       }
-      state.profile = getStoredProfile();
-      if (state.session?.access_token) {
-        setAuthFeedback("Signed in.", "ok");
-      }
-      renderAuth();
-      renderStories();
-      renderPosts();
-      await loadPostsFromSupabase();
-      renderStories();
-      renderPosts();
-    })();
+      if (await ensureSession()) await enterApp();
+      else renderApp();
+    }
+
+    init();
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((error) => console.error("Service worker registration failed:", error));
+      });
+    }
   </script>
 </body>
 </html>
