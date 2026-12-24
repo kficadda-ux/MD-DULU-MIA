@@ -191,6 +191,42 @@
     @media (prefers-reduced-motion: no-preference) {
       .icon-button, .tab-link, .profile-tab { transition: background-color .15s ease, color .15s ease; }
     }
+    #appShell {
+      width: min(100%, 540px);
+      min-height: 100vh;
+      margin: 0 auto;
+      background: #fff;
+    }
+    .auth-card { width: min(100%, 540px); }
+    .auth-logo { width: 76px; height: 76px; }
+    .app-header { background: #fff; }
+    .header-main { width: calc(100% - 24px); height: 58px; gap: 10px; }
+    .header-brand { color: #1877f2; font-size: 23px; }
+    .header-actions { gap: 7px; }
+    .tab-bar { width: 100%; height: 48px; }
+    .tab-label { display: none; }
+    .app-content { width: 100%; margin: 0 auto 60px; }
+    .card {
+      margin-bottom: 0;
+      padding: 12px 14px;
+      border-radius: 0;
+      border-bottom: 8px solid #f0f2f5;
+      box-shadow: none;
+    }
+    .status-line:empty { display: none; }
+    .composer-card { padding: 12px 14px 8px; }
+    .post-card { padding: 12px 14px 10px; }
+    .post-media { width: calc(100% + 28px); margin-right: -14px; margin-left: -14px; }
+    .feed-heading { margin: 14px 14px 10px; }
+    .stories { padding: 2px 14px 10px; }
+    .profile-card { padding: 0 0 15px; }
+    @media (max-width: 640px) {
+      .app-content { width: 100%; margin-top: 0; }
+      .card { padding: 12px 14px; }
+      .composer-card { padding: 12px 14px 8px; }
+      .post-card { padding: 12px 14px 10px; }
+      .post-media { width: calc(100% + 28px); margin-right: -14px; margin-left: -14px; }
+    }
   </style>
 </head>
 <body>
