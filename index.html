@@ -56,7 +56,14 @@
     .header-main { width: min(100% - 32px, 1280px); height: 62px; display: flex; align-items: center; gap: 18px; margin: auto; }
     .header-brand { flex: 0 0 auto; color: var(--blue); font-size: 29px; font-weight: 800; letter-spacing: -.8px; text-decoration: none; }
     .header-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
-    .logout { position: absolute; z-index: 3; top: 52px; right: max(16px, calc((100% - 1280px) / 2)); padding: 10px 16px; border: 0; border-radius: 8px; color: #1c1e21; background: #fff; box-shadow: 0 2px 10px rgb(0 0 0 / 18%); font-weight: 700; }
+    .logout { position: absolute; z-index: 3; top: 96px; right: max(16px, calc((100% - 1280px) / 2)); padding: 10px 16px; border: 0; border-radius: 8px; color: #1c1e21; background: #fff; box-shadow: 0 2px 10px rgb(0 0 0 / 18%); font-weight: 700; }
+    #settingsButton { position: absolute; z-index: 3; top: 52px; right: max(16px, calc((100% - 1280px) / 2)); padding: 10px 16px; border: 0; border-radius: 8px; color: #1c1e21; background: #fff; box-shadow: 0 2px 10px rgb(0 0 0 / 18%); font-weight: 700; }
+    .settings-field { display: grid; gap: 6px; margin: 0 0 14px; color: #45474b; font-size: 14px; font-weight: 700; }
+    .settings-field input, .settings-field textarea { width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; color: #1c1e21; font-weight: 400; }
+    .settings-field textarea { min-height: 96px; resize: vertical; }
+    .settings-info { margin: 12px 0; padding: 12px; border-radius: 8px; background: #f7f8fa; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+    .settings-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .settings-actions button { min-height: 40px; padding: 9px 14px; }
     .icon-button { width: 40px; height: 40px; display: inline-grid; place-items: center; border: 0; border-radius: 50%; color: #1c1e21; background: #f0f2f5; }
     .icon-button:hover { background: #e4e6eb; }
     .icon-button svg, .tab-link svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -123,6 +130,10 @@
     .person-row .post-details { flex: 1; }
     .person-row button, .story-viewer button { padding: 9px 13px; border: 0; border-radius: 7px; color: white; background: var(--blue); font-weight: 700; }
     .person-row button.secondary { color: #1c1e21; background: #e4e6eb; }
+    .person-avatar-button, .person-name-button, .post-person-button { padding: 0; border: 0; color: inherit; background: transparent; text-align: left; }
+    .person-row .person-avatar-button, .person-row .person-name-button { padding: 0; border: 0; color: inherit; background: transparent; }
+    .person-row .person-name-button { font-weight: inherit; }
+    .person-name-button:hover, .post-person-button:hover { color: var(--blue); text-decoration: underline; }
     .chat-layout { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; min-height: 360px; gap: 12px; }
     .chat-people { overflow: auto; border-right: 1px solid var(--line); padding-right: 8px; }
     .chat-person { width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px; border: 0; border-radius: 8px; background: transparent; text-align: left; }
@@ -181,6 +192,10 @@
     .profile-bio { margin: 15px 0 12px; line-height: 1.45; }
     .profile-actions { width: min(100%, 500px); display: flex; gap: 10px; }
     .profile-actions button { flex: 1; min-height: 40px; }
+    .other-profile-actions { width: min(100%, 500px); display: flex; gap: 10px; margin: 14px auto 0; }
+    .other-profile-actions button { flex: 1; min-height: 40px; }
+    .post-author-button { border: 0; padding: 0; color: inherit; background: transparent; font-size: inherit; font-weight: 700; text-align: left; }
+    .post-author-button:hover { color: var(--blue); text-decoration: underline; }
     .secondary { border: 0; border-radius: 7px; color: #1c1e21; background: #e4e6eb; font-weight: 700; }
     .profile-tabs { display: flex; gap: 6px; margin: 0 0 14px; padding: 5px; border-radius: 9px; background: #fff; box-shadow: var(--card-shadow); }
     .profile-tab { flex: 1; padding: 10px; border: 0; border-radius: 7px; color: var(--muted); background: transparent; font-weight: 700; }
@@ -270,6 +285,8 @@
       <h1 class="auth-brand">DuluConnect</h1>
       <form id="authForm">
         <h2 id="authTitle" class="sr-only">Log in to DuluConnect</h2>
+        <label class="sr-only" for="authDisplayName">Your name</label>
+        <input id="authDisplayName" type="text" name="display_name" maxlength="80" autocomplete="name" placeholder="Your name" hidden>
         <label class="sr-only" for="authEmail">Mobile number or email</label>
         <input id="authEmail" type="text" name="identifier" autocomplete="username" placeholder="Mobile number or email" required>
         <label class="sr-only" for="authPassword">Password</label>
@@ -298,6 +315,7 @@
           <button id="menuButton" class="icon-button" type="button" aria-label="Open menu" title="Menu">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
           </button>
+          <button id="settingsButton" type="button" hidden>Settings</button>
           <button id="signOutButton" class="logout" type="button" hidden>Log Out</button>
         </div>
       </div>
@@ -412,6 +430,23 @@
       </nav>
       <section id="profilePostsList" aria-label="Your posts"></section>
     </main>
+    <main id="userProfileView" class="app-content" hidden>
+      <p id="userProfileStatus" class="status-line" role="status" aria-live="polite"></p>
+      <section class="card profile-card" aria-label="Member profile">
+        <div class="cover-wrap"><img id="userCoverImage" class="cover" alt="Cover photo"></div>
+        <div class="profile-intro">
+          <div class="avatar-wrap"><img id="userAvatarImage" class="avatar" alt="Profile photo"></div>
+          <h1 id="userProfileName" class="profile-name"></h1>
+          <p id="userProfileBio" class="profile-bio"></p>
+          <div class="other-profile-actions">
+            <button id="userProfileMessage" class="primary" type="button">Message</button>
+            <button id="userProfileFriend" class="secondary" type="button">Add friend</button>
+          </div>
+        </div>
+      </section>
+      <h2 class="feed-heading">Posts</h2>
+      <section id="userProfilePostsList" aria-label="Member posts"></section>
+    </main>
     <input id="storyMediaInput" class="file-input" type="file" accept="image/*,video/*">
     <div id="socialLayer" class="social-backdrop" hidden></div>
   </div>
@@ -424,7 +459,7 @@
     const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 144'%3E%3Crect width='144' height='144' fill='%23dbeafe'/%3E%3Ccircle cx='72' cy='54' r='27' fill='%2393c5fd'/%3E%3Cpath d='M20 144c4-37 23-55 52-55s48 18 52 55' fill='%2393c5fd'/%3E%3C/svg%3E";
     const DEFAULT_COVER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23c9ddff'/%3E%3Cstop offset='1' stop-color='%2387aff0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='900' height='320' fill='url(%23g)'/%3E%3C/svg%3E";
 
-    const state = { session: null, profile: null, posts: [], stories: [], likes: [], signup: false, profileReady: false, postFilter: "all", selectedChat: null, chatTimer: null, view: "home" };
+    const state = { session: null, profile: null, viewedProfile: null, viewedPosts: [], peopleById: new Map(), posts: [], stories: [], likes: [], reactionTypes: {}, friendships: [], signup: false, profileReady: false, postFilter: "all", selectedChat: null, chatTimer: null, view: "home" };
     const byId = (id) => document.getElementById(id);
 
     document.querySelectorAll(".brand-image, .story-avatar").forEach((image) => {
@@ -473,6 +508,11 @@
       const email = byId("authEmail").value.trim();
       const identifier = email.includes("@") ? { email } : { phone: email };
       const password = byId("authPassword").value;
+      const displayName = byId("authDisplayName").value.trim();
+      if (state.signup && !displayName) {
+        showMessage("authMessage", "Enter your name to create an account.", "error");
+        return;
+      }
       byId("authSubmit").disabled = true;
       showMessage("authMessage", state.signup ? "Creating your account…" : "Logging in…");
       try {
@@ -480,7 +520,7 @@
         const response = await fetch(`${SUPABASE_URL}${endpoint}`, {
           method: "POST",
           headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
-          body: JSON.stringify({ ...identifier, password })
+          body: JSON.stringify({ ...identifier, password, ...(state.signup && displayName ? { data: { display_name: displayName } } : {}) })
         });
         const data = await responseData(response);
         if (!data.access_token || !data.user?.id) {
@@ -540,7 +580,7 @@
       return state.profile?.display_name || state.profile?.full_name ||
         state.session?.user?.user_metadata?.display_name ||
         state.session?.user?.user_metadata?.full_name ||
-        state.session?.user?.email?.split("@")[0] || "Maruf Rana Dulu";
+        state.session?.user?.email?.split("@")[0] || "New member";
     }
 
     function renderProfile() {
@@ -571,6 +611,7 @@
       state.view = view;
       byId("homeView").hidden = view !== "home";
       byId("profileView").hidden = view !== "profile";
+      byId("userProfileView").hidden = view !== "user-profile";
       byId("reelsView").hidden = view !== "reels";
       byId("notificationsView").hidden = view !== "notifications";
       document.querySelectorAll(".tab-link").forEach((tab) => {
@@ -589,10 +630,14 @@
       if (Array.isArray(rows) && rows[0]) {
         state.profile = { ...state.profile, ...rows[0] };
       } else {
-        const inserted = await saveProfile({});
+        const inserted = await saveProfile({
+          display_name: state.session.user.user_metadata?.display_name ||
+            state.session.user.user_metadata?.full_name || state.session.user.email?.split("@")[0] || "New member"
+        });
         state.profile = { ...state.profile, id: userId, ...(Array.isArray(inserted) ? inserted[0] : inserted) };
       }
       localStorage.setItem(PROFILE_KEY, JSON.stringify({ id: userId, ...state.profile }));
+      state.peopleById.set(String(userId), state.profile);
       state.profileReady = true;
       renderProfile();
     }
@@ -614,7 +659,8 @@
 
     function postAuthor(post) {
       return post.profiles?.display_name || post.profiles?.full_name ||
-        (post.user_id === state.session?.user?.id ? profileName() : "DuluConnect member");
+        (String(post.user_id) === String(state.session?.user?.id) ? profileName() :
+          personName(state.peopleById.get(String(post.user_id)) || (String(state.viewedProfile?.id) === String(post.user_id) ? state.viewedProfile : {})));
     }
 
     async function rest(path, options = {}) {
@@ -623,6 +669,19 @@
         headers: headers(options.headers || {})
       });
       return responseData(response);
+    }
+
+    async function restAll(path) {
+      const results = [];
+      const pageSize = 500;
+      for (let offset = 0; ; offset += pageSize) {
+        const page = await rest(path, {
+          headers: { "Range-Unit": "items", Range: `${offset}-${offset + pageSize - 1}` }
+        });
+        if (!Array.isArray(page)) throw new Error("The database returned an invalid list.");
+        results.push(...page);
+        if (page.length < pageSize) return results;
+      }
     }
 
     function fileExtension(file) {
@@ -681,13 +740,21 @@
       return button;
     }
 
-    async function toggleLike(post) {
+    function saveReactionTypes() {
+      localStorage.setItem(`dulaconnect.reactions.${state.session.user.id}`, JSON.stringify(state.reactionTypes));
+    }
+
+    async function toggleLike(post, reaction) {
       if (!await ensureSession()) throw new Error("Your session expired. Please log in again.");
       const userId = state.session.user.id;
       const existing = state.likes.find((like) => like.post_id === post.id && like.user_id === userId);
-      if (existing) {
+      const activeReaction = state.reactionTypes[String(post.id)] || "like";
+      if (existing && activeReaction === reaction) {
         await rest(`post_likes?id=eq.${encodeURIComponent(existing.id)}`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
         state.likes = state.likes.filter((like) => like !== existing);
+        delete state.reactionTypes[String(post.id)];
+      } else if (existing) {
+        state.reactionTypes[String(post.id)] = reaction;
       } else {
         const inserted = await rest("post_likes", {
           method: "POST",
@@ -696,8 +763,11 @@
         });
         const like = Array.isArray(inserted) ? inserted[0] : inserted;
         if (like) state.likes.push(like);
+        state.reactionTypes[String(post.id)] = reaction;
       }
+      saveReactionTypes();
       renderPosts();
+      if (state.view === "user-profile") renderPostList(byId("userProfilePostsList"), state.viewedPosts, "This member hasn't shared any posts yet.");
       updateReelLikes();
     }
 
@@ -791,12 +861,25 @@
         avatar.className = "mini-avatar";
         avatar.alt = "";
         avatar.src = post.profiles?.avatar_url ||
-          (post.user_id === state.session?.user?.id ? state.profile?.avatar_url : "") || DEFAULT_AVATAR;
+          state.peopleById.get(String(post.user_id))?.avatar_url ||
+          (String(post.user_id) === String(state.session?.user?.id) ? state.profile?.avatar_url : "") || DEFAULT_AVATAR;
         const details = document.createElement("div");
         details.className = "post-details";
         const author = document.createElement("h3");
         author.className = "post-author";
-        author.textContent = postAuthor(post);
+        const authorButton = document.createElement("button");
+        authorButton.className = "post-author-button";
+        authorButton.type = "button";
+        authorButton.textContent = postAuthor(post);
+        authorButton.addEventListener("click", () => openPublicProfile(post.user_id));
+        author.append(authorButton);
+        avatar.tabIndex = 0;
+        avatar.setAttribute("role", "button");
+        avatar.setAttribute("aria-label", `View ${postAuthor(post)}'s profile`);
+        avatar.addEventListener("click", () => openPublicProfile(post.user_id));
+        avatar.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openPublicProfile(post.user_id); }
+        });
         const date = document.createElement("p");
         date.className = "post-date";
         date.innerHTML = `${post.created_at ? new Date(post.created_at).toLocaleString() : "Just now"} <svg viewBox="0 0 16 16" aria-label="Public"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm4.8 6.2h-2.1a11 11 0 0 0-.8-4 5.5 5.5 0 0 1 2.9 4ZM8 2.5c.6.8 1.1 2.5 1.2 4.7H6.8C6.9 5 7.4 3.3 8 2.5ZM5.1 3.2a11 11 0 0 0-.8 4H2.2a5.5 5.5 0 0 1 2.9-4Zm-2.9 5.6h2.1a11 11 0 0 0 .8 4 5.5 5.5 0 0 1-2.9-4Zm5.8 4.7c-.6-.8-1.1-2.5-1.2-4.7h2.4c-.1 2.2-.6 3.9-1.2 4.7Zm2.9-.7a11 11 0 0 0 .8-4h2.1a5.5 5.5 0 0 1-2.9 4Z"/></svg>`;
@@ -816,14 +899,22 @@
         const actions = document.createElement("div");
         actions.className = "post-actions";
         const likeCount = state.likes.filter((like) => like.post_id === post.id).length;
+        const activeReaction = myLike ? state.reactionTypes[String(post.id)] || "like" : "";
         actions.append(
-          makeButton(`${myLike ? "Liked" : "Like"} · ${likeCount}`, async (event) => {
+          makeButton(`Like · ${likeCount}`, async (event) => {
             const button = event.currentTarget;
             button.disabled = true;
-            try { await toggleLike(post); }
+            try { await toggleLike(post, "like"); }
             catch (error) { byId("appStatus").textContent = `Like could not be updated: ${error.message}`; }
             finally { button.disabled = false; }
-          }, Boolean(myLike)),
+          }, activeReaction === "like"),
+          makeButton(`Heart · ${likeCount}`, async (event) => {
+            const button = event.currentTarget;
+            button.disabled = true;
+            try { await toggleLike(post, "heart"); }
+            catch (error) { byId("appStatus").textContent = `Heart could not be updated: ${error.message}`; }
+            finally { button.disabled = false; }
+          }, activeReaction === "heart"),
           makeButton("Comment", () => showComments(post, card)),
           makeButton("Share", () => sharePost(post))
         );
@@ -869,13 +960,15 @@
     }
 
     function updateReelLikes() {
-      document.querySelectorAll(".reel-like").forEach((button) => {
+      document.querySelectorAll(".reel-reaction").forEach((button) => {
         const post = state.posts.find((item) => String(item.id) === button.dataset.postId);
         if (!post) return;
         const liked = state.likes.some((like) => like.post_id === post.id && like.user_id === state.session?.user?.id);
         const count = state.likes.filter((like) => like.post_id === post.id).length;
-        button.textContent = `${liked ? "Liked" : "Like"} · ${count}`;
-        button.setAttribute("aria-pressed", String(liked));
+        const reaction = button.dataset.reaction;
+        const active = liked && (state.reactionTypes[String(post.id)] || "like") === reaction;
+        button.textContent = `${reaction === "heart" ? "Heart" : "Like"} · ${count}`;
+        button.setAttribute("aria-pressed", String(active));
       });
     }
 
@@ -940,15 +1033,23 @@
         actions.className = "reel-buttons";
         const liked = state.likes.some((like) => like.post_id === post.id && like.user_id === state.session?.user?.id);
         const likeCount = state.likes.filter((like) => like.post_id === post.id).length;
-        const like = makeButton(`${liked ? "Liked" : "Like"} · ${likeCount}`, async (event) => {
-          const button = event.currentTarget;
-          button.disabled = true;
-          try { await toggleLike(post); }
-          catch (error) { byId("reelsStatus").textContent = `Like could not be updated: ${error.message}`; }
-          finally { button.disabled = false; }
-        }, Boolean(liked));
-        like.className = "reel-control reel-like";
-        like.dataset.postId = String(post.id);
+        const activeReaction = liked ? state.reactionTypes[String(post.id)] || "like" : "";
+        const reactionButton = (reaction) => {
+          const button = makeButton(`${reaction === "heart" ? "Heart" : "Like"} · ${likeCount}`, async (event) => {
+            const target = event.currentTarget;
+            target.disabled = true;
+            try { await toggleLike(post, reaction); }
+            catch (error) { byId("reelsStatus").textContent = `Reaction could not be updated: ${error.message}`; }
+            finally { target.disabled = false; }
+          }, activeReaction === reaction);
+          button.className = "reel-control reel-reaction";
+          button.dataset.postId = String(post.id);
+          button.dataset.reaction = reaction;
+          button.setAttribute("aria-label", `${reaction === "heart" ? "Heart" : "Like"} this reel`);
+          return button;
+        };
+        const like = reactionButton("like");
+        const heart = reactionButton("heart");
         const commentButton = makeButton("Comment", async () => {
           drawer.hidden = !drawer.hidden;
           if (!drawer.hidden) {
@@ -960,7 +1061,7 @@
         commentButton.className = "reel-control";
         const share = makeButton("Share", () => sharePost(post));
         share.className = "reel-control";
-        actions.append(like, commentButton, share);
+        actions.append(like, heart, commentButton, share);
         bottom.append(caption, actions);
         shade.append(top, bottom);
         const drawer = document.createElement("section");
@@ -1006,6 +1107,13 @@
       const rows = await responseData(response);
       if (!Array.isArray(rows)) throw new Error("The news feed response was invalid.");
       state.posts = rows;
+      const authorIds = [...new Set(rows.map((post) => post.user_id).filter(Boolean).map(String))];
+      for (let index = 0; index < authorIds.length; index += 100) {
+        const ids = authorIds.slice(index, index + 100);
+        const profiles = await rest(`profiles?id=in.(${ids.map(encodeURIComponent).join(",")})&select=*`);
+        if (!Array.isArray(profiles)) throw new Error("Post author profiles could not be loaded.");
+        profiles.forEach((profile) => state.peopleById.set(String(profile.id), profile));
+      }
       const ids = rows.map((post) => post.id).filter(Boolean);
       state.likes = ids.length
         ? await rest(`post_likes?post_id=in.(${ids.map(encodeURIComponent).join(",")})&select=*`)
@@ -1065,31 +1173,41 @@
     async function loadFriendData() {
       const userId = state.session.user.id;
       const [people, friendships] = await Promise.all([
-        rest(`profiles?id=neq.${encodeURIComponent(userId)}&select=*&limit=300`),
-        rest("friendships?select=*&limit=1000")
+        restAll(`profiles?id=neq.${encodeURIComponent(userId)}&select=*`),
+        restAll("friendships?select=*")
       ]);
       if (!Array.isArray(people) || !Array.isArray(friendships)) throw new Error("Friend data response was invalid.");
+      people.forEach((person) => state.peopleById.set(String(person.id), person));
       return { people, friendships };
     }
 
     function friendRow(person, action, label, secondary = false) {
       const row = document.createElement("div");
       row.className = "person-row";
+      const avatarButton = document.createElement("button");
+      avatarButton.className = "person-avatar-button";
+      avatarButton.type = "button";
+      avatarButton.setAttribute("aria-label", `View ${personName(person)}'s profile`);
+      avatarButton.addEventListener("click", () => openPublicProfile(person.id));
       const avatar = document.createElement("img");
       avatar.className = "mini-avatar";
       avatar.alt = "";
       avatar.src = person.avatar_url || DEFAULT_AVATAR;
+      avatarButton.append(avatar);
       const details = document.createElement("div");
       details.className = "post-details";
-      const name = document.createElement("strong");
+      const name = document.createElement("button");
+      name.className = "person-name-button";
+      name.type = "button";
       name.textContent = personName(person);
+      name.addEventListener("click", () => openPublicProfile(person.id));
       details.append(name);
       const button = document.createElement("button");
       if (secondary) button.className = "secondary";
       button.type = "button";
       button.textContent = label;
       button.addEventListener("click", action);
-      row.append(avatar, details, button);
+      row.append(avatarButton, details, button);
       return row;
     }
 
@@ -1127,6 +1245,21 @@
         state.friendships = relevant;
         byId("friendCount").textContent = acceptedIds.size.toLocaleString();
         content.replaceChildren();
+        const acceptedTitle = document.createElement("h3");
+        acceptedTitle.textContent = `Friends (${acceptedIds.size})`;
+        content.append(acceptedTitle);
+        const acceptedList = document.createElement("div");
+        acceptedList.className = "social-list";
+        const acceptedPeople = people.filter((person) => acceptedIds.has(person.id));
+        for (const person of acceptedPeople) {
+          acceptedList.append(friendRow(person, () => {
+            closeDialog();
+            state.selectedChat = person.id;
+            openMessages();
+          }, "Message"));
+        }
+        if (!acceptedPeople.length) acceptedList.append(emptyLine("You haven't added any friends yet."));
+        content.append(acceptedList);
         const requestTitle = document.createElement("h3");
         requestTitle.textContent = `Requests (${incoming.length})`;
         content.append(requestTitle);
@@ -1134,11 +1267,29 @@
         list.className = "social-list";
         for (const request of incoming) {
           if (!request.person) continue;
-          list.append(friendRow(request.person,
-            () => updateFriendship(request.relation, "accept").catch((error) => { content.prepend(errorLine(error)); }),
-            "Confirm"), friendRow(request.person,
-            () => updateFriendship(request.relation, "decline").catch((error) => { content.prepend(errorLine(error)); }),
-            "Decline", true));
+          const row = friendRow(request.person,
+            (event) => {
+              const button = event.currentTarget;
+              button.disabled = true;
+              updateFriendship(request.relation, "accept").catch((error) => {
+                button.disabled = false;
+                content.prepend(errorLine(error));
+              });
+            }, "Confirm");
+          const decline = document.createElement("button");
+          decline.className = "secondary";
+          decline.type = "button";
+          decline.textContent = "Decline";
+          decline.addEventListener("click", (event) => {
+            const button = event.currentTarget;
+            button.disabled = true;
+            updateFriendship(request.relation, "decline").catch((error) => {
+              button.disabled = false;
+              content.prepend(errorLine(error));
+            });
+          });
+          row.append(decline);
+          list.append(row);
         }
         if (!incoming.length) list.append(emptyLine("No pending requests."));
         content.append(list);
@@ -1154,22 +1305,26 @@
         for (const person of people) {
           const relation = known.get(person.id);
           const label = relation?.status === "accepted" ? "Friends" :
-            relation?.status === "pending" ? (friendshipSides(relation).from === userId ? "Requested" : "Confirm") : "Add friend";
-          const disabled = label === "Friends" || label === "Requested";
+            relation?.status === "pending" ? "Requested" : "Add friend";
+          const disabled = label !== "Add friend";
           peopleList.append(friendRow(person, async (event) => {
             if (disabled) return;
             const button = event.currentTarget;
             button.disabled = true;
             try {
-              if (relation?.status === "pending") {
-                await updateFriendship(relation, "accept");
-                return;
+              if (relation?.status === "declined") {
+                await rest(`friendships?id=eq.${encodeURIComponent(relation.id)}`, {
+                  method: "PATCH",
+                  headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+                  body: JSON.stringify({ status: "pending" })
+                });
+              } else {
+                await rest("friendships", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+                  body: JSON.stringify({ user_id: userId, friend_id: person.id, status: "pending" })
+                });
               }
-              await rest("friendships", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
-                body: JSON.stringify({ user_id: userId, friend_id: person.id, status: "pending" })
-              });
               await openFriends();
             } catch (error) {
               button.disabled = false;
@@ -1195,6 +1350,172 @@
       line.className = "message error";
       line.textContent = error.message || String(error);
       return line;
+    }
+
+    function openSettings() {
+      const content = dialog("Settings");
+      const form = document.createElement("form");
+      const field = (labelText, control) => {
+        const label = document.createElement("label");
+        label.className = "settings-field";
+        const title = document.createElement("span");
+        title.textContent = labelText;
+        label.append(title, control);
+        return label;
+      };
+      const displayName = document.createElement("input");
+      displayName.type = "text";
+      displayName.maxLength = 80;
+      displayName.required = true;
+      displayName.value = profileName();
+      const bio = document.createElement("textarea");
+      bio.maxLength = 500;
+      bio.value = state.profile?.bio || state.profile?.about || "";
+      form.append(field("Profile name", displayName), field("Bio", bio));
+
+      const uploadActions = document.createElement("div");
+      uploadActions.className = "settings-actions";
+      const avatarInput = document.createElement("input");
+      avatarInput.type = "file";
+      avatarInput.accept = "image/*";
+      avatarInput.className = "file-input";
+      const avatarLabel = document.createElement("label");
+      avatarLabel.className = "upload-button";
+      avatarLabel.textContent = "Change avatar";
+      avatarLabel.append(avatarInput);
+      const coverInput = document.createElement("input");
+      coverInput.type = "file";
+      coverInput.accept = "image/*";
+      coverInput.className = "file-input";
+      const coverLabel = document.createElement("label");
+      coverLabel.className = "upload-button";
+      coverLabel.textContent = "Change cover";
+      coverLabel.append(coverInput);
+      uploadActions.append(avatarLabel, coverLabel);
+      form.append(uploadActions);
+
+      const accountInfo = document.createElement("div");
+      accountInfo.className = "settings-info";
+      const accountEmail = state.session.user.email || state.session.user.phone || "Not provided";
+      accountInfo.textContent = `Account: ${accountEmail} · ID: ${state.session.user.id}. Your profile and posts are public to DuluConnect members.`;
+      form.append(accountInfo);
+      const status = document.createElement("p");
+      status.className = "message";
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      const actions = document.createElement("div");
+      actions.className = "settings-actions";
+      const logout = document.createElement("button");
+      logout.className = "secondary";
+      logout.type = "button";
+      logout.textContent = "Log Out";
+      logout.addEventListener("click", () => { closeDialog(); signOut(); });
+      const save = document.createElement("button");
+      save.className = "primary";
+      save.type = "submit";
+      save.textContent = "Save changes";
+      actions.append(logout, save);
+      form.append(status, actions);
+      content.append(form);
+
+      avatarInput.addEventListener("change", () => updateProfileImage("avatar", avatarInput.files[0], status));
+      coverInput.addEventListener("change", () => updateProfileImage("cover", coverInput.files[0], status));
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const name = displayName.value.trim();
+        if (!name) {
+          status.textContent = "Enter a profile name.";
+          status.className = "message error";
+          return;
+        }
+        save.disabled = true;
+        status.textContent = "Saving profile…";
+        status.className = "message";
+        try {
+          const result = await saveProfile({ display_name: name, bio: bio.value.trim() });
+          const row = Array.isArray(result) ? result[0] : result;
+          state.profile = { ...state.profile, display_name: name, bio: bio.value.trim(), ...(row || {}) };
+          state.peopleById.set(String(state.session.user.id), state.profile);
+          localStorage.setItem(PROFILE_KEY, JSON.stringify(state.profile));
+          renderProfile();
+          renderPosts();
+          status.textContent = "Profile updated.";
+          status.className = "message success";
+        } catch (error) {
+          status.textContent = `Profile could not be saved: ${error.message}`;
+          status.className = "message error";
+        } finally {
+          save.disabled = false;
+        }
+      });
+    }
+
+    async function openPublicProfile(userId) {
+      if (!userId) return;
+      if (!byId("socialLayer").hidden) closeDialog();
+      if (String(userId) === String(state.session.user.id)) {
+        state.viewedProfile = null;
+        setView("profile");
+        return;
+      }
+      setView("user-profile");
+      state.viewedProfile = null;
+      state.viewedPosts = [];
+      byId("userProfilePostsList").replaceChildren();
+      byId("userProfileName").textContent = "";
+      byId("userProfileBio").textContent = "";
+      byId("userProfileMessage").disabled = true;
+      byId("userProfileFriend").disabled = true;
+      byId("userProfileStatus").textContent = "Loading profile…";
+      try {
+        const [profiles, posts, friendships] = await Promise.all([
+          rest(`profiles?id=eq.${encodeURIComponent(userId)}&select=*&limit=1`),
+          restAll(`posts?user_id=eq.${encodeURIComponent(userId)}&select=*&order=created_at.desc`),
+          restAll("friendships?select=*")
+        ]);
+        if (!Array.isArray(profiles) || !profiles[0] || !Array.isArray(posts) || !Array.isArray(friendships)) {
+          throw new Error("This profile is unavailable.");
+        }
+        state.viewedProfile = profiles[0];
+        state.viewedPosts = posts;
+        state.peopleById.set(String(userId), profiles[0]);
+        const postIds = posts.map((post) => post.id).filter(Boolean);
+        const likes = [];
+        for (let index = 0; index < postIds.length; index += 100) {
+          likes.push(...await rest(`post_likes?post_id=in.(${postIds.slice(index, index + 100).map(encodeURIComponent).join(",")})&select=*`));
+        }
+        for (const like of likes) {
+          if (!state.likes.some((current) => String(current.id) === String(like.id))) state.likes.push(like);
+        }
+        const user = state.session.user.id;
+        const relation = friendships.find((row) => {
+          const sides = friendshipSides(row);
+          return (String(sides.from) === String(user) && String(sides.to) === String(userId)) ||
+            (String(sides.to) === String(user) && String(sides.from) === String(userId));
+        });
+        state.friendships = friendships.filter((row) => {
+          const sides = friendshipSides(row);
+          return String(sides.from) === String(user) || String(sides.to) === String(user);
+        });
+        byId("userCoverImage").src = profiles[0].cover_url || DEFAULT_COVER;
+        byId("userAvatarImage").src = profiles[0].avatar_url || DEFAULT_AVATAR;
+        byId("userProfileName").textContent = personName(profiles[0]);
+        byId("userProfileBio").textContent = profiles[0].bio || profiles[0].about || "No bio yet.";
+        const sides = relation ? friendshipSides(relation) : {};
+        const incoming = relation?.status === "pending" && String(sides.to) === String(user);
+        const accepted = relation?.status === "accepted";
+        const outgoing = relation?.status === "pending" && String(sides.from) === String(user);
+        const friendButton = byId("userProfileFriend");
+        friendButton.textContent = accepted ? "Friends" : incoming ? "Confirm" : outgoing ? "Requested" : "Add friend";
+        friendButton.disabled = accepted || outgoing;
+        byId("userProfileMessage").disabled = !accepted;
+        byId("userProfileMessage").title = accepted ? "" : "Add this person as a friend to start messaging.";
+        renderPostList(byId("userProfilePostsList"), posts, "This member hasn't shared any posts yet.");
+        byId("userProfileStatus").textContent = "";
+      } catch (error) {
+        byId("userProfileStatus").textContent = `Profile could not be loaded: ${error.message}`;
+        byId("userProfilePostsList").replaceChildren();
+      }
     }
 
     function displayStory(story) {
@@ -1434,20 +1755,45 @@
         for (const activity of activities) {
           const actor = peopleById.get(String(activity.actorId));
           const name = actor ? personName(actor) : "A DuluConnect member";
-          const button = document.createElement("button");
+          const button = document.createElement("div");
           button.className = "notification-item";
-          button.type = "button";
+          button.tabIndex = 0;
+          button.setAttribute("role", "button");
           const avatar = document.createElement("img");
           avatar.className = "mini-avatar";
           avatar.alt = "";
           avatar.src = actor?.avatar_url || DEFAULT_AVATAR;
+          avatar.tabIndex = 0;
+          avatar.setAttribute("role", "button");
+          avatar.setAttribute("aria-label", `View ${name}'s profile`);
+          avatar.addEventListener("click", (event) => {
+            event.stopPropagation();
+            openPublicProfile(activity.actorId);
+          });
+          avatar.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              event.stopPropagation();
+              openPublicProfile(activity.actorId);
+            }
+          });
           const copy = document.createElement("div");
           copy.className = "notification-copy";
           const message = document.createElement("p");
-          if (activity.type === "like") message.textContent = `${name} liked your post.`;
-          else if (activity.type === "comment") message.textContent = `${name} commented on your post.`;
-          else if (activity.type === "request") message.textContent = `${name} sent you a friend request.`;
-          else message.textContent = `${name} confirmed your friendship.`;
+          const actorLink = document.createElement("button");
+          actorLink.className = "person-name-button";
+          actorLink.type = "button";
+          actorLink.textContent = name;
+          actorLink.addEventListener("click", (event) => {
+            event.stopPropagation();
+            openPublicProfile(activity.actorId);
+          });
+          const activityText = document.createElement("span");
+          if (activity.type === "like") activityText.textContent = " liked your post.";
+          else if (activity.type === "comment") activityText.textContent = " commented on your post.";
+          else if (activity.type === "request") activityText.textContent = " sent you a friend request.";
+          else activityText.textContent = " confirmed your friendship.";
+          message.append(actorLink, activityText);
           const time = document.createElement("time");
           const date = new Date(activity.createdAt || "");
           time.textContent = Number.isNaN(date.getTime()) ? "Recently" : date.toLocaleString();
@@ -1458,9 +1804,19 @@
           icon.setAttribute("aria-hidden", "true");
           icon.textContent = activity.type === "like" ? "♥" : activity.type === "comment" ? "▤" : "＋";
           button.append(avatar, copy, icon);
-          button.addEventListener("click", () => {
+          const openActivity = () => {
             if (activity.post) navigateToPost(activity.post.id).catch((error) => { status.textContent = `Post could not be opened: ${error.message}`; });
             else openFriends();
+          };
+          button.addEventListener("click", (event) => {
+            if (event.target.closest(".person-name-button") || event.target === avatar) return;
+            openActivity();
+          });
+          button.addEventListener("keydown", (event) => {
+            if (event.target === button && (event.key === "Enter" || event.key === " ")) {
+              event.preventDefault();
+              openActivity();
+            }
           });
           list.append(button);
         }
@@ -1473,6 +1829,12 @@
 
     async function enterApp() {
       state.profileReady = false;
+      try {
+        const reactions = JSON.parse(localStorage.getItem(`dulaconnect.reactions.${state.session.user.id}`) || "{}");
+        state.reactionTypes = reactions && typeof reactions === "object" && !Array.isArray(reactions) ? reactions : {};
+      } catch {
+        state.reactionTypes = {};
+      }
       byId("composerOpen").disabled = true;
       byId("profileComposerOpen").disabled = true;
       byId("postButton").disabled = true;
@@ -1488,7 +1850,7 @@
         await Promise.all([loadPosts(), loadStories()]);
         if (state.view === "notifications") await openNotifications();
         try {
-          const friendships = await rest("friendships?select=*&limit=1000");
+          const friendships = await restAll("friendships?select=*");
           const userId = state.session.user.id;
           const friendIds = new Set(friendships.filter((row) => row.status === "accepted").flatMap((row) => {
             const sides = friendshipSides(row);
@@ -1565,25 +1927,32 @@
       }
     }
 
-    async function updateProfileImage(kind, file) {
+    async function updateProfileImage(kind, file, status = "uploadMessage") {
       if (!file) return;
+      const setStatus = (text, messageKind = "") => {
+        if (typeof status === "string") showMessage(status, text, messageKind);
+        else {
+          status.textContent = text;
+          status.className = `message${messageKind ? ` ${messageKind}` : ""}`;
+        }
+      };
       if (!file.type.startsWith("image/")) {
-        showMessage("uploadMessage", "Choose an image file.", "error");
+        setStatus("Choose an image file.", "error");
         return;
       }
       if (file.size > 10 * 1024 * 1024) {
-        showMessage("uploadMessage", "Images must be 10 MB or smaller.", "error");
+        setStatus("Images must be 10 MB or smaller.", "error");
         return;
       }
       if (!await ensureSession()) {
         renderApp();
-        showMessage("authMessage", "Your session expired. Please log in again.", "error");
+        setStatus("Your session expired. Please log in again.", "error");
         return;
       }
       const bucket = kind === "avatar" ? "avatars" : "covers";
       const extension = file.name.split(".").pop().replace(/[^a-z0-9]/gi, "").toLowerCase() || "jpg";
       const path = `${state.session.user.id}/${kind}.${extension}`;
-      showMessage("uploadMessage", `Uploading ${kind}…`);
+      setStatus(`Uploading ${kind}…`);
       try {
         const upload = await fetch(
           `${SUPABASE_URL}/storage/v1/object/${bucket}/${path.split("/").map(encodeURIComponent).join("/")}`,
@@ -1604,11 +1973,12 @@
         const row = Array.isArray(result) ? result[0] : result;
         state.profile = { ...state.profile, ...profile, ...(row || {}) };
         localStorage.setItem(PROFILE_KEY, JSON.stringify(state.profile));
+        state.peopleById.set(String(state.session.user.id), state.profile);
         renderProfile();
         renderPosts();
-        showMessage("uploadMessage", `${kind === "avatar" ? "Profile photo" : "Cover photo"} updated.`, "success");
+        setStatus(`${kind === "avatar" ? "Profile photo" : "Cover photo"} updated.`, "success");
       } catch (error) {
-        showMessage("uploadMessage", `Image could not be saved: ${error.message}`, "error");
+        setStatus(`Image could not be saved: ${error.message}`, "error");
       }
     }
 
@@ -1616,8 +1986,17 @@
       const session = state.session;
       state.session = null;
       state.profile = null;
+      state.viewedProfile = null;
+      state.viewedPosts = [];
+      state.peopleById.clear();
+      state.friendships = [];
+      state.reactionTypes = {};
       state.posts = [];
+      state.likes = [];
       state.profileReady = false;
+      closeDialog();
+      byId("settingsButton").hidden = true;
+      byId("signOutButton").hidden = true;
       localStorage.removeItem(SESSION_KEY);
       localStorage.removeItem(PROFILE_KEY);
       byId("authForm").reset();
@@ -1684,11 +2063,20 @@
       byId("authSubmit").textContent = state.signup ? "Sign Up" : "Log In";
       byId("authPassword").autocomplete = state.signup ? "new-password" : "current-password";
       byId("authModeToggle").textContent = state.signup ? "Already have an account? Log in" : "Create new account";
+      byId("authDisplayName").hidden = !state.signup;
+      byId("authDisplayName").required = state.signup;
+      byId("authDisplayName").value = "";
       showMessage("authMessage");
     });
     byId("signOutButton").addEventListener("click", signOut);
     byId("menuButton").addEventListener("click", () => {
       byId("signOutButton").hidden = !byId("signOutButton").hidden;
+      byId("settingsButton").hidden = byId("signOutButton").hidden;
+    });
+    byId("settingsButton").addEventListener("click", () => {
+      byId("settingsButton").hidden = true;
+      byId("signOutButton").hidden = true;
+      openSettings();
     });
     function openComposer(profile = false) {
       const form = byId(profile ? "profilePostForm" : "postForm");
@@ -1724,6 +2112,51 @@
     byId("dashboardButton").addEventListener("click", () => {
       setView("home");
       window.location.hash = "home";
+    });
+    byId("userProfileMessage").addEventListener("click", () => {
+      const friendId = state.viewedProfile?.id;
+      if (!friendId) return;
+      closeDialog();
+      state.selectedChat = friendId;
+      openMessages();
+    });
+    byId("userProfileFriend").addEventListener("click", async (event) => {
+      const button = event.currentTarget;
+      const personId = state.viewedProfile?.id;
+      if (!personId || button.disabled) return;
+      button.disabled = true;
+      try {
+        const { friendships } = await loadFriendData();
+        const userId = state.session.user.id;
+        const relation = friendships.find((row) => {
+          const sides = friendshipSides(row);
+          return (String(sides.from) === String(userId) && String(sides.to) === String(personId)) ||
+            (String(sides.to) === String(userId) && String(sides.from) === String(personId));
+        });
+        if (relation?.status === "pending" && String(friendshipSides(relation).to) === String(userId)) {
+          await rest(`friendships?id=eq.${encodeURIComponent(relation.id)}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+            body: JSON.stringify({ status: "accepted" })
+          });
+        } else if (relation?.status === "declined") {
+          await rest(`friendships?id=eq.${encodeURIComponent(relation.id)}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+            body: JSON.stringify({ status: "pending" })
+          });
+        } else if (!relation) {
+          await rest("friendships", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+            body: JSON.stringify({ user_id: userId, friend_id: personId, status: "pending" })
+          });
+        }
+        await openPublicProfile(personId);
+      } catch (error) {
+        byId("userProfileStatus").textContent = `Friend request could not be updated: ${error.message}`;
+        button.disabled = false;
+      }
     });
     byId("cancelPost").addEventListener("click", () => closeComposer());
     byId("profileCancelPost").addEventListener("click", () => closeComposer(true));
