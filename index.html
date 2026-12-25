@@ -507,8 +507,14 @@
 
     async function authenticate(event) {
       event.preventDefault();
-      const email = byId("authEmail").value.trim();
-      const identifier = email.includes("@") ? { email } : { phone: email };
+      const identifier = byId("authEmail").value.trim();
+      const phone = identifier.includes("@") ? "" : identifier;
+      const digits = phone.replace(/\D/g, "");
+      if (phone && !digits) {
+        showMessage("authMessage", "Enter a valid phone number or email address.", "error");
+        return;
+      }
+      const email = phone ? `${digits}@duluconnect.app` : identifier;
       const password = byId("authPassword").value;
       const displayName = byId("authDisplayName").value.trim();
       if (state.signup && !displayName) {
@@ -522,7 +528,11 @@
         const response = await fetch(`${SUPABASE_URL}${endpoint}`, {
           method: "POST",
           headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
-          body: JSON.stringify({ ...identifier, password, ...(state.signup && displayName ? { data: { display_name: displayName } } : {}) })
+          body: JSON.stringify({
+            email,
+            password,
+            ...(state.signup ? { data: { display_name: displayName, ...(phone ? { phone } : {}) } } : {})
+          })
         });
         const data = await responseData(response);
         if (!data.access_token || !data.user?.id) {
@@ -625,16 +635,22 @@
       const userId = state.session.user.id;
       const cached = storedProfile();
       state.profile = cached?.id === userId ? cached : {};
+      const phone = state.session.user.user_metadata?.phone;
       renderProfile();
       const url = `${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=*`;
       const response = await fetch(url, { headers: headers() });
       const rows = await responseData(response);
       if (Array.isArray(rows) && rows[0]) {
         state.profile = { ...state.profile, ...rows[0] };
+        if (phone && state.profile.phone !== phone) {
+          const updated = await saveProfile({ phone });
+          state.profile = { ...state.profile, phone, ...(Array.isArray(updated) ? updated[0] : updated) };
+        }
       } else {
         const inserted = await saveProfile({
           display_name: state.session.user.user_metadata?.display_name ||
-            state.session.user.user_metadata?.full_name || state.session.user.email?.split("@")[0] || "New member"
+            state.session.user.user_metadata?.full_name || state.session.user.email?.split("@")[0] || "New member",
+          ...(phone ? { phone } : {})
         });
         state.profile = { ...state.profile, id: userId, ...(Array.isArray(inserted) ? inserted[0] : inserted) };
       }
