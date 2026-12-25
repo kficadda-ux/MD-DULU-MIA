@@ -1422,17 +1422,26 @@
       return row;
     }
 
+    function friendshipIdFilter(friendshipId) {
+      if (friendshipId == null) throw new Error("This friendship request is missing its row ID.");
+      return `friendships?id=eq.${encodeURIComponent(String(friendshipId))}`;
+    }
+
     async function confirmFriendRequest(friendshipId) {
-      await rest(`friendships?id=eq.${encodeURIComponent(friendshipId)}`, {
+      const updated = await rest(friendshipIdFilter(friendshipId), {
         method: "PATCH",
-        headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+        headers: { "Content-Type": "application/json", Prefer: "return=representation" },
         body: JSON.stringify({ status: "accepted" })
       });
+      if (!Array.isArray(updated) || updated.length !== 1 ||
+          !sameId(updated[0].id, friendshipId) || updated[0].status !== "accepted") {
+        throw new Error("The friendship request could not be confirmed.");
+      }
       await openFriends();
     }
 
     async function declineFriendRequest(friendshipId) {
-      await rest(`friendships?id=eq.${encodeURIComponent(friendshipId)}`, {
+      await rest(friendshipIdFilter(friendshipId), {
         method: "DELETE",
         headers: { Prefer: "return=minimal" }
       });
