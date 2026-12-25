@@ -1440,11 +1440,19 @@
       await openFriends();
     }
 
-    async function declineFriendRequest(friendshipId) {
-      await rest(friendshipIdFilter(friendshipId), {
+    async function deleteFriendRequest(friendshipId) {
+      const deleted = await rest(friendshipIdFilter(friendshipId), {
         method: "DELETE",
-        headers: { Prefer: "return=minimal" }
+        headers: { Prefer: "return=representation" }
       });
+      if (!Array.isArray(deleted) || deleted.length !== 1 || !sameId(deleted[0].id, friendshipId)) {
+        throw new Error("The friendship request could not be removed.");
+      }
+      state.friendships = state.friendships.filter((row) => !sameId(row.id, friendshipId));
+    }
+
+    async function declineFriendRequest(friendshipId) {
+      await deleteFriendRequest(friendshipId);
       await openFriends();
     }
 
@@ -1533,15 +1541,21 @@
         }));
         for (const person of suggestions) {
           const relation = known.get(String(person.id));
+          const outgoing = relation?.status === "pending" &&
+            sameId(friendshipSides(relation).from, userId);
           const label = relation?.status === "accepted" ? "Friends" :
-            relation?.status === "pending" ? "Requested" : "Add friend";
-          const disabled = label !== "Add friend";
+            outgoing ? "Cancel" : relation?.status === "pending" ? "Requested" : "Add friend";
+          const disabled = label !== "Add friend" && !outgoing;
           peopleList.append(friendRow(person, async (event) => {
             if (disabled) return;
             const button = event.currentTarget;
             button.disabled = true;
             try {
-              if (relation?.status === "declined") {
+              if (outgoing) {
+                await deleteFriendRequest(relation.id);
+                await openFriends();
+                return;
+              } else if (relation?.status === "declined") {
                 await rest(`friendships?id=eq.${encodeURIComponent(relation.id)}`, {
                   method: "PATCH",
                   headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
@@ -1735,8 +1749,8 @@
         const accepted = relation?.status === "accepted";
         const outgoing = relation?.status === "pending" && sameId(sides.from, user);
         const friendButton = byId("userProfileFriend");
-        friendButton.textContent = accepted ? "Friends" : incoming ? "Confirm" : outgoing ? "Requested" : "Add friend";
-        friendButton.disabled = accepted || outgoing;
+        friendButton.textContent = accepted ? "Friends" : incoming ? "Confirm" : outgoing ? "Cancel" : "Add friend";
+        friendButton.disabled = accepted;
         byId("userProfileMessage").disabled = !accepted;
         byId("userProfileMessage").title = accepted ? "" : "Add this person as a friend to start messaging.";
         renderPostList(byId("userProfilePostsList"), posts, "This member hasn't shared any posts yet.");
@@ -2870,7 +2884,9 @@
           return (sameId(sides.from, userId) && sameId(sides.to, personId)) ||
             (sameId(sides.to, userId) && sameId(sides.from, personId));
         });
-        if (relation?.status === "pending" && sameId(friendshipSides(relation).to, userId)) {
+        if (relation?.status === "pending" && sameId(friendshipSides(relation).from, userId)) {
+          await deleteFriendRequest(relation.id);
+        } else if (relation?.status === "pending" && sameId(friendshipSides(relation).to, userId)) {
           await rest(`friendships?id=eq.${encodeURIComponent(relation.id)}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
