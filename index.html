@@ -1422,17 +1422,20 @@
       return row;
     }
 
-    async function updateFriendship(row, operation) {
-      const id = encodeURIComponent(row.id);
-      if (operation === "decline") {
-        await rest(`friendships?id=eq.${id}`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
-      } else {
-        await rest(`friendships?id=eq.${id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
-          body: JSON.stringify({ status: "accepted" })
-        });
-      }
+    async function confirmFriendRequest(friendshipId) {
+      await rest(`friendships?id=eq.${encodeURIComponent(friendshipId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify({ status: "accepted" })
+      });
+      await openFriends();
+    }
+
+    async function declineFriendRequest(friendshipId) {
+      await rest(`friendships?id=eq.${encodeURIComponent(friendshipId)}`, {
+        method: "DELETE",
+        headers: { Prefer: "return=minimal" }
+      });
       await openFriends();
     }
 
@@ -1486,7 +1489,7 @@
             (event) => {
               const button = event.currentTarget;
               button.disabled = true;
-              updateFriendship(request.relation, "accept").catch((error) => {
+              confirmFriendRequest(request.relation.id).catch((error) => {
                 button.disabled = false;
                 content.prepend(errorLine(error));
               });
@@ -1498,7 +1501,7 @@
           decline.addEventListener("click", (event) => {
             const button = event.currentTarget;
             button.disabled = true;
-            updateFriendship(request.relation, "decline").catch((error) => {
+            declineFriendRequest(request.relation.id).catch((error) => {
               button.disabled = false;
               content.prepend(errorLine(error));
             });
