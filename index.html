@@ -143,6 +143,11 @@
     .chat-people { overflow: auto; border-right: 1px solid var(--line); padding-right: 8px; }
     .chat-person { width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px; border: 0; border-radius: 8px; background: transparent; text-align: left; }
     .chat-person.active, .chat-person:hover { background: #edf4ff; }
+    .chat-person-avatar-wrap { position: relative; flex: 0 0 auto; }
+    .chat-person .mini-avatar { display: block; }
+    .chat-person .active-dot { position: absolute; right: 0; bottom: 0; width: 12px; height: 12px; border: 2px solid #fff; border-radius: 50%; background: #31a24c; }
+    .chat-person-typing { display: none; color: var(--muted); font-size: 10px !important; }
+    .chat-person-typing:not([hidden]) { display: block; }
     .chat-window { display: flex; min-width: 0; flex-direction: column; }
     .chat-messages { flex: 1; max-height: 310px; overflow: auto; padding: 8px; background: #f7f8fa; border-radius: 8px; }
     .chat-bubble { width: fit-content; max-width: 85%; margin: 6px 0; padding: 9px 12px; border-radius: 14px; background: #e4e6eb; overflow-wrap: anywhere; }
@@ -202,7 +207,8 @@
     .chat-form input { min-width: 0; min-height: 40px; padding: 9px 13px; border: 0; background: #f0f2f5; }
     .chat-form .primary { min-height: 38px; padding: 0 12px; border-radius: 20px; }
     .chat-attach-button, .chat-mic-button { width: 38px; height: 38px; flex: 0 0 auto; padding: 0; border: 0; border-radius: 50%; color: var(--blue); background: #edf4ff; font-size: 18px; }
-    .chat-mic-button { color: #50545a; background: #f0f2f5; font-size: 16px; }
+    .chat-mic-button { width: 42px; height: 42px; color: #fff; background: var(--blue); }
+    .chat-mic-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .chat-composer { flex: 0 0 auto; border-top: 1px solid var(--line); background: #fff; }
     .chat-composer .chat-form { border: 0; }
     .voice-controls { margin: 0; padding: 0 12px 8px; }
@@ -544,7 +550,7 @@
     const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 144'%3E%3Crect width='144' height='144' fill='%23dbeafe'/%3E%3Ccircle cx='72' cy='54' r='27' fill='%2393c5fd'/%3E%3Cpath d='M20 144c4-37 23-55 52-55s48 18 52 55' fill='%2393c5fd'/%3E%3C/svg%3E";
     const DEFAULT_COVER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23c9ddff'/%3E%3Cstop offset='1' stop-color='%2387aff0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='900' height='320' fill='url(%23g)'/%3E%3C/svg%3E";
 
-    const state = { session: null, profile: null, viewedProfile: null, viewedPosts: [], peopleById: new Map(), posts: [], stories: [], likes: [], reactionTypes: {}, friendships: [], signup: false, profileReady: false, postFilter: "all", selectedChat: null, chatTimer: null, unreadTimer: null, voiceRecorder: null, voiceStream: null, voicePreviewUrl: null, voiceBlob: null, view: "home" };
+    const state = { session: null, profile: null, viewedProfile: null, viewedPosts: [], peopleById: new Map(), posts: [], stories: [], likes: [], reactionTypes: {}, friendships: [], signup: false, profileReady: false, postFilter: "all", selectedChat: null, chatTimer: null, chatTypingTimer: null, chatTypingHeartbeat: null, unreadTimer: null, voiceRecorder: null, voiceStream: null, voicePreviewUrl: null, voiceBlob: null, view: "home" };
     const byId = (id) => document.getElementById(id);
 
     function unreadStorageKey(type) {
@@ -1356,7 +1362,11 @@
       releaseVoiceRecording();
       byId("socialLayer").replaceChildren();
       if (state.chatTimer) clearInterval(state.chatTimer);
+      if (state.chatTypingTimer) clearInterval(state.chatTypingTimer);
+      if (state.chatTypingHeartbeat) clearInterval(state.chatTypingHeartbeat);
       state.chatTimer = null;
+      state.chatTypingTimer = null;
+      state.chatTypingHeartbeat = null;
       state.selectedChat = null;
     }
 
@@ -1792,6 +1802,12 @@
     }
 
     async function openMessages() {
+      if (state.chatTimer) clearInterval(state.chatTimer);
+      if (state.chatTypingTimer) clearInterval(state.chatTypingTimer);
+      if (state.chatTypingHeartbeat) clearInterval(state.chatTypingHeartbeat);
+      state.chatTimer = null;
+      state.chatTypingTimer = null;
+      state.chatTypingHeartbeat = null;
       const content = dialog("Messages", true);
       const panel = content.closest(".social-dialog");
       const header = panel.querySelector(".social-dialog-head");
@@ -1843,23 +1859,41 @@
         peopleList.className = "chat-people";
         peopleList.setAttribute("aria-label", "Conversations");
         const personButtons = [];
+        function isRecentlyActive(person) {
+          if (!person.last_seen) return false;
+          const elapsed = Date.now() - new Date(person.last_seen).getTime();
+          return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= 5 * 60 * 1000;
+        }
         for (const person of friends) {
           const button = document.createElement("button");
           button.className = `chat-person${sameId(person.id, state.selectedChat) ? " active" : ""}`;
           button.type = "button";
           button.setAttribute("aria-label", `Open conversation with ${personName(person)}`);
+          const avatarWrap = document.createElement("span");
+          avatarWrap.className = "chat-person-avatar-wrap";
           const avatar = document.createElement("img");
           avatar.className = "mini-avatar";
           avatar.alt = "";
           avatar.src = person.avatar_url || DEFAULT_AVATAR;
+          avatarWrap.append(avatar);
+          if (isRecentlyActive(person)) {
+            const dot = document.createElement("span");
+            dot.className = "active-dot";
+            dot.setAttribute("aria-hidden", "true");
+            avatarWrap.append(dot);
+          }
           const label = document.createElement("span");
           label.textContent = personName(person);
-          button.append(avatar, label);
+          const typingLabel = document.createElement("span");
+          typingLabel.className = "chat-person-typing";
+          typingLabel.textContent = "Typing...";
+          typingLabel.hidden = true;
+          button.append(avatarWrap, label, typingLabel);
           button.addEventListener("click", () => {
             state.selectedChat = person.id;
             openMessages();
           });
-          personButtons.push({ button, person });
+          personButtons.push({ button, person, typingLabel });
           peopleList.append(button);
         }
         search.addEventListener("input", () => {
@@ -1878,10 +1912,7 @@
         const me = state.session.user.id;
         const self = { ...state.profile, id: me };
         const activePeople = [self, ...friends].filter((person) => {
-          const lastActive = person.last_seen;
-          if (!lastActive) return false;
-          const elapsed = Date.now() - new Date(lastActive).getTime();
-          return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= 5 * 60 * 1000;
+          return isRecentlyActive(person);
         });
         for (const person of activePeople) {
           const button = document.createElement("button");
@@ -1907,14 +1938,10 @@
           });
           activeList.append(button);
         }
-        if (activePeople.length) activeStrip.append(activeHeading, activeList);
-        else {
-          const empty = document.createElement("p");
-          empty.className = "active-now-empty";
-          empty.textContent = "No one is active right now.";
-          activeStrip.append(activeHeading, empty);
-        }
-        content.append(search, peopleList, activeStrip);
+        if (activePeople.length) {
+          activeStrip.append(activeHeading, activeList);
+          content.append(search, peopleList, activeStrip);
+        } else content.append(search, peopleList);
         const layout = document.createElement("div");
         layout.className = "chat-layout";
         const chatWindow = document.createElement("div");
@@ -1927,13 +1954,16 @@
           button.classList.toggle("active", sameId(person.id, selected?.id));
           button.setAttribute("aria-pressed", String(sameId(person.id, selected?.id)));
         });
+        let isOnline = false;
+        let offlineStatus = "Offline";
         if (selected) {
           headerAvatar.src = selected.avatar_url || DEFAULT_AVATAR;
           headerName.textContent = personName(selected);
           const lastSeen = selected.last_seen ? new Date(selected.last_seen).getTime() : NaN;
-          const isOnline = Number.isFinite(lastSeen) && Date.now() >= lastSeen && Date.now() - lastSeen <= 5 * 60 * 1000;
-          headerStatus.textContent = isOnline ? "Active now" :
+          isOnline = isRecentlyActive(selected);
+          offlineStatus = isOnline ? "Active now" :
             (Number.isFinite(lastSeen) ? `Last seen ${new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(lastSeen)}` : "Offline");
+          headerStatus.textContent = offlineStatus;
           if (isOnline) headerStatus.classList.add("online");
         }
         if (!selected) {
@@ -1963,7 +1993,7 @@
         const recordVoice = document.createElement("button");
         recordVoice.className = "chat-mic-button";
         recordVoice.type = "button";
-        recordVoice.textContent = "🎙";
+        recordVoice.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"></rect><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"></path></svg>';
         recordVoice.setAttribute("aria-label", "Record voice note");
         const input = document.createElement("input");
         input.maxLength = 5000;
@@ -2010,10 +2040,104 @@
         form.append(photoInput, attach, recordVoice, input, send);
         composer.append(form, voiceError, voiceControls, voiceStatus);
 
+        const typingLabel = personButtons.find(({ person }) => sameId(person.id, selected.id))?.typingLabel;
+        let remoteTyping = false;
+        let typingPollPending = false;
+        async function refreshTypingStatus() {
+          if (typingPollPending) return;
+          typingPollPending = true;
+          try {
+            const cutoff = new Date(Date.now() - 6000).toISOString();
+            const rows = await rest(`message_typing?sender_id=eq.${encodeURIComponent(selected.id)}&recipient_id=eq.${encodeURIComponent(me)}&updated_at=gt.${encodeURIComponent(cutoff)}&select=sender_id&limit=1`);
+            if (!Array.isArray(rows)) throw new Error("Typing status response was invalid.");
+            remoteTyping = rows.length > 0;
+            headerStatus.textContent = remoteTyping ? "Typing..." : offlineStatus;
+            headerStatus.classList.toggle("online", remoteTyping || isOnline);
+            if (typingLabel) typingLabel.hidden = !remoteTyping;
+            if (chatError.textContent.startsWith("Typing status could not be loaded:")) chatError.textContent = "";
+          } catch (error) {
+            chatError.textContent = `Typing status could not be loaded: ${error.message}`;
+          } finally {
+            typingPollPending = false;
+          }
+        }
+        async function publishTyping(typing) {
+          try {
+            if (typing) {
+              await rest("message_typing?on_conflict=sender_id,recipient_id", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
+                body: JSON.stringify({ sender_id: me, recipient_id: selected.id, updated_at: new Date().toISOString() })
+              });
+            } else {
+              await rest(`message_typing?sender_id=eq.${encodeURIComponent(me)}&recipient_id=eq.${encodeURIComponent(selected.id)}`, {
+                method: "DELETE",
+                headers: { Prefer: "return=minimal" }
+              });
+            }
+            if (chatError.textContent.startsWith("Typing status could not be updated:")) chatError.textContent = "";
+          } catch (error) {
+            chatError.textContent = `Typing status could not be updated: ${error.message}`;
+          }
+        }
+        let typingIsActive = false;
+        function stopTyping() {
+          if (state.chatTypingHeartbeat) clearInterval(state.chatTypingHeartbeat);
+          state.chatTypingHeartbeat = null;
+          if (!typingIsActive) return;
+          typingIsActive = false;
+          publishTyping(false);
+        }
+        input.addEventListener("input", () => {
+          if (!input.value.trim()) {
+            stopTyping();
+            return;
+          }
+          if (typingIsActive) return;
+          typingIsActive = true;
+          publishTyping(true);
+          state.chatTypingHeartbeat = window.setInterval(() => publishTyping(true), 2000);
+        });
+        input.addEventListener("blur", stopTyping);
+
         async function refreshMessages() {
           const filter = `or=(and(sender_id.eq.${me},receiver_id.eq.${selected.id}),and(sender_id.eq.${selected.id},receiver_id.eq.${me}))`;
           const rows = await rest(`messages?${filter}&select=*&order=created_at.asc&limit=300`);
           if (!Array.isArray(rows)) throw new Error("Messages response was invalid.");
+          const unread = rows.filter((message) =>
+            !sameId(message.sender_id, me) &&
+            !message.seen_at && !message.read_at && message.is_read !== true && message.read !== true
+          );
+          if (unread.length) {
+            const receiptField = ["seen_at", "read_at", "is_read", "read"].find((field) => field in unread[0]);
+            if (!receiptField) {
+              chatError.textContent = "Read receipts could not be updated: this messages table has no read-status field.";
+            } else {
+              const isBooleanReceipt = receiptField === "is_read" || receiptField === "read";
+              const receiptValue = isBooleanReceipt ? true : new Date().toISOString();
+              try {
+                const unreadFilter = isBooleanReceipt
+                  ? `&or=(${receiptField}.is.null,${receiptField}.eq.false)`
+                  : `&${receiptField}=is.null`;
+                const updatedRows = await rest(`messages?sender_id=eq.${encodeURIComponent(selected.id)}&receiver_id=eq.${encodeURIComponent(me)}${unreadFilter}&select=id`, {
+                  method: "PATCH",
+                  headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+                  body: JSON.stringify({ [receiptField]: receiptValue })
+                });
+                if (!Array.isArray(updatedRows)) throw new Error("The read receipt response was invalid.");
+                const updatedIds = new Set(updatedRows.map((message) => String(message.id)));
+                if (unread.some((message) => !updatedIds.has(String(message.id)))) {
+                  throw new Error("Some incoming messages could not be marked seen; check the messages table update policy.");
+                }
+                unread.filter((message) => updatedIds.has(String(message.id))).forEach((message) => {
+                  message[receiptField] = receiptValue;
+                });
+                if (chatError.textContent.startsWith("Read receipts could not be updated:")) chatError.textContent = "";
+              } catch (error) {
+                chatError.textContent = `Read receipts could not be updated: ${error.message}`;
+              }
+            }
+          }
           messages.replaceChildren();
           for (const message of rows) {
             const mine = sameId(message.sender_id, me);
@@ -2259,8 +2383,9 @@
         chatWindow.append(messages);
         chatWindow.after(chatError, composer);
         await refreshMessages();
-        if (state.chatTimer) clearInterval(state.chatTimer);
         state.chatTimer = window.setInterval(() => refreshMessages().catch((error) => chatWindow.prepend(errorLine(error))), 5000);
+        await refreshTypingStatus();
+        state.chatTypingTimer = window.setInterval(refreshTypingStatus, 2000);
       } catch (error) {
         content.replaceChildren(errorLine(error));
       }
