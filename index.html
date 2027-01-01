@@ -64,6 +64,8 @@
     .settings-info { margin: 12px 0; padding: 12px; border-radius: 8px; background: #f7f8fa; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
     .settings-actions { display: flex; justify-content: flex-end; gap: 8px; }
     .settings-actions button { min-height: 40px; padding: 9px 14px; }
+    .theme-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; font-size: 14px; font-weight: 700; }
+    .theme-option input { width: 20px; height: 20px; accent-color: var(--blue); }
     .icon-button { position: relative; width: 40px; height: 40px; display: inline-grid; place-items: center; border: 0; border-radius: 50%; color: #1c1e21; background: #f0f2f5; }
     .icon-button:hover { background: #e4e6eb; }
     .unread-badge { position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; display: grid; place-items: center; padding: 0 4px; border: 2px solid #fff; border-radius: 10px; color: #fff; background: #e41e3f; font-size: 10px; font-weight: 700; line-height: 1; }
@@ -203,6 +205,10 @@
     .chat-message-actions { display: flex; gap: 5px; margin-top: 4px; }
     .chat-message-actions button { min-width: 29px; min-height: 26px; padding: 3px 7px; border: 0; border-radius: 14px; color: #50545a; background: #f0f2f5; font-size: 12px; }
     .chat-message-actions button[aria-pressed="true"] { color: #c62828; background: #fff0f0; }
+    .chat-reaction-picker { display: flex; gap: 4px; }
+    .chat-reaction-picker button { min-width: 29px; min-height: 26px; padding: 3px 6px; border: 0; border-radius: 14px; background: #f0f2f5; font-size: 13px; }
+    .chat-reaction-picker button[aria-pressed="true"] { background: #dceaff; box-shadow: inset 0 0 0 1px #8ab4f8; }
+    .chat-message-meta .receipt-seen { color: var(--blue); font-weight: 700; }
     .chat-form { flex: 0 0 auto; align-items: center; gap: 6px; margin: 0; padding: 9px 10px max(9px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: #fff; }
     .chat-form input { min-width: 0; min-height: 40px; padding: 9px 13px; border: 0; background: #f0f2f5; }
     .chat-form .primary { min-height: 38px; padding: 0 12px; border-radius: 20px; }
@@ -217,6 +223,9 @@
     .voice-controls audio { height: 30px; }
     .voice-status { margin: 0; padding: 0 14px 8px; color: var(--muted); font-size: 12px; text-align: left; }
     .voice-status:empty { display: none; }
+    .voice-timer { min-width: 48px; color: #c62828; font-variant-numeric: tabular-nums; font-weight: 700; }
+    .list-search { width: 100%; min-height: 40px; margin: 4px 0 10px; padding: 9px 13px; border: 1px solid var(--line); border-radius: 20px; background: #f7f8fa; }
+    .toast { position: fixed; z-index: 11000; right: 16px; bottom: max(18px, env(safe-area-inset-bottom)); left: 16px; width: fit-content; max-width: min(440px, calc(100vw - 32px)); margin: 0 auto; padding: 12px 16px; border-radius: 10px; color: #fff; background: #242526; box-shadow: 0 4px 18px rgb(0 0 0 / 28%); font-size: 14px; }
     .voice-error { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 12px 8px; padding: 9px 10px; border-radius: 9px; color: #7a271a; background: #fef3f2; font-size: 12px; }
     .voice-error button { flex: 0 0 auto; padding: 6px 9px; border: 0; border-radius: 7px; color: #fff; background: #b42318; font-size: 12px; font-weight: 700; }
     .chat-error { flex: 0 0 auto; margin: 0; padding: 6px 14px; color: #b42318; font-size: 12px; }
@@ -359,6 +368,67 @@
       .header-actions .icon-button { width: 32px; }
       .search { width: 32px; }
     }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      color: #e4e6eb;
+      background: #18191a;
+      --muted: #b0b3b8;
+      --line: #3e4042;
+      --card-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+    }
+    html[data-theme="dark"] body,
+    html[data-theme="dark"] #appShell { background: #18191a; }
+    html[data-theme="dark"] .auth-screen,
+    html[data-theme="dark"] .auth-card { color: #e4e6eb; background: #242526; }
+    html[data-theme="dark"] .auth-back,
+    html[data-theme="dark"] .auth-card input { color: #e4e6eb; }
+    html[data-theme="dark"] .auth-card input { background: #3a3b3c; border-color: #606266; }
+    html[data-theme="dark"] #appShell,
+    html[data-theme="dark"] .app-header,
+    html[data-theme="dark"] .social-dialog,
+    html[data-theme="dark"] .social-dialog.messages-dialog,
+    html[data-theme="dark"] .messages-header,
+    html[data-theme="dark"] .chat-messages,
+    html[data-theme="dark"] .chat-form,
+    html[data-theme="dark"] .chat-composer,
+    html[data-theme="dark"] .card,
+    html[data-theme="dark"] .profile-tabs,
+    html[data-theme="dark"] .reel-comments { background-color: #242526; color: #e4e6eb; }
+    html[data-theme="dark"] .social-backdrop { background: rgb(0 0 0 / 76%); }
+    html[data-theme="dark"] .social-backdrop.messages-backdrop { background: #111214; }
+    html[data-theme="dark"] .person-row,
+    html[data-theme="dark"] .comment,
+    html[data-theme="dark"] .chat-bubble:not(.mine),
+    html[data-theme="dark"] .chat-message-actions button,
+    html[data-theme="dark"] .chat-reaction-picker button,
+    html[data-theme="dark"] .chat-form input,
+    html[data-theme="dark"] .list-search,
+    html[data-theme="dark"] .conversation-search,
+    html[data-theme="dark"] .icon-button,
+    html[data-theme="dark"] .social-close { background-color: #3a3b3c; color: #e4e6eb; }
+    html[data-theme="dark"] .person-row button.secondary,
+    html[data-theme="dark"] .secondary { color: #e4e6eb; background-color: #3a3b3c; }
+    html[data-theme="dark"] #settingsButton,
+    html[data-theme="dark"] .logout { color: #e4e6eb; background-color: #3a3b3c; }
+    html[data-theme="dark"] .search:focus { color: #e4e6eb; }
+    html[data-theme="dark"] .search:focus::placeholder { color: #b0b3b8; }
+    html[data-theme="dark"] .settings-field,
+    html[data-theme="dark"] .settings-field input,
+    html[data-theme="dark"] .settings-field textarea,
+    html[data-theme="dark"] .chat-form input,
+    html[data-theme="dark"] .list-search { color: #e4e6eb; }
+    html[data-theme="dark"] .settings-info,
+    html[data-theme="dark"] .active-person,
+    html[data-theme="dark"] .chat-person.active,
+    html[data-theme="dark"] .chat-person:hover { background-color: #3a3b3c; }
+    html[data-theme="dark"] .social-dialog-head h2,
+    html[data-theme="dark"] .profile-stat strong,
+    html[data-theme="dark"] .messages-header-name,
+    html[data-theme="dark"] .person-name-button { color: #e4e6eb; }
+    html[data-theme="dark"] .chat-form,
+    html[data-theme="dark"] .chat-composer,
+    html[data-theme="dark"] .messages-header { border-color: #3e4042; }
+    html[data-theme="dark"] .app-content .feed-heading { color: #e4e6eb; }
   </style>
 </head>
 <body>
@@ -412,7 +482,7 @@
       </div>
       <nav class="tab-bar" aria-label="Main navigation">
         <a class="tab-link active" href="#home" data-view="home" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span class="tab-label">Home</span></a>
-        <button class="tab-link" type="button" data-view="friends" aria-label="Friends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="tab-label">Friends</span></button>
+        <button class="tab-link" type="button" data-view="friends" aria-label="Friends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span id="navFriendRequestsBadge" class="unread-badge" aria-hidden="true" hidden></span><span class="tab-label">Friends</span></button>
         <button class="tab-link" type="button" data-view="messages" aria-label="Messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg><span id="navMessagesBadge" class="unread-badge" data-unread-badge="messages" aria-hidden="true" hidden></span><span class="tab-label">Messages</span></button>
         <button class="tab-link" type="button" data-view="reels" aria-label="Reels"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m10 8 6 4-6 4zM3 9h18M8 3l4 6M15 3l4 6"/></svg><span class="tab-label">Reels</span></button>
         <button class="tab-link" type="button" data-view="notifications" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="navNotificationsBadge" class="unread-badge" data-unread-badge="notifications" aria-hidden="true" hidden></span><span class="tab-label">Notifications</span></button>
@@ -540,6 +610,7 @@
     </main>
     <input id="storyMediaInput" class="file-input" type="file" accept="image/*,video/*">
     <div id="socialLayer" class="social-backdrop" hidden></div>
+    <div id="actionToast" class="toast" role="status" aria-live="polite" hidden></div>
   </div>
 
   <script>
@@ -550,8 +621,31 @@
     const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 144'%3E%3Crect width='144' height='144' fill='%23dbeafe'/%3E%3Ccircle cx='72' cy='54' r='27' fill='%2393c5fd'/%3E%3Cpath d='M20 144c4-37 23-55 52-55s48 18 52 55' fill='%2393c5fd'/%3E%3C/svg%3E";
     const DEFAULT_COVER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23c9ddff'/%3E%3Cstop offset='1' stop-color='%2387aff0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='900' height='320' fill='url(%23g)'/%3E%3C/svg%3E";
 
-    const state = { session: null, profile: null, viewedProfile: null, viewedPosts: [], peopleById: new Map(), posts: [], stories: [], likes: [], reactionTypes: {}, friendships: [], signup: false, profileReady: false, postFilter: "all", selectedChat: null, chatTimer: null, chatTypingTimer: null, chatTypingHeartbeat: null, unreadTimer: null, voiceRecorder: null, voiceStream: null, voicePreviewUrl: null, voiceBlob: null, view: "home" };
+    const state = { session: null, profile: null, viewedProfile: null, viewedPosts: [], peopleById: new Map(), posts: [], stories: [], likes: [], reactionTypes: {}, friendships: [], signup: false, profileReady: false, postFilter: "all", selectedChat: null, chatTimer: null, chatTypingTimer: null, chatTypingHeartbeat: null, unreadTimer: null, toastTimer: null, voiceRecorder: null, voiceStream: null, voicePreviewUrl: null, voiceBlob: null, view: "home" };
     const byId = (id) => document.getElementById(id);
+
+    function applyTheme(theme, persist = false) {
+      const selectedTheme = theme === "dark" ? "dark" : "light";
+      document.documentElement.dataset.theme = selectedTheme;
+      if (persist) {
+        try {
+          localStorage.setItem("dulaconnect.theme", selectedTheme);
+        } catch (error) {
+          showToast(`Theme preference could not be saved: ${error.message}`);
+        }
+      }
+    }
+
+    function showToast(message) {
+      const toast = byId("actionToast");
+      toast.textContent = message;
+      toast.hidden = false;
+      if (state.toastTimer) clearTimeout(state.toastTimer);
+      state.toastTimer = window.setTimeout(() => {
+        toast.hidden = true;
+        state.toastTimer = null;
+      }, 2600);
+    }
 
     function unreadStorageKey(type) {
       return `dulaconnect.${type}.read.${state.session.user.id}`;
@@ -585,6 +679,25 @@
       });
     }
 
+    function updateFriendRequestBadge(count) {
+      const badge = byId("navFriendRequestsBadge");
+      const visibleCount = Math.max(0, Number(count) || 0);
+      badge.textContent = visibleCount > 99 ? "99+" : String(visibleCount);
+      badge.hidden = visibleCount === 0;
+      const button = badge.closest("button");
+      const description = visibleCount ? `Friends, ${visibleCount} pending requests` : "Friends";
+      button?.setAttribute("aria-label", description);
+      if (button) button.title = description;
+    }
+
+    async function refreshFriendRequestCount() {
+      const rows = await restAll("friendships?select=*");
+      if (!Array.isArray(rows)) throw new Error("Friend requests response was invalid.");
+      const userId = state.session.user.id;
+      const count = rows.filter((row) => row.status === "pending" && sameId(friendshipSides(row).to, userId)).length;
+      updateFriendRequestBadge(count);
+    }
+
     async function refreshMessageUnreadCount() {
       const userId = state.session.user.id;
       const since = unreadReadAt("messages");
@@ -596,7 +709,7 @@
     }
 
     async function refreshUnreadCounts() {
-      await Promise.all([refreshMessageUnreadCount(), openNotifications(state.view === "notifications")]);
+      await Promise.all([refreshMessageUnreadCount(), openNotifications(state.view === "notifications"), refreshFriendRequestCount()]);
     }
 
     document.querySelectorAll(".brand-image, .story-avatar").forEach((image) => {
@@ -1438,6 +1551,7 @@
         throw new Error("The friendship request could not be confirmed.");
       }
       await openFriends();
+      showToast("Friend request confirmed");
     }
 
     async function deleteFriendRequest(friendshipId) {
@@ -1454,6 +1568,7 @@
     async function declineFriendRequest(friendshipId) {
       await deleteFriendRequest(friendshipId);
       await openFriends();
+      showToast("Friend request declined");
     }
 
     async function openFriends() {
@@ -1479,27 +1594,56 @@
         }
         state.friendships = relevant;
         byId("friendCount").textContent = acceptedIds.size.toLocaleString();
+        updateFriendRequestBadge(incoming.length);
         content.replaceChildren();
         const acceptedTitle = document.createElement("h3");
         acceptedTitle.textContent = `Friends (${acceptedIds.size})`;
         content.append(acceptedTitle);
+        const friendsSearch = document.createElement("input");
+        friendsSearch.className = "list-search";
+        friendsSearch.type = "search";
+        friendsSearch.placeholder = "Search friends";
+        friendsSearch.setAttribute("aria-label", "Search friends");
+        content.append(friendsSearch);
         const acceptedList = document.createElement("div");
         acceptedList.className = "social-list";
         const acceptedPeople = people.filter((person) => acceptedIds.has(String(person.id)));
+        const friendRows = [];
         for (const person of acceptedPeople) {
-          acceptedList.append(friendRow(person, () => {
+          const row = friendRow(person, () => {
             closeDialog();
             state.selectedChat = person.id;
             openMessages();
-          }, "Message"));
+          }, "Message");
+          friendRows.push({ row, person });
+          acceptedList.append(row);
         }
         if (!acceptedPeople.length) acceptedList.append(emptyLine("You haven't added any friends yet."));
+        const friendsNoResults = emptyLine("No friends match your search.");
+        friendsNoResults.hidden = true;
+        acceptedList.append(friendsNoResults);
+        friendsSearch.addEventListener("input", () => {
+          const query = friendsSearch.value.trim().toLocaleLowerCase();
+          let visible = 0;
+          friendRows.forEach(({ row, person }) => {
+            row.hidden = !personName(person).toLocaleLowerCase().includes(query);
+            if (!row.hidden) visible++;
+          });
+          friendsNoResults.hidden = !query || visible > 0 || !friendRows.length;
+        });
         content.append(acceptedList);
         const requestTitle = document.createElement("h3");
         requestTitle.textContent = `Requests (${incoming.length})`;
         content.append(requestTitle);
+        const requestsSearch = document.createElement("input");
+        requestsSearch.className = "list-search";
+        requestsSearch.type = "search";
+        requestsSearch.placeholder = "Search requests";
+        requestsSearch.setAttribute("aria-label", "Search requests");
+        content.append(requestsSearch);
         const list = document.createElement("div");
         list.className = "social-list";
+        const requestRows = [];
         for (const request of incoming) {
           if (!request.person) continue;
           const row = friendRow(request.person,
@@ -1524,9 +1668,22 @@
             });
           });
           row.append(decline);
+          requestRows.push({ row, person: request.person });
           list.append(row);
         }
         if (!incoming.length) list.append(emptyLine("No pending requests."));
+        const requestsNoResults = emptyLine("No requests match your search.");
+        requestsNoResults.hidden = true;
+        list.append(requestsNoResults);
+        requestsSearch.addEventListener("input", () => {
+          const query = requestsSearch.value.trim().toLocaleLowerCase();
+          let visible = 0;
+          requestRows.forEach(({ row, person }) => {
+            row.hidden = !personName(person).toLocaleLowerCase().includes(query);
+            if (!row.hidden) visible++;
+          });
+          requestsNoResults.hidden = !query || visible > 0 || !requestRows.length;
+        });
         content.append(list);
         const heading = document.createElement("h3");
         const suggestions = people.filter((person) => !acceptedIds.has(String(person.id)));
@@ -1554,6 +1711,7 @@
               if (outgoing) {
                 await deleteFriendRequest(relation.id);
                 await openFriends();
+                showToast("Friend request canceled");
                 return;
               } else if (relation?.status === "declined") {
                 await rest(`friendships?id=eq.${encodeURIComponent(relation.id)}`, {
@@ -1615,6 +1773,17 @@
       bio.maxLength = 500;
       bio.value = state.profile?.bio || state.profile?.about || "";
       form.append(field("Profile name", displayName), field("Bio", bio));
+      const themeOption = document.createElement("label");
+      themeOption.className = "theme-option";
+      const themeLabel = document.createElement("span");
+      themeLabel.textContent = "Dark mode";
+      const themeInput = document.createElement("input");
+      themeInput.type = "checkbox";
+      themeInput.checked = document.documentElement.dataset.theme === "dark";
+      themeInput.setAttribute("aria-label", "Enable dark mode");
+      themeInput.addEventListener("change", () => applyTheme(themeInput.checked ? "dark" : "light", true));
+      themeOption.append(themeLabel, themeInput);
+      form.append(themeOption);
 
       const uploadActions = document.createElement("div");
       uploadActions.className = "settings-actions";
@@ -2045,6 +2214,14 @@
         sendVoice.type = "button";
         sendVoice.textContent = "Send voice note";
         sendVoice.hidden = true;
+        const cancelVoice = document.createElement("button");
+        cancelVoice.className = "secondary";
+        cancelVoice.type = "button";
+        cancelVoice.textContent = "Cancel";
+        cancelVoice.hidden = true;
+        const voiceTimer = document.createElement("span");
+        voiceTimer.className = "voice-timer";
+        voiceTimer.setAttribute("aria-label", "Recording duration");
         const voiceStatus = document.createElement("span");
         voiceStatus.className = "voice-status";
         voiceStatus.setAttribute("role", "status");
@@ -2058,13 +2235,19 @@
         retryVoice.type = "button";
         retryVoice.textContent = "Retry";
         voiceError.append(voiceErrorText, retryVoice);
-        voiceControls.append(stopVoice, voicePreview, sendVoice);
+        voiceControls.append(stopVoice, cancelVoice, voiceTimer, voicePreview, sendVoice);
         const chatError = document.createElement("p");
         chatError.className = "chat-error";
         chatError.setAttribute("role", "status");
         chatError.setAttribute("aria-live", "polite");
         form.append(photoInput, attach, recordVoice, input, send);
         composer.append(form, voiceError, voiceControls, voiceStatus);
+        let voiceTimerId = null;
+        let voiceStartedAt = 0;
+        function clearVoiceTimer() {
+          if (voiceTimerId) clearInterval(voiceTimerId);
+          voiceTimerId = null;
+        }
 
         const typingLabel = personButtons.find(({ person }) => sameId(person.id, selected.id))?.typingLabel;
         let remoteTyping = false;
@@ -2196,28 +2379,39 @@
             if (mine) {
               const status = document.createElement("span");
               status.textContent = message.seen_at || message.read_at || message.is_read === true || message.read === true ? "Seen" : "Delivered";
+              status.className = status.textContent === "Seen" ? "receipt-seen" : "receipt-delivered";
               meta.append(status);
             }
             row.append(meta);
             const actions = document.createElement("div");
             actions.className = "chat-message-actions";
-            const react = document.createElement("button");
-            react.type = "button";
-            react.textContent = state.messageReactions?.[message.id] ? "❤️" : "♡";
-            react.setAttribute("aria-label", state.messageReactions?.[message.id] ? "Remove heart reaction" : "React with a heart");
-            react.setAttribute("aria-pressed", String(Boolean(state.messageReactions?.[message.id])));
-            react.addEventListener("click", () => {
-              state.messageReactions ||= {};
-              if (state.messageReactions[message.id]) delete state.messageReactions[message.id];
-              else state.messageReactions[message.id] = true;
-              try {
-                localStorage.setItem(`dulaconnect.message-reactions.${me}`, JSON.stringify(state.messageReactions));
-              } catch {}
-              react.textContent = state.messageReactions[message.id] ? "❤️" : "♡";
-              react.setAttribute("aria-pressed", String(Boolean(state.messageReactions[message.id])));
-              react.setAttribute("aria-label", state.messageReactions[message.id] ? "Remove heart reaction" : "React with a heart");
-            });
-            actions.append(react);
+            const reactionPicker = document.createElement("div");
+            reactionPicker.className = "chat-reaction-picker";
+            reactionPicker.setAttribute("aria-label", "Quick reactions");
+            const selectedReaction = state.messageReactions?.[message.id];
+            for (const emoji of ["❤️", "👍", "😂", "😮"]) {
+              const react = document.createElement("button");
+              react.type = "button";
+              react.textContent = emoji;
+              const selected = selectedReaction === emoji || (emoji === "❤️" && selectedReaction === true);
+              react.setAttribute("aria-label", `${selected ? "Remove" : "React with"} ${emoji}`);
+              react.setAttribute("aria-pressed", String(selected));
+              react.addEventListener("click", () => {
+                state.messageReactions ||= {};
+                if (state.messageReactions[message.id] === emoji ||
+                    (emoji === "❤️" && state.messageReactions[message.id] === true)) {
+                  delete state.messageReactions[message.id];
+                } else state.messageReactions[message.id] = emoji;
+                try {
+                  localStorage.setItem(`dulaconnect.message-reactions.${me}`, JSON.stringify(state.messageReactions));
+                } catch (error) {
+                  chatError.textContent = `Reaction could not be saved: ${error.message}`;
+                }
+                refreshMessages().catch((error) => { chatError.textContent = `Messages could not be refreshed: ${error.message}`; });
+              });
+              reactionPicker.append(react);
+            }
+            actions.append(reactionPicker);
             if (mine) {
               const remove = document.createElement("button");
               remove.type = "button";
@@ -2232,6 +2426,7 @@
                     headers: { Prefer: "return=minimal" }
                   });
                   await refreshMessages();
+                  showToast("Message deleted");
                 } catch (error) {
                   chatError.textContent = `Message could not be deleted: ${error.message}`;
                 } finally {
@@ -2272,6 +2467,7 @@
               if (event.data.size) chunks.push(event.data);
             });
             recorder.addEventListener("stop", () => {
+              clearVoiceTimer();
               stream.getTracks().forEach((track) => track.stop());
               const wasActiveRecorder = state.voiceRecorder === recorder;
               if (wasActiveRecorder) {
@@ -2281,6 +2477,8 @@
               recordVoice.hidden = false;
               recordVoice.disabled = false;
               stopVoice.hidden = true;
+              cancelVoice.hidden = true;
+              voiceTimer.textContent = "";
               if (!wasActiveRecorder || byId("socialLayer").hidden) return;
               const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
               if (blob.size > 2 * 1024 * 1024) {
@@ -2297,14 +2495,23 @@
               voicePreview.src = state.voicePreviewUrl;
               voicePreview.hidden = false;
               sendVoice.hidden = false;
+              cancelVoice.hidden = false;
               voiceStatus.textContent = "Preview your voice note before sending.";
             });
             recorder.start();
             recordVoice.hidden = true;
             stopVoice.hidden = false;
+            cancelVoice.hidden = false;
             voicePreview.hidden = true;
             sendVoice.hidden = true;
-            voiceStatus.textContent = "Recording… (maximum 30 seconds)";
+            voiceStartedAt = Date.now();
+            const updateVoiceTimer = () => {
+              const elapsed = Math.min(30, Math.floor((Date.now() - voiceStartedAt) / 1000));
+              voiceTimer.textContent = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
+              voiceStatus.textContent = `Recording · ${voiceTimer.textContent} / 00:30`;
+            };
+            updateVoiceTimer();
+            voiceTimerId = window.setInterval(updateVoiceTimer, 250);
             window.setTimeout(() => {
               if (state.voiceRecorder === recorder && recorder.state === "recording") recorder.stop();
             }, 30000);
@@ -2323,6 +2530,26 @@
         retryVoice.addEventListener("click", startVoiceRecording);
         stopVoice.addEventListener("click", () => {
           if (state.voiceRecorder?.state === "recording") state.voiceRecorder.stop();
+        });
+        cancelVoice.addEventListener("click", () => {
+          clearVoiceTimer();
+          const recorder = state.voiceRecorder;
+          state.voiceRecorder = null;
+          if (recorder?.state === "recording") recorder.stop();
+          state.voiceStream?.getTracks().forEach((track) => track.stop());
+          state.voiceStream = null;
+          state.voiceBlob = null;
+          if (state.voicePreviewUrl) URL.revokeObjectURL(state.voicePreviewUrl);
+          state.voicePreviewUrl = null;
+          voicePreview.removeAttribute("src");
+          voicePreview.hidden = true;
+          sendVoice.hidden = true;
+          stopVoice.hidden = true;
+          cancelVoice.hidden = true;
+          recordVoice.hidden = false;
+          recordVoice.disabled = false;
+          voiceTimer.textContent = "";
+          voiceStatus.textContent = "";
         });
         photoInput.addEventListener("change", async () => {
           const file = photoInput.files?.[0];
@@ -2739,6 +2966,7 @@
       state.viewedPosts = [];
       state.peopleById.clear();
       state.friendships = [];
+      updateFriendRequestBadge(0);
       state.reactionTypes = {};
       state.posts = [];
       state.likes = [];
@@ -2955,6 +3183,13 @@
     });
 
     async function init() {
+      let savedTheme = "light";
+      try {
+        savedTheme = localStorage.getItem("dulaconnect.theme") || "light";
+      } catch (error) {
+        console.warn("Theme preference could not be loaded:", error);
+      }
+      applyTheme(savedTheme);
       try {
         state.session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
       } catch {
