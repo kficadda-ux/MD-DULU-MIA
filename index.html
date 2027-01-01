@@ -3960,11 +3960,21 @@
           if (term.length < 2) throw new Error("Enter at least two characters to search.");
           searchButton.disabled = true;
           userResults.replaceChildren();
-          const path = `profiles?select=id,username,display_name,is_suspended,is_deactivated,role&username=ilike.*${encodeURIComponent(term)}*&order=username.asc&limit=25`;
+          const path = `profiles?select=id,username,is_suspended,is_deactivated,role&username=ilike.*${encodeURIComponent(term)}*&order=username.asc&limit=25`;
           const users = await rest(path);
           if (!Array.isArray(users)) throw new Error("The database returned an invalid user list.");
-          if (!users.length) userResults.append(emptyLine("No matching users."));
-          for (const user of users) userResults.append(makeOwnerUserRow(user));
+          let matches = users;
+          if (!matches.length) {
+            try {
+              const fallback = await rest(`profiles?select=id,username,display_name,is_suspended,is_deactivated,role&display_name=ilike.*${encodeURIComponent(term)}*&order=username.asc&limit=25`);
+              if (!Array.isArray(fallback)) throw new Error("The database returned an invalid user list.");
+              matches = fallback;
+            } catch (error) {
+              if (!/display_name/i.test(error.message) || !/(column|schema cache|does not exist|not found|unknown)/i.test(error.message)) throw error;
+            }
+          }
+          if (!matches.length) userResults.append(emptyLine("No matching users."));
+          for (const user of matches) userResults.append(makeOwnerUserRow(user));
         } catch (error) {
           userResults.replaceChildren(errorLine(error));
         } finally {
@@ -3980,10 +3990,12 @@
         requireOwnerModerator();
         queue.replaceChildren(emptyLine("Loading support reports…"));
         try {
-          const rows = await rest("support_reports?select=id,reporter_id,category,subject,details,target_user_id,status,created_at&order=created_at.desc&limit=100");
+          const rows = await rest("support_reports?select=id,reporter_id,category,subject,details,target_user_id,status,created_at&order=created_at.desc&limit=100", {
+            headers: { "Accept-Profile": "public" }
+          });
           if (!Array.isArray(rows)) throw new Error("The database returned an invalid support queue.");
           queue.replaceChildren();
-          if (!rows.length) queue.append(emptyLine("The support queue is empty."));
+          if (!rows.length) queue.append(emptyLine("No reports yet"));
           rows.forEach((row) => queue.append(makeOwnerReportRow(row, refreshQueue)));
         } catch (error) {
           queue.replaceChildren(errorLine(error));
@@ -4003,10 +4015,12 @@
         requireOwnerModerator();
         auditList.replaceChildren(emptyLine("Loading audit log…"));
         try {
-          const rows = await rest("admin_audit_log?select=id,actor_id,action,target_user_id,summary,created_at&order=created_at.desc&limit=100");
+          const rows = await rest("moderation_audit_log?select=id,actor_id,action,target_user_id,summary,created_at&order=created_at.desc&limit=100", {
+            headers: { "Accept-Profile": "public" }
+          });
           if (!Array.isArray(rows)) throw new Error("The database returned an invalid audit log.");
           auditList.replaceChildren();
-          if (!rows.length) auditList.append(emptyLine("No moderation actions have been recorded."));
+          if (!rows.length) auditList.append(emptyLine("No audit entries yet"));
           rows.forEach((row) => {
             const item = document.createElement("li");
             const when = row.created_at ? new Date(row.created_at).toLocaleString() : "Unknown time";
