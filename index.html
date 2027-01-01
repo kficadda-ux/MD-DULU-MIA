@@ -174,17 +174,25 @@
     .voice-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
     .voice-controls audio { width: min(100%, 260px); height: 36px; }
     .social-backdrop.messages-backdrop { z-index: 10000; display: flex; align-items: stretch; justify-content: center; padding: 0; background: #111827; }
-    .social-dialog.messages-dialog { width: min(100%, 540px); height: 100vh; height: 100dvh; max-height: 100dvh; display: flex; flex-direction: column; overflow: hidden; padding: 0; border-radius: 0; background: #fff; box-shadow: none; }
+    .social-dialog.messages-dialog { position: relative; width: min(100%, 540px); height: 100vh; height: 100dvh; max-height: 100dvh; display: flex; flex-direction: column; overflow: hidden; padding: 0; border-radius: 0; background: #fff; box-shadow: none; }
     .messages-header { position: sticky; z-index: 2; top: 0; flex: 0 0 auto; min-height: 68px; display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--line); background: #fff; }
     .messages-header h2 { display: none; }
     .messages-header .social-close { order: -1; flex: 0 0 38px; width: 38px; height: 38px; color: #333; font-size: 25px; }
     .messages-header-avatar { width: 42px; height: 42px; flex: 0 0 auto; border-radius: 50%; object-fit: cover; background: #dbeafe; }
+    .messages-header-avatar-wrap { position: relative; flex: 0 0 auto; }
+    .messages-header-avatar-wrap .active-dot { position: absolute; right: 0; bottom: 0; width: 13px; height: 13px; margin: 0; border: 2px solid #fff; }
     .messages-header-copy { min-width: 0; flex: 1; }
     .messages-header-name { display: block; overflow: hidden; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
     .messages-header-status { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
     .messages-header-status.online::before { width: 8px; height: 8px; display: inline-block; margin-right: 5px; border-radius: 50%; background: #31a24c; content: ""; }
     .messages-call-actions { display: flex; flex: 0 0 auto; gap: 6px; }
     .messages-call-actions button { min-height: 36px; padding: 0 10px; border: 0; border-radius: 18px; color: var(--blue); background: #edf4ff; font-size: 12px; font-weight: 700; }
+    .messages-header .social-close { display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; }
+    .messages-header .social-close:hover { background: #f0f2f5; }
+    .messages-header-inbox .social-close { order: 2; margin-left: auto; }
+    .messages-call-actions button { width: 36px; min-height: 36px; display: grid; place-items: center; padding: 0; }
+    .messages-call-actions svg, .messages-settings svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .messages-settings { width: 36px; height: 36px; flex: 0 0 auto; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: var(--blue); background: #edf4ff; }
     .call-backdrop { position: fixed; z-index: 10500; inset: 0; display: grid; place-items: center; padding: 0; background: rgb(0 0 0 / 78%); }
     .call-backdrop[hidden] { display: none; }
     .call-panel { width: min(100%, 540px); height: 100vh; height: 100dvh; max-height: 100dvh; display: flex; flex-direction: column; overflow: hidden; color: #fff; background: #111827; }
@@ -207,6 +215,31 @@
     }
     .messages-content { min-height: 0; flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 0 !important; }
     .conversation-search { width: calc(100% - 28px); height: 40px; flex: 0 0 auto; margin: 12px 14px 8px; padding: 0 14px; border: 0; border-radius: 20px; outline: 0; background: #f0f2f5; }
+    .messages-inbox { min-height: 0; flex: 1; overflow: auto; padding-bottom: max(76px, env(safe-area-inset-bottom)); }
+    .messages-inbox-heading { margin: 12px 16px 4px; font-size: 17px; }
+    .messages-inbox .active-now-strip { padding-top: 10px; }
+    .messages-inbox .active-now-strip h3 { display: none; }
+    .active-add-status { width: 54px; flex: 0 0 54px; display: grid; justify-items: center; gap: 3px; padding: 0; border: 0; color: inherit; background: transparent; font-size: 10px; }
+    .active-add-status-avatar { position: relative; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; color: var(--blue); background: #e7f3ff; font-size: 25px; }
+    .active-add-status-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+    .active-add-status-avatar::after { position: absolute; right: -1px; bottom: -1px; width: 18px; height: 18px; display: grid; place-items: center; border: 2px solid #fff; border-radius: 50%; color: #fff; background: var(--blue); content: "+"; font-size: 14px; line-height: 1; }
+    .conversation-list { display: grid; }
+    .conversation-row { width: 100%; min-height: 76px; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border: 0; color: inherit; background: #fff; text-align: left; }
+    .conversation-row:hover, .conversation-row:focus-visible { background: #f5f7fa; }
+    .conversation-avatar-wrap { position: relative; flex: 0 0 auto; }
+    .conversation-avatar { width: 54px; height: 54px; display: block; border-radius: 50%; object-fit: cover; background: #dbeafe; }
+    .conversation-avatar-wrap .active-dot { position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; margin: 0; border: 2px solid #fff; }
+    .conversation-copy { min-width: 0; flex: 1; }
+    .conversation-topline, .conversation-bottomline { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .conversation-name { overflow: hidden; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+    .conversation-time, .conversation-preview { color: var(--muted); font-size: 12px; }
+    .conversation-preview { min-width: 0; overflow: hidden; margin-top: 5px; text-overflow: ellipsis; white-space: nowrap; }
+    .conversation-receipt { flex: 0 0 auto; color: var(--muted); font-size: 11px; }
+    .conversation-receipt.seen { color: var(--blue); }
+    .messages-compose { position: absolute; z-index: 3; right: 18px; bottom: max(20px, env(safe-area-inset-bottom)); width: 54px; height: 54px; display: grid; place-items: center; border: 0; border-radius: 50%; color: #fff; background: var(--blue); box-shadow: 0 3px 12px rgb(0 0 0 / 25%); }
+    .messages-compose svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .chat-date-divider { display: flex; align-items: center; gap: 10px; margin: 18px 0 12px; color: var(--muted); font-size: 11px; font-weight: 700; justify-content: center; }
+    .chat-date-divider::before, .chat-date-divider::after { width: 30px; height: 1px; background: var(--line); content: ""; }
     .chat-people { flex: 0 0 auto; display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; padding: 2px 14px 9px; border: 0; border-bottom: 1px solid var(--line); }
     .chat-person { width: auto; min-width: 64px; flex: 0 0 auto; flex-direction: column; gap: 3px; padding: 4px 7px; text-align: center; }
     .chat-person span { max-width: 70px; overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
@@ -242,6 +275,8 @@
     .chat-form input { min-width: 0; min-height: 40px; padding: 9px 13px; border: 0; background: #f0f2f5; }
     .chat-form .primary { min-height: 38px; padding: 0 12px; border-radius: 20px; }
     .chat-attach-button, .chat-mic-button { width: 38px; height: 38px; flex: 0 0 auto; padding: 0; border: 0; border-radius: 50%; color: var(--blue); background: #edf4ff; font-size: 18px; }
+    .chat-attach-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .chat-emoji-button { width: 34px; height: 38px; flex: 0 0 auto; padding: 0; border: 0; color: var(--muted); background: transparent; font-size: 21px; }
     .chat-mic-button { width: 42px; height: 42px; color: #fff; background: var(--blue); }
     .chat-mic-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .chat-composer { flex: 0 0 auto; border-top: 1px solid var(--line); background: #fff; }
@@ -492,6 +527,12 @@
     html[data-theme="dark"] .friends-filter,
     html[data-theme="dark"] .glance-item,
     html[data-theme="dark"] .profile-note { background-color: #3a3b3c; }
+    html[data-theme="dark"] .conversation-row { color: #e4e6eb; background: #242526; }
+    html[data-theme="dark"] .conversation-row:hover,
+    html[data-theme="dark"] .conversation-row:focus-visible { background: #303b4b; }
+    html[data-theme="dark"] .active-add-status-avatar { background: #263b57; }
+    html[data-theme="dark"] .messages-settings { color: #8ab4f8; background: #263b57; }
+    html[data-theme="dark"] .messages-header .social-close:hover { background: #3a3b3c; }
     html[data-theme="dark"] .friends-filter.active,
     html[data-theme="dark"] .profile-social-heading button,
     html[data-theme="dark"] .manage-posts { color: #8ab4f8; background-color: #263b57; }
@@ -1816,13 +1857,26 @@
     async function loadComments(postId, section, limit = 100, recentFirst = false) {
       const order = recentFirst ? "desc" : "asc";
       const rows = await rest(`post_comments?post_id=eq.${encodeURIComponent(postId)}&select=*&order=created_at.${order}&limit=${limit}`);
+      rows.forEach((comment) => {
+        if (comment.profiles?.id != null) {
+          state.peopleById.set(String(comment.profiles.id), { ...state.peopleById.get(String(comment.profiles.id)), ...comment.profiles });
+        }
+      });
+      const missingProfileIds = [...new Set(rows.map((comment) => comment.user_id)
+        .filter((id) => id != null && !state.peopleById.has(String(id))))];
+      if (missingProfileIds.length) {
+        const profiles = await rest(`profiles?id=in.(${missingProfileIds.map(encodeURIComponent).join(",")})&select=*`);
+        if (!Array.isArray(profiles)) throw new Error("Comment profiles response was invalid.");
+        profiles.forEach((profile) => state.peopleById.set(String(profile.id), profile));
+      }
       section.replaceChildren();
       for (const comment of (recentFirst ? rows.reverse() : rows)) {
         const line = document.createElement("div");
         line.className = "comment";
         const name = document.createElement("strong");
         name.textContent = usableDisplayName(comment.profiles?.display_name, comment.profiles?.full_name) ||
-          (sameId(comment.user_id, state.session.user.id) ? profileName() : "Member");
+          (sameId(comment.user_id, state.session.user.id) ? profileName() :
+            personName(state.peopleById.get(String(comment.user_id)) || { id: comment.user_id }));
         const text = document.createElement("span");
         text.textContent = comment.content || comment.comment || "";
         line.append(name, text);
@@ -2279,7 +2333,14 @@
 
     function personName(person) {
       if (sameId(person.id, state.session?.user?.id)) return profileName();
-      return usableDisplayName(person.display_name, person.full_name, person.username) || "Member";
+      const cached = person.id != null ? state.peopleById.get(String(person.id)) : null;
+      const metadata = person.user_metadata || person.raw_user_meta_data || cached?.user_metadata || cached?.raw_user_meta_data || {};
+      return usableDisplayName(
+        person.display_name, person.full_name, person.username,
+        metadata.display_name, metadata.full_name, metadata.name,
+        [metadata.given_name, metadata.family_name].filter(Boolean).join(" "),
+        cached?.display_name, cached?.full_name, cached?.username
+      ) || "Member";
     }
 
     function friendshipSides(row) {
@@ -2296,7 +2357,10 @@
         restAll("friendships?select=*")
       ]);
       if (!Array.isArray(people) || !Array.isArray(friendships)) throw new Error("Friend data response was invalid.");
-      people.forEach((person) => state.peopleById.set(String(person.id), person));
+      people.forEach((person) => {
+        if (person.id != null) state.peopleById.set(String(person.id), { ...state.peopleById.get(String(person.id)), ...person });
+      });
+      if (state.profile?.id != null) state.peopleById.set(String(state.profile.id), state.profile);
       return { people, friendships };
     }
 
@@ -2997,6 +3061,12 @@
       headerAvatar.className = "messages-header-avatar";
       headerAvatar.alt = "";
       headerAvatar.src = DEFAULT_AVATAR;
+      const headerAvatarWrap = document.createElement("span");
+      headerAvatarWrap.className = "messages-header-avatar-wrap";
+      const headerPresence = document.createElement("span");
+      headerPresence.className = "active-dot";
+      headerPresence.setAttribute("aria-hidden", "true");
+      headerAvatarWrap.append(headerAvatar, headerPresence);
       const headerCopy = document.createElement("div");
       headerCopy.className = "messages-header-copy";
       const headerName = document.createElement("strong");
@@ -3006,22 +3076,29 @@
       headerStatus.className = "messages-header-status";
       headerStatus.textContent = "Your conversations";
       headerCopy.append(headerName, headerStatus);
-      header.replaceChildren(close, headerAvatar, headerCopy);
+      header.replaceChildren(close, headerAvatarWrap, headerCopy);
       const callActions = document.createElement("div");
       callActions.className = "messages-call-actions";
       const audioCall = document.createElement("button");
       audioCall.type = "button";
-      audioCall.textContent = "Audio";
+      audioCall.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 11.2 18a19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 3.2 2 2 0 0 1 4.1 1h3a2 2 0 0 1 2 1.7l.5 3.1a2 2 0 0 1-.6 1.8L7.1 9.5a16 16 0 0 0 7.4 7.4l1.9-1.9a2 2 0 0 1 1.8-.6l3.1.5a2 2 0 0 1 1.7 2Z"/></svg>';
       audioCall.setAttribute("aria-label", "Start audio call");
       audioCall.addEventListener("click", () => startOutgoingCall(false));
       const videoCall = document.createElement("button");
       videoCall.type = "button";
-      videoCall.textContent = "Video";
+      videoCall.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>';
       videoCall.setAttribute("aria-label", "Start video call");
       videoCall.addEventListener("click", () => startOutgoingCall(true));
       callActions.append(audioCall, videoCall);
       callActions.hidden = true;
-      header.append(callActions);
+      const settings = document.createElement("button");
+      settings.className = "messages-settings";
+      settings.type = "button";
+      settings.setAttribute("aria-label", "Conversation details");
+      settings.title = "Conversation details";
+      settings.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.4.8l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.4-.8l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.4-.8l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.4.8l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/></svg>';
+      settings.hidden = true;
+      header.append(callActions, settings);
       content.textContent = "Loading conversations…";
       try {
         const { people, friendships } = await loadFriendData();
@@ -3041,15 +3118,6 @@
         } catch {
           state.messageReactions = {};
         }
-        const search = document.createElement("input");
-        search.className = "conversation-search";
-        search.type = "search";
-        search.placeholder = "Search conversations";
-        search.setAttribute("aria-label", "Search conversations");
-        const peopleList = document.createElement("div");
-        peopleList.className = "chat-people";
-        peopleList.setAttribute("aria-label", "Conversations");
-        const personButtons = [];
         function isRecentlyActive(person) {
           if (person.show_online_status === false ||
               (sameId(person.id, state.session.user.id) && state.preferences?.showOnlineStatus === false)) return false;
@@ -3057,117 +3125,212 @@
           const elapsed = Date.now() - new Date(person.last_seen).getTime();
           return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= 5 * 60 * 1000;
         }
-        for (const person of friends) {
-          const button = document.createElement("button");
-          button.className = `chat-person${sameId(person.id, state.selectedChat) ? " active" : ""}`;
-          button.type = "button";
-          button.setAttribute("aria-label", `Open conversation with ${personName(person)}`);
-          const avatarWrap = document.createElement("span");
-          avatarWrap.className = "chat-person-avatar-wrap";
-          const avatar = document.createElement("img");
-          avatar.className = "mini-avatar";
-          avatar.alt = "";
-          avatar.src = person.avatar_url || DEFAULT_AVATAR;
-          avatarWrap.append(avatar);
-          if (isRecentlyActive(person)) {
+        const me = state.session.user.id;
+        const latestRows = await rest(`messages?or=(sender_id.eq.${encodeURIComponent(me)},receiver_id.eq.${encodeURIComponent(me)})&select=*&order=created_at.desc&limit=1000`);
+        if (!Array.isArray(latestRows)) throw new Error("Recent conversations response was invalid.");
+        const latestByFriend = new Map();
+        for (const message of latestRows) {
+          const otherId = sameId(message.sender_id, me) ? message.receiver_id : message.sender_id;
+          if (otherId != null && !latestByFriend.has(String(otherId))) latestByFriend.set(String(otherId), message);
+        }
+        friends.sort((a, b) => {
+          const aTime = new Date(latestByFriend.get(String(a.id))?.created_at || 0).getTime();
+          const bTime = new Date(latestByFriend.get(String(b.id))?.created_at || 0).getTime();
+          return bTime - aTime || personName(a).localeCompare(personName(b));
+        });
+        const selected = friends.find((person) => sameId(person.id, state.selectedChat));
+        const personButtons = [];
+        if (!selected) {
+          header.classList.add("messages-header-inbox");
+          header.replaceChildren(close, headerCopy);
+          headerCopy.style.flex = "1";
+          callActions.hidden = true;
+          settings.hidden = true;
+          const inbox = document.createElement("section");
+          inbox.className = "messages-inbox";
+          const search = document.createElement("input");
+          search.className = "conversation-search";
+          search.type = "search";
+          search.placeholder = "Search conversations";
+          search.setAttribute("aria-label", "Search conversations");
+          const activeStrip = document.createElement("section");
+          activeStrip.className = "active-now-strip";
+          const activeHeading = document.createElement("h3");
+          activeHeading.textContent = "Online";
+          const activeList = document.createElement("div");
+          activeList.className = "active-now-list";
+          const addStatus = document.createElement("button");
+          addStatus.className = "active-add-status";
+          addStatus.type = "button";
+          addStatus.setAttribute("aria-label", "Add status");
+          const addAvatar = document.createElement("span");
+          addAvatar.className = "active-add-status-avatar";
+          const ownAvatar = document.createElement("img");
+          ownAvatar.src = state.profile?.avatar_url || DEFAULT_AVATAR;
+          ownAvatar.alt = "";
+          const addLabel = document.createElement("span");
+          addLabel.textContent = "Add status";
+          addAvatar.append(ownAvatar);
+          addStatus.append(addAvatar, addLabel);
+          addStatus.addEventListener("click", () => byId("storyMediaInput").click());
+          activeList.append(addStatus);
+          const activePeople = friends.filter(isRecentlyActive);
+          for (const person of activePeople) {
+            const button = document.createElement("button");
+            button.className = "active-person";
+            button.type = "button";
+            button.setAttribute("aria-label", `Message ${personName(person)}, active now`);
+            const avatar = document.createElement("img");
+            avatar.className = "mini-avatar";
+            avatar.alt = "";
+            avatar.src = person.avatar_url || DEFAULT_AVATAR;
             const dot = document.createElement("span");
             dot.className = "active-dot";
             dot.setAttribute("aria-hidden", "true");
-            avatarWrap.append(dot);
+            const name = document.createElement("span");
+            name.className = "active-person-name";
+            name.textContent = personName(person);
+            button.append(avatar, dot, name);
+            button.addEventListener("click", () => {
+              state.selectedChat = person.id;
+              openMessages();
+            });
+            activeList.append(button);
           }
-          const label = document.createElement("span");
-          label.textContent = personName(person);
-          const typingLabel = document.createElement("span");
-          typingLabel.className = "chat-person-typing";
-          typingLabel.textContent = "Typing...";
-          typingLabel.hidden = true;
-          button.append(avatarWrap, label, typingLabel);
-          button.addEventListener("click", () => {
-            state.selectedChat = person.id;
-            openMessages();
-          });
-          personButtons.push({ button, person, typingLabel });
-          peopleList.append(button);
-        }
-        search.addEventListener("input", () => {
-          const query = search.value.trim().toLocaleLowerCase();
-          for (const { button, person } of personButtons) {
-            button.hidden = !personName(person).toLocaleLowerCase().includes(query);
-          }
-        });
-
-        const activeStrip = document.createElement("section");
-        activeStrip.className = "active-now-strip";
-        const activeHeading = document.createElement("h3");
-        activeHeading.textContent = "Active now";
-        const activeList = document.createElement("div");
-        activeList.className = "active-now-list";
-        const me = state.session.user.id;
-        const self = { ...state.profile, id: me };
-        const activePeople = [self, ...friends].filter((person) => {
-          return isRecentlyActive(person);
-        });
-        for (const person of activePeople) {
-          const button = document.createElement("button");
-          button.className = "active-person";
-          button.type = "button";
-          const isSelf = sameId(person.id, me);
-          button.setAttribute("aria-label", isSelf ? "You are active now" : `Message ${personName(person)}, active now`);
-          const avatar = document.createElement("img");
-          avatar.className = "mini-avatar";
-          avatar.alt = "";
-          avatar.src = person.avatar_url || DEFAULT_AVATAR;
-          const dot = document.createElement("span");
-          dot.className = "active-dot";
-          dot.setAttribute("aria-hidden", "true");
-          const name = document.createElement("span");
-          name.className = "active-person-name";
-          name.textContent = isSelf ? "You" : personName(person);
-          button.append(avatar, dot, name);
-          button.disabled = isSelf;
-          if (!isSelf) button.addEventListener("click", () => {
-            state.selectedChat = person.id;
-            openMessages();
-          });
-          activeList.append(button);
-        }
-        if (activePeople.length) {
           activeStrip.append(activeHeading, activeList);
-          content.append(search, peopleList, activeStrip);
-        } else content.append(search, peopleList);
+          const title = document.createElement("h3");
+          title.className = "messages-inbox-heading";
+          title.textContent = "Messages";
+          const conversationList = document.createElement("div");
+          conversationList.className = "conversation-list";
+          conversationList.setAttribute("aria-label", "Conversations");
+          function previewText(message) {
+            const body = message?.content || message?.message || "";
+            if (typeof body !== "string") return "";
+            if (body.startsWith("data:image/")) return "Photo";
+            if (body.startsWith("data:audio/")) return "Voice message";
+            return body;
+          }
+          for (const person of friends) {
+            const latest = latestByFriend.get(String(person.id));
+            const row = document.createElement("button");
+            row.className = "conversation-row";
+            row.type = "button";
+            row.setAttribute("aria-label", `Open conversation with ${personName(person)}`);
+            const avatarWrap = document.createElement("span");
+            avatarWrap.className = "conversation-avatar-wrap";
+            const avatar = document.createElement("img");
+            avatar.className = "conversation-avatar";
+            avatar.src = person.avatar_url || DEFAULT_AVATAR;
+            avatar.alt = "";
+            avatarWrap.append(avatar);
+            if (isRecentlyActive(person)) {
+              const dot = document.createElement("span");
+              dot.className = "active-dot";
+              dot.setAttribute("aria-hidden", "true");
+              avatarWrap.append(dot);
+            }
+            const copy = document.createElement("span");
+            copy.className = "conversation-copy";
+            const topLine = document.createElement("span");
+            topLine.className = "conversation-topline";
+            const name = document.createElement("strong");
+            name.className = "conversation-name";
+            name.textContent = personName(person);
+            topLine.append(name);
+            if (latest?.created_at) {
+              const time = document.createElement("time");
+              time.className = "conversation-time";
+              time.dateTime = latest.created_at;
+              time.textContent = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date(latest.created_at));
+              topLine.append(time);
+            }
+            const bottomLine = document.createElement("span");
+            bottomLine.className = "conversation-bottomline";
+            const preview = document.createElement("span");
+            preview.className = "conversation-preview";
+            preview.textContent = latest ? previewText(latest) : "Start a conversation";
+            bottomLine.append(preview);
+            if (latest && sameId(latest.sender_id, me)) {
+              const seen = latest.seen_at || latest.read_at || latest.is_read === true || latest.read === true;
+              const receipt = document.createElement("span");
+              receipt.className = `conversation-receipt${seen ? " seen" : ""}`;
+              receipt.textContent = seen ? "Seen" : "Sent";
+              bottomLine.append(receipt);
+            }
+            copy.append(topLine, bottomLine);
+            row.append(avatarWrap, copy);
+            row.addEventListener("click", () => {
+              state.selectedChat = person.id;
+              openMessages();
+            });
+            personButtons.push({ button: row, person });
+            conversationList.append(row);
+          }
+          if (!friends.length) {
+            const empty = document.createElement("p");
+            empty.className = "empty-feed";
+            empty.textContent = "Add a friend to start a conversation.";
+            conversationList.append(empty);
+          }
+          search.addEventListener("input", () => {
+            const query = search.value.trim().toLocaleLowerCase();
+            for (const { button, person } of personButtons) {
+              button.hidden = !personName(person).toLocaleLowerCase().includes(query);
+            }
+          });
+          const compose = document.createElement("button");
+          compose.className = "messages-compose";
+          compose.type = "button";
+          compose.setAttribute("aria-label", "New message");
+          compose.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>';
+          compose.addEventListener("click", () => {
+            search.placeholder = "Find a friend to message";
+            search.value = "";
+            search.focus();
+            search.dispatchEvent(new Event("input"));
+          });
+          inbox.append(search, activeStrip, title, conversationList, compose);
+          content.append(inbox);
+          state.selectedChat = null;
+          return;
+        }
+        const back = document.createElement("button");
+        back.className = "social-close";
+        back.type = "button";
+        back.setAttribute("aria-label", "Back to conversations");
+        back.textContent = "‹";
+        back.addEventListener("click", () => {
+          state.selectedChat = null;
+          openMessages();
+        });
+        header.classList.remove("messages-header-inbox");
+        header.replaceChildren(back, headerAvatarWrap, headerCopy, callActions, settings);
+        headerAvatarWrap.hidden = false;
+        headerCopy.style.flex = "1";
+        settings.hidden = false;
+        settings.addEventListener("click", () => openPublicProfile(selected.id));
         const layout = document.createElement("div");
         layout.className = "chat-layout";
         const chatWindow = document.createElement("div");
         chatWindow.className = "chat-window";
         layout.append(chatWindow);
         content.append(layout);
-        const selected = (friends.find((person) => sameId(person.id, state.selectedChat)) || friends[0]);
-        if (selected) state.selectedChat = selected.id;
-        personButtons.forEach(({ button, person }) => {
-          button.classList.toggle("active", sameId(person.id, selected?.id));
-          button.setAttribute("aria-pressed", String(sameId(person.id, selected?.id)));
-        });
         let isOnline = false;
         let offlineStatus = "Offline";
-        if (selected) {
-          callActions.hidden = false;
-          headerAvatar.src = selected.avatar_url || DEFAULT_AVATAR;
-          headerName.textContent = personName(selected);
-          const lastSeen = selected.last_seen ? new Date(selected.last_seen).getTime() : NaN;
-          isOnline = isRecentlyActive(selected);
-          offlineStatus = isOnline ? "Active now" :
-            (selected.show_last_seen !== false && state.preferences?.showLastSeen !== false && Number.isFinite(lastSeen)
-              ? `Last seen ${new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(lastSeen)}`
-              : "Offline");
-          headerStatus.textContent = offlineStatus;
-          if (isOnline) headerStatus.classList.add("online");
-        }
-        if (!selected) {
-          const empty = emptyLine(friends.length ? "Choose a conversation to view messages." : "Add a friend to start chatting.");
-          empty.className = "empty-feed";
-          chatWindow.append(empty);
-          return;
-        }
+        callActions.hidden = false;
+        headerAvatar.src = selected.avatar_url || DEFAULT_AVATAR;
+        headerAvatarWrap.hidden = false;
+        headerName.textContent = personName(selected);
+        const lastSeen = selected.last_seen ? new Date(selected.last_seen).getTime() : NaN;
+        isOnline = isRecentlyActive(selected);
+        offlineStatus = isOnline ? "Active now" :
+          (selected.show_last_seen !== false && state.preferences?.showLastSeen !== false && Number.isFinite(lastSeen)
+            ? `Last seen ${new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(lastSeen)}`
+            : "Offline");
+        headerStatus.textContent = offlineStatus;
+        headerStatus.classList.toggle("online", isOnline);
+        headerPresence.hidden = !isOnline;
         const messages = document.createElement("div");
         messages.className = "chat-messages";
         messages.setAttribute("aria-label", `Messages with ${personName(selected)}`);
@@ -3183,7 +3346,7 @@
         const attach = document.createElement("button");
         attach.className = "chat-attach-button";
         attach.type = "button";
-        attach.textContent = "＋";
+        attach.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3"/></svg>';
         attach.setAttribute("aria-label", "Attach photo");
         attach.addEventListener("click", () => photoInput.click());
         const recordVoice = document.createElement("button");
@@ -3195,10 +3358,23 @@
         input.maxLength = 5000;
         input.placeholder = "Write a message…";
         input.setAttribute("aria-label", "Write a message");
+        const emoji = document.createElement("button");
+        emoji.className = "chat-emoji-button";
+        emoji.type = "button";
+        emoji.textContent = "☺";
+        emoji.setAttribute("aria-label", "Insert a smile");
+        emoji.addEventListener("click", () => {
+          const start = input.selectionStart ?? input.value.length;
+          const end = input.selectionEnd ?? input.value.length;
+          input.setRangeText("🙂", start, end, "end");
+          input.focus();
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        });
         const send = document.createElement("button");
         send.className = "primary";
         send.type = "submit";
-        send.textContent = "Send";
+        send.setAttribute("aria-label", "Send message");
+        send.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>';
         const voiceControls = document.createElement("div");
         voiceControls.className = "voice-controls";
         const stopVoice = document.createElement("button");
@@ -3241,7 +3417,7 @@
         chatError.className = "chat-error";
         chatError.setAttribute("role", "status");
         chatError.setAttribute("aria-live", "polite");
-        form.append(photoInput, attach, recordVoice, input, send);
+        form.append(photoInput, attach, recordVoice, emoji, input, send);
         composer.append(form, voiceError, voiceControls, voiceStatus);
         let voiceTimerId = null;
         let voiceStartedAt = 0;
@@ -3349,7 +3525,30 @@
             }
           }
           messages.replaceChildren();
+          let previousDate = "";
           for (const message of rows) {
+            if (message.created_at) {
+              const date = new Date(message.created_at);
+              if (Number.isFinite(date.getTime())) {
+                const dateKey = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+                if (dateKey !== previousDate) {
+                  const divider = document.createElement("div");
+                  divider.className = "chat-date-divider";
+                  const today = new Date();
+                  const yesterday = new Date(today);
+                  yesterday.setDate(yesterday.getDate() - 1);
+                  const isSameDay = (first, second) =>
+                    first.getFullYear() === second.getFullYear() &&
+                    first.getMonth() === second.getMonth() &&
+                    first.getDate() === second.getDate();
+                  divider.textContent = isSameDay(date, today) ? "Today" :
+                    (isSameDay(date, yesterday) ? "Yesterday" :
+                      new Intl.DateTimeFormat(undefined, { month: "long", day: "numeric", year: date.getFullYear() === today.getFullYear() ? undefined : "numeric" }).format(date));
+                  messages.append(divider);
+                  previousDate = dateKey;
+                }
+              }
+            }
             const mine = sameId(message.sender_id, me);
             const row = document.createElement("div");
             row.className = `chat-message-row${mine ? " mine" : ""}`;
@@ -3717,6 +3916,7 @@
           : [];
         if (!Array.isArray(people)) throw new Error("Activity profiles response was invalid.");
         const peopleById = new Map(people.map((person) => [String(person.id), person]));
+        people.forEach((person) => state.peopleById.set(String(person.id), { ...state.peopleById.get(String(person.id)), ...person }));
         visibleActivities.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
         const lastReadAt = unreadReadAt("notifications");
         const unreadCount = visibleActivities.filter((activity) => {
@@ -3737,7 +3937,8 @@
             currentGroup = group;
           }
           const actor = peopleById.get(String(activity.actorId));
-          const name = actor ? personName(actor) : "Member";
+          const name = actor ? personName(actor) :
+            personName(state.peopleById.get(String(activity.actorId)) || { id: activity.actorId });
           const button = document.createElement("div");
           button.className = "notification-item";
           button.tabIndex = 0;
