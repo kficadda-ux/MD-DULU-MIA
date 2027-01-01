@@ -2710,6 +2710,46 @@
       return button;
     }
 
+    async function deletePost(post) {
+      const target = typeof post === "object" && post
+        ? post
+        : state.posts.find((item) => sameId(item.id, post));
+      if (!target) throw new Error("The post could not be found.");
+      if (!isOwnPost(target)) throw new Error("You can only delete posts you created.");
+      if (!window.confirm("Delete this post permanently?")) return;
+
+      try {
+        if (!await ensureSession()) throw new Error("Your session expired. Please log in again.");
+        const deleted = await rest(`posts?id=eq.${encodeURIComponent(target.id)}`, {
+          method: "DELETE",
+          headers: { Prefer: "return=representation" }
+        });
+        if (!Array.isArray(deleted) || !deleted.some((row) => sameId(row.id, target.id))) {
+          throw new Error("The database did not delete this post.");
+        }
+
+        state.posts = state.posts.filter((item) => !sameId(item.id, target.id));
+        state.likes = state.likes.filter((like) => !sameId(like.post_id, target.id));
+        delete state.reactionTypes[String(target.id)];
+        saveReactionTypes();
+
+        const metadata = postActionData();
+        for (const flag of ["saved", "archived", "trashed", "notificationsOff"]) {
+          metadata[flag] = (metadata[flag] || []).filter((id) => !sameId(id, target.id));
+        }
+        delete metadata.editHistory[String(target.id)];
+        savePostActionData();
+
+        closePostSheet();
+        renderProfile();
+        renderPosts();
+        renderReels();
+        showToast("Post deleted.");
+      } catch (error) {
+        showToast(`Post could not be deleted: ${error.message}`);
+      }
+    }
+
     function showPostActionSheet(post) {
       const panel = createPostSheet("Post options");
       const own = isOwnPost(post);
@@ -2772,6 +2812,7 @@
         }
         appendPostSheetAction(panel, "Edit post", "✎", () => showPostEditor(post));
         appendPostSheetAction(panel, "View edit history", "◷", () => showPostEditHistory(post));
+        appendPostSheetAction(panel, "Delete post", "🗑", () => { deletePost(post); });
       }
       appendPostSheetAction(panel, "Copy link", "🔗", () => copyPostLink(post).catch((error) => showToast(`Could not copy link: ${error.message}`)));
     }
