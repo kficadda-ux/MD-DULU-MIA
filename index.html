@@ -89,6 +89,8 @@
     .menu-section-items button:hover { background: #f0f2f5; }
     .menu-toggle-row { display: flex; align-items: center; }
     .menu-toggle-row button { flex: 1; }
+    .sound-test-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 4px 8px 8px; }
+    .menu-section-items .sound-test-buttons button { min-height: 40px; justify-content: center; padding: 8px; border: 1px solid #d8dadf; font-size: 13px; }
     .menu-toggle { width: 19px; height: 19px; flex: 0 0 auto; accent-color: var(--blue); }
     .menu-bottom-actions { display: grid; gap: 10px; margin: 16px 0 24px; }
     .icon-button { position: relative; width: 40px; height: 40px; display: inline-grid; place-items: center; border: 0; border-radius: 50%; color: #1c1e21; background: #f0f2f5; }
@@ -718,6 +720,10 @@
           <button type="button" data-menu-action="language">Language <span aria-hidden="true">›</span></button>
           <div class="menu-toggle-row"><button type="button" data-menu-action="data-saver">Data saver</button><input id="menuDataSaver" class="menu-toggle" type="checkbox" aria-label="Data saver"></div>
           <div class="menu-toggle-row"><button type="button" data-menu-action="sound-notifications">Sound notifications</button><input id="menuSoundNotifications" class="menu-toggle" type="checkbox" aria-label="Sound notifications"></div>
+          <div class="sound-test-buttons">
+            <button id="testCallSound" type="button">Test call sound</button>
+            <button id="testSmsSound" type="button">Test SMS sound</button>
+          </div>
           <button type="button" data-menu-action="clear-space">Clear space <span aria-hidden="true">›</span></button>
           <button type="button" data-menu-action="early-access">Early access <span aria-hidden="true">›</span></button>
         </div>
@@ -1002,6 +1008,37 @@
       return window.AudioContext || window.webkitAudioContext
         ? "Tap or click anywhere to unlock notification sounds in your browser."
         : "This browser does not support notification sounds.";
+    }
+
+    async function testNotificationSound(type) {
+      if (state.preferences?.notifySounds === false) {
+        showToast("Sound notifications are muted. Turn them on to test sound.");
+        return;
+      }
+      try {
+        const context = getAudioContext();
+        if (!context) {
+          showToast("This browser does not support notification sounds.");
+          return;
+        }
+        await context.resume();
+        state.soundUnlocked = context.state === "running";
+        if (!state.soundUnlocked) {
+          showToast("Sound is blocked by your browser. Allow audio and try again.");
+          return;
+        }
+        const now = context.currentTime;
+        if (type === "call") {
+          playSoundTone(440, now, 0.32, 0.14);
+          playSoundTone(554.37, now + 0.34, 0.32, 0.14);
+        } else {
+          playSoundTone(880, now, 0.13, 0.09);
+          playSoundTone(1174.66, now + 0.11, 0.2, 0.08);
+        }
+      } catch (error) {
+        state.soundUnlocked = false;
+        showToast("Sound is blocked by your browser. Allow audio and try again.");
+      }
     }
 
     function playSoundTone(frequency, startAt, duration, volume = 0.12, callRing = false) {
@@ -5562,6 +5599,8 @@
     byId("menuSoundNotifications").addEventListener("change", (event) => {
       if (!updateSoundPreference(event.currentTarget.checked)) event.currentTarget.checked = !event.currentTarget.checked;
     });
+    byId("testCallSound").addEventListener("click", () => testNotificationSound("call"));
+    byId("testSmsSound").addEventListener("click", () => testNotificationSound("sms"));
     document.addEventListener("pointerdown", unlockAudio, { passive: true });
     document.addEventListener("keydown", unlockAudio);
     byId("editNameButton").addEventListener("click", openNameEditor);
