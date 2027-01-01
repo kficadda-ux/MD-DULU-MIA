@@ -67,6 +67,15 @@
     .settings-blocked-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 8px; background: #f7f8fa; font-size: 13px; overflow-wrap: anywhere; }
     .settings-blocked-row button { flex: 0 0 auto; padding: 6px 10px; border: 0; border-radius: 7px; color: var(--blue); background: transparent; font-weight: 700; }
     .settings-danger { color: #b42318; }
+    .owner-user-row { margin: 8px 0; padding: 12px; border-radius: 9px; background: #f7f8fa; }
+    .owner-user-row strong { display: block; overflow-wrap: anywhere; }
+    .owner-user-meta { margin: 5px 0 10px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+    .owner-user-actions { display: grid; gap: 8px; }
+    .owner-user-actions .settings-actions { justify-content: flex-start; }
+    .owner-queue-item { margin: 8px 0; padding: 12px; border: 1px solid var(--line); border-radius: 9px; }
+    .owner-queue-item p { margin: 6px 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .owner-audit-list { padding-left: 20px; font-size: 13px; }
+    .owner-audit-list li { margin: 8px 0; overflow-wrap: anywhere; }
     .social-dialog.settings-hub-dialog { width: min(100%, 540px); }
     .settings-actions { display: flex; justify-content: flex-end; gap: 8px; }
     .settings-actions button { min-height: 40px; padding: 9px 14px; }
@@ -607,6 +616,7 @@
     html[data-theme="dark"] .settings-field select { background: #3a3b3c; }
     html[data-theme="dark"] .settings-info,
     html[data-theme="dark"] .settings-blocked-row,
+    html[data-theme="dark"] .owner-user-row,
     html[data-theme="dark"] .active-person,
     html[data-theme="dark"] .chat-person.active,
     html[data-theme="dark"] .chat-person:hover,
@@ -753,6 +763,12 @@
           <button type="button" data-menu-action="support-inbox">Support Inbox <span aria-hidden="true">›</span></button>
           <button type="button" data-menu-action="about">About <span aria-hidden="true">›</span></button>
           <button type="button" data-menu-action="report">Report a problem <span aria-hidden="true">›</span></button>
+        </div>
+      </details>
+      <details id="ownerPanelSection" class="menu-section" hidden>
+        <summary>Owner Panel</summary>
+        <div class="menu-section-items">
+          <button type="button" data-menu-action="owner-panel">Open moderation tools <span aria-hidden="true">›</span></button>
         </div>
       </details>
       <div class="menu-bottom-actions">
@@ -2159,6 +2175,7 @@
         tab.classList.toggle("active", tab.dataset.view === view);
       });
       if (view === "menu") {
+        updateOwnerPanelVisibility();
         byId("menuDarkMode").checked = document.documentElement.dataset.theme === "dark";
         byId("menuDataSaver").checked = Boolean(state.preferences?.dataSaver);
         byId("menuSoundNotifications").checked = state.preferences?.notifySounds !== false;
@@ -2203,6 +2220,7 @@
       state.peopleById.set(String(userId), state.profile);
       state.profileReady = true;
       renderProfile();
+      updateOwnerPanelVisibility();
     }
 
     async function saveProfile(fields) {
@@ -3865,6 +3883,392 @@
       return line;
     }
 
+    function isOwnerModerator() {
+      return ["owner", "moderator"].includes(String(state.profile?.role || "").toLocaleLowerCase());
+    }
+
+    function updateOwnerPanelVisibility() {
+      const section = byId("ownerPanelSection");
+      if (section) section.hidden = !isOwnerModerator();
+    }
+
+    function requireOwnerModerator() {
+      if (!state.session?.user?.id || !isOwnerModerator()) {
+        throw new Error("Owner or moderator access is required.");
+      }
+    }
+
+    async function writeOwnerAudit(action, targetUserId, summary) {
+      requireOwnerModerator();
+      await rest("admin_audit_log", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify({
+          actor_id: state.session.user.id,
+          action,
+          target_user_id: targetUserId || null,
+          summary
+        })
+      });
+    }
+
+    async function openOwnerPanel() {
+      try {
+        requireOwnerModerator();
+      } catch (error) {
+        showToast(error.message);
+        return;
+      }
+      const content = dialog("Owner Panel");
+      content.closest(".social-dialog").classList.add("settings-hub-dialog");
+      const intro = document.createElement("p");
+      intro.className = "settings-info";
+      intro.textContent = "Moderation actions are recorded in the audit log. Support reports are shown without accessing private message bodies.";
+      const heading = (label) => {
+        const element = document.createElement("h3");
+        element.className = "settings-section-title";
+        element.textContent = label;
+        content.append(element);
+      };
+      content.append(intro);
+
+      heading("User lookup");
+      const searchForm = document.createElement("form");
+      const searchInput = document.createElement("input");
+      searchInput.type = "search";
+      searchInput.maxLength = 120;
+      searchInput.placeholder = "Search username";
+      searchInput.setAttribute("aria-label", "Search username");
+      const searchActions = document.createElement("div");
+      searchActions.className = "settings-actions";
+      const searchButton = document.createElement("button");
+      searchButton.type = "submit";
+      searchButton.className = "primary";
+      searchButton.textContent = "Search";
+      searchActions.append(searchButton);
+      searchForm.append(
+        Object.assign(document.createElement("label"), { className: "settings-field" }),
+        searchActions
+      );
+      searchForm.querySelector("label").append("Username", searchInput);
+      const userResults = document.createElement("div");
+      searchForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        try {
+          requireOwnerModerator();
+          const term = searchInput.value.trim();
+          if (term.length < 2) throw new Error("Enter at least two characters to search.");
+          searchButton.disabled = true;
+          userResults.replaceChildren();
+          const path = `profiles?select=id,username,display_name,is_suspended,is_deactivated,role&username=ilike.*${encodeURIComponent(term)}*&order=username.asc&limit=25`;
+          const users = await rest(path);
+          if (!Array.isArray(users)) throw new Error("The database returned an invalid user list.");
+          if (!users.length) userResults.append(emptyLine("No matching users."));
+          for (const user of users) userResults.append(makeOwnerUserRow(user));
+        } catch (error) {
+          userResults.replaceChildren(errorLine(error));
+        } finally {
+          searchButton.disabled = false;
+        }
+      });
+      content.append(searchForm, userResults);
+
+      heading("Support & report queue");
+      const queue = document.createElement("div");
+      queue.className = "owner-queue";
+      const refreshQueue = async () => {
+        requireOwnerModerator();
+        queue.replaceChildren(emptyLine("Loading support reports…"));
+        try {
+          const rows = await rest("support_reports?select=id,reporter_id,category,subject,details,target_user_id,status,created_at&order=created_at.desc&limit=100");
+          if (!Array.isArray(rows)) throw new Error("The database returned an invalid support queue.");
+          queue.replaceChildren();
+          if (!rows.length) queue.append(emptyLine("The support queue is empty."));
+          rows.forEach((row) => queue.append(makeOwnerReportRow(row, refreshQueue)));
+        } catch (error) {
+          queue.replaceChildren(errorLine(error));
+        }
+      };
+      const refreshButton = document.createElement("button");
+      refreshButton.className = "secondary";
+      refreshButton.type = "button";
+      refreshButton.textContent = "Refresh queue";
+      refreshButton.addEventListener("click", refreshQueue);
+      content.append(refreshButton, queue);
+
+      heading("Audit log");
+      const auditList = document.createElement("ol");
+      auditList.className = "owner-audit-list";
+      const refreshAudit = async () => {
+        requireOwnerModerator();
+        auditList.replaceChildren(emptyLine("Loading audit log…"));
+        try {
+          const rows = await rest("admin_audit_log?select=id,actor_id,action,target_user_id,summary,created_at&order=created_at.desc&limit=100");
+          if (!Array.isArray(rows)) throw new Error("The database returned an invalid audit log.");
+          auditList.replaceChildren();
+          if (!rows.length) auditList.append(emptyLine("No moderation actions have been recorded."));
+          rows.forEach((row) => {
+            const item = document.createElement("li");
+            const when = row.created_at ? new Date(row.created_at).toLocaleString() : "Unknown time";
+            item.textContent = `${when} · ${row.action} · ${row.summary} · actor ${row.actor_id}${row.target_user_id ? ` · user ${row.target_user_id}` : ""}`;
+            auditList.append(item);
+          });
+        } catch (error) {
+          auditList.replaceChildren(errorLine(error));
+        }
+      };
+      const auditRefresh = document.createElement("button");
+      auditRefresh.className = "secondary";
+      auditRefresh.type = "button";
+      auditRefresh.textContent = "Refresh audit log";
+      auditRefresh.addEventListener("click", refreshAudit);
+      content.append(auditRefresh, auditList);
+      await Promise.all([refreshQueue(), refreshAudit()]);
+    }
+
+    function makeOwnerUserRow(user) {
+      const row = document.createElement("article");
+      row.className = "owner-user-row";
+      const name = document.createElement("strong");
+      name.textContent = user.username || user.display_name || user.id;
+      const meta = document.createElement("p");
+      meta.className = "owner-user-meta";
+      meta.textContent = `ID ${user.id} · ${user.role || "member"} · ${user.is_suspended ? "Suspended" : "Not suspended"} · ${user.is_deactivated ? "Deactivated" : "Active"}`;
+      const actions = document.createElement("div");
+      actions.className = "owner-user-actions";
+      const usernameInput = document.createElement("input");
+      usernameInput.type = "text";
+      usernameInput.maxLength = 80;
+      usernameInput.value = user.username || "";
+      usernameInput.setAttribute("aria-label", `Username for ${user.id}`);
+      const saveActions = document.createElement("div");
+      saveActions.className = "settings-actions";
+      const saveName = document.createElement("button");
+      saveName.className = "secondary";
+      saveName.type = "button";
+      saveName.textContent = "Update username";
+      saveName.addEventListener("click", async () => {
+        const username = usernameInput.value.trim();
+        if (!username) {
+          showToast("Username cannot be empty.");
+          return;
+        }
+        saveName.disabled = true;
+        let updated = false;
+        try {
+          requireOwnerModerator();
+          const result = await rest(`profiles?id=eq.${encodeURIComponent(user.id)}&select=id`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+            body: JSON.stringify({ username })
+          });
+          if (!Array.isArray(result) || !result.length) throw new Error("The user profile was not updated.");
+          updated = true;
+          await writeOwnerAudit("username_updated", user.id, `Updated username to ${username}`);
+          user.username = username;
+          name.textContent = username;
+          showToast("Username updated.");
+        } catch (error) {
+          if (updated) {
+            user.username = username;
+            name.textContent = username;
+            showToast(`Username was updated, but audit logging failed: ${error.message}`);
+          } else {
+            showToast(`Username update failed: ${error.message}`);
+          }
+        } finally {
+          saveName.disabled = false;
+        }
+      });
+      saveActions.append(saveName);
+      const flagActions = document.createElement("div");
+      flagActions.className = "settings-actions";
+      const suspend = document.createElement("button");
+      suspend.className = "secondary";
+      suspend.type = "button";
+      suspend.textContent = user.is_suspended ? "Unsuspend account" : "Suspend account";
+      suspend.addEventListener("click", () => confirmOwnerProfileFlag(user, "is_suspended", !user.is_suspended, row));
+      const deactivate = document.createElement("button");
+      deactivate.className = "secondary";
+      deactivate.type = "button";
+      deactivate.textContent = user.is_deactivated ? "Reactivate account" : "Deactivate account";
+      deactivate.addEventListener("click", () => confirmOwnerProfileFlag(user, "is_deactivated", !user.is_deactivated, row));
+      flagActions.append(suspend, deactivate);
+      actions.append(usernameInput, saveActions, flagActions);
+      row.append(name, meta, actions);
+      return row;
+    }
+
+    function confirmOwnerProfileFlag(user, column, value, row) {
+      try {
+        requireOwnerModerator();
+      } catch (error) {
+        showToast(error.message);
+        return;
+      }
+      const label = column === "is_suspended" ? "suspension" : "deactivation";
+      const verb = value ? (column === "is_suspended" ? "suspend" : "deactivate") : (column === "is_suspended" ? "unsuspend" : "reactivate");
+      const pastVerb = { suspend: "suspended", unsuspend: "unsuspended", deactivate: "deactivated", reactivate: "reactivated" }[verb];
+      const content = dialog(`${verb[0].toLocaleUpperCase()}${verb.slice(1)} account?`);
+      const message = document.createElement("p");
+      message.className = "settings-info";
+      message.textContent = `Confirm to ${verb} ${user.username || user.id}. This ${label} change will be written to the moderation audit log.`;
+      const actions = document.createElement("div");
+      actions.className = "settings-actions";
+      const cancel = document.createElement("button");
+      cancel.className = "secondary";
+      cancel.type = "button";
+      cancel.textContent = "Cancel";
+      cancel.addEventListener("click", closeDialog);
+      const confirm = document.createElement("button");
+      confirm.className = "primary";
+      confirm.type = "button";
+      confirm.textContent = `${verb[0].toLocaleUpperCase()}${verb.slice(1)}`;
+      confirm.addEventListener("click", async () => {
+        confirm.disabled = true;
+        let updated = false;
+        try {
+          requireOwnerModerator();
+          const result = await rest(`profiles?id=eq.${encodeURIComponent(user.id)}&select=id`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+            body: JSON.stringify({ [column]: value })
+          });
+          if (!Array.isArray(result) || !result.length) throw new Error("The user profile was not updated.");
+          updated = true;
+          await writeOwnerAudit(`${column}_${value ? "enabled" : "disabled"}`, user.id, `Account ${pastVerb} by moderation`);
+          user[column] = value;
+          closeDialog();
+          row.replaceWith(makeOwnerUserRow(user));
+          showToast(`Account ${pastVerb}.`);
+        } catch (error) {
+          if (updated) {
+            user[column] = value;
+            closeDialog();
+            row.replaceWith(makeOwnerUserRow(user));
+            showToast(`Account was ${pastVerb}, but audit logging failed: ${error.message}`);
+            return;
+          }
+          confirm.disabled = false;
+          message.textContent = `Account change failed: ${error.message}`;
+          message.className = "message error";
+        }
+      });
+      actions.append(cancel, confirm);
+      content.append(message, actions);
+    }
+
+    function makeOwnerReportRow(report, refresh) {
+      const row = document.createElement("article");
+      row.className = "owner-queue-item";
+      const title = document.createElement("strong");
+      title.textContent = `${report.category}: ${report.subject}`;
+      const meta = document.createElement("p");
+      meta.className = "owner-user-meta";
+      meta.textContent = `${report.status} · ${report.created_at ? new Date(report.created_at).toLocaleString() : "Unknown time"} · reporter ${report.reporter_id}${report.target_user_id ? ` · user ${report.target_user_id}` : ""}`;
+      const details = document.createElement("p");
+      details.textContent = report.details;
+      const select = document.createElement("select");
+      select.setAttribute("aria-label", "Report status");
+      for (const [value, label] of [["open", "Open"], ["reviewed", "Reviewed"], ["resolved", "Resolved"]]) {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = label;
+        select.append(option);
+      }
+      select.value = report.status;
+      const update = document.createElement("button");
+      update.className = "secondary";
+      update.type = "button";
+      update.textContent = "Update status";
+      update.addEventListener("click", async () => {
+        update.disabled = true;
+        let updated = false;
+        try {
+          requireOwnerModerator();
+          const result = await rest(`support_reports?id=eq.${encodeURIComponent(report.id)}&select=id`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+            body: JSON.stringify({ status: select.value, updated_at: new Date().toISOString() })
+          });
+          if (!Array.isArray(result) || !result.length) throw new Error("The report was not updated.");
+          updated = true;
+          await writeOwnerAudit("support_report_status_updated", report.reporter_id, `Report ${report.id} marked ${select.value}`);
+          await refresh();
+        } catch (error) {
+          showToast(updated
+            ? `Report status was updated, but audit logging failed: ${error.message}`
+            : `Report status could not be updated: ${error.message}`);
+        } finally {
+          update.disabled = false;
+        }
+      });
+      const actions = document.createElement("div");
+      actions.className = "settings-actions";
+      actions.append(select, update);
+      row.append(title, meta, details, actions);
+      return row;
+    }
+
+    function openSupportReportForm() {
+      const content = dialog("Report a problem");
+      const form = document.createElement("form");
+      const category = document.createElement("select");
+      category.setAttribute("aria-label", "Report category");
+      for (const [value, label] of [["technical", "Technical issue"], ["safety", "Safety concern"], ["account", "Account issue"], ["other", "Other"]]) {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = label;
+        category.append(option);
+      }
+      const subject = document.createElement("input");
+      subject.type = "text";
+      subject.required = true;
+      subject.maxLength = 160;
+      subject.placeholder = "Short summary";
+      const details = document.createElement("textarea");
+      details.required = true;
+      details.maxLength = 4000;
+      details.placeholder = "Describe the issue. Do not include private message contents.";
+      const status = document.createElement("p");
+      status.className = "message";
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      const submit = document.createElement("button");
+      submit.className = "primary";
+      submit.type = "submit";
+      submit.textContent = "Send report";
+      form.append(category, subject, details, status, submit);
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!subject.value.trim() || !details.value.trim()) {
+          status.textContent = "Enter a summary and details for the report.";
+          status.className = "message error";
+          return;
+        }
+        submit.disabled = true;
+        try {
+          await rest("support_reports", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+            body: JSON.stringify({
+              reporter_id: state.session.user.id,
+              category: category.value,
+              subject: subject.value.trim(),
+              details: details.value.trim()
+            })
+          });
+          closeDialog();
+          showToast("Your report was submitted to support.");
+        } catch (error) {
+          status.textContent = `Report could not be submitted: ${error.message}`;
+          status.className = "message error";
+          submit.disabled = false;
+        }
+      });
+      content.append(form);
+    }
+
     function openSettings() {
       const content = dialog("Settings & privacy");
       content.closest(".social-dialog").classList.add("settings-hub-dialog");
@@ -4324,7 +4728,7 @@
       });
 
       const sessionsTitle = document.createElement("h4");
-      sessionsTitle.textContent = "Active session";
+      sessionsTitle.textContent = "Active sessions";
       const sessionInfo = document.createElement("div");
       sessionInfo.className = "settings-info security-session-info";
       const userAgent = navigator.userAgent || "";
@@ -4339,7 +4743,12 @@
       const presenceText = state.preferences?.showOnlineStatus === false
         ? "Hidden by your Active status setting"
         : state.presenceChannel ? "Active now · presence connected" : "Presence is not currently connected";
-      sessionInfo.textContent = `${browser} · ${device}\nSigned in: ${signInText}\nPresence: ${presenceText}`;
+      sessionInfo.textContent = `${browser} · ${device}\nSigned in: ${signInText}\nPresence: ${presenceText}\nOther-session device details are not exposed by Supabase Auth in this app.`;
+      const sessionList = document.createElement("ul");
+      sessionList.className = "owner-audit-list";
+      const currentSession = document.createElement("li");
+      currentSession.textContent = `This device · ${browser} · ${device} · current session`;
+      sessionList.append(currentSession);
       const sessionActions = document.createElement("div");
       sessionActions.className = "settings-actions security-session-actions";
       const otherSessions = document.createElement("button");
@@ -4370,7 +4779,7 @@
           : "You have been logged out on this device.");
       });
       sessionActions.append(otherSessions, thisDevice);
-      section.append(emailForm, passwordForm, sessionsTitle, sessionInfo, sessionActions);
+      section.append(emailForm, passwordForm, sessionsTitle, sessionInfo, sessionList, sessionActions);
       content.append(section);
     }
 
@@ -4415,7 +4824,7 @@
       const content = dialog("Deactivate account?");
       const message = document.createElement("p");
       message.className = "settings-info";
-      message.textContent = "This signs you out and may hide or deactivate your profile if your profile table supports a deactivation or visibility flag. This does not delete your account.";
+      message.textContent = "This marks your profile as deactivated and signs you out. Your account is not deleted.";
       const confirmField = document.createElement("label");
       confirmField.className = "settings-field";
       const confirmLabel = document.createElement("span");
@@ -4465,26 +4874,10 @@
     }
 
     async function updateOptionalDeactivationFlag() {
-      const flags = [
-        ["is_profile_visible", false],
-        ["profile_visible", false],
-        ["is_deactivated", true],
-        ["is_active", false],
-        ["is_public", false]
-      ];
-      for (const [column, value] of flags) {
-        try {
-          const result = await saveProfile({ [column]: value });
-          const row = Array.isArray(result) ? result[0] : result;
-          state.profile = { ...state.profile, ...(row || {}), [column]: value };
-          return true;
-        } catch (error) {
-          const missing = /PGRST204|42703|column .* does not exist|could not find .* column|schema cache/i
-            .test(error.message || "");
-          if (!missing) throw error;
-        }
-      }
-      return false;
+      const result = await saveProfile({ is_deactivated: true });
+      const row = Array.isArray(result) ? result[0] : result;
+      state.profile = { ...state.profile, ...(row || {}), is_deactivated: true };
+      return true;
     }
 
     async function openPublicProfile(userId) {
@@ -6043,6 +6436,8 @@
         window.location.hash = "reels";
         renderReels();
       } else if (action === "settings") openSettings();
+      else if (action === "owner-panel") openOwnerPanel();
+      else if (action === "report") openSupportReportForm();
       else if (action === "edit-name") openNameEditor();
       else if (action === "dark-mode" && target.id !== "menuDarkMode") {
         const control = byId("menuDarkMode");
