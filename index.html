@@ -183,6 +183,28 @@
     .messages-header-name { display: block; overflow: hidden; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
     .messages-header-status { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
     .messages-header-status.online::before { width: 8px; height: 8px; display: inline-block; margin-right: 5px; border-radius: 50%; background: #31a24c; content: ""; }
+    .messages-call-actions { display: flex; flex: 0 0 auto; gap: 6px; }
+    .messages-call-actions button { min-height: 36px; padding: 0 10px; border: 0; border-radius: 18px; color: var(--blue); background: #edf4ff; font-size: 12px; font-weight: 700; }
+    .call-backdrop { position: fixed; z-index: 10500; inset: 0; display: grid; place-items: center; padding: 0; background: rgb(0 0 0 / 78%); }
+    .call-backdrop[hidden] { display: none; }
+    .call-panel { width: min(100%, 540px); height: 100vh; height: 100dvh; max-height: 100dvh; display: flex; flex-direction: column; overflow: hidden; color: #fff; background: #111827; }
+    .call-head { min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+    .call-head-copy { min-width: 0; flex: 1; }
+    .call-head-name { display: block; overflow: hidden; font-size: 17px; text-overflow: ellipsis; white-space: nowrap; }
+    .call-status { display: block; margin-top: 4px; color: #cbd5e1; font-size: 13px; }
+    .call-close { width: 40px; height: 40px; flex: 0 0 auto; border: 0; border-radius: 50%; color: #fff; background: #374151; font-size: 23px; }
+    .call-video-stage { min-height: 0; flex: 1; position: relative; display: grid; place-items: center; overflow: hidden; background: #030712; }
+    .call-remote-video { width: 100%; height: 100%; object-fit: contain; }
+    .call-local-video { position: absolute; right: 14px; bottom: 14px; width: min(29%, 128px); aspect-ratio: 3 / 4; border: 2px solid rgb(255 255 255 / 70%); border-radius: 12px; background: #1f2937; object-fit: cover; }
+    .call-audio-avatar { color: #cbd5e1; font-size: 64px; }
+    .call-controls { min-height: 100px; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 18px 12px max(18px, env(safe-area-inset-bottom)); }
+    .call-control { min-width: 62px; min-height: 58px; display: grid; justify-items: center; align-content: center; gap: 4px; padding: 6px 10px; border: 0; border-radius: 14px; color: #fff; background: #374151; font-size: 12px; }
+    .call-control[aria-pressed="true"] { background: #526179; }
+    .call-control.hangup { background: #dc2626; }
+    html[data-theme="dark"] .messages-call-actions button { color: #8ab4f8; background: #263b57; }
+    @media (min-width: 541px) {
+      .call-panel { height: min(100dvh, 900px); border-radius: 14px; }
+    }
     .messages-content { min-height: 0; flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 0 !important; }
     .conversation-search { width: calc(100% - 28px); height: 40px; flex: 0 0 auto; margin: 12px 14px 8px; padding: 0 14px; border: 0; border-radius: 20px; outline: 0; background: #f0f2f5; }
     .chat-people { flex: 0 0 auto; display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; padding: 2px 14px 9px; border: 0; border-bottom: 1px solid var(--line); }
@@ -689,9 +711,35 @@
     </main>
     <input id="storyMediaInput" class="file-input" type="file" accept="image/*,video/*">
     <div id="socialLayer" class="social-backdrop" hidden></div>
+    <div id="callLayer" class="call-backdrop" hidden>
+      <section id="callPanel" class="call-panel" role="dialog" aria-modal="true" aria-labelledby="callName">
+        <header class="call-head">
+          <div class="call-head-copy">
+            <strong id="callName" class="call-head-name"></strong>
+            <span id="callStatus" class="call-status" role="status" aria-live="polite"></span>
+          </div>
+          <button id="callClose" class="call-close" type="button" aria-label="End call">×</button>
+        </header>
+        <div id="callVideoStage" class="call-video-stage">
+          <span id="callAudioAvatar" class="call-audio-avatar" aria-hidden="true">☎</span>
+          <video id="callRemoteVideo" class="call-remote-video" autoplay playsinline hidden></video>
+          <video id="callLocalVideo" class="call-local-video" autoplay playsinline muted hidden></video>
+          <audio id="callRemoteAudio" autoplay></audio>
+        </div>
+        <div class="call-controls">
+          <button id="callAccept" class="call-control" type="button" hidden>Accept</button>
+          <button id="callDecline" class="call-control hangup" type="button" hidden>Decline</button>
+          <button id="callMute" class="call-control" type="button" aria-pressed="false" hidden>Mute</button>
+          <button id="callCamera" class="call-control" type="button" aria-pressed="false" hidden>Camera off</button>
+          <button id="callFlip" class="call-control" type="button" hidden>Flip camera</button>
+          <button id="callHangup" class="call-control hangup" type="button" hidden>Hang up</button>
+        </div>
+      </section>
+    </div>
     <div id="actionToast" class="toast" role="status" aria-live="polite" hidden></div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const SUPABASE_URL = "https://jjvhqdydhrfqzpgifpzs.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_cq8BomJ3NmSR4ZUMIYQ8tw_RMFeb4d0";
@@ -701,7 +749,7 @@
     const DEFAULT_COVER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23c9ddff'/%3E%3Cstop offset='1' stop-color='%2387aff0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='900' height='320' fill='url(%23g)'/%3E%3C/svg%3E";
 
     const POST_REACTIONS = ["❤️", "👍", "😭", "🥲", "👌", "🫶", "🥀"];
-    const state = { session: null, profile: null, viewedProfile: null, viewedPosts: [], peopleById: new Map(), posts: [], stories: [], likes: [], reactionTypes: {}, reactionColumn: null, preferences: null, friendships: [], signup: false, profileReady: false, postFilter: "all", selectedChat: null, chatTimer: null, chatTypingTimer: null, chatTypingHeartbeat: null, unreadTimer: null, toastTimer: null, voiceRecorder: null, voiceStream: null, voicePreviewUrl: null, voiceBlob: null, view: "home" };
+    const state = { session: null, profile: null, viewedProfile: null, viewedPosts: [], peopleById: new Map(), posts: [], stories: [], likes: [], reactionTypes: {}, reactionColumn: null, preferences: null, friendships: [], signup: false, profileReady: false, postFilter: "all", selectedChat: null, chatTimer: null, chatTypingTimer: null, chatTypingHeartbeat: null, unreadTimer: null, toastTimer: null, voiceRecorder: null, voiceStream: null, voicePreviewUrl: null, voiceBlob: null, view: "home", callClient: null, callInbox: null, callRoom: null, callPeer: null, callLocalStream: null, callRemoteStream: null, callTimer: null, callSeconds: 0, callMode: null, callRole: null, callPeerId: null, callPeerName: "", callRoomTopic: null, callVideo: false, callMuted: false, callCameraEnabled: true, callFacingMode: "user", callPending: null, callConnected: false, callEnding: false, callPendingCandidates: [] };
     const byId = (id) => document.getElementById(id);
 
     function userPreferenceKey() {
@@ -750,6 +798,466 @@
         state.toastTimer = null;
       }, 2600);
     }
+
+    function callChannelTopic(userId) {
+      return `calls-user-${userId}`;
+    }
+
+    function newCallId() {
+      return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    }
+
+    async function ensureCallClient() {
+      if (!window.supabase?.createClient) {
+        throw new Error("Call signaling could not load. Refresh the page and try again.");
+      }
+      if (!state.callClient) {
+        state.callClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false }
+        });
+      }
+      await state.callClient.realtime.setAuth(state.session.access_token);
+      return state.callClient;
+    }
+
+    async function subscribeCallChannel(topic, eventName, handler, isPrivate = false) {
+      const client = await ensureCallClient();
+      const channel = client.channel(topic, {
+        config: { broadcast: { self: false }, private: isPrivate }
+      });
+      channel.on("broadcast", { event: eventName }, ({ payload }) => {
+        Promise.resolve(handler(payload || {})).catch((error) => {
+          console.error("Call signaling message failed:", error);
+          showToast(`Call could not continue: ${error.message}`);
+        });
+      });
+      return new Promise((resolve, reject) => {
+        let settled = false;
+        const timeout = window.setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          client.removeChannel(channel);
+          reject(new Error("Call signaling timed out. Check your connection and Supabase Realtime settings."));
+        }, 12000);
+        channel.subscribe((status) => {
+          if (status === "SUBSCRIBED" && !settled) {
+            settled = true;
+            clearTimeout(timeout);
+            resolve(channel);
+          } else if (["CHANNEL_ERROR", "TIMED_OUT", "CLOSED"].includes(status) && !settled) {
+            settled = true;
+            clearTimeout(timeout);
+            client.removeChannel(channel);
+            reject(new Error("Call signaling is unavailable. Check your Supabase Realtime configuration."));
+          }
+        });
+      });
+    }
+
+    async function sendCallMessage(userId, payload) {
+      const client = await ensureCallClient();
+      const channel = await subscribeCallChannel(callChannelTopic(userId), "call-notification", () => {});
+      try {
+        const result = await channel.send({ type: "broadcast", event: "call-notification", payload });
+        if (result?.status !== "ok") throw new Error("The call notification could not be delivered.");
+      } finally {
+        await client.removeChannel(channel);
+      }
+    }
+
+    async function sendCallSignal(payload) {
+      if (!state.callRoom) throw new Error("The call signaling channel is no longer available.");
+      const result = await state.callRoom.send({ type: "broadcast", event: "call-signal", payload: {
+        ...payload, from: state.session.user.id, to: state.callPeerId, room: state.callRoomTopic
+      } });
+      if (result?.status !== "ok") throw new Error("Call signaling could not be sent.");
+    }
+
+    function updateCallPanel() {
+      const layer = byId("callLayer");
+      const incoming = state.callMode === "incoming";
+      const visible = Boolean(state.callMode);
+      layer.hidden = !visible;
+      byId("callName").textContent = state.callPeerName || "Call";
+      byId("callAudioAvatar").hidden = state.callVideo;
+      byId("callRemoteVideo").hidden = !state.callVideo;
+      byId("callLocalVideo").hidden = !state.callVideo || !state.callLocalStream;
+      byId("callAccept").hidden = !incoming;
+      byId("callDecline").hidden = !incoming;
+      byId("callMute").hidden = incoming || !visible;
+      byId("callCamera").hidden = incoming || !visible || !state.callVideo;
+      byId("callFlip").hidden = incoming || !visible || !state.callVideo;
+      byId("callHangup").hidden = incoming || !visible;
+      byId("callMute").textContent = state.callMuted ? "Unmute" : "Mute";
+      byId("callMute").setAttribute("aria-pressed", String(state.callMuted));
+      byId("callCamera").textContent = state.callCameraEnabled ? "Camera off" : "Camera on";
+      byId("callCamera").setAttribute("aria-pressed", String(!state.callCameraEnabled));
+      if (state.callLocalStream && state.callVideo) byId("callLocalVideo").srcObject = state.callLocalStream;
+    }
+
+    function setCallStatus(message) {
+      byId("callStatus").textContent = message;
+    }
+
+    function formatCallTime(seconds) {
+      const minutes = Math.floor(seconds / 60);
+      return `${String(minutes).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+    }
+
+    function callMediaError(error) {
+      if (error?.name === "NotAllowedError" || error?.name === "PermissionDeniedError") {
+        return "Allow microphone and camera access in your browser settings, then try the call again.";
+      }
+      if (error?.name === "NotFoundError" || error?.name === "DevicesNotFoundError") {
+        return "No microphone or camera was found for this call.";
+      }
+      if (error?.name === "NotReadableError" || error?.name === "TrackStartError") {
+        return "Your microphone or camera is already in use by another app.";
+      }
+      if (!navigator.mediaDevices?.getUserMedia) {
+        return "Calls require a secure HTTPS page and a browser that supports media capture.";
+      }
+      return `Media access failed: ${error?.message || "unknown error"}`;
+    }
+
+    async function acquireCallMedia(video) {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error(callMediaError());
+      try {
+        return await navigator.mediaDevices.getUserMedia({
+          audio: true,
+          video: video ? { facingMode: state.callFacingMode } : false
+        });
+      } catch (error) {
+        throw new Error(callMediaError(error));
+      }
+    }
+
+    async function connectCallRoom(roomTopic) {
+      state.callRoomTopic = roomTopic;
+      const channel = await subscribeCallChannel(roomTopic, "call-signal", handleCallSignal, true);
+      if (state.callRoomTopic !== roomTopic || !state.callMode) {
+        await state.callClient.removeChannel(channel);
+        return;
+      }
+      state.callRoom = channel;
+    }
+
+    function makeCallPeer() {
+      if (typeof RTCPeerConnection !== "function") throw new Error("This browser does not support WebRTC calls.");
+      const peer = new RTCPeerConnection({
+        iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
+      });
+      state.callPeer = peer;
+      for (const track of state.callLocalStream.getTracks()) peer.addTrack(track, state.callLocalStream);
+      peer.onicecandidate = (event) => {
+        if (event.candidate) sendCallSignal({ type: "candidate", candidate: event.candidate.toJSON() }).catch((error) => {
+          console.error("ICE candidate could not be sent:", error);
+        });
+      };
+      peer.ontrack = (event) => {
+        const stream = event.streams[0] || new MediaStream([event.track]);
+        state.callRemoteStream = stream;
+        byId("callRemoteVideo").srcObject = stream;
+        byId("callRemoteVideo").muted = true;
+        byId("callRemoteAudio").srcObject = stream;
+        byId("callRemoteVideo").hidden = !state.callVideo;
+        byId("callAudioAvatar").hidden = state.callVideo;
+        byId("callRemoteAudio").play().catch(() => {});
+        if (state.callVideo) byId("callRemoteVideo").play().catch(() => {});
+      };
+      peer.onconnectionstatechange = () => {
+        if (peer.connectionState === "connected" && !state.callConnected) {
+          state.callConnected = true;
+          state.callMode = "active";
+          state.callSeconds = 0;
+          setCallStatus(formatCallTime(0));
+          state.callTimer = window.setInterval(() => {
+            state.callSeconds += 1;
+            setCallStatus(formatCallTime(state.callSeconds));
+          }, 1000);
+          updateCallPanel();
+        }
+      };
+      peer.oniceconnectionstatechange = () => {
+        if (peer.iceConnectionState === "failed") {
+          setCallStatus("Could not connect. Check your network or configure a TURN server.");
+          showToast("Call could not connect through ICE. Check network access or configure a TURN server.");
+        }
+      };
+      return peer;
+    }
+
+    async function handleCallSignal(payload) {
+      if (!state.callRoomTopic || payload.room !== state.callRoomTopic ||
+          !sameId(payload.from, state.callPeerId) || !sameId(payload.to, state.session?.user?.id)) return;
+      const peer = state.callPeer;
+      if (payload.type === "ended") {
+        await endCall(false);
+      } else if (payload.type === "offer" && state.callRole === "callee" && peer) {
+        await peer.setRemoteDescription(payload.description);
+        for (const candidate of state.callPendingCandidates.splice(0)) await peer.addIceCandidate(candidate);
+        const answer = await peer.createAnswer();
+        await peer.setLocalDescription(answer);
+        await sendCallSignal({ type: "answer", description: peer.localDescription });
+      } else if (payload.type === "answer" && state.callRole === "caller" && peer) {
+        await peer.setRemoteDescription(payload.description);
+        for (const candidate of state.callPendingCandidates.splice(0)) await peer.addIceCandidate(candidate);
+      } else if (payload.type === "candidate" && payload.candidate && peer) {
+        if (peer.remoteDescription) await peer.addIceCandidate(payload.candidate);
+        else state.callPendingCandidates.push(payload.candidate);
+      }
+    }
+
+    async function handleCallNotification(payload) {
+      if (!sameId(payload.to, state.session?.user?.id) || sameId(payload.from, state.session?.user?.id)) return;
+      if (payload.type === "invite") {
+        if (state.callMode) {
+          sendCallMessage(payload.from, { type: "response", response: "busy", from: state.session.user.id, to: payload.from, room: payload.room }).catch(() => {});
+          return;
+        }
+        try {
+          const { friendships } = await loadFriendData();
+          const isFriend = friendships.some((friendship) => {
+            if (friendship.status !== "accepted") return false;
+            const sides = friendshipSides(friendship);
+            return (sameId(sides.from, payload.from) && sameId(sides.to, state.session.user.id)) ||
+              (sameId(sides.to, payload.from) && sameId(sides.from, state.session.user.id));
+          });
+          if (!isFriend) return;
+        } catch (error) {
+          console.warn("Incoming call friendship check failed:", error);
+          return;
+        }
+        state.callPending = payload;
+        state.callMode = "incoming";
+        state.callRole = "callee";
+        state.callPeerId = payload.from;
+        state.callPeerName = payload.name || "Friend";
+        state.callRoomTopic = payload.room;
+        state.callVideo = payload.video === true;
+        state.callConnected = false;
+        updateCallPanel();
+        setCallStatus(`Incoming ${state.callVideo ? "video" : "audio"} call`);
+      } else if (payload.type === "response" && state.callMode === "outgoing" &&
+          sameId(payload.from, state.callPeerId) && payload.room === state.callRoomTopic) {
+        if (payload.response === "accepted") {
+          try {
+            state.callMode = "active";
+            setCallStatus("Connecting…");
+            makeCallPeer();
+            const offer = await state.callPeer.createOffer();
+            await state.callPeer.setLocalDescription(offer);
+            await sendCallSignal({ type: "offer", description: state.callPeer.localDescription });
+          } catch (error) {
+            showToast(`Call could not start: ${error.message}`);
+            await endCall(false);
+          }
+        } else {
+          showToast(payload.response === "busy" ? "This person is already on a call." : "The call was declined.");
+          await endCall(false);
+        }
+      } else if (payload.type === "cancel" && !state.callConnected &&
+          sameId(payload.from, state.callPeerId) && payload.room === state.callRoomTopic) {
+        await endCall(false);
+      }
+    }
+
+    async function startCallInbox() {
+      if (!state.session?.user?.id) return;
+      try {
+        const client = await ensureCallClient();
+        if (state.callInbox) await client.removeChannel(state.callInbox);
+        state.callInbox = await subscribeCallChannel(callChannelTopic(state.session.user.id), "call-notification", handleCallNotification);
+      } catch (error) {
+        console.warn("Call notifications are unavailable:", error);
+      }
+    }
+
+    async function startOutgoingCall(video) {
+      const target = state.peopleById.get(String(state.selectedChat));
+      if (!target || sameId(target.id, state.session?.user?.id)) {
+        showToast("Choose a friend's conversation before starting a call.");
+        return;
+      }
+      if (state.callMode) {
+        showToast("Finish your current call before starting another.");
+        return;
+      }
+      state.callMode = "outgoing";
+      state.callRole = "caller";
+      state.callPeerId = target.id;
+      state.callPeerName = personName(target);
+      state.callVideo = video;
+      state.callMuted = false;
+      state.callCameraEnabled = true;
+      state.callFacingMode = "user";
+      state.callConnected = false;
+      state.callEnding = false;
+      state.callRoomTopic = `call:${state.session.user.id}:${target.id}:${newCallId()}`;
+      const roomTopic = state.callRoomTopic;
+      updateCallPanel();
+      setCallStatus(`Starting ${video ? "video" : "audio"} call…`);
+      try {
+        const stream = await acquireCallMedia(video);
+        if (state.callMode !== "outgoing" || state.callRoomTopic !== roomTopic) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
+        state.callLocalStream = stream;
+        await connectCallRoom(roomTopic);
+        if (state.callMode !== "outgoing" || state.callRoomTopic !== roomTopic) return;
+        updateCallPanel();
+        setCallStatus("Calling…");
+        await sendCallMessage(target.id, {
+          type: "invite", from: state.session.user.id, to: target.id,
+          room: state.callRoomTopic, name: profileName(), video
+        });
+      } catch (error) {
+        showToast(error.message);
+        await endCall(false);
+      }
+    }
+
+    async function acceptCall() {
+      const invite = state.callPending;
+      if (!invite || state.callMode !== "incoming") return;
+      byId("callAccept").disabled = true;
+      setCallStatus("Requesting microphone and camera…");
+      try {
+        const stream = await acquireCallMedia(state.callVideo);
+        if (state.callMode !== "incoming" || state.callRoomTopic !== invite.room) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
+        state.callLocalStream = stream;
+        await connectCallRoom(invite.room);
+        if (state.callMode !== "incoming" || state.callRoomTopic !== invite.room) return;
+        makeCallPeer();
+        state.callPending = null;
+        state.callMode = "active";
+        updateCallPanel();
+        setCallStatus("Connecting…");
+        await sendCallMessage(invite.from, {
+          type: "response", response: "accepted", from: state.session.user.id,
+          to: invite.from, room: invite.room
+        });
+      } catch (error) {
+        showToast(error.message);
+        await sendCallMessage(invite.from, {
+          type: "response", response: "declined", from: state.session.user.id,
+          to: invite.from, room: invite.room
+        }).catch(() => {});
+        await endCall(false);
+      } finally {
+        byId("callAccept").disabled = false;
+      }
+    }
+
+    async function declineCall() {
+      const invite = state.callPending;
+      if (invite) {
+        await sendCallMessage(invite.from, {
+          type: "response", response: "declined", from: state.session.user.id,
+          to: invite.from, room: invite.room
+        }).catch((error) => console.warn("Call decline could not be sent:", error));
+      }
+      await endCall(false);
+    }
+
+    async function toggleCallMute() {
+      state.callMuted = !state.callMuted;
+      state.callLocalStream?.getAudioTracks().forEach((track) => { track.enabled = !state.callMuted; });
+      updateCallPanel();
+    }
+
+    async function toggleCallCamera() {
+      state.callCameraEnabled = !state.callCameraEnabled;
+      state.callLocalStream?.getVideoTracks().forEach((track) => { track.enabled = state.callCameraEnabled; });
+      updateCallPanel();
+    }
+
+    async function flipCallCamera() {
+      const nextFacing = state.callFacingMode === "user" ? "environment" : "user";
+      let replacementStream;
+      try {
+        replacementStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: nextFacing } }, audio: false });
+        const replacement = replacementStream.getVideoTracks()[0];
+        const sender = state.callPeer?.getSenders().find((item) => item.track?.kind === "video");
+        if (!replacement) throw new Error("The camera could not be switched.");
+        replacement.enabled = state.callCameraEnabled;
+        if (sender) await sender.replaceTrack(replacement);
+        state.callLocalStream.getVideoTracks().forEach((track) => {
+          state.callLocalStream.removeTrack(track);
+          track.stop();
+        });
+        state.callLocalStream.addTrack(replacement);
+        state.callFacingMode = nextFacing;
+        updateCallPanel();
+      } catch (error) {
+        replacementStream?.getTracks().forEach((track) => track.stop());
+        showToast(callMediaError(error));
+      }
+    }
+
+    async function endCall(notifyPeer = true) {
+      if (state.callEnding) return;
+      state.callEnding = true;
+      const pendingInvite = state.callPending;
+      if (notifyPeer && state.callPeerId && state.callRoomTopic) {
+        if (state.callMode === "incoming" && pendingInvite) {
+          await sendCallMessage(state.callPeerId, {
+            type: "response", response: "declined", from: state.session.user.id,
+            to: state.callPeerId, room: state.callRoomTopic
+          }).catch(() => {});
+        } else if (state.callMode === "outgoing" && !state.callConnected) {
+          await sendCallMessage(state.callPeerId, {
+            type: "cancel", from: state.session.user.id, to: state.callPeerId, room: state.callRoomTopic
+          }).catch(() => {});
+        } else if (state.callRoom) {
+          await sendCallSignal({ type: "ended" }).catch(() => {});
+        }
+      }
+      if (state.callTimer) clearInterval(state.callTimer);
+      state.callTimer = null;
+      state.callPeer?.close();
+      state.callPeer = null;
+      state.callLocalStream?.getTracks().forEach((track) => track.stop());
+      state.callRemoteStream?.getTracks().forEach((track) => track.stop());
+      state.callLocalStream = null;
+      state.callRemoteStream = null;
+      if (state.callRoom && state.callClient) await state.callClient.removeChannel(state.callRoom);
+      state.callRoom = null;
+      byId("callLocalVideo").srcObject = null;
+      byId("callRemoteVideo").srcObject = null;
+      byId("callRemoteAudio").srcObject = null;
+      state.callMode = null;
+      state.callRole = null;
+      state.callPeerId = null;
+      state.callPeerName = "";
+      state.callRoomTopic = null;
+      state.callPending = null;
+      state.callConnected = false;
+      state.callPendingCandidates = [];
+      state.callMuted = false;
+      state.callCameraEnabled = true;
+      state.callFacingMode = "user";
+      state.callSeconds = 0;
+      state.callEnding = false;
+      updateCallPanel();
+    }
+
+    byId("callClose").addEventListener("click", () => endCall(true));
+    byId("callHangup").addEventListener("click", () => endCall(true));
+    byId("callAccept").addEventListener("click", acceptCall);
+    byId("callDecline").addEventListener("click", declineCall);
+    byId("callMute").addEventListener("click", toggleCallMute);
+    byId("callCamera").addEventListener("click", toggleCallCamera);
+    byId("callFlip").addEventListener("click", flipCallCamera);
+    window.addEventListener("beforeunload", () => {
+      state.callPeer?.close();
+      state.callLocalStream?.getTracks().forEach((track) => track.stop());
+      state.callRemoteStream?.getTracks().forEach((track) => track.stop());
+    });
 
     function unreadStorageKey(type) {
       return `dulaconnect.${type}.read.${state.session.user.id}`;
@@ -2499,6 +3007,21 @@
       headerStatus.textContent = "Your conversations";
       headerCopy.append(headerName, headerStatus);
       header.replaceChildren(close, headerAvatar, headerCopy);
+      const callActions = document.createElement("div");
+      callActions.className = "messages-call-actions";
+      const audioCall = document.createElement("button");
+      audioCall.type = "button";
+      audioCall.textContent = "Audio";
+      audioCall.setAttribute("aria-label", "Start audio call");
+      audioCall.addEventListener("click", () => startOutgoingCall(false));
+      const videoCall = document.createElement("button");
+      videoCall.type = "button";
+      videoCall.textContent = "Video";
+      videoCall.setAttribute("aria-label", "Start video call");
+      videoCall.addEventListener("click", () => startOutgoingCall(true));
+      callActions.append(audioCall, videoCall);
+      callActions.hidden = true;
+      header.append(callActions);
       content.textContent = "Loading conversations…";
       try {
         const { people, friendships } = await loadFriendData();
@@ -2627,6 +3150,7 @@
         let isOnline = false;
         let offlineStatus = "Offline";
         if (selected) {
+          callActions.hidden = false;
           headerAvatar.src = selected.avatar_url || DEFAULT_AVATAR;
           headerName.textContent = personName(selected);
           const lastSeen = selected.last_seen ? new Date(selected.last_seen).getTime() : NaN;
@@ -3310,6 +3834,7 @@
       byId("appStatus").textContent = "Loading your profile and feed…";
       try {
         await loadProfile();
+        await startCallInbox();
         byId("composerOpen").disabled = false;
         byId("profileComposerOpen").disabled = false;
         byId("postButton").disabled = false;
@@ -3472,6 +3997,10 @@
 
     async function signOut() {
       const session = state.session;
+      if (state.callMode) await endCall(false);
+      if (state.callInbox && state.callClient) await state.callClient.removeChannel(state.callInbox);
+      state.callInbox = null;
+      state.callClient = null;
       state.session = null;
       state.profile = null;
       state.viewedProfile = null;
