@@ -1432,7 +1432,7 @@
           body: JSON.stringify({
             email,
             password,
-            ...(state.signup ? { data: { display_name: displayName, ...(phone ? { phone } : {}) } } : {})
+            ...(state.signup ? { data: { display_name: displayName, full_name: displayName, ...(phone ? { phone } : {}) } } : {})
           })
         });
         const data = await responseData(response);
@@ -1623,13 +1623,19 @@
         if (!usableDisplayName(state.profile.display_name, state.profile.full_name) && metadataName) {
           state.profile = { ...state.profile, display_name: metadataName };
         }
-        if (phone && state.profile.phone !== phone) {
-          const updated = await saveProfile({ phone });
-          state.profile = { ...state.profile, phone, ...(Array.isArray(updated) ? updated[0] : updated) };
+        const profileUpdates = {};
+        if (typeof state.profile.username !== "string" || !state.profile.username.trim()) {
+          if (metadataName) profileUpdates.username = metadataName;
+        }
+        if (phone && state.profile.phone !== phone) profileUpdates.phone = phone;
+        if (Object.keys(profileUpdates).length) {
+          const updated = await saveProfile(profileUpdates);
+          state.profile = { ...state.profile, ...profileUpdates, ...(Array.isArray(updated) ? updated[0] : updated) };
         }
       } else {
         const inserted = await saveProfile({
           display_name: metadataName || "New member",
+          ...(metadataName ? { username: metadataName } : {}),
           ...(phone ? { phone } : {})
         });
         state.profile = { ...state.profile, id: userId, ...(Array.isArray(inserted) ? inserted[0] : inserted) };
