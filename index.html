@@ -70,6 +70,11 @@
     .social-dialog.settings-hub-dialog { width: min(100%, 540px); }
     .settings-actions { display: flex; justify-content: flex-end; gap: 8px; }
     .settings-actions button { min-height: 40px; padding: 9px 14px; }
+    .account-security { margin-top: 20px; padding-top: 4px; border-top: 1px solid var(--line); }
+    .security-form { margin: 0 0 18px; }
+    .security-form .settings-actions { margin-top: 8px; }
+    .security-session-actions { flex-wrap: wrap; margin-top: 10px; }
+    .security-session-info { white-space: pre-line; }
     .theme-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; font-size: 14px; font-weight: 700; }
     .theme-option input { width: 20px; height: 20px; accent-color: var(--blue); }
     .menu-view { max-width: 540px; padding-top: 16px; }
@@ -608,6 +613,7 @@
     html[data-theme="dark"] .friends-filter,
     html[data-theme="dark"] .glance-item,
     html[data-theme="dark"] .profile-note { background-color: #3a3b3c; }
+    html[data-theme="dark"] .account-security { border-color: #3e4042; }
     html[data-theme="dark"] .conversation-row { color: #e4e6eb; background: #242526; }
     html[data-theme="dark"] .conversation-row:hover,
     html[data-theme="dark"] .conversation-row:focus-visible { background: #303b4b; }
@@ -935,6 +941,7 @@
 
     const POST_REACTIONS = ["❤️", "👍", "😭", "🥲", "👌", "🫶", "🥀"];
     const state = { session: null, profile: null, viewedProfile: null, viewedPosts: [], peopleById: new Map(), posts: [], stories: [], likes: [], reactionTypes: {}, reactionColumn: null, preferences: null, postActions: null, friendships: [], signup: false, profileReady: false, postFilter: "all", selectedChat: null, chatTimer: null, chatTypingTimer: null, chatTypingHeartbeat: null, unreadTimer: null, messageSoundPoll: null, messageSoundChannel: null, messageSoundCursor: 0, messageSoundSeenIds: new Set(), toastTimer: null, voiceRecorder: null, voiceStream: null, voicePreviewUrl: null, voiceBlob: null, view: "home", menuReturnView: "home", callClient: null, callInbox: null, callRoom: null, callPeer: null, callLocalStream: null, callRemoteStream: null, callTimer: null, callRingInterval: null, callRingOscillators: new Set(), callIncomingTimeout: null, callSeconds: 0, callMode: null, callRole: null, callPeerId: null, callPeerName: "", callRoomTopic: null, callVideo: false, callMuted: false, callCameraEnabled: true, callFacingMode: "user", callPending: null, callConnected: false, callEnding: false, callPendingCandidates: [], presenceChannel: null, presenceHeartbeat: null, presenceUiTimer: null, onlineUserIds: new Set(), audioContext: null, soundUnlocked: false, soundUnlockNoticeShown: false };
+    let securityAuthClient = null;
     const byId = (id) => document.getElementById(id);
 
     function userPreferenceKey() {
@@ -1781,6 +1788,40 @@
         Authorization: `Bearer ${state.session?.access_token || SUPABASE_ANON_KEY}`,
         ...extra
       };
+    }
+
+    async function getSecurityAuthClient() {
+      if (!window.supabase?.createClient) throw new Error("Supabase Auth could not load. Refresh the page and try again.");
+      if (!securityAuthClient) {
+        securityAuthClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false }
+        });
+      }
+      const { data, error } = await securityAuthClient.auth.setSession({
+        access_token: state.session.access_token,
+        refresh_token: state.session.refresh_token
+      });
+      if (error) throw error;
+      if (!data.session) throw new Error("Your session could not be restored. Please log in again.");
+      if (data.session.access_token !== state.session.access_token || data.session.refresh_token !== state.session.refresh_token) {
+        state.session = { ...state.session, ...data.session };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(state.session));
+      }
+      return securityAuthClient;
+    }
+
+    async function signOutSecurityDevice() {
+      let authError = null;
+      try {
+        const client = await getSecurityAuthClient();
+        const { error } = await client.auth.signOut({ scope: "local" });
+        if (error) throw error;
+      } catch (error) {
+        authError = error;
+      }
+      closeDialog();
+      await signOut();
+      return authError;
     }
 
     async function responseData(response) {
@@ -4151,6 +4192,186 @@
           save.disabled = false;
         }
       });
+      appendAccountSecurity(content);
+    }
+
+    function appendAccountSecurity(content) {
+      const section = document.createElement("section");
+      section.className = "account-security";
+      const heading = document.createElement("h3");
+      heading.className = "settings-section-title";
+      heading.textContent = "Account & Security";
+      section.append(heading);
+
+      const emailForm = document.createElement("form");
+      emailForm.className = "security-form";
+      const emailTitle = document.createElement("h4");
+      emailTitle.textContent = "Email address";
+      const currentEmail = document.createElement("p");
+      currentEmail.className = "settings-info";
+      currentEmail.textContent = `Current email: ${state.session.user.email || "Not set"}`;
+      const emailInput = document.createElement("input");
+      emailInput.type = "email";
+      emailInput.required = true;
+      emailInput.autocomplete = "email";
+      emailInput.value = state.session.user.email || "";
+      emailInput.setAttribute("aria-label", "New email address");
+      const emailField = document.createElement("label");
+      emailField.className = "settings-field";
+      const emailLabel = document.createElement("span");
+      emailLabel.textContent = "New email";
+      emailField.append(emailLabel, emailInput);
+      const emailStatus = document.createElement("p");
+      emailStatus.className = "message";
+      emailStatus.setAttribute("role", "status");
+      emailStatus.setAttribute("aria-live", "polite");
+      const emailActions = document.createElement("div");
+      emailActions.className = "settings-actions";
+      const emailSave = document.createElement("button");
+      emailSave.className = "primary";
+      emailSave.type = "submit";
+      emailSave.textContent = "Update email";
+      emailActions.append(emailSave);
+      emailForm.append(emailTitle, currentEmail, emailField, emailStatus, emailActions);
+      emailForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!emailInput.reportValidity()) return;
+        if (emailInput.value.trim().toLocaleLowerCase() === (state.session.user.email || "").toLocaleLowerCase()) {
+          emailStatus.textContent = "Enter a different email address.";
+          emailStatus.className = "message error";
+          showToast("Enter a different email address.");
+          return;
+        }
+        emailSave.disabled = true;
+        try {
+          const client = await getSecurityAuthClient();
+          const { error } = await client.auth.updateUser({ email: emailInput.value.trim() });
+          if (error) throw error;
+          emailStatus.textContent = "Verification link sent. Your email changes after you confirm it.";
+          emailStatus.className = "message success";
+          showToast("Email update requested. Check your inbox for the verification link.");
+        } catch (error) {
+          emailStatus.textContent = `Email could not be updated: ${error.message}`;
+          emailStatus.className = "message error";
+          showToast(`Email update failed: ${error.message}`);
+        } finally {
+          emailSave.disabled = false;
+        }
+      });
+
+      const passwordForm = document.createElement("form");
+      passwordForm.className = "security-form";
+      const passwordTitle = document.createElement("h4");
+      passwordTitle.textContent = "Change password";
+      const passwordInput = document.createElement("input");
+      passwordInput.type = "password";
+      passwordInput.required = true;
+      passwordInput.minLength = 8;
+      passwordInput.autocomplete = "new-password";
+      passwordInput.setAttribute("aria-label", "New password");
+      const passwordConfirm = document.createElement("input");
+      passwordConfirm.type = "password";
+      passwordConfirm.required = true;
+      passwordConfirm.minLength = 8;
+      passwordConfirm.autocomplete = "new-password";
+      passwordConfirm.setAttribute("aria-label", "Confirm new password");
+      const passwordField = (labelText, input) => {
+        const label = document.createElement("label");
+        label.className = "settings-field";
+        const text = document.createElement("span");
+        text.textContent = labelText;
+        label.append(text, input);
+        return label;
+      };
+      const passwordStatus = document.createElement("p");
+      passwordStatus.className = "message";
+      passwordStatus.setAttribute("role", "status");
+      passwordStatus.setAttribute("aria-live", "polite");
+      const passwordActions = document.createElement("div");
+      passwordActions.className = "settings-actions";
+      const passwordSave = document.createElement("button");
+      passwordSave.className = "primary";
+      passwordSave.type = "submit";
+      passwordSave.textContent = "Update password";
+      passwordActions.append(passwordSave);
+      passwordForm.append(passwordTitle, passwordField("New password (at least 8 characters)", passwordInput),
+        passwordField("Confirm new password", passwordConfirm), passwordStatus, passwordActions);
+      passwordForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!passwordInput.reportValidity() || !passwordConfirm.reportValidity()) return;
+        if (passwordInput.value !== passwordConfirm.value) {
+          passwordStatus.textContent = "The passwords do not match.";
+          passwordStatus.className = "message error";
+          showToast("The passwords do not match.");
+          return;
+        }
+        passwordSave.disabled = true;
+        try {
+          const client = await getSecurityAuthClient();
+          const { error } = await client.auth.updateUser({ password: passwordInput.value });
+          if (error) throw error;
+          passwordForm.reset();
+          passwordStatus.textContent = "Password updated.";
+          passwordStatus.className = "message success";
+          showToast("Password updated successfully.");
+        } catch (error) {
+          passwordStatus.textContent = `Password could not be updated: ${error.message}`;
+          passwordStatus.className = "message error";
+          showToast(`Password update failed: ${error.message}`);
+        } finally {
+          passwordSave.disabled = false;
+        }
+      });
+
+      const sessionsTitle = document.createElement("h4");
+      sessionsTitle.textContent = "Active session";
+      const sessionInfo = document.createElement("div");
+      sessionInfo.className = "settings-info security-session-info";
+      const userAgent = navigator.userAgent || "";
+      const browser = /Edg\//i.test(userAgent) ? "Edge" : /Firefox\//i.test(userAgent) ? "Firefox" :
+        /OPR\//i.test(userAgent) ? "Opera" : /Chrome\//i.test(userAgent) ? "Chrome" : /Safari\//i.test(userAgent) ? "Safari" : "Unknown browser";
+      const device = /iPad|Tablet/i.test(userAgent) ? "Tablet" :
+        /Android|iPhone|iPod|Mobile/i.test(userAgent) ? "Mobile device" : "Desktop device";
+      const signedInAt = state.session.user.last_sign_in_at || state.session.last_sign_in_at;
+      const signInText = signedInAt && Number.isFinite(Date.parse(signedInAt))
+        ? new Date(signedInAt).toLocaleString()
+        : "Not provided by the current session";
+      const presenceText = state.preferences?.showOnlineStatus === false
+        ? "Hidden by your Active status setting"
+        : state.presenceChannel ? "Active now · presence connected" : "Presence is not currently connected";
+      sessionInfo.textContent = `${browser} · ${device}\nSigned in: ${signInText}\nPresence: ${presenceText}`;
+      const sessionActions = document.createElement("div");
+      sessionActions.className = "settings-actions security-session-actions";
+      const otherSessions = document.createElement("button");
+      otherSessions.className = "secondary";
+      otherSessions.type = "button";
+      otherSessions.textContent = "Sign out other devices";
+      otherSessions.addEventListener("click", async () => {
+        otherSessions.disabled = true;
+        try {
+          const client = await getSecurityAuthClient();
+          const { error } = await client.auth.signOut({ scope: "others" });
+          if (error) throw error;
+          showToast("Other devices have been signed out. This device stays signed in.");
+        } catch (error) {
+          showToast(`Other devices could not be signed out; this device remains signed in: ${error.message}`);
+        } finally {
+          otherSessions.disabled = false;
+        }
+      });
+      const thisDevice = document.createElement("button");
+      thisDevice.className = "secondary";
+      thisDevice.type = "button";
+      thisDevice.textContent = "Log out this device";
+      thisDevice.addEventListener("click", async () => {
+        const authError = await signOutSecurityDevice();
+        showToast(authError
+          ? `Logged out on this device. Supabase session cleanup reported: ${authError.message}`
+          : "You have been logged out on this device.");
+      });
+      sessionActions.append(otherSessions, thisDevice);
+      section.append(emailForm, passwordForm, sessionsTitle, sessionInfo, sessionActions);
+      content.append(section);
     }
 
     function confirmClearLocalSession() {
@@ -4194,7 +4415,17 @@
       const content = dialog("Deactivate account?");
       const message = document.createElement("p");
       message.className = "settings-info";
-      message.textContent = "Deactivation is not available from this app yet. Your account will remain active; contact DuluConnect support for help with account deactivation.";
+      message.textContent = "This signs you out and may hide or deactivate your profile if your profile table supports a deactivation or visibility flag. This does not delete your account.";
+      const confirmField = document.createElement("label");
+      confirmField.className = "settings-field";
+      const confirmLabel = document.createElement("span");
+      confirmLabel.textContent = 'Type "DEACTIVATE" to continue';
+      const confirmInput = document.createElement("input");
+      confirmInput.type = "text";
+      confirmInput.autocomplete = "off";
+      confirmInput.spellcheck = false;
+      confirmInput.setAttribute("aria-label", 'Type "DEACTIVATE" to confirm');
+      confirmField.append(confirmLabel, confirmInput);
       const actions = document.createElement("div");
       actions.className = "settings-actions";
       const cancel = document.createElement("button");
@@ -4205,13 +4436,55 @@
       const acknowledge = document.createElement("button");
       acknowledge.className = "primary";
       acknowledge.type = "button";
-      acknowledge.textContent = "I understand";
-      acknowledge.addEventListener("click", () => {
-        closeDialog();
-        showToast("Contact DuluConnect support to request account deactivation.");
+      acknowledge.textContent = "Deactivate and log out";
+      acknowledge.disabled = true;
+      confirmInput.addEventListener("input", () => {
+        acknowledge.disabled = confirmInput.value.trim() !== "DEACTIVATE";
+      });
+      acknowledge.addEventListener("click", async () => {
+        acknowledge.disabled = true;
+        cancel.disabled = true;
+        message.textContent = "Updating your profile and signing out…";
+        message.className = "settings-info";
+        try {
+          const updated = await updateOptionalDeactivationFlag();
+          const authError = await signOutSecurityDevice();
+          const outcome = updated
+            ? "Profile deactivation setting updated. You have been signed out."
+            : "No supported profile deactivation setting was available. You have been signed out.";
+          showToast(authError ? `${outcome} Supabase session cleanup reported: ${authError.message}` : outcome);
+        } catch (error) {
+          message.textContent = `Your profile could not be updated: ${error.message}`;
+          message.className = "message error";
+          acknowledge.disabled = confirmInput.value.trim() !== "DEACTIVATE";
+          cancel.disabled = false;
+        }
       });
       actions.append(cancel, acknowledge);
-      content.append(message, actions);
+      content.append(message, confirmField, actions);
+    }
+
+    async function updateOptionalDeactivationFlag() {
+      const flags = [
+        ["is_profile_visible", false],
+        ["profile_visible", false],
+        ["is_deactivated", true],
+        ["is_active", false],
+        ["is_public", false]
+      ];
+      for (const [column, value] of flags) {
+        try {
+          const result = await saveProfile({ [column]: value });
+          const row = Array.isArray(result) ? result[0] : result;
+          state.profile = { ...state.profile, ...(row || {}), [column]: value };
+          return true;
+        } catch (error) {
+          const missing = /PGRST204|42703|column .* does not exist|could not find .* column|schema cache/i
+            .test(error.message || "");
+          if (!missing) throw error;
+        }
+      }
+      return false;
     }
 
     async function openPublicProfile(userId) {
