@@ -56,6 +56,7 @@
     .header-main { width: min(100% - 32px, 1280px); height: 62px; display: flex; align-items: center; gap: 18px; margin: auto; }
     .header-brand { flex: 0 0 auto; color: var(--blue); font-size: 29px; font-weight: 800; letter-spacing: -.8px; text-decoration: none; }
     .header-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+    .header-account-name { max-width: 112px; overflow: hidden; color: var(--muted); font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
     .logout { position: absolute; z-index: 6; top: 122px; right: max(16px, calc((100% - 1280px) / 2)); padding: 10px 16px; border: 0; border-radius: 8px; color: #1c1e21; background: #fff; box-shadow: 0 2px 10px rgb(0 0 0 / 18%); font-weight: 700; }
     #settingsButton { position: absolute; z-index: 6; top: 122px; right: max(105px, calc((100% - 1280px) / 2 + 88px)); padding: 10px 16px; border: 0; border-radius: 8px; color: #1c1e21; background: #fff; box-shadow: 0 2px 10px rgb(0 0 0 / 18%); font-weight: 700; }
     .settings-field { display: grid; gap: 6px; margin: 0 0 14px; color: #45474b; font-size: 14px; font-weight: 700; }
@@ -120,6 +121,12 @@
     .post-actions button { flex: 1; min-height: 36px; border: 0; border-radius: 6px; color: var(--muted); background: transparent; font-weight: 700; }
     .post-actions button:hover, .post-actions button[aria-pressed="true"] { color: var(--blue); background: #edf4ff; }
     .post-actions button[data-reaction="heart"][aria-pressed="true"] { color: #e11d48; background: #fff1f2; }
+    .post-reactions { display: flex; justify-content: space-between; gap: 4px; margin-top: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+    .post-reaction { min-width: 0; display: inline-flex; flex: 1; align-items: center; justify-content: center; gap: 3px; padding: 5px 2px; border: 0; border-radius: 18px; color: var(--muted); background: transparent; font-size: 15px; }
+    .post-reaction:hover, .post-reaction[aria-pressed="true"] { background: #edf4ff; }
+    .post-reaction[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--blue); }
+    .post-reaction-count { font-size: 11px; }
+    html[data-theme="dark"] .post-reaction { color: #e4e6eb; }
     .comment-list { margin-top: 10px; }
     .comment { padding: 8px 10px; border-radius: 12px; background: #f0f2f5; margin: 6px 0; overflow-wrap: anywhere; }
     .comment strong { margin-right: 6px; }
@@ -360,6 +367,7 @@
     }
     @media (max-width: 390px) {
       .header-actions { gap: 5px; }
+      .header-account-name { max-width: 66px; }
     }
     @media (max-width: 360px) {
       .header-main { gap: 5px; }
@@ -473,6 +481,7 @@
             <span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></span>
             <input id="searchInput" class="search" type="search" placeholder="Search posts" aria-label="Search posts">
           </label>
+          <span id="headerAccountName" class="header-account-name"></span>
           <button id="menuButton" class="icon-button" type="button" aria-label="Open menu" title="Menu">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
           </button>
@@ -621,8 +630,33 @@
     const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 144'%3E%3Crect width='144' height='144' fill='%23dbeafe'/%3E%3Ccircle cx='72' cy='54' r='27' fill='%2393c5fd'/%3E%3Cpath d='M20 144c4-37 23-55 52-55s48 18 52 55' fill='%2393c5fd'/%3E%3C/svg%3E";
     const DEFAULT_COVER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23c9ddff'/%3E%3Cstop offset='1' stop-color='%2387aff0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='900' height='320' fill='url(%23g)'/%3E%3C/svg%3E";
 
-    const state = { session: null, profile: null, viewedProfile: null, viewedPosts: [], peopleById: new Map(), posts: [], stories: [], likes: [], reactionTypes: {}, friendships: [], signup: false, profileReady: false, postFilter: "all", selectedChat: null, chatTimer: null, chatTypingTimer: null, chatTypingHeartbeat: null, unreadTimer: null, toastTimer: null, voiceRecorder: null, voiceStream: null, voicePreviewUrl: null, voiceBlob: null, view: "home" };
+    const POST_REACTIONS = ["❤️", "👍", "😭", "🥲", "👌", "🫶", "🥀"];
+    const state = { session: null, profile: null, viewedProfile: null, viewedPosts: [], peopleById: new Map(), posts: [], stories: [], likes: [], reactionTypes: {}, reactionColumn: null, preferences: null, friendships: [], signup: false, profileReady: false, postFilter: "all", selectedChat: null, chatTimer: null, chatTypingTimer: null, chatTypingHeartbeat: null, unreadTimer: null, toastTimer: null, voiceRecorder: null, voiceStream: null, voicePreviewUrl: null, voiceBlob: null, view: "home" };
     const byId = (id) => document.getElementById(id);
+
+    function userPreferenceKey() {
+      return `dulaconnect.preferences.${state.session.user.id}`;
+    }
+
+    function loadPreferences() {
+      const defaults = { showOnlineStatus: true, showLastSeen: true, notifySocialActivity: true, notifyFriendRequests: true, notifyMessages: true };
+      try {
+        const saved = JSON.parse(localStorage.getItem(userPreferenceKey()) || "{}");
+        return { ...defaults, ...(saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {}) };
+      } catch {
+        return defaults;
+      }
+    }
+
+    function savePreferences() {
+      localStorage.setItem(userPreferenceKey(), JSON.stringify(state.preferences));
+    }
+
+    function usableDisplayName(...values) {
+      const genericNames = new Set(["duluconnect", "mimbar", "duluconnect member", "new member", "member"]);
+      return values.map((value) => typeof value === "string" ? value.trim() : "")
+        .find((value) => value && !genericNames.has(value.toLocaleLowerCase())) || "";
+    }
 
     function applyTheme(theme, persist = false) {
       const selectedTheme = theme === "dark" ? "dark" : "light";
@@ -695,7 +729,7 @@
       if (!Array.isArray(rows)) throw new Error("Friend requests response was invalid.");
       const userId = state.session.user.id;
       const count = rows.filter((row) => row.status === "pending" && sameId(friendshipSides(row).to, userId)).length;
-      updateFriendRequestBadge(count);
+      updateFriendRequestBadge(state.preferences?.notifyFriendRequests === false ? 0 : count);
     }
 
     async function refreshMessageUnreadCount() {
@@ -705,7 +739,7 @@
       if (!Array.isArray(rows)) throw new Error("Unread messages response was invalid.");
       const currentReadAt = unreadReadAt("messages");
       const unreadCount = rows.filter((message) => new Date(message.created_at || "").getTime() > currentReadAt).length;
-      updateUnreadBadge("messages", unreadCount);
+      updateUnreadBadge("messages", state.preferences?.notifyMessages === false ? 0 : unreadCount);
     }
 
     async function refreshUnreadCounts() {
@@ -837,21 +871,29 @@
     }
 
     function profileName() {
-      return state.profile?.display_name || state.profile?.full_name ||
-        state.session?.user?.user_metadata?.display_name ||
-        state.session?.user?.user_metadata?.full_name ||
-        state.session?.user?.email?.split("@")[0] || "New member";
+      const metadata = state.session?.user?.user_metadata || {};
+      return usableDisplayName(
+        state.profile?.display_name, state.profile?.full_name,
+        metadata.display_name, metadata.full_name, metadata.name,
+        [metadata.given_name, metadata.family_name].filter(Boolean).join(" "),
+        state.session?.user?.email?.split("@")[0]
+      ) || "New member";
     }
 
     function renderProfile() {
       const avatar = state.profile?.avatar_url || DEFAULT_AVATAR;
-      byId("profileName").textContent = profileName();
+      const name = profileName();
+      byId("profileName").textContent = name;
+      byId("headerAccountName").textContent = name;
+      byId("headerAccountName").title = name;
+      byId("menuButton").setAttribute("aria-label", `Open menu for ${name}`);
+      byId("menuButton").title = `Menu for ${name}`;
       byId("avatarImage").src = avatar;
       byId("composerAvatar").src = avatar;
       byId("profileComposerAvatar").src = avatar;
       byId("coverImage").src = state.profile?.cover_url || DEFAULT_COVER;
       byId("profileSubtitle").textContent = state.profile?.location || state.profile?.website || "";
-      byId("profileBio").textContent = state.profile?.bio || state.profile?.about || "Sharing life, memories, and moments with friends.";
+      byId("profileBio").textContent = state.profile?.bio ?? state.profile?.about ?? "";
       byId("followerCount").textContent = Number(state.profile?.followers_count || 0).toLocaleString();
       byId("profilePostCount").textContent = state.posts.filter((post) => sameId(postAuthorId(post), state.session?.user?.id)).length.toLocaleString();
     }
@@ -883,21 +925,26 @@
       const userId = state.session.user.id;
       const cached = storedProfile();
       state.profile = cached?.id === userId ? cached : {};
-      const phone = state.session.user.user_metadata?.phone;
+      const metadata = state.session.user.user_metadata || {};
+      const phone = metadata.phone;
+      const metadataName = usableDisplayName(metadata.display_name, metadata.full_name, metadata.name,
+        [metadata.given_name, metadata.family_name].filter(Boolean).join(" "), state.session.user.email?.split("@")[0]);
       renderProfile();
       const url = `${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=*`;
       const response = await fetch(url, { headers: headers() });
       const rows = await responseData(response);
       if (Array.isArray(rows) && rows[0]) {
         state.profile = { ...state.profile, ...rows[0] };
+        if (!usableDisplayName(state.profile.display_name, state.profile.full_name) && metadataName) {
+          state.profile = { ...state.profile, display_name: metadataName };
+        }
         if (phone && state.profile.phone !== phone) {
           const updated = await saveProfile({ phone });
           state.profile = { ...state.profile, phone, ...(Array.isArray(updated) ? updated[0] : updated) };
         }
       } else {
         const inserted = await saveProfile({
-          display_name: state.session.user.user_metadata?.display_name ||
-            state.session.user.user_metadata?.full_name || state.session.user.email?.split("@")[0] || "New member",
+          display_name: metadataName || "New member",
           ...(phone ? { phone } : {})
         });
         state.profile = { ...state.profile, id: userId, ...(Array.isArray(inserted) ? inserted[0] : inserted) };
@@ -925,7 +972,7 @@
 
     function postAuthor(post) {
       const authorId = postAuthorId(post);
-      return post.profiles?.display_name || post.profiles?.full_name ||
+      return usableDisplayName(post.profiles?.display_name, post.profiles?.full_name) ||
         (sameId(authorId, state.session?.user?.id) ? profileName() :
           personName(state.peopleById.get(String(authorId)) || (sameId(state.viewedProfile?.id, authorId) ? state.viewedProfile : {})));
     }
@@ -1042,23 +1089,62 @@
       localStorage.setItem(`dulaconnect.reactions.${state.session.user.id}`, JSON.stringify(state.reactionTypes));
     }
 
+    function normalizedReaction(reaction) {
+      if (POST_REACTIONS.includes(reaction)) return reaction;
+      if (reaction === "heart") return "❤️";
+      if (reaction === "like") return "👍";
+      return "";
+    }
+
+    function reactionForLike(like, postId) {
+      if (sameId(like.user_id, state.session?.user?.id) && state.reactionTypes[String(postId)]) {
+        return normalizedReaction(state.reactionTypes[String(postId)]);
+      }
+      return normalizedReaction(like.reaction) || "👍";
+    }
+
     async function toggleLike(post, reaction) {
       if (!await ensureSession()) throw new Error("Your session expired. Please log in again.");
+      reaction = normalizedReaction(reaction) || reaction;
       const userId = state.session.user.id;
       const existing = state.likes.find((like) => sameId(like.post_id, post.id) && sameId(like.user_id, userId));
-      const activeReaction = state.reactionTypes[String(post.id)] || "like";
+      const activeReaction = normalizedReaction(state.reactionTypes[String(post.id)] || existing?.reaction) || (existing ? "👍" : "");
       if (existing && activeReaction === reaction) {
         await rest(`post_likes?id=eq.${encodeURIComponent(existing.id)}`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
         state.likes = state.likes.filter((like) => like !== existing);
         delete state.reactionTypes[String(post.id)];
       } else if (existing) {
         state.reactionTypes[String(post.id)] = reaction;
+        if (state.reactionColumn === true) {
+          try {
+            const updated = await rest(`post_likes?id=eq.${encodeURIComponent(existing.id)}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+              body: JSON.stringify({ reaction })
+            });
+            if (Array.isArray(updated) && updated[0]) Object.assign(existing, updated[0]);
+          } catch (error) {
+            showToast(`Reaction saved on this device only: ${error.message}`);
+          }
+        }
       } else {
-        const inserted = await rest("post_likes", {
+        const insertLike = (includeReaction) => rest("post_likes", {
           method: "POST",
           headers: { "Content-Type": "application/json", Prefer: "return=representation" },
-          body: JSON.stringify({ post_id: post.id, user_id: userId })
+          body: JSON.stringify({ post_id: post.id, user_id: userId, ...(includeReaction ? { reaction } : {}) })
         });
+        let inserted;
+        // The optional reaction column enables cross-device emoji sync; base post_likes RLS remains unchanged otherwise.
+        if (state.reactionColumn !== false) {
+          try {
+            inserted = await insertLike(true);
+            state.reactionColumn = true;
+          } catch (error) {
+            if (!/reaction.*(column|schema cache)|(?:column|schema cache).*reaction/i.test(error.message)) throw error;
+            state.reactionColumn = false;
+            inserted = await insertLike(false);
+          }
+        } else inserted = await insertLike(false);
         const like = Array.isArray(inserted) ? inserted[0] : inserted;
         if (like) state.likes.push(like);
         state.reactionTypes[String(post.id)] = reaction;
@@ -1076,8 +1162,8 @@
         const line = document.createElement("div");
         line.className = "comment";
         const name = document.createElement("strong");
-        name.textContent = comment.profiles?.display_name || comment.profiles?.full_name ||
-          (comment.user_id === state.session.user.id ? profileName() : "Member");
+        name.textContent = usableDisplayName(comment.profiles?.display_name, comment.profiles?.full_name) ||
+          (sameId(comment.user_id, state.session.user.id) ? profileName() : "Member");
         const text = document.createElement("span");
         text.textContent = comment.content || comment.comment || "";
         line.append(name, text);
@@ -1194,33 +1280,33 @@
         body.textContent = post.content || "";
         card.append(header, body);
         addMedia(card, post);
-        const myLike = state.likes.find((like) => sameId(like.post_id, post.id) && sameId(like.user_id, state.session?.user?.id));
+        const postLikes = state.likes.filter((like) => sameId(like.post_id, post.id));
+        const myLike = postLikes.find((like) => sameId(like.user_id, state.session?.user?.id));
+        const activeReaction = myLike ? normalizedReaction(state.reactionTypes[String(post.id)] || myLike.reaction) || "👍" : "";
+        const reactions = document.createElement("div");
+        reactions.className = "post-reactions";
+        reactions.setAttribute("role", "group");
+        reactions.setAttribute("aria-label", "Reactions");
+        for (const reaction of POST_REACTIONS) {
+          const count = postLikes.filter((like) => reactionForLike(like, post.id) === reaction).length;
+          const button = makeButton(reaction, async (event) => {
+            const target = event.currentTarget;
+            target.disabled = true;
+            try { await toggleLike(post, reaction); }
+            catch (error) { byId("appStatus").textContent = `Reaction could not be updated: ${error.message}`; }
+            finally { target.disabled = false; }
+          }, activeReaction === reaction);
+          button.className = "post-reaction";
+          button.setAttribute("aria-label", `${reaction} ${count}`);
+          const countLabel = document.createElement("span");
+          countLabel.className = "post-reaction-count";
+          countLabel.textContent = String(count);
+          button.append(countLabel);
+          reactions.append(button);
+        }
         const actions = document.createElement("div");
         actions.className = "post-actions";
-        const likeCount = state.likes.filter((like) => sameId(like.post_id, post.id)).length;
-        const activeReaction = myLike ? (["like", "heart"].includes(state.reactionTypes[String(post.id)]) ? state.reactionTypes[String(post.id)] : "like") : "";
-        const likeButton = makeButton(`Like · ${likeCount}`, async (event) => {
-            const button = event.currentTarget;
-            button.disabled = true;
-            try { await toggleLike(post, "like"); }
-            catch (error) { byId("appStatus").textContent = `Like could not be updated: ${error.message}`; }
-            finally { button.disabled = false; }
-          }, activeReaction === "like");
-        likeButton.dataset.reaction = "like";
-        const heartButton = makeButton(`Heart · ${likeCount}`, async (event) => {
-            const button = event.currentTarget;
-            button.disabled = true;
-            try { await toggleLike(post, "heart"); }
-            catch (error) { byId("appStatus").textContent = `Heart could not be updated: ${error.message}`; }
-            finally { button.disabled = false; }
-          }, activeReaction === "heart");
-        heartButton.dataset.reaction = "heart";
-        actions.append(
-          likeButton,
-          heartButton,
-          makeButton("Comment", () => showComments(post, card)),
-          makeButton("Share", () => sharePost(post))
-        );
+        actions.append(makeButton("Comment", () => showComments(post, card)), makeButton("Share", () => sharePost(post)));
         const comments = document.createElement("div");
         comments.className = "post-comments";
         comments.hidden = true;
@@ -1241,7 +1327,7 @@
           byId("appStatus").textContent = `Comment could not be saved: ${error.message}`;
         }));
         comments.append(commentList, commentForm);
-        card.append(actions, comments);
+        card.append(reactions, actions, comments);
         container.append(card);
       }
     }
@@ -1270,7 +1356,8 @@
         const count = state.likes.filter((like) => sameId(like.post_id, post.id)).length;
         const reaction = button.dataset.reaction;
         const savedReaction = state.reactionTypes[String(post.id)];
-        const active = liked && (["like", "heart"].includes(savedReaction) ? savedReaction : "like") === reaction;
+        const selected = normalizedReaction(savedReaction);
+        const active = liked && (reaction === "heart" ? selected === "❤️" : selected !== "❤️");
         button.textContent = `${reaction === "heart" ? "Heart" : "Like"} · ${count}`;
         button.setAttribute("aria-pressed", String(active));
       });
@@ -1338,7 +1425,8 @@
         const liked = state.likes.some((like) => sameId(like.post_id, post.id) && sameId(like.user_id, state.session?.user?.id));
         const likeCount = state.likes.filter((like) => sameId(like.post_id, post.id)).length;
         const savedReaction = state.reactionTypes[String(post.id)];
-        const activeReaction = liked ? (["like", "heart"].includes(savedReaction) ? savedReaction : "like") : "";
+        const selectedReaction = normalizedReaction(savedReaction);
+        const activeReaction = liked ? (selectedReaction === "❤️" ? "heart" : "like") : "";
         const reactionButton = (reaction) => {
           const button = makeButton(`${reaction === "heart" ? "Heart" : "Like"} · ${likeCount}`, async (event) => {
             const target = event.currentTarget;
@@ -1423,6 +1511,7 @@
       state.likes = ids.length
         ? await rest(`post_likes?post_id=in.(${ids.map(encodeURIComponent).join(",")})&select=*`)
         : [];
+      if (state.likes.some((like) => Object.prototype.hasOwnProperty.call(like, "reaction"))) state.reactionColumn = true;
       renderProfile();
       renderPosts();
       renderReels();
@@ -1484,7 +1573,8 @@
     }
 
     function personName(person) {
-      return person.display_name || person.full_name || person.username || "DuluConnect member";
+      if (sameId(person.id, state.session?.user?.id)) return profileName();
+      return usableDisplayName(person.display_name, person.full_name, person.username) || "Member";
     }
 
     function friendshipSides(row) {
@@ -1756,6 +1846,12 @@
     function openSettings() {
       const content = dialog("Settings");
       const form = document.createElement("form");
+      const heading = (text) => {
+        const title = document.createElement("h3");
+        title.className = "settings-section-title";
+        title.textContent = text;
+        form.append(title);
+      };
       const field = (labelText, control) => {
         const label = document.createElement("label");
         label.className = "settings-field";
@@ -1764,19 +1860,90 @@
         label.append(title, control);
         return label;
       };
+      const status = document.createElement("p");
+      status.className = "message";
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      const preference = (labelText, key, description) => {
+        const option = document.createElement("label");
+        option.className = "theme-option";
+        const text = document.createElement("span");
+        text.textContent = labelText;
+        if (description) {
+          const hint = document.createElement("small");
+          hint.textContent = description;
+          text.append(document.createElement("br"), hint);
+        }
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.checked = Boolean(state.preferences[key]);
+        input.addEventListener("change", async () => {
+          state.preferences[key] = input.checked;
+          try {
+            savePreferences();
+          } catch (error) {
+            status.textContent = `Preference could not be saved: ${error.message}`;
+            status.className = "message error";
+            return;
+          }
+          const profileColumn = key === "showOnlineStatus" ? "show_online_status" :
+            key === "showLastSeen" ? "show_last_seen" : "";
+          if (profileColumn && Object.prototype.hasOwnProperty.call(state.profile || {}, profileColumn)) {
+            try {
+              const result = await saveProfile({ [profileColumn]: input.checked });
+              const row = Array.isArray(result) ? result[0] : result;
+              state.profile = { ...state.profile, ...(row || {}), [profileColumn]: input.checked };
+              localStorage.setItem(PROFILE_KEY, JSON.stringify(state.profile));
+              status.textContent = "Preference saved on this device and synced to your profile.";
+              status.className = "message success";
+            } catch (error) {
+              status.textContent = `Preference saved on this device, but profile sync failed: ${error.message}`;
+              status.className = "message error";
+            }
+          } else {
+            status.textContent = "Preference saved on this device.";
+            status.className = "message success";
+          }
+          if (key.startsWith("notify")) {
+            refreshUnreadCounts().catch((error) => {
+              status.textContent = `Preference saved, but notification counts could not be refreshed: ${error.message}`;
+              status.className = "message error";
+            });
+          }
+        });
+        option.append(text, input);
+        form.append(option);
+      };
+      heading("Profile");
       const displayName = document.createElement("input");
       displayName.type = "text";
       displayName.maxLength = 80;
       displayName.required = true;
       displayName.value = profileName();
+      displayName.setAttribute("aria-label", "Profile name");
       const bio = document.createElement("textarea");
       bio.maxLength = 500;
-      bio.value = state.profile?.bio || state.profile?.about || "";
+      bio.value = state.profile?.bio ?? state.profile?.about ?? "";
+      bio.setAttribute("aria-label", "Bio");
       form.append(field("Profile name", displayName), field("Bio", bio));
+      heading("Privacy & Presence");
+      preference("Show online status", "showOnlineStatus", "Show active indicators in this device's chat list.");
+      preference("Show last seen", "showLastSeen", "Show last-seen times in this device's chat view.");
+      const privacyNote = document.createElement("p");
+      privacyNote.className = "settings-info";
+      privacyNote.textContent = "These display preferences are stored on this device. Cross-device profile visibility would require profiles.show_online_status and profiles.show_last_seen, plus profile load/save support and appropriate RLS.";
+      form.append(privacyNote);
+
+      heading("Notifications");
+      preference("Likes and comments", "notifySocialActivity");
+      preference("Friend requests and confirmations", "notifyFriendRequests");
+      preference("Message badge", "notifyMessages");
+
+      heading("Appearance");
       const themeOption = document.createElement("label");
       themeOption.className = "theme-option";
       const themeLabel = document.createElement("span");
-      themeLabel.textContent = "Dark mode";
+      themeLabel.textContent = "Dark mode (off uses light mode)";
       const themeInput = document.createElement("input");
       themeInput.type = "checkbox";
       themeInput.checked = document.documentElement.dataset.theme === "dark";
@@ -1806,27 +1973,25 @@
       uploadActions.append(avatarLabel, coverLabel);
       form.append(uploadActions);
 
+      heading("Account");
       const accountInfo = document.createElement("div");
       accountInfo.className = "settings-info";
       const accountEmail = state.session.user.email || state.session.user.phone || "Not provided";
-      accountInfo.textContent = `Account: ${accountEmail} · ID: ${state.session.user.id}. Your profile and posts are public to DuluConnect members.`;
+      accountInfo.textContent = `Account: ${accountEmail} · ID: ${state.session.user.id}. Your profile and posts are public to DuluConnect members. Emoji selections sync across devices only when post_likes.reaction is available and permitted by RLS.`;
       form.append(accountInfo);
-      const status = document.createElement("p");
-      status.className = "message";
-      status.setAttribute("role", "status");
-      status.setAttribute("aria-live", "polite");
-      const actions = document.createElement("div");
-      actions.className = "settings-actions";
       const logout = document.createElement("button");
       logout.className = "secondary";
       logout.type = "button";
-      logout.textContent = "Log Out";
+      logout.textContent = "Sign out";
       logout.addEventListener("click", () => { closeDialog(); signOut(); });
+      form.append(logout);
+      const actions = document.createElement("div");
+      actions.className = "settings-actions";
       const save = document.createElement("button");
       save.className = "primary";
       save.type = "submit";
       save.textContent = "Save changes";
-      actions.append(logout, save);
+      actions.append(save);
       form.append(status, actions);
       content.append(form);
 
@@ -1846,7 +2011,9 @@
         try {
           const result = await saveProfile({ display_name: name, bio: bio.value.trim() });
           const row = Array.isArray(result) ? result[0] : result;
-          state.profile = { ...state.profile, display_name: name, bio: bio.value.trim(), ...(row || {}) };
+          state.profile = { ...state.profile, ...(row || {}), display_name: name, bio: bio.value.trim() };
+          state.session.user.user_metadata = { ...state.session.user.user_metadata, display_name: name };
+          localStorage.setItem(SESSION_KEY, JSON.stringify(state.session));
           state.peopleById.set(String(state.session.user.id), state.profile);
           localStorage.setItem(PROFILE_KEY, JSON.stringify(state.profile));
           renderProfile();
@@ -2055,6 +2222,8 @@
         peopleList.setAttribute("aria-label", "Conversations");
         const personButtons = [];
         function isRecentlyActive(person) {
+          if (person.show_online_status === false ||
+              (sameId(person.id, state.session.user.id) && state.preferences?.showOnlineStatus === false)) return false;
           if (!person.last_seen) return false;
           const elapsed = Date.now() - new Date(person.last_seen).getTime();
           return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= 5 * 60 * 1000;
@@ -2157,7 +2326,9 @@
           const lastSeen = selected.last_seen ? new Date(selected.last_seen).getTime() : NaN;
           isOnline = isRecentlyActive(selected);
           offlineStatus = isOnline ? "Active now" :
-            (Number.isFinite(lastSeen) ? `Last seen ${new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(lastSeen)}` : "Offline");
+            (selected.show_last_seen !== false && state.preferences?.showLastSeen !== false && Number.isFinite(lastSeen)
+              ? `Last seen ${new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(lastSeen)}`
+              : "Offline");
           headerStatus.textContent = offlineStatus;
           if (isOnline) headerStatus.classList.add("online");
         }
@@ -2705,23 +2876,28 @@
             });
           }
         }
-        const actorIds = [...new Set(activities.map((activity) => activity.actorId).filter(Boolean))];
+        const visibleActivities = activities.filter((activity) =>
+          activity.type === "like" || activity.type === "comment"
+            ? state.preferences?.notifySocialActivity !== false
+            : state.preferences?.notifyFriendRequests !== false
+        );
+        const actorIds = [...new Set(visibleActivities.map((activity) => activity.actorId).filter(Boolean))];
         const people = actorIds.length
           ? await rest(`profiles?id=in.(${actorIds.map(encodeURIComponent).join(",")})&select=*`)
           : [];
         if (!Array.isArray(people)) throw new Error("Activity profiles response was invalid.");
         const peopleById = new Map(people.map((person) => [String(person.id), person]));
-        activities.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+        visibleActivities.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
         const lastReadAt = unreadReadAt("notifications");
-        const unreadCount = activities.filter((activity) => {
+        const unreadCount = visibleActivities.filter((activity) => {
           const createdAt = new Date(activity.createdAt || "").getTime();
           return Number.isFinite(createdAt) && createdAt > lastReadAt;
         }).length;
         if (markRead) markUnreadRead("notifications");
         else updateUnreadBadge("notifications", unreadCount);
-        for (const activity of activities) {
+        for (const activity of visibleActivities) {
           const actor = peopleById.get(String(activity.actorId));
-          const name = actor ? personName(actor) : "A DuluConnect member";
+          const name = actor ? personName(actor) : "Member";
           const button = document.createElement("div");
           button.className = "notification-item";
           button.tabIndex = 0;
@@ -2787,7 +2963,7 @@
           });
           list.append(button);
         }
-        if (!activities.length) list.append(emptyLine("You're all caught up. New likes, comments, and friend activity will appear here."));
+        if (!visibleActivities.length) list.append(emptyLine("You're all caught up. New likes, comments, and friend activity will appear here."));
         status.textContent = "";
       } catch (error) {
         status.textContent = `Notifications could not be loaded: ${error.message}`;
@@ -2796,6 +2972,8 @@
 
     async function enterApp() {
       state.profileReady = false;
+      state.preferences = loadPreferences();
+      state.reactionColumn = null;
       try {
         const reactions = JSON.parse(localStorage.getItem(`dulaconnect.reactions.${state.session.user.id}`) || "{}");
         state.reactionTypes = reactions && typeof reactions === "object" && !Array.isArray(reactions) ? reactions : {};
@@ -2968,6 +3146,8 @@
       state.friendships = [];
       updateFriendRequestBadge(0);
       state.reactionTypes = {};
+      state.preferences = null;
+      state.reactionColumn = null;
       state.posts = [];
       state.likes = [];
       state.profileReady = false;
