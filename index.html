@@ -376,6 +376,7 @@
     .avatar { display: block; width: 150px; height: 150px; border: 5px solid #fff; border-radius: 50%; object-fit: cover; background: #dbeafe; }
     .avatar-upload { position: absolute; right: 4px; bottom: 7px; width: 38px; height: 38px; padding: 0; border: 2px solid #fff; border-radius: 50%; color: #1c1e21; background: #e4e6eb; font-size: 18px; cursor: pointer; }
     .profile-name { margin: 8px 0 5px; font-size: 28px; }
+    .profile-edit-name { min-height: 36px; margin: 0 0 8px; padding: 7px 12px; }
     .profile-subtitle { margin: 0; color: var(--muted); font-size: 14px; }
     .profile-stats { width: min(100%, 500px); display: flex; justify-content: center; margin: 17px auto 0; padding: 13px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
     .profile-stat { flex: 1; color: var(--muted); font-size: 13px; }
@@ -674,6 +675,7 @@
             <input id="avatarInput" class="file-input" type="file" accept="image/*">
           </div>
           <h1 id="profileName" class="profile-name"></h1>
+          <button id="editNameButton" class="secondary profile-edit-name" type="button">Edit name</button>
           <p id="profileSubtitle" class="profile-subtitle"></p>
           <p id="profileNote" class="profile-note" hidden></p>
           <div class="profile-stats" aria-label="Profile statistics">
@@ -1531,6 +1533,120 @@
       renderProfileSocial();
     }
 
+    function validateProfileName(value) {
+      const name = value.trim();
+      if (!name) throw new Error("Enter a name.");
+      if (/^[+\d().\s-]+$/.test(name) && /\d/.test(name)) {
+        throw new Error("Enter a name, not a phone number.");
+      }
+      if (["member", "new member"].includes(name.toLocaleLowerCase())) {
+        throw new Error("Choose a name other than the placeholder.");
+      }
+      return name;
+    }
+
+    async function updateAuthProfileName(name) {
+      const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+        method: "PUT",
+        headers: headers({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ data: { full_name: name, display_name: name } })
+      });
+      const data = await responseData(response);
+      state.session.user = {
+        ...state.session.user,
+        ...(data.user || {}),
+        user_metadata: {
+          ...state.session.user.user_metadata,
+          ...(data.user?.user_metadata || {}),
+          full_name: name,
+          display_name: name
+        }
+      };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(state.session));
+    }
+
+    async function saveProfileName(value, extraFields = {}) {
+      const name = validateProfileName(value);
+      const result = await saveProfile({ ...extraFields, username: name });
+      const row = Array.isArray(result) ? result[0] : result;
+      state.profile = { ...state.profile, ...(row || {}), ...extraFields, username: name };
+      localStorage.setItem(PROFILE_KEY, JSON.stringify({ id: state.session.user.id, ...state.profile }));
+      state.peopleById.set(String(state.session.user.id), state.profile);
+      renderProfile();
+      renderPosts();
+      document.querySelectorAll("[data-profile-name-user]").forEach((element) => {
+        if (sameId(element.dataset.profileNameUser, state.session.user.id)) {
+          element.textContent = profileName();
+          if (element.matches(".person-name-button")) {
+            element.setAttribute("aria-label", `View ${profileName()}'s profile`);
+          }
+        }
+      });
+      document.querySelectorAll("[data-profile-name-label-user]").forEach((element) => {
+        if (sameId(element.dataset.profileNameLabelUser, state.session.user.id)) {
+          element.setAttribute("aria-label", `View ${profileName()}'s profile`);
+        }
+      });
+      try {
+        await updateAuthProfileName(name);
+        return { name, metadataError: null };
+      } catch (error) {
+        return { name, metadataError: error };
+      }
+    }
+
+    function openNameEditor() {
+      const content = dialog("Edit name");
+      const form = document.createElement("form");
+      const input = document.createElement("input");
+      input.type = "text";
+      input.maxLength = 80;
+      input.required = true;
+      input.autocomplete = "name";
+      input.value = profileName();
+      input.setAttribute("aria-label", "Name");
+      const label = document.createElement("label");
+      label.className = "settings-field";
+      label.append("Name", input);
+      const status = document.createElement("p");
+      status.className = "message";
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      const actions = document.createElement("div");
+      actions.className = "settings-actions";
+      const cancel = document.createElement("button");
+      cancel.className = "secondary";
+      cancel.type = "button";
+      cancel.textContent = "Cancel";
+      cancel.addEventListener("click", closeDialog);
+      const save = document.createElement("button");
+      save.className = "primary";
+      save.type = "submit";
+      save.textContent = "Save name";
+      actions.append(cancel, save);
+      form.append(label, status, actions);
+      content.append(form);
+      input.focus();
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        save.disabled = true;
+        status.className = "message";
+        try {
+          const result = await saveProfileName(input.value);
+          closeDialog();
+          if (result.metadataError) {
+            showToast(`Name saved, but account name sync failed: ${result.metadataError.message}`);
+          } else {
+            showToast("Name updated.");
+          }
+        } catch (error) {
+          status.textContent = error.message;
+          status.className = "message error";
+          save.disabled = false;
+        }
+      });
+    }
+
     function renderProfileSocial() {
       const friendsPreview = byId("profileFriendsPreview");
       if (!friendsPreview) return;
@@ -2386,6 +2502,7 @@
       const avatarButton = document.createElement("button");
       avatarButton.className = "person-avatar-button";
       avatarButton.type = "button";
+      avatarButton.dataset.profileNameLabelUser = String(person.id);
       avatarButton.setAttribute("aria-label", `View ${personName(person)}'s profile`);
       avatarButton.addEventListener("click", () => openPublicProfile(person.id));
       const avatar = document.createElement("img");
@@ -2398,6 +2515,7 @@
       const name = document.createElement("button");
       name.className = "person-name-button";
       name.type = "button";
+      name.dataset.profileNameUser = String(person.id);
       name.textContent = personName(person);
       name.addEventListener("click", () => openPublicProfile(person.id));
       details.append(name);
@@ -3337,6 +3455,7 @@
         callActions.hidden = false;
         headerAvatar.src = selected.avatar_url || DEFAULT_AVATAR;
         headerAvatarWrap.hidden = false;
+        headerName.dataset.profileNameUser = String(selected.id);
         headerName.textContent = personName(selected);
         const lastSeen = selected.last_seen ? new Date(selected.last_seen).getTime() : NaN;
         isOnline = isRecentlyActive(selected);
@@ -4317,6 +4436,7 @@
       byId("signOutButton").hidden = true;
       openSettings();
     });
+    byId("editNameButton").addEventListener("click", openNameEditor);
     function openComposer(profile = false) {
       const form = byId(profile ? "profilePostForm" : "postForm");
       const open = byId(profile ? "profileComposerOpen" : "composerOpen");
