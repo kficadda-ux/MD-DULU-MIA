@@ -115,6 +115,36 @@
     .post-date svg { width: 13px; height: 13px; fill: currentColor; }
     .post-menu { width: 36px; height: 36px; border: 0; border-radius: 50%; color: var(--muted); background: transparent; font-size: 22px; }
     .post-menu:hover { background: #f0f2f5; }
+    .post-sheet-backdrop { position: fixed; z-index: 10001; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: 0; background: rgb(0 0 0 / 48%); }
+    .post-sheet { width: min(100%, 540px); max-height: min(84vh, 760px); overflow: auto; padding: 10px 14px max(16px, env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; background: #fff; box-shadow: 0 -8px 30px rgb(0 0 0 / 20%); }
+    .post-sheet-grabber { width: 38px; height: 4px; margin: 0 auto 12px; border-radius: 4px; background: #c9cdd3; }
+    .post-sheet-head { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
+    .post-sheet-head h2 { flex: 1; margin: 0; font-size: 18px; }
+    .post-sheet-close { width: 36px; height: 36px; border: 0; border-radius: 50%; background: #f0f2f5; font-size: 22px; }
+    .post-sheet-action { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 14px; padding: 8px 10px; border: 0; border-radius: 9px; color: inherit; background: transparent; text-align: left; }
+    .post-sheet-action:hover, .post-sheet-action:focus-visible { background: #f0f2f5; }
+    .post-sheet-icon { width: 26px; flex: 0 0 26px; color: #55595f; font-size: 20px; text-align: center; }
+    .post-sheet-choice { width: 100%; min-height: 58px; display: flex; align-items: center; gap: 12px; padding: 8px 6px; border: 0; border-radius: 9px; color: inherit; background: transparent; text-align: left; }
+    .post-sheet-choice:hover { background: #f0f2f5; }
+    .post-sheet-choice-copy { min-width: 0; flex: 1; }
+    .post-sheet-choice-copy strong, .post-sheet-choice-copy span { display: block; }
+    .post-sheet-choice-copy strong { font-size: 14px; }
+    .post-sheet-choice-copy span { margin-top: 3px; color: var(--muted); font-size: 12px; }
+    .post-sheet-choice input { width: 20px; height: 20px; accent-color: var(--blue); }
+    .post-sheet-note { margin: 8px 2px 2px; color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .post-sheet-people { max-height: 42vh; overflow: auto; margin: 4px 0 12px; }
+    .post-sheet-person { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 4px; }
+    .post-sheet-person input { width: 19px; height: 19px; accent-color: var(--blue); }
+    .post-sheet-person img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: #dbeafe; }
+    .post-sheet-person span { flex: 1; font-size: 14px; }
+    .post-sheet-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+    .post-sheet-footer button { min-height: 40px; padding: 8px 16px; }
+    .post-sheet-edit { width: 100%; min-height: 150px; padding: 10px; border: 1px solid var(--line); border-radius: 9px; resize: vertical; }
+    html[data-theme="dark"] .post-sheet { color: #e4e6eb; background: #242526; }
+    html[data-theme="dark"] .post-sheet-close { color: #e4e6eb; background: #3a3b3c; }
+    html[data-theme="dark"] .post-sheet-action:hover,
+    html[data-theme="dark"] .post-sheet-choice:hover { background: #3a3b3c; }
+    html[data-theme="dark"] .post-sheet-icon { color: #b0b3b8; }
     .post-text { margin: 0; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
     .post-media { display: block; width: calc(100% + 32px); max-height: 600px; margin: 12px -16px 0; object-fit: cover; }
     .post-actions { display: flex; gap: 8px; margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--line); }
@@ -792,7 +822,7 @@
     const DEFAULT_COVER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23c9ddff'/%3E%3Cstop offset='1' stop-color='%2387aff0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='900' height='320' fill='url(%23g)'/%3E%3C/svg%3E";
 
     const POST_REACTIONS = ["❤️", "👍", "😭", "🥲", "👌", "🫶", "🥀"];
-    const state = { session: null, profile: null, viewedProfile: null, viewedPosts: [], peopleById: new Map(), posts: [], stories: [], likes: [], reactionTypes: {}, reactionColumn: null, preferences: null, friendships: [], signup: false, profileReady: false, postFilter: "all", selectedChat: null, chatTimer: null, chatTypingTimer: null, chatTypingHeartbeat: null, unreadTimer: null, toastTimer: null, voiceRecorder: null, voiceStream: null, voicePreviewUrl: null, voiceBlob: null, view: "home", callClient: null, callInbox: null, callRoom: null, callPeer: null, callLocalStream: null, callRemoteStream: null, callTimer: null, callSeconds: 0, callMode: null, callRole: null, callPeerId: null, callPeerName: "", callRoomTopic: null, callVideo: false, callMuted: false, callCameraEnabled: true, callFacingMode: "user", callPending: null, callConnected: false, callEnding: false, callPendingCandidates: [] };
+    const state = { session: null, profile: null, viewedProfile: null, viewedPosts: [], peopleById: new Map(), posts: [], stories: [], likes: [], reactionTypes: {}, reactionColumn: null, preferences: null, postActions: null, friendships: [], signup: false, profileReady: false, postFilter: "all", selectedChat: null, chatTimer: null, chatTypingTimer: null, chatTypingHeartbeat: null, unreadTimer: null, toastTimer: null, voiceRecorder: null, voiceStream: null, voicePreviewUrl: null, voiceBlob: null, view: "home", callClient: null, callInbox: null, callRoom: null, callPeer: null, callLocalStream: null, callRemoteStream: null, callTimer: null, callSeconds: 0, callMode: null, callRole: null, callPeerId: null, callPeerName: "", callRoomTopic: null, callVideo: false, callMuted: false, callCameraEnabled: true, callFacingMode: "user", callPending: null, callConnected: false, callEnding: false, callPendingCandidates: [] };
     const byId = (id) => document.getElementById(id);
 
     function userPreferenceKey() {
@@ -1408,6 +1438,7 @@
 
     function saveSession(session) {
       state.session = session;
+      state.postActions = null;
       localStorage.setItem(SESSION_KEY, JSON.stringify(session));
     }
 
@@ -1819,7 +1850,7 @@
         }
       }
       if (!supportedColumns) throw new Error("Posts could not be loaded using user_id or author_id.");
-      return [...postsById.values()].sort((first, second) =>
+      return [...postsById.values()].filter(postCanView).sort((first, second) =>
         new Date(second.created_at || 0).getTime() - new Date(first.created_at || 0).getTime()
       );
     }
@@ -1981,7 +2012,7 @@
       }
       saveReactionTypes();
       renderPosts();
-      if (state.view === "user-profile") renderPostList(byId("userProfilePostsList"), state.viewedPosts, "This member hasn't shared any posts yet.");
+      if (state.view === "user-profile") renderPostList(byId("userProfilePostsList"), state.viewedPosts.filter(postCanView), "This member hasn't shared any posts yet.");
       updateReelLikes();
     }
 
@@ -2099,6 +2130,415 @@
       }
     }
 
+    function postActionKey() {
+      return `dulaconnect.post-actions.${state.session.user.id}`;
+    }
+
+    function postActionData() {
+      if (state.postActions) return state.postActions;
+      const defaults = { saved: [], archived: [], trashed: [], notificationsOff: [], editHistory: {} };
+      try {
+        const saved = JSON.parse(localStorage.getItem(postActionKey()) || "{}");
+        state.postActions = {
+          ...defaults,
+          ...(saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {})
+        };
+        for (const key of ["saved", "archived", "trashed", "notificationsOff"]) {
+          if (!Array.isArray(state.postActions[key])) state.postActions[key] = [];
+        }
+        if (!state.postActions.editHistory || typeof state.postActions.editHistory !== "object" || Array.isArray(state.postActions.editHistory)) {
+          state.postActions.editHistory = {};
+        }
+      } catch {
+        state.postActions = defaults;
+      }
+      return state.postActions;
+    }
+
+    function savePostActionData() {
+      localStorage.setItem(postActionKey(), JSON.stringify(postActionData()));
+    }
+
+    function hasPostFlag(flag, post) {
+      return postActionData()[flag].some((id) => sameId(id, post.id));
+    }
+
+    function setPostFlag(flag, post, enabled) {
+      const metadata = postActionData();
+      const ids = metadata[flag].filter((id) => !sameId(id, post.id));
+      if (enabled) ids.push(post.id);
+      metadata[flag] = ids;
+      savePostActionData();
+    }
+
+    function isOwnPost(post) {
+      return sameId(postAuthorId(post), state.session?.user?.id);
+    }
+
+    function acceptedFriendIds() {
+      const userId = state.session?.user?.id;
+      return new Set(state.friendships.filter((relation) => relation.status === "accepted")
+        .flatMap((relation) => {
+          const sides = friendshipSides(relation);
+          if (sameId(sides.from, userId)) return sides.to == null ? [] : [String(sides.to)];
+          if (sameId(sides.to, userId)) return sides.from == null ? [] : [String(sides.from)];
+          return [];
+        }));
+    }
+
+    function postCanView(post) {
+      if (isOwnPost(post)) return true;
+      const privacy = post.privacy || "public";
+      const selected = Array.isArray(post.privacy_user_ids) ? post.privacy_user_ids.map(String) : [];
+      const friendIds = acceptedFriendIds();
+      if (privacy === "only_me") return false;
+      if (privacy === "friends") return friendIds.has(String(postAuthorId(post)));
+      if (privacy === "close_friends" || privacy === "only_show_to") return selected.includes(String(state.session?.user?.id));
+      if (privacy === "dont_show_to") return !selected.includes(String(state.session?.user?.id));
+      return true;
+    }
+
+    function postPrivacyLabel(privacy) {
+      return ({
+        public: ["Public", "🌐"],
+        friends: ["Friends", "👥"],
+        close_friends: ["Close Friends", "⭐"],
+        dont_show_to: ["Don't show to", "⚙"],
+        only_show_to: ["Only show to", "⚙"],
+        only_me: ["Only me", "🔒"]
+      })[privacy] || ["Public", "🌐"];
+    }
+
+    function postPermalink(post) {
+      return new URL(`${window.location.pathname}#post-${post.id}`, window.location.origin).href;
+    }
+
+    async function copyPostLink(post) {
+      const url = postPermalink(post);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const field = document.createElement("textarea");
+        field.value = url;
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.append(field);
+        field.select();
+        const copied = document.execCommand("copy");
+        field.remove();
+        if (!copied) throw new Error("Copy is not available in this browser.");
+      }
+      closePostSheet();
+      showToast("Post link copied.");
+    }
+
+    function closePostSheet() {
+      const layer = byId("socialLayer");
+      layer.hidden = true;
+      layer.classList.remove("post-sheet-backdrop");
+      layer.replaceChildren();
+      layer.onclick = null;
+    }
+
+    function createPostSheet(title) {
+      const layer = byId("socialLayer");
+      layer.classList.remove("messages-backdrop");
+      layer.classList.add("post-sheet-backdrop");
+      layer.replaceChildren();
+      const panel = document.createElement("section");
+      panel.className = "post-sheet";
+      panel.setAttribute("role", "dialog");
+      panel.setAttribute("aria-modal", "true");
+      const grabber = document.createElement("div");
+      grabber.className = "post-sheet-grabber";
+      grabber.setAttribute("aria-hidden", "true");
+      const head = document.createElement("header");
+      head.className = "post-sheet-head";
+      const heading = document.createElement("h2");
+      heading.textContent = title;
+      const close = document.createElement("button");
+      close.className = "post-sheet-close";
+      close.type = "button";
+      close.textContent = "×";
+      close.setAttribute("aria-label", "Close");
+      close.addEventListener("click", closePostSheet);
+      head.append(heading, close);
+      panel.append(grabber, head);
+      layer.append(panel);
+      layer.hidden = false;
+      layer.onclick = (event) => { if (event.target === layer) closePostSheet(); };
+      close.focus();
+      return panel;
+    }
+
+    function appendPostSheetAction(panel, label, icon, handler, checked = false) {
+      const button = document.createElement("button");
+      button.className = "post-sheet-action";
+      button.type = "button";
+      const glyph = document.createElement("span");
+      glyph.className = "post-sheet-icon";
+      glyph.setAttribute("aria-hidden", "true");
+      glyph.textContent = icon;
+      const text = document.createElement("span");
+      text.textContent = label;
+      button.append(glyph, text);
+      button.addEventListener("click", handler);
+      if (checked) button.setAttribute("aria-pressed", "true");
+      panel.append(button);
+      return button;
+    }
+
+    function showPostActionSheet(post) {
+      const panel = createPostSheet("Post options");
+      const own = isOwnPost(post);
+      appendPostSheetAction(panel, hasPostFlag("notificationsOff", post) ? "Turn on notifications" : "Turn off notifications", "◉", () => {
+        try {
+          const enabled = !hasPostFlag("notificationsOff", post);
+          setPostFlag("notificationsOff", post, enabled);
+          closePostSheet();
+          showToast(enabled ? "Notifications turned off for this post." : "Notifications turned on for this post.");
+        } catch (error) {
+          showToast(`Notification setting could not be saved: ${error.message}`);
+        }
+      });
+      appendPostSheetAction(panel, hasPostFlag("saved", post) ? "Remove from saved posts" : "Save post", "▣", () => {
+        try {
+          const enabled = !hasPostFlag("saved", post);
+          setPostFlag("saved", post, enabled);
+          closePostSheet();
+          showToast(enabled ? "Post saved." : "Post removed from saved posts.");
+        } catch (error) {
+          showToast(`Saved post could not be updated: ${error.message}`);
+        }
+      });
+      appendPostSheetAction(panel, "Share", "↗", () => { closePostSheet(); sharePost(post); });
+      if (own) {
+        appendPostSheetAction(panel, "Edit privacy", "◉", () => showPostPrivacySelector(post));
+        if (hasPostFlag("archived", post) || hasPostFlag("trashed", post)) {
+          appendPostSheetAction(panel, "Restore post", "↶", () => {
+            try {
+              setPostFlag("archived", post, false);
+              setPostFlag("trashed", post, false);
+              closePostSheet();
+              renderPosts();
+              showToast("Post restored.");
+            } catch (error) {
+              showToast(`Post could not be restored: ${error.message}`);
+            }
+          });
+        } else {
+          appendPostSheetAction(panel, "Move to archive", "▤", () => {
+            try {
+              setPostFlag("archived", post, true);
+              closePostSheet();
+              renderPosts();
+              showToast("Post moved to archive.");
+            } catch (error) {
+              showToast(`Post could not be archived: ${error.message}`);
+            }
+          });
+          appendPostSheetAction(panel, "Move to trash", "⌫", () => {
+            try {
+              setPostFlag("trashed", post, true);
+              closePostSheet();
+              renderPosts();
+              showToast("Post moved to trash.");
+            } catch (error) {
+              showToast(`Post could not be moved to trash: ${error.message}`);
+            }
+          });
+        }
+        appendPostSheetAction(panel, "Edit post", "✎", () => showPostEditor(post));
+        appendPostSheetAction(panel, "View edit history", "◷", () => showPostEditHistory(post));
+      }
+      appendPostSheetAction(panel, "Copy link", "🔗", () => copyPostLink(post).catch((error) => showToast(`Could not copy link: ${error.message}`)));
+    }
+
+    function showPostPrivacySelector(post) {
+      const panel = createPostSheet("Who can see your post?");
+      const options = [
+        ["public", "Public", "Anyone can see this post."],
+        ["friends", "Friends", "Your accepted friends can see this post."],
+        ["close_friends", "Close Friends", "Only the friends you choose can see this post."],
+        ["dont_show_to", "Don't show to", "Hide this post from selected friends."],
+        ["only_show_to", "Only show to", "Show this post only to selected friends."],
+        ["only_me", "Only me", "Only you can see this post."]
+      ];
+      const current = post.privacy || "public";
+      for (const [value, label, description] of options) {
+        const row = document.createElement("button");
+        row.className = "post-sheet-choice";
+        row.type = "button";
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "postPrivacy";
+        radio.checked = value === current;
+        radio.tabIndex = -1;
+        const copy = document.createElement("span");
+        copy.className = "post-sheet-choice-copy";
+        const title = document.createElement("strong");
+        title.textContent = label;
+        const detail = document.createElement("span");
+        detail.textContent = description;
+        copy.append(title, detail);
+        row.append(radio, copy);
+        row.addEventListener("click", () => {
+          if (["close_friends", "dont_show_to", "only_show_to"].includes(value)) {
+            showPostPrivacyPeople(post, value);
+          } else {
+            savePostPrivacy(post, value, []).then(() => {
+              closePostSheet();
+              showToast(`Post privacy set to ${label}.`);
+            }).catch((error) => showToast(`Post privacy could not be saved: ${error.message}`));
+          }
+        });
+        panel.append(row);
+      }
+      const note = document.createElement("p");
+      note.className = "post-sheet-note";
+      note.textContent = "Your audience choice is saved with the post.";
+      panel.append(note);
+    }
+
+    function showPostPrivacyPeople(post, privacy) {
+      const label = postPrivacyLabel(privacy)[0];
+      const panel = createPostSheet(label);
+      const selectedIds = new Set(privacy === (post.privacy || "public") ? (post.privacy_user_ids || []).map(String) : []);
+      const friendIds = acceptedFriendIds();
+      const friends = [...friendIds].map((id) => state.peopleById.get(id) || { id }).sort((a, b) => personName(a).localeCompare(personName(b)));
+      const list = document.createElement("div");
+      list.className = "post-sheet-people";
+      if (!friends.length) {
+        const note = document.createElement("p");
+        note.className = "post-sheet-note";
+        note.textContent = "You need accepted friends to choose people for this audience.";
+        list.append(note);
+      }
+      for (const friend of friends) {
+        const row = document.createElement("label");
+        row.className = "post-sheet-person";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = String(friend.id);
+        checkbox.checked = selectedIds.has(String(friend.id));
+        const avatar = document.createElement("img");
+        avatar.alt = "";
+        avatar.src = friend.avatar_url || DEFAULT_AVATAR;
+        const name = document.createElement("span");
+        name.textContent = personName(friend);
+        row.append(checkbox, avatar, name);
+        list.append(row);
+      }
+      const footer = document.createElement("div");
+      footer.className = "post-sheet-footer";
+      const cancel = document.createElement("button");
+      cancel.className = "secondary";
+      cancel.type = "button";
+      cancel.textContent = "Cancel";
+      cancel.addEventListener("click", () => showPostPrivacySelector(post));
+      const save = document.createElement("button");
+      save.className = "primary";
+      save.type = "button";
+      save.textContent = "Save";
+      save.disabled = friends.length === 0;
+      save.addEventListener("click", async () => {
+        save.disabled = true;
+        const ids = [...list.querySelectorAll('input[type="checkbox"]:checked')].map((input) => input.value);
+        try {
+          await savePostPrivacy(post, privacy, ids);
+          closePostSheet();
+          showToast("Post privacy updated.");
+        } catch (error) {
+          save.disabled = false;
+          showToast(`Post privacy could not be saved: ${error.message}`);
+        }
+      });
+      footer.append(cancel, save);
+      panel.append(list, footer);
+    }
+
+    async function savePostPrivacy(post, privacy, userIds) {
+      if (!await ensureSession()) throw new Error("Your session expired. Please log in again.");
+      const result = await rest(`posts?id=eq.${encodeURIComponent(post.id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+        body: JSON.stringify({ privacy, privacy_user_ids: userIds })
+      });
+      if (!Array.isArray(result) || !result.length) throw new Error("The database did not update this post.");
+      Object.assign(post, result[0]);
+      renderPosts();
+      if (state.view === "user-profile") renderPostList(byId("userProfilePostsList"), state.viewedPosts.filter(postCanView), "This member hasn't shared any posts yet.");
+    }
+
+    function showPostEditor(post) {
+      const panel = createPostSheet("Edit post");
+      const editor = document.createElement("textarea");
+      editor.className = "post-sheet-edit";
+      editor.maxLength = 5000;
+      editor.value = post.content || "";
+      editor.setAttribute("aria-label", "Edit post");
+      const footer = document.createElement("div");
+      footer.className = "post-sheet-footer";
+      const cancel = document.createElement("button");
+      cancel.className = "secondary";
+      cancel.type = "button";
+      cancel.textContent = "Cancel";
+      cancel.addEventListener("click", closePostSheet);
+      const save = document.createElement("button");
+      save.className = "primary";
+      save.type = "button";
+      save.textContent = "Save";
+      save.addEventListener("click", async () => {
+        const content = editor.value.trim();
+        save.disabled = true;
+        try {
+          const result = await rest(`posts?id=eq.${encodeURIComponent(post.id)}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+            body: JSON.stringify({ content })
+          });
+          if (!Array.isArray(result) || !result.length) throw new Error("The database did not update this post.");
+          const metadata = postActionData();
+          const history = metadata.editHistory[String(post.id)] || [];
+          history.unshift({ content: post.content || "", edited_at: new Date().toISOString() });
+          metadata.editHistory[String(post.id)] = history;
+          savePostActionData();
+          Object.assign(post, result[0]);
+          closePostSheet();
+          renderPosts();
+          showToast("Post updated.");
+        } catch (error) {
+          save.disabled = false;
+          showToast(`Post could not be updated: ${error.message}`);
+        }
+      });
+      footer.append(cancel, save);
+      panel.append(editor, footer);
+      editor.focus();
+    }
+
+    function showPostEditHistory(post) {
+      const panel = createPostSheet("Edit history");
+      const versions = postActionData().editHistory[String(post.id)] || [];
+      if (!versions.length) {
+        const empty = document.createElement("p");
+        empty.className = "post-sheet-note";
+        empty.textContent = "This post has no saved edits.";
+        panel.append(empty);
+        return;
+      }
+      for (const version of versions) {
+        const entry = document.createElement("div");
+        entry.className = "settings-info";
+        const date = document.createElement("strong");
+        date.textContent = new Date(version.edited_at).toLocaleString();
+        const text = document.createElement("p");
+        text.textContent = version.content || "(No text)";
+        entry.append(date, text);
+        panel.append(entry);
+      }
+    }
+
     function renderPostList(container, posts, emptyText) {
       container.replaceChildren();
       if (!posts.length) {
@@ -2140,13 +2580,23 @@
         });
         const date = document.createElement("p");
         date.className = "post-date";
-        date.innerHTML = `${post.created_at ? new Date(post.created_at).toLocaleString() : "Just now"} <svg viewBox="0 0 16 16" aria-label="Public"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm4.8 6.2h-2.1a11 11 0 0 0-.8-4 5.5 5.5 0 0 1 2.9 4ZM8 2.5c.6.8 1.1 2.5 1.2 4.7H6.8C6.9 5 7.4 3.3 8 2.5ZM5.1 3.2a11 11 0 0 0-.8 4H2.2a5.5 5.5 0 0 1 2.9-4Zm-2.9 5.6h2.1a11 11 0 0 0 .8 4 5.5 5.5 0 0 1-2.9-4Zm5.8 4.7c-.6-.8-1.1-2.5-1.2-4.7h2.4c-.1 2.2-.6 3.9-1.2 4.7Zm2.9-.7a11 11 0 0 0 .8-4h2.1a5.5 5.5 0 0 1-2.9 4Z"/></svg>`;
+        const dateText = document.createElement("span");
+        dateText.textContent = post.created_at ? new Date(post.created_at).toLocaleString() : "Just now";
+        const audience = postPrivacyLabel(post.privacy || "public");
+        const audienceIcon = document.createElement("span");
+        audienceIcon.className = "post-audience-icon";
+        audienceIcon.textContent = audience[1];
+        audienceIcon.setAttribute("aria-label", audience[0]);
+        audienceIcon.title = audience[0];
+        date.append(dateText, audienceIcon);
         details.append(author, date);
         const menu = document.createElement("button");
         menu.className = "post-menu";
         menu.type = "button";
         menu.textContent = "⋯";
         menu.setAttribute("aria-label", "Post options");
+        menu.setAttribute("aria-haspopup", "dialog");
+        menu.addEventListener("click", () => showPostActionSheet(post));
         header.append(avatar, details, menu);
         const body = document.createElement("p");
         body.className = "post-text";
@@ -2228,10 +2678,13 @@
     function renderPosts() {
       const query = byId("searchInput").value.trim().toLocaleLowerCase();
       const posts = state.posts.filter((post) =>
-        !query || `${post.content || ""} ${postAuthor(post)}`.toLocaleLowerCase().includes(query)
+        postCanView(post) && !hasPostFlag("archived", post) && !hasPostFlag("trashed", post) &&
+        (!query || `${post.content || ""} ${postAuthor(post)}`.toLocaleLowerCase().includes(query))
       );
       renderPostList(byId("postsList"), posts, query ? "No posts match your search." : "Your news feed is empty. Be the first to share something.");
-      const ownPosts = posts.filter((post) => sameId(postAuthorId(post), state.session?.user?.id));
+      const ownPosts = state.posts.filter((post) =>
+        isOwnPost(post) && (!query || `${post.content || ""} ${postAuthor(post)}`.toLocaleLowerCase().includes(query))
+      );
       const profilePosts = ownPosts.filter((post) => {
         if (state.postFilter === "reels") return post.media_type === "video" || Boolean(post.video_url);
         if (state.postFilter === "photos") return Boolean(post.image_url || post.photo_url || (post.media_url && post.media_type !== "video"));
@@ -2426,6 +2879,7 @@
       const layer = byId("socialLayer");
       releaseVoiceRecording();
       layer.classList.remove("messages-backdrop");
+      layer.classList.remove("post-sheet-backdrop");
       layer.replaceChildren();
       const panel = document.createElement("section");
       panel.className = `social-dialog${wide ? " wide" : ""}`;
@@ -2454,6 +2908,7 @@
     function closeDialog() {
       byId("socialLayer").hidden = true;
       byId("socialLayer").classList.remove("messages-backdrop");
+      byId("socialLayer").classList.remove("post-sheet-backdrop");
       releaseVoiceRecording();
       byId("socialLayer").replaceChildren();
       if (state.chatTimer) clearInterval(state.chatTimer);
@@ -3100,7 +3555,7 @@
         friendButton.disabled = accepted;
         byId("userProfileMessage").disabled = !accepted;
         byId("userProfileMessage").title = accepted ? "" : "Add this person as a friend to start messaging.";
-        renderPostList(byId("userProfilePostsList"), posts, "This member hasn't shared any posts yet.");
+        renderPostList(byId("userProfilePostsList"), posts.filter(postCanView), "This member hasn't shared any posts yet.");
         byId("userProfileStatus").textContent = "";
       } catch (error) {
         byId("userProfileStatus").textContent = `Profile could not be loaded: ${error.message}`;
@@ -4206,6 +4661,7 @@
             people.forEach((person) => state.peopleById.set(String(person.id), person));
           }
           renderProfile();
+          renderPosts();
         } catch (error) {
           byId("appStatus").textContent = `Friends count could not be loaded: ${error.message}`;
         }
@@ -4254,6 +4710,8 @@
           body: JSON.stringify({
             user_id: state.session.user.id,
             content,
+            privacy: "public",
+            privacy_user_ids: [],
             ...(mediaUrl ? { media_url: mediaUrl, media_type: file.type.startsWith("video/") ? "video" : "image" } : {})
           })
         });
@@ -4338,6 +4796,7 @@
       state.callInbox = null;
       state.callClient = null;
       state.session = null;
+      state.postActions = null;
       state.profile = null;
       state.viewedProfile = null;
       state.viewedPosts = [];
@@ -4577,8 +5036,10 @@
       applyTheme(savedTheme);
       try {
         state.session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        state.postActions = null;
       } catch {
         state.session = null;
+        state.postActions = null;
       }
       if (await ensureSession()) await enterApp();
       else renderApp();
