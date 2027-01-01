@@ -1492,7 +1492,7 @@
     function profileName() {
       const metadata = state.session?.user?.user_metadata || {};
       return usableDisplayName(
-        state.profile?.display_name, state.profile?.full_name,
+        state.profile?.username, state.profile?.full_name, state.profile?.display_name,
         metadata.display_name, metadata.full_name, metadata.name,
         [metadata.given_name, metadata.family_name].filter(Boolean).join(" "),
         state.session?.user?.email?.split("@")[0]
@@ -1657,9 +1657,10 @@
 
     function postAuthor(post) {
       const authorId = postAuthorId(post);
-      return usableDisplayName(post.profiles?.display_name, post.profiles?.full_name) ||
-        (sameId(authorId, state.session?.user?.id) ? profileName() :
-          personName(state.peopleById.get(String(authorId)) || (sameId(state.viewedProfile?.id, authorId) ? state.viewedProfile : {})));
+      if (sameId(authorId, state.session?.user?.id)) return profileName();
+      const cached = state.peopleById.get(String(authorId)) ||
+        (sameId(state.viewedProfile?.id, authorId) ? state.viewedProfile : {});
+      return personName({ ...cached, ...post.profiles, id: authorId });
     }
 
     function postAuthorId(post) {
@@ -1874,9 +1875,12 @@
         const line = document.createElement("div");
         line.className = "comment";
         const name = document.createElement("strong");
-        name.textContent = usableDisplayName(comment.profiles?.display_name, comment.profiles?.full_name) ||
-          (sameId(comment.user_id, state.session.user.id) ? profileName() :
-            personName(state.peopleById.get(String(comment.user_id)) || { id: comment.user_id }));
+        name.textContent = sameId(comment.user_id, state.session.user.id) ? profileName() :
+          personName({
+            ...state.peopleById.get(String(comment.user_id)),
+            ...comment.profiles,
+            id: comment.user_id
+          });
         const text = document.createElement("span");
         text.textContent = comment.content || comment.comment || "";
         line.append(name, text);
@@ -2334,13 +2338,11 @@
     function personName(person) {
       if (sameId(person.id, state.session?.user?.id)) return profileName();
       const cached = person.id != null ? state.peopleById.get(String(person.id)) : null;
-      const metadata = person.user_metadata || person.raw_user_meta_data || cached?.user_metadata || cached?.raw_user_meta_data || {};
       return usableDisplayName(
-        person.display_name, person.full_name, person.username,
-        metadata.display_name, metadata.full_name, metadata.name,
-        [metadata.given_name, metadata.family_name].filter(Boolean).join(" "),
-        cached?.display_name, cached?.full_name, cached?.username
-      ) || "Member";
+        person.username, cached?.username,
+        person.full_name, cached?.full_name,
+        person.display_name, cached?.display_name
+      ) || (person.id != null ? String(person.id).slice(0, 8) : "Unknown user");
     }
 
     function friendshipSides(row) {
