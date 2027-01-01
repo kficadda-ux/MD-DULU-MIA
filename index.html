@@ -59,8 +59,15 @@
     .header-account-name { max-width: 112px; overflow: hidden; color: var(--muted); font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
     .settings-field { display: grid; gap: 6px; margin: 0 0 14px; color: #45474b; font-size: 14px; font-weight: 700; }
     .settings-field input, .settings-field textarea { width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; color: #1c1e21; font-weight: 400; }
+    .settings-field select { width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; color: #1c1e21; background: #fff; font-weight: 400; }
     .settings-field textarea { min-height: 96px; resize: vertical; }
     .settings-info { margin: 12px 0; padding: 12px; border-radius: 8px; background: #f7f8fa; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+    .settings-section-title { margin: 20px 0 10px; font-size: 17px; }
+    .settings-blocked-list { display: grid; gap: 8px; margin: 10px 0; }
+    .settings-blocked-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 8px; background: #f7f8fa; font-size: 13px; overflow-wrap: anywhere; }
+    .settings-blocked-row button { flex: 0 0 auto; padding: 6px 10px; border: 0; border-radius: 7px; color: var(--blue); background: transparent; font-weight: 700; }
+    .settings-danger { color: #b42318; }
+    .social-dialog.settings-hub-dialog { width: min(100%, 540px); }
     .settings-actions { display: flex; justify-content: flex-end; gap: 8px; }
     .settings-actions button { min-height: 40px; padding: 9px 14px; }
     .theme-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; font-size: 14px; font-weight: 700; }
@@ -589,9 +596,12 @@
     html[data-theme="dark"] .settings-field,
     html[data-theme="dark"] .settings-field input,
     html[data-theme="dark"] .settings-field textarea,
+    html[data-theme="dark"] .settings-field select,
     html[data-theme="dark"] .chat-form input,
     html[data-theme="dark"] .list-search { color: #e4e6eb; }
+    html[data-theme="dark"] .settings-field select { background: #3a3b3c; }
     html[data-theme="dark"] .settings-info,
+    html[data-theme="dark"] .settings-blocked-row,
     html[data-theme="dark"] .active-person,
     html[data-theme="dark"] .chat-person.active,
     html[data-theme="dark"] .chat-person:hover,
@@ -3815,7 +3825,8 @@
     }
 
     function openSettings() {
-      const content = dialog("Settings");
+      const content = dialog("Settings & privacy");
+      content.closest(".social-dialog").classList.add("settings-hub-dialog");
       const form = document.createElement("form");
       const heading = (text) => {
         const title = document.createElement("h3");
@@ -3849,10 +3860,13 @@
         input.type = "checkbox";
         input.checked = Boolean(state.preferences[key]);
         input.addEventListener("change", async () => {
+          const previous = Boolean(state.preferences[key]);
           state.preferences[key] = input.checked;
           try {
             savePreferences();
           } catch (error) {
+            state.preferences[key] = previous;
+            input.checked = previous;
             status.textContent = `Preference could not be saved: ${error.message}`;
             status.className = "message error";
             return;
@@ -3899,7 +3913,34 @@
         option.append(text, input);
         form.append(option);
       };
-      heading("Profile");
+      const selectPreference = (labelText, key, options) => {
+        const select = document.createElement("select");
+        select.setAttribute("aria-label", labelText);
+        options.forEach(([value, label]) => {
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = label;
+          select.append(option);
+        });
+        select.value = state.preferences[key] || options[0][0];
+        select.addEventListener("change", () => {
+          const previous = state.preferences[key];
+          state.preferences[key] = select.value;
+          try {
+            savePreferences();
+            status.textContent = `${labelText} saved on this device.`;
+            status.className = "message success";
+          } catch (error) {
+            state.preferences[key] = previous;
+            select.value = previous || options[0][0];
+            status.textContent = `Preference could not be saved: ${error.message}`;
+            status.className = "message error";
+          }
+        });
+        form.append(field(labelText, select));
+      };
+
+      heading("Account");
       const displayName = document.createElement("input");
       displayName.type = "text";
       displayName.maxLength = 80;
@@ -3910,36 +3951,11 @@
       bio.maxLength = 500;
       bio.value = state.profile?.bio ?? state.profile?.about ?? "";
       bio.setAttribute("aria-label", "Bio");
-      form.append(field("Profile name", displayName), field("Bio", bio));
-      heading("Privacy & Presence");
-      preference("Show online status", "showOnlineStatus", "Show active indicators in this device's chat list.");
-      preference("Show last seen", "showLastSeen", "Show last-seen times in this device's chat view.");
-      const privacyNote = document.createElement("p");
-      privacyNote.className = "settings-info";
-      privacyNote.textContent = "These display preferences are stored on this device. Cross-device profile visibility would require profiles.show_online_status and profiles.show_last_seen, plus profile load/save support and appropriate RLS.";
-      form.append(privacyNote);
-
-      heading("Notifications");
-      preference("Likes and comments", "notifySocialActivity");
-      preference("Friend requests and confirmations", "notifyFriendRequests");
-      preference("Message badge", "notifyMessages");
-      preference("Message and call sounds", "notifySounds", "Uses built-in tones. If your browser blocks autoplay, tap or click once to unlock sound.");
-
-      heading("Appearance");
-      const themeOption = document.createElement("label");
-      themeOption.className = "theme-option";
-      const themeLabel = document.createElement("span");
-      themeLabel.textContent = "Dark mode (off uses light mode)";
-      const themeInput = document.createElement("input");
-      themeInput.type = "checkbox";
-      themeInput.checked = document.documentElement.dataset.theme === "dark";
-      themeInput.setAttribute("aria-label", "Enable dark mode");
-      themeInput.addEventListener("change", () => applyTheme(themeInput.checked ? "dark" : "light", true));
-      themeOption.append(themeLabel, themeInput);
-      form.append(themeOption);
-
-      const uploadActions = document.createElement("div");
-      uploadActions.className = "settings-actions";
+      form.append(field("Name", displayName), field("Bio", bio));
+      const accountInfo = document.createElement("div");
+      accountInfo.className = "settings-info";
+      accountInfo.textContent = `Signed in as ${state.session.user.email || state.session.user.phone || "Account"} · Account ID: ${state.session.user.id}`;
+      form.append(accountInfo);
       const avatarInput = document.createElement("input");
       avatarInput.type = "file";
       avatarInput.accept = "image/*";
@@ -3956,19 +3972,147 @@
       coverLabel.className = "upload-button";
       coverLabel.textContent = "Change cover";
       coverLabel.append(coverInput);
-      uploadActions.append(avatarLabel, coverLabel);
-      form.append(uploadActions);
+      const avatarActions = document.createElement("div");
+      avatarActions.className = "settings-actions";
+      avatarActions.append(avatarLabel, coverLabel);
+      form.append(avatarActions);
 
-      heading("Account");
-      const accountInfo = document.createElement("div");
-      accountInfo.className = "settings-info";
-      const accountEmail = state.session.user.email || state.session.user.phone || "Not provided";
-      accountInfo.textContent = `Account: ${accountEmail} · ID: ${state.session.user.id}. Your profile and posts are public to DuluConnect members. Emoji selections sync across devices only when post_likes.reaction is available and permitted by RLS.`;
-      form.append(accountInfo);
+      heading("Privacy");
+      selectPreference("Default post audience", "defaultPostAudience", [
+        ["public", "Public"], ["friends", "Friends"], ["only_me", "Only me"]
+      ]);
+      selectPreference("Who can send friend requests", "friendRequestAudience", [
+        ["everyone", "Everyone"], ["friends_of_friends", "Friends of friends"]
+      ]);
+      selectPreference("Who can message or call me", "messageAudience", [
+        ["everyone", "Everyone"], ["friends", "Friends"], ["no_one", "No one"]
+      ]);
+      const blockedHeading = document.createElement("h4");
+      blockedHeading.textContent = "Blocked users";
+      form.append(blockedHeading);
+      const blockedInput = document.createElement("input");
+      blockedInput.type = "text";
+      blockedInput.maxLength = 120;
+      blockedInput.placeholder = "Enter a user ID or username";
+      blockedInput.setAttribute("aria-label", "User ID or username to block");
+      const blockedAdd = document.createElement("button");
+      blockedAdd.className = "secondary";
+      blockedAdd.type = "button";
+      blockedAdd.textContent = "Block user";
+      const blockedEntry = document.createElement("div");
+      blockedEntry.className = "settings-actions";
+      blockedEntry.append(blockedInput, blockedAdd);
+      form.append(blockedEntry);
+      const blockedList = document.createElement("div");
+      blockedList.className = "settings-blocked-list";
+      blockedList.setAttribute("aria-label", "Blocked users list");
+      form.append(blockedList);
+      let blockedUsers = (() => {
+        try {
+          const cached = localStorage.getItem(`dulaconnect.blocked.${state.session.user.id}`);
+          const saved = cached === null ? state.profile?.blocked_users : JSON.parse(cached);
+          return Array.isArray(saved) ? saved.filter((value) => typeof value === "string") : [];
+        } catch {
+          return [];
+        }
+      })();
+      const renderBlockedUsers = () => {
+        blockedList.replaceChildren();
+        if (!blockedUsers.length) {
+          const empty = document.createElement("p");
+          empty.className = "settings-info";
+          empty.textContent = "You haven't blocked anyone.";
+          blockedList.append(empty);
+          return;
+        }
+        blockedUsers.forEach((user) => {
+          const row = document.createElement("div");
+          row.className = "settings-blocked-row";
+          const name = document.createElement("span");
+          name.textContent = user;
+          const unblock = document.createElement("button");
+          unblock.type = "button";
+          unblock.textContent = "Unblock";
+          unblock.addEventListener("click", () => updateBlockedUsers(blockedUsers.filter((item) => item !== user)));
+          row.append(name, unblock);
+          blockedList.append(row);
+        });
+      };
+      const updateBlockedUsers = async (users) => {
+        const previous = blockedUsers;
+        blockedUsers = users;
+        try {
+          localStorage.setItem(`dulaconnect.blocked.${state.session.user.id}`, JSON.stringify(blockedUsers));
+        } catch (error) {
+          blockedUsers = previous;
+          status.textContent = `Blocked-user list could not be saved on this device: ${error.message}`;
+          status.className = "message error";
+          renderBlockedUsers();
+          return;
+        }
+        renderBlockedUsers();
+        if (Object.prototype.hasOwnProperty.call(state.profile || {}, "blocked_users")) {
+          try {
+            const result = await saveProfile({ blocked_users: blockedUsers });
+            const row = Array.isArray(result) ? result[0] : result;
+            state.profile = { ...state.profile, ...(row || {}), blocked_users: blockedUsers };
+          } catch (error) {
+            const missingColumn = /PGRST204|42703|column .* does not exist|could not find .* column|schema cache/i.test(error.message);
+            if (!missingColumn) {
+              status.textContent = `Blocked users saved on this device, but profile sync failed: ${error.message}`;
+              status.className = "message error";
+              return;
+            }
+          }
+        }
+        status.textContent = "Blocked-user list saved on this device.";
+        status.className = "message success";
+      };
+      blockedAdd.addEventListener("click", () => {
+        const user = blockedInput.value.trim();
+        if (!user || blockedUsers.some((entry) => entry.toLocaleLowerCase() === user.toLocaleLowerCase())) return;
+        blockedInput.value = "";
+        updateBlockedUsers([...blockedUsers, user]);
+      });
+      renderBlockedUsers();
+
+      heading("Active status & sound");
+      preference("Show Active now", "showOnlineStatus", "Controls active indicators and your last_seen presence.");
+      preference("Show last-seen time", "showLastSeen", "Hide your last_seen time from other people.");
+      heading("Notifications");
+      preference("Likes and comments", "notifySocialActivity");
+      preference("Friend requests and confirmations", "notifyFriendRequests");
+      preference("Message badge", "notifyMessages");
+      preference("Message and call sounds", "notifySounds", "Uses built-in tones. If your browser blocks autoplay, tap or click once to unlock sound.");
+
+      heading("Preferences & storage");
+      const themeOption = document.createElement("label");
+      themeOption.className = "theme-option";
+      const themeLabel = document.createElement("span");
+      themeLabel.textContent = "Dark mode";
+      const themeInput = document.createElement("input");
+      themeInput.type = "checkbox";
+      themeInput.checked = document.documentElement.dataset.theme === "dark";
+      themeInput.setAttribute("aria-label", "Enable dark mode");
+      themeInput.addEventListener("change", () => applyTheme(themeInput.checked ? "dark" : "light", true));
+      themeOption.append(themeLabel, themeInput);
+      form.append(themeOption);
+      preference("Data saver / lower media quality", "dataSaver", "Reduce media use on this device.");
+      const clearButton = document.createElement("button");
+      clearButton.className = "secondary";
+      clearButton.type = "button";
+      clearButton.textContent = "Clear local cache and sign out";
+      clearButton.addEventListener("click", confirmClearLocalSession);
+      const deactivateButton = document.createElement("button");
+      deactivateButton.className = "secondary settings-danger";
+      deactivateButton.type = "button";
+      deactivateButton.textContent = "Deactivate account";
+      deactivateButton.addEventListener("click", confirmDeactivation);
+      form.append(clearButton, deactivateButton);
       const logout = document.createElement("button");
       logout.className = "secondary";
       logout.type = "button";
-      logout.textContent = "Sign out";
+      logout.textContent = "Log out";
       logout.addEventListener("click", () => { closeDialog(); signOut(); });
       form.append(logout);
       const actions = document.createElement("div");
@@ -3976,7 +4120,7 @@
       const save = document.createElement("button");
       save.className = "primary";
       save.type = "submit";
-      save.textContent = "Save changes";
+      save.textContent = "Save account changes";
       actions.append(save);
       form.append(status, actions);
       content.append(form);
@@ -3995,17 +4139,11 @@
         status.textContent = "Saving profile…";
         status.className = "message";
         try {
-          const result = await saveProfile({ display_name: name, bio: bio.value.trim() });
-          const row = Array.isArray(result) ? result[0] : result;
-          state.profile = { ...state.profile, ...(row || {}), display_name: name, bio: bio.value.trim() };
-          state.session.user.user_metadata = { ...state.session.user.user_metadata, display_name: name };
-          localStorage.setItem(SESSION_KEY, JSON.stringify(state.session));
-          state.peopleById.set(String(state.session.user.id), state.profile);
-          localStorage.setItem(PROFILE_KEY, JSON.stringify(state.profile));
-          renderProfile();
-          renderPosts();
-          status.textContent = "Profile updated.";
-          status.className = "message success";
+          const result = await saveProfileName(name, { display_name: name, bio: bio.value.trim() });
+          status.textContent = result.metadataError
+            ? `Profile updated, but account name sync failed: ${result.metadataError.message}`
+            : "Profile updated.";
+          status.className = result.metadataError ? "message error" : "message success";
         } catch (error) {
           status.textContent = `Profile could not be saved: ${error.message}`;
           status.className = "message error";
@@ -4013,6 +4151,67 @@
           save.disabled = false;
         }
       });
+    }
+
+    function confirmClearLocalSession() {
+      const content = dialog("Clear local cache and session?");
+      const message = document.createElement("p");
+      message.className = "settings-info";
+      message.textContent = "This clears DuluConnect temporary app files and signs you out on this device. Your account and profile are not deleted.";
+      const actions = document.createElement("div");
+      actions.className = "settings-actions";
+      const cancel = document.createElement("button");
+      cancel.className = "secondary";
+      cancel.type = "button";
+      cancel.textContent = "Cancel";
+      cancel.addEventListener("click", closeDialog);
+      const confirm = document.createElement("button");
+      confirm.className = "primary";
+      confirm.type = "button";
+      confirm.textContent = "Clear and sign out";
+      confirm.addEventListener("click", async () => {
+        confirm.disabled = true;
+        try {
+          if ("caches" in window) {
+            const names = await caches.keys();
+            await Promise.all(names.filter((name) => name.startsWith("dulaconnect-shell-")).map((name) => caches.delete(name)));
+          }
+          localStorage.removeItem(userPreferenceKey());
+          localStorage.removeItem(`dulaconnect.blocked.${state.session.user.id}`);
+          closeDialog();
+          await signOut();
+        } catch (error) {
+          confirm.disabled = false;
+          message.textContent = `Local data could not be cleared: ${error.message}`;
+          message.className = "message error";
+        }
+      });
+      actions.append(cancel, confirm);
+      content.append(message, actions);
+    }
+
+    function confirmDeactivation() {
+      const content = dialog("Deactivate account?");
+      const message = document.createElement("p");
+      message.className = "settings-info";
+      message.textContent = "Deactivation is not available from this app yet. Your account will remain active; contact DuluConnect support for help with account deactivation.";
+      const actions = document.createElement("div");
+      actions.className = "settings-actions";
+      const cancel = document.createElement("button");
+      cancel.className = "secondary";
+      cancel.type = "button";
+      cancel.textContent = "Cancel";
+      cancel.addEventListener("click", closeDialog);
+      const acknowledge = document.createElement("button");
+      acknowledge.className = "primary";
+      acknowledge.type = "button";
+      acknowledge.textContent = "I understand";
+      acknowledge.addEventListener("click", () => {
+        closeDialog();
+        showToast("Contact DuluConnect support to request account deactivation.");
+      });
+      actions.append(cancel, acknowledge);
+      content.append(message, actions);
     }
 
     async function openPublicProfile(userId) {
@@ -5246,7 +5445,9 @@
           body: JSON.stringify({
             user_id: state.session.user.id,
             content,
-            privacy: "public",
+            privacy: ["friends", "only_me"].includes(state.preferences?.defaultPostAudience)
+              ? state.preferences.defaultPostAudience
+              : "public",
             privacy_user_ids: [],
             ...(mediaUrl ? { media_url: mediaUrl, media_type: file.type.startsWith("video/") ? "video" : "image" } : {})
           })
