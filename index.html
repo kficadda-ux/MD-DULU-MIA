@@ -814,7 +814,10 @@
     function usableDisplayName(...values) {
       const genericNames = new Set(["duluconnect", "mimbar", "duluconnect member", "new member", "member"]);
       return values.map((value) => typeof value === "string" ? value.trim() : "")
-        .find((value) => value && !genericNames.has(value.toLocaleLowerCase())) || "";
+        .find((value) => {
+          const phoneLike = /^[+\d().\s-]+$/.test(value) && value.replace(/\D/g, "").length >= 7;
+          return value && !phoneLike && !genericNames.has(value.toLocaleLowerCase());
+        }) || "";
     }
 
     function applyTheme(theme, persist = false) {
@@ -1426,13 +1429,18 @@
       showMessage("authMessage", state.signup ? "Creating your account…" : "Logging in…");
       try {
         const endpoint = state.signup ? "/auth/v1/signup" : "/auth/v1/token?grant_type=password";
+        const userMetadata = state.signup ? {
+          display_name: displayName,
+          full_name: displayName,
+          ...(phone ? { phone } : {})
+        } : null;
         const response = await fetch(`${SUPABASE_URL}${endpoint}`, {
           method: "POST",
           headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
           body: JSON.stringify({
             email,
             password,
-            ...(state.signup ? { data: { display_name: displayName, full_name: displayName, ...(phone ? { phone } : {}) } } : {})
+            ...(userMetadata ? { data: userMetadata } : {})
           })
         });
         const data = await responseData(response);
